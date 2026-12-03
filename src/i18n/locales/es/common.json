@@ -314,7 +314,7 @@
     "images": "Imágenes",
     "removeImage": "Quitar imagen",
     "textNote": "Los modelos locales generan desde imágenes. Texto → 3D llegará con los servicios en la nube.",
-    "multiviewNote": "Con varias vistas se usa TRELLIS multivista; Hunyuan3D-2 usa solo la vista frontal.",
+    "inputUnsupported": "{{name}} no admite este tipo de entrada.",
     "needInput": "Añade una imagen (o un texto) antes de generar.",
     "providerPending": "{{name}} está pendiente de implementación. Usa un proveedor local.",
     "textNotSupported": "{{name}} no genera desde texto. Usa una imagen.",

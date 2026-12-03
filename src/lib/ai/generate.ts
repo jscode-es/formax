@@ -8,7 +8,8 @@ import { importModel } from '@/io/importers/import-model'
 import { runJob } from '@/lib/jobs/queue'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { GenerationPreviewController } from './preview-controller'
-import { useAiStore, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
+import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
+import type { AiProviderInfo } from '@/ai/providers/registry'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
@@ -21,6 +22,22 @@ const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().valu
 /** Selected provider (from AI options). Hunyuan3D-2 is the default: it installs automatically on Windows. */
 export function currentProvider() {
   return { provider: getProvider(opt('aiShapeModel', 'hunyuan3d')) }
+}
+
+/** Input tabs the provider accepts: text and multiview only when it really supports them. */
+export function supportedTabs(provider: AiProviderInfo): AiInputTab[] {
+  const tabs: AiInputTab[] = []
+  if (provider.capabilities.text) tabs.push('text')
+  if (provider.capabilities.image) tabs.push('single')
+  if (provider.capabilities.multiview) tabs.push('multiview')
+  return tabs
+}
+
+/** The chosen tab, or the closest one the provider accepts (multiview → single view). */
+export function effectiveTab(tab: AiInputTab, provider: AiProviderInfo): AiInputTab {
+  const tabs = supportedTabs(provider)
+  if (tabs.includes(tab)) return tab
+  return tabs.includes('single') ? 'single' : (tabs[0] ?? tab)
 }
 
 /** Managed model that runs each local provider. */
@@ -61,9 +78,10 @@ export async function checkAiHealth(): Promise<void> {
 
 function collectInputs(): { mode: AiGenerateRequest['mode']; images: AiImageInput[]; prompt?: string } | null {
   const ai = useAiStore.getState()
+  const tab = effectiveTab(ai.tab, currentProvider().provider)
   const toInput = (view: ReferenceView, img: ReferenceImage): AiImageInput => ({ view, mime: img.mime, data: img.data })
-  if (ai.tab === 'text') return ai.prompt.trim() ? { mode: 'text', images: [], prompt: ai.prompt.trim() } : null
-  if (ai.tab === 'single') return ai.single ? { mode: 'single', images: [toInput('front', ai.single)] } : null
+  if (tab === 'text') return ai.prompt.trim() ? { mode: 'text', images: [], prompt: ai.prompt.trim() } : null
+  if (tab === 'single') return ai.single ? { mode: 'single', images: [toInput('front', ai.single)] } : null
   const images = (Object.entries(ai.views) as [ReferenceView, ReferenceImage][]).map(([v, img]) => toInput(v, img))
   // The front view (or the first one) goes first: it drives single-image providers.
   images.sort((a, b) => (a.view === 'front' ? -1 : b.view === 'front' ? 1 : 0))
