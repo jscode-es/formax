@@ -213,4 +213,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | Evaluación de escultura aprobada: ADR 0007–0011, backlog B9/B10 reorganizado; arreglo del panel del asistente (efecto que devolvía la promesa de `scrollIntoView`); pestañas de entrada de IA según el modelo | ver `git log` |
 | 2026-12-03 | Revisión de licencias: política (ADR 0012, `docs/legal/licensing.md`), licencia por receta, aviso en el gestor de modelos y aceptación antes de instalar | ver `git log` |
 | 2026-12-03 | B9.0 F0 escultura (CPU): `SculptSession` (malla soldada, rejilla hash multinivel, pinceles Draw/Inflate/Smooth, simetría exacta, undo por diferencias), bancos 100k–5M, decimación meshoptimizer; 8 tests | ver `git log` |
+| 2026-12-03 | Markdown en las respuestas de los agentes (renderizador propio sin HTML crudo, `src/lib/markdown`) | ver `git log` |
 | 2026-12-03 | B9.1–B9.3 (parcial): modo escultura en el visor (capa propia con subidas parciales, MatCap, cursor, BVH para el raycast), 6 pinceles, simetría, presión, deshacer de trazos y consolidación en un comando; B6.6 probado con Claude Code | ver `git log` |

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Icon, ScrollArea, Select, Textarea } from '@kivora/nextjs'
 import { PanelHeader } from '@/components/layout/workbench/PanelHeader'
 import { IconButton } from '@/components/ui/IconButton'
+import { Markdown } from '@/components/ui/Markdown'
 import { buildContext } from '@/ai/assistant/context'
 import { localAssistant } from '@/ai/assistant/local-provider'
 import type { AssistantAction } from '@/ai/assistant/types'
@@ -161,7 +162,7 @@ export function AssistantPanel() {
                       <span className="assistant-agent-name">
                         <Icon icon={Bot} size={11} /> {m.agent}
                       </span>
-                      <p>{m.text}</p>
+                      <Markdown text={m.text} />
                     </div>
                   )
                 case 'tool':
