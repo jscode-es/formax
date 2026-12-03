@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@kivora/nextjs'
+import { useFormaxApi } from '@/hooks/use-formax-api'
 import { openProject } from '@/lib/project/project-files'
 import type { RecentProject } from '@shared/types/formax-api'
 
@@ -10,12 +11,13 @@ import type { RecentProject } from '@shared/types/formax-api'
 export function RecentProjectsMenu({ labelKey }: { labelKey: string }) {
   const { t } = useTranslation()
   const [items, setItems] = useState<RecentProject[] | null>(null)
+  const api = useFormaxApi()
 
   return (
     <MenuSub onOpenChange={(open) => open && void window.formax?.recent.list().then(setItems)}>
       <MenuSubTrigger>{t(labelKey)}</MenuSubTrigger>
       <MenuSubContent className="menu-content">
-        {!window.formax || (items && items.length === 0) ? (
+        {!api || (items && items.length === 0) ? (
           <MenuItem disabled>{t('project.noRecent')}</MenuItem>
         ) : (
           (items ?? []).map((r) => (

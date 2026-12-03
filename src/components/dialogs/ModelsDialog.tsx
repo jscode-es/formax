@@ -7,6 +7,7 @@ import {
   Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Icon, Progress, ScrollArea,
 } from '@kivora/nextjs'
 import { AI_PROVIDERS } from '@/ai/providers/registry'
+import { useFormaxApi } from '@/hooks/use-formax-api'
 import { checkAiHealth, installAiModel } from '@/lib/ai/generate'
 import { useAiStore } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
@@ -18,6 +19,7 @@ export function ModelsDialog() {
   const setOpen = useDialogStore((s) => s.setModelsOpen)
   const models = useAiStore((s) => s.models)
   const progress = useAiStore((s) => s.installProgress)
+  const api = useFormaxApi()
 
   useEffect(() => {
     if (open) void checkAiHealth()
@@ -43,7 +45,7 @@ export function ModelsDialog() {
           <DialogDescription>{t('aiModels.description')}</DialogDescription>
         </DialogHeader>
         <ScrollArea className="models-list">
-          {!window.formax && <p className="option-note">{t('project.desktopOnly')}</p>}
+          {!api && <p className="option-note">{t('project.desktopOnly')}</p>}
           {models.map(({ info, status }) => {
             const p = progress[info.id]
             const installing = status.state === 'installing' || !!p

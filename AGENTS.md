@@ -42,6 +42,7 @@ Detalle completo: [docs/architecture/overview.md](docs/architecture/overview.md)
 - **Iconos:** se renderizan siempre con el componente `Icon` de Kivora (`<Icon icon={Search} label="…" />`), que aporta accesibilidad. Kivora no trae iconos propios: los glifos se importan de `lucide-react`. Solo si un icono no existe en Lucide se crea un SVG propio en `src/components/ui/icons/`.
 - Solo se escriben a mano las piezas que Kivora no cubre o que dependen del sistema operativo (controles de ventana, visor 3D).
 - **Colores:** paleta grafito definida una sola vez en `src/app/globals.css` (`:root`), con los tokens de Kivora (`--color-*`) mapeados a ella. **Nunca negro puro** (`#000`) ni colores sueltos en componentes: usa las variables. Lo que pinta en canvas/WebGL (visor, línea de tiempo) replica esos valores en una constante comentada.
+- **Next renderiza también en el servidor:** nunca leas `window`, `document` o `window.formax` durante el render de un componente. Usa el hook `useFormaxApi()` (devuelve `null` en el servidor) o hazlo en efectos/manejadores de eventos.
 - Componentes compartidos sobre Kivora en `src/components/ui/` (p. ej. `IconButton`).
 
 ## Espacios de trabajo

@@ -4,6 +4,7 @@ import { History, RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Empty, EmptyDescription, Icon, ScrollArea, toast } from '@kivora/nextjs'
+import { useFormaxApi } from '@/hooks/use-formax-api'
 import { listVersions, readVersion, type ProjectVersion } from '@/lib/project/versions'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
@@ -18,6 +19,7 @@ export function VersionsDialog() {
   const setOpen = useDialogStore((s) => s.setVersionsOpen)
   const projectId = useDocumentStore((s) => s.history.present.id)
   const [versions, setVersions] = useState<ProjectVersion[] | null>(null)
+  const api = useFormaxApi()
 
   useEffect(() => {
     if (!open) return
@@ -53,7 +55,7 @@ export function VersionsDialog() {
         <ScrollArea className="versions-list">
           {versions && versions.length === 0 ? (
             <Empty size="sm">
-              <EmptyDescription>{t(window.formax ? 'versions.empty' : 'project.desktopOnly')}</EmptyDescription>
+              <EmptyDescription>{t(api ? 'versions.empty' : 'project.desktopOnly')}</EmptyDescription>
             </Empty>
           ) : (
             (versions ?? []).map((v, i) => (
