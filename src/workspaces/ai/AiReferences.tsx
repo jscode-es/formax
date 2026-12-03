@@ -1,28 +1,44 @@
 'use client'
 
-import { ImagePlus, Sparkles } from 'lucide-react'
+import { ImagePlus, Sparkles, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
 import { executeCommand } from '@/lib/commands/app-commands'
+import { pickReference } from '@/lib/ai/generate'
+import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 
-const VIEWS = ['front', 'back', 'left', 'right', 'top'] as const
+const VIEWS: ReferenceView[] = ['front', 'back', 'left', 'right', 'top']
 
-function DropSlot({ label, tall }: { label: string; tall?: boolean }) {
+function DropSlot({ label, image, onPick, onClear, tall }: { label: string; image?: ReferenceImage | null; onPick: () => void; onClear: () => void; tall?: boolean }) {
+  const { t } = useTranslation()
   return (
-    <button type="button" className={tall ? 'drop-slot tall' : 'drop-slot'} onClick={() => executeCommand('ai.pickReference')}>
-      <Icon icon={ImagePlus} size={18} strokeWidth={1.5} />
-      <span>{label}</span>
-    </button>
+    <div className={tall ? 'drop-slot-wrap tall' : 'drop-slot-wrap'}>
+      <button type="button" className={image ? 'drop-slot filled' : 'drop-slot'} onClick={onPick} title={image?.name}>
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
+          <img src={image.previewUrl} alt={label} draggable={false} />
+        ) : (
+          <Icon icon={ImagePlus} size={18} strokeWidth={1.5} />
+        )}
+        <span>{label}</span>
+      </button>
+      {image && (
+        <button type="button" className="drop-slot-clear" aria-label={t('ai.removeImage')} onClick={onClear}>
+          <Icon icon={X} size={12} />
+        </button>
+      )}
+    </div>
   )
 }
 
 /** "References" block of the AI workspace: text, single image or multiview input. */
 export function AiReferences() {
   const { t } = useTranslation()
+  const { tab, prompt, single, views, setTab, setPrompt, setSingle, setView } = useAiStore()
 
   return (
     <div className="ai-references">
-      <Tabs defaultValue="multiview">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as AiInputTab)}>
         <TabsList fullWidth size="sm">
           <TabsTrigger value="text" size="sm">{t('ai.fromText')}</TabsTrigger>
           <TabsTrigger value="single" size="sm">{t('ai.singleView')}</TabsTrigger>
@@ -30,19 +46,35 @@ export function AiReferences() {
         </TabsList>
 
         <TabsContent value="text" className="ai-tab">
-          <Textarea placeholder={t('ai.promptPlaceholder')} minRows={5} autoResize showCount maxLength={1000} />
+          <Textarea
+            value={prompt}
+            onChange={(e) => setPrompt(e.currentTarget.value)}
+            placeholder={t('ai.promptPlaceholder')}
+            minRows={5}
+            autoResize
+            showCount
+            maxLength={1000}
+          />
+          <p className="option-note">{t('ai.textNote')}</p>
         </TabsContent>
 
         <TabsContent value="single" className="ai-tab">
-          <DropSlot label={t('ai.dropImage')} tall />
+          <DropSlot label={t('ai.dropImage')} image={single} tall onPick={() => void pickReference().then((img) => img && setSingle(img))} onClear={() => setSingle(null)} />
         </TabsContent>
 
         <TabsContent value="multiview" className="ai-tab">
           <div className="drop-grid">
             {VIEWS.map((v) => (
-              <DropSlot key={v} label={t(`ai.views.${v}`)} />
+              <DropSlot
+                key={v}
+                label={t(`ai.views.${v}`)}
+                image={views[v]}
+                onPick={() => void pickReference().then((img) => img && setView(v, img))}
+                onClear={() => setView(v, null)}
+              />
             ))}
           </div>
+          <p className="option-note">{t('ai.multiviewNote')}</p>
         </TabsContent>
       </Tabs>
 

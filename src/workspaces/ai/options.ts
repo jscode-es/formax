@@ -1,12 +1,20 @@
-import { key, lit, type OptionsDefinition } from '../options-types'
+import { AI_PROVIDERS } from '@/ai/providers/registry'
+import { lit, type OptionsDefinition } from '../options-types'
 
 export const aiOptions: OptionsDefinition = {
   sections: [
     {
       id: 'aiModel',
       fields: [
-        { id: 'aiProvider', type: 'select', default: 'local', choices: [key('local', 'options.choices.local'), key('remote', 'options.choices.remote')] },
-        { id: 'aiShapeModel', type: 'select', default: 'hunyuan3d-2.1', choices: [lit('hunyuan3d-2.1', 'Hunyuan3D 2.1'), lit('trellis', 'TRELLIS'), lit('triposr', 'TripoSR'), lit('sf3d', 'Stable Fast 3D')] },
+        {
+          id: 'aiShapeModel',
+          type: 'select',
+          default: 'trellis',
+          choices: AI_PROVIDERS.map((p) => ({ value: p.id, label: `${p.name} (${p.kind === 'local' ? 'local' : 'API'})`, disabled: !p.available })),
+          helpKey: 'options.help.aiProvider',
+        },
+        { id: 'trellisUrl', type: 'text', default: 'http://127.0.0.1:7860', placeholder: 'http://127.0.0.1:7860' },
+        { id: 'hunyuanUrl', type: 'text', default: 'http://127.0.0.1:8081', placeholder: 'http://127.0.0.1:8081' },
         { id: 'steps', type: 'number', default: 30, min: 1, max: 100 },
         { id: 'guidance', type: 'number', default: 5, min: 0, max: 20, step: 0.5, helpKey: 'options.help.guidance' },
         { id: 'octree', type: 'select', default: '384', choices: [lit('256'), lit('384'), lit('512')] },
@@ -16,6 +24,7 @@ export const aiOptions: OptionsDefinition = {
     {
       id: 'aiTexture',
       fields: [
+        { id: 'generateTexture', type: 'switch', default: false, helpKey: 'options.help.generateTexture' },
         { id: 'aiTextureModel', type: 'select', default: 'hunyuan3d-paint-2.1', choices: [lit('hunyuan3d-paint-2.1', 'Hunyuan3D Paint 2.1 PBR'), lit('none', '—')] },
         { id: 'textureSteps', type: 'number', default: 15, min: 1, max: 100 },
         { id: 'textureGuidance', type: 'number', default: 3, min: 0, max: 20, step: 0.5 },

@@ -7,6 +7,8 @@ import {
   deleteSelection as deleteEditSelection, extrude, inset, loopCutSelected, selectAllElements, selectElement, setSelectMode,
   toggleEditMode,
 } from '@/lib/edit/edit-mode'
+import { checkAiHealth, generateModel } from '@/lib/ai/generate'
+import { useWorkspaceStore } from '@/stores/workspace-store'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
 import { mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
@@ -105,6 +107,13 @@ registerCommand('project.versions', () => useDialogStore.getState().setVersionsO
 registerCommand('io.import', () => void importModels())
 registerCommand('io.export', () => void exportModels())
 registerCommand('export.run', () => void exportModels())
+
+registerCommand('ai.generate', () => void generateModel())
+registerCommand('ai.models', () => {
+  useWorkspaceStore.getState().setActive('ai')
+  useLayoutStore.getState().setSidebarView('workspace')
+  void checkAiHealth()
+})
 
 // ── Library ────────────────────────────────────────────────────────────────
 registerCommand('jobs.open', () => useJobsStore.getState().setPanelOpen(true))

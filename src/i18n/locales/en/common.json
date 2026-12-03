@@ -8,7 +8,8 @@
     "interface": "Preparing interface…",
     "done": "Ready",
     "error": "Startup error",
-    "library": "Loading library…"
+    "library": "Loading library…",
+    "ai": "Checking local AI…"
   },
   "workspaces": {
     "ai": "AI Generation",
@@ -125,7 +126,10 @@
     "rendererTooltip": "Render engine",
     "notifications": "Notifications",
     "notificationsUnread_one": "{{count}} unread notification",
-    "notificationsUnread_other": "{{count}} unread notifications"
+    "notificationsUnread_other": "{{count}} unread notifications",
+    "aiOnline": "AI server connected",
+    "aiOffline": "AI server not available: {{message}}",
+    "aiChecking": "Checking AI server…"
   },
   "panels": {
     "options": "Options",
@@ -301,6 +305,24 @@
       "left": "Left",
       "right": "Right",
       "top": "Top"
+    },
+    "pickImage": "Choose reference image",
+    "images": "Images",
+    "removeImage": "Remove image",
+    "textNote": "Local models (Hunyuan3D-2, TRELLIS) generate from images. Text → 3D will come with remote providers.",
+    "multiviewNote": "Several views use TRELLIS multiview; Hunyuan3D-2 only uses the front view.",
+    "needInput": "Add an image (or text) before generating.",
+    "providerPending": "{{name}} is pending implementation. Use a local provider.",
+    "textNotSupported": "{{name}} can't generate from text. Use an image.",
+    "jobLabel": "AI · {{provider}} · {{label}}",
+    "generated": "Model “{{name}}” generated",
+    "importFailed": "The server returned a model that couldn't be imported.",
+    "stages": {
+      "uploading": "Uploading image",
+      "connecting": "Connecting",
+      "generating": "Generating",
+      "extracting": "Extracting GLB",
+      "downloading": "Downloading"
     }
   },
   "timeline": {
@@ -545,7 +567,10 @@
       "exportNow": "Export",
       "extrudeDistance": "Extrude distance",
       "insetAmount": "Inset amount",
-      "modifierStack": "Modifier stack"
+      "modifierStack": "Modifier stack",
+      "trellisUrl": "TRELLIS server URL",
+      "hunyuanUrl": "Hunyuan3D-2 server URL",
+      "generateTexture": "Generate texture"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -595,13 +620,16 @@
       "delight": "Removes shadows and highlights from the reference image for a clean base color.",
       "dyntopo": "Adds and removes geometry under the brush to keep detail even.",
       "adaptive": "0 = uniform density; 1 = more polygons where curvature is higher.",
-      "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it."
+      "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it.",
+      "aiProvider": "Local: servers on your machine (need a GPU). API: cloud services, pending implementation.",
+      "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs."
     },
     "noActiveObject": "None",
-    "selectObject": "Select an object to edit its transform."
+    "selectObject": "Select an object to edit its transform.",
+    "pending": "pending"
   },
   "common": {
     "cancel": "Cancel",

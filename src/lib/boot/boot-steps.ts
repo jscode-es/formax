@@ -1,5 +1,7 @@
 import i18n from '@/i18n'
+import { checkAiHealth } from '@/lib/ai/generate'
 import { useLibraryStore } from '@/stores/library-store'
+import { useOptionsStore } from '@/stores/options-store'
 
 export interface BootStep {
   id: string
@@ -34,6 +36,21 @@ export const BOOT_STEPS: BootStep[] = [
     id: 'library',
     labelKey: 'boot.library',
     run: () => useLibraryStore.getState().load(),
+  },
+  {
+    id: 'ai',
+    labelKey: 'boot.ai',
+    run: async () => {
+      // Non-blocking: the server may be off; the status bar shows the result.
+      void checkAiHealth()
+      let timer: ReturnType<typeof setTimeout> | undefined
+      useOptionsStore.subscribe((s, prev) => {
+        const keys = ['ai.aiShapeModel', 'ai.trellisUrl', 'ai.hunyuanUrl']
+        if (keys.every((k) => s.values[k] === prev.values[k])) return
+        clearTimeout(timer)
+        timer = setTimeout(() => void checkAiHealth(), 400)
+      })
+    },
   },
   {
     id: 'interface',

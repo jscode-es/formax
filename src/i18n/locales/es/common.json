@@ -8,7 +8,8 @@
     "interface": "Preparando la interfaz…",
     "done": "Listo",
     "error": "Error al iniciar",
-    "library": "Cargando la biblioteca…"
+    "library": "Cargando la biblioteca…",
+    "ai": "Comprobando la IA local…"
   },
   "workspaces": {
     "ai": "Generación IA",
@@ -125,7 +126,10 @@
     "rendererTooltip": "Motor de render",
     "notifications": "Notificaciones",
     "notificationsUnread_one": "{{count}} notificación sin leer",
-    "notificationsUnread_other": "{{count}} notificaciones sin leer"
+    "notificationsUnread_other": "{{count}} notificaciones sin leer",
+    "aiOnline": "Servidor de IA conectado",
+    "aiOffline": "Servidor de IA no disponible: {{message}}",
+    "aiChecking": "Comprobando servidor de IA…"
   },
   "panels": {
     "options": "Opciones",
@@ -301,6 +305,24 @@
       "left": "Izquierda",
       "right": "Derecha",
       "top": "Superior"
+    },
+    "pickImage": "Elegir imagen de referencia",
+    "images": "Imágenes",
+    "removeImage": "Quitar imagen",
+    "textNote": "Los modelos locales (Hunyuan3D-2, TRELLIS) generan desde imágenes. Texto → 3D llegará con los proveedores remotos.",
+    "multiviewNote": "Con varias vistas se usa TRELLIS multivista; Hunyuan3D-2 usa solo la vista frontal.",
+    "needInput": "Añade una imagen (o un texto) antes de generar.",
+    "providerPending": "{{name}} está pendiente de implementación. Usa un proveedor local.",
+    "textNotSupported": "{{name}} no genera desde texto. Usa una imagen.",
+    "jobLabel": "IA · {{provider}} · {{label}}",
+    "generated": "Modelo «{{name}}» generado",
+    "importFailed": "El servidor devolvió un modelo que no se pudo importar.",
+    "stages": {
+      "uploading": "Enviando imagen",
+      "connecting": "Conectando",
+      "generating": "Generando",
+      "extracting": "Extrayendo GLB",
+      "downloading": "Descargando"
     }
   },
   "timeline": {
@@ -545,7 +567,10 @@
       "exportNow": "Exportar",
       "extrudeDistance": "Distancia de extrusión",
       "insetAmount": "Cantidad de inserción",
-      "modifierStack": "Pila de modificadores"
+      "modifierStack": "Pila de modificadores",
+      "trellisUrl": "URL del servidor TRELLIS",
+      "hunyuanUrl": "URL del servidor Hunyuan3D-2",
+      "generateTexture": "Generar textura"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -595,13 +620,16 @@
       "delight": "Elimina sombras y reflejos de la imagen de referencia para obtener un color base limpio.",
       "dyntopo": "Añade y elimina geometría bajo el pincel para mantener el detalle uniforme.",
       "adaptive": "0 = densidad uniforme; 1 = más polígonos donde hay más curvatura.",
-      "draco": "Reduce mucho el tamaño de GLB/GLTF. Algunos motores necesitan un plugin para leerlo."
+      "draco": "Reduce mucho el tamaño de GLB/GLTF. Algunos motores necesitan un plugin para leerlo.",
+      "aiProvider": "Locales: servidores en tu equipo (necesitan GPU). API: servicios en la nube, pendientes de implementar.",
+      "generateTexture": "Hunyuan3D-2 necesita arrancar su servidor con --enable_tex para texturizar."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV."
     },
     "noActiveObject": "Ninguno",
-    "selectObject": "Selecciona un objeto para editar su transformación."
+    "selectObject": "Selecciona un objeto para editar su transformación.",
+    "pending": "pendiente"
   },
   "common": {
     "cancel": "Cancelar",

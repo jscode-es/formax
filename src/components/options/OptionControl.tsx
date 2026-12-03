@@ -2,7 +2,7 @@
 
 import { CircleHelp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Icon, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
+import { Button, Icon, Input, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
 import { TransformField } from './TransformField'
@@ -117,7 +117,11 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
 
     case 'select': {
       const value = (stored as string | undefined) ?? field.default
-      const options = field.choices.map((c: SelectChoice) => ({ value: c.value, label: c.label ?? t(c.labelKey ?? c.value) }))
+      const options = field.choices.map((c: SelectChoice) => ({
+        value: c.value,
+        label: `${c.label ?? t(c.labelKey ?? c.value)}${c.disabled ? ` · ${t('options.pending')}` : ''}`,
+        isDisabled: c.disabled,
+      }))
       return (
         <div className="option-stack">
           {labelEl}
@@ -130,6 +134,25 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
               if (o) set(o.value)
             }}
             menuPlacement="auto"
+          />
+        </div>
+      )
+    }
+
+    case 'text': {
+      const value = (stored as string | undefined) ?? field.default
+      return (
+        <div className="option-stack">
+          {labelEl}
+          <Input
+            key={value}
+            size="sm"
+            defaultValue={value}
+            placeholder={field.placeholder}
+            aria-label={label}
+            spellCheck={false}
+            onBlur={(e) => e.currentTarget.value.trim() !== value && set(e.currentTarget.value.trim())}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           />
         </div>
       )

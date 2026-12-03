@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B6 — IA
-- **Siguiente tarea:** B6.1 Arquitectura de proveedores de IA. **Requiere decisión del usuario antes de programar adaptadores reales:** qué servicios usar (p. ej. remotos con API: Tripo, Meshy, Rodin…; local: Hunyuan3D-2 / TRELLIS con su servidor HTTP, ComfyUI) y dónde guardar las claves (almacén seguro de Electron `safeStorage`). Mientras tanto se puede hacer la parte independiente: interfaz `AiProvider` (`generateFromText/Image/Multiview`, `textureMesh`, progreso, cancelación) en `src/ai/providers`, registro de proveedores, ajustes (Preferencias › IA), proceso en `utilityProcess` para llamadas de red/locales, y el flujo del panel de IA (`AiReferences`) → `runJob` → importar el GLB resultante con `importModel` + añadir a la biblioteca (origen `ai`, guardar prompt).
+- **Siguiente tarea:** B6.3 Textura con IA sobre un modelo existente. El `api_server.py` de Hunyuan3D-2 acepta `mesh` (GLB en base64) + `image` + `texture: true` y devuelve el modelo texturizado (requiere arrancar el servidor con `--enable_tex`): exportar la selección a GLB (`exportModel`), enviarla con la imagen de referencia y sustituir la malla/material (cuando existan texturas en el documento, B8.1). Después B6.4 asistente IA. Los proveedores remotos (Tripo, Meshy, Rodin) están en el registro como «pendiente de implementación» (`available: false`).
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -23,6 +23,7 @@
   - Comandos con argumento: `registerArgCommand('prefix', (arg) => …)` → `executeCommand('prefix:arg')`.
   - Modo edición: estado en `src/stores/edit-store.ts`, controlador en `src/lib/edit/edit-mode.ts` (cada edición = `replaceNodeMesh`, así deshacer funciona; si el documento cambia por deshacer, la malla editable se reconstruye). Motor: `EditOverlay` + picking + gizmo sobre la selección (`setEdit` en `ViewportEngine`).
   - Booleanas: `src/engine/csg/boolean.ts` (three-bvh-csg) + `src/lib/jobs/boolean-jobs.ts`. Modificadores no destructivos: `src/geometry/modifiers.ts` (espejo, subdivisión Loop), pila en `MeshNode.modifiers`, evaluados y cacheados en `SceneSync` (desactivados para el objeto en modo edición).
+  - IA local: adaptadores en el proceso principal (`electron/main/ai/hunyuan.ts`, `trellis.ts` con `@gradio/client`; IPC `electron/main/ipc/ai.ts`), registro de proveedores `src/ai/providers/registry.ts`, flujo `src/lib/ai/generate.ts` (trabajo → GLB → importar → biblioteca con prompt), estado y referencias en `ai-store`. URLs y parámetros en Opciones del espacio IA.
   - Trabajos en segundo plano: `runJob(spec)` (`src/lib/jobs/queue.ts`, cola pura en `src/core/jobs`); cálculo pesado en workers con `runInWorker(task, payload, { signal, onProgress, transfer })` (`src/lib/jobs/worker-pool.ts`; tareas puras registradas en `src/workers/tasks.ts`). **Enviar siempre copias de mallas del documento** (`cloneMesh`) antes de transferir buffers.
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
 - **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
@@ -85,9 +86,9 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B5.5 Biselar y cuchillo (herramientas interactivas en modo edición)
 
 ### B6 — IA
-- [ ] B6.1 Arquitectura de proveedores (local/remoto) y configuración de modelos
-- [ ] B6.2 Texto → 3D, imagen → 3D, multivista → 3D
-- [ ] B6.3 Textura con IA (PBR)
+- [x] B6.1 Arquitectura de proveedores (local/remoto) y configuración de modelos — locales Hunyuan3D-2 y TRELLIS; remotos Tripo/Meshy/Rodin visibles como pendientes; comprobación de conexión (barra de estado)
+- [~] B6.2 Texto → 3D, imagen → 3D, multivista → 3D — hecho: imagen → 3D (Hunyuan3D-2, TRELLIS) y multivista (TRELLIS). Texto → 3D pendiente (los servidores locales no lo ofrecen; llegará con proveedores remotos o TRELLIS-text)
+- [~] B6.3 Textura con IA (PBR) — hecho: opción «Generar textura» al generar (Hunyuan3D-2 con `--enable_tex`). Falta: texturizar un modelo ya existente
 - [ ] B6.4 Asistente IA (panel)
 
 ### B7 — UV y texturas
@@ -152,7 +153,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - **Instalar dependencias en Windows** (`npm install` en `F:\personal\formax`), no en la VM Linux de Claude: Electron y binarios nativos deben ser de Windows. Desde la VM solo `npm install --package-lock-only` para actualizar `package.json`/lock.
 - En la VM: `node_modules/.bin/*` no funcionan (shims de Windows); usar `node node_modules/<pkg>/bin/<cli>.js`.
 - Kivora no está en `node_modules` hasta que se instala en Windows; para typecheck en la VM existe una copia en `$HOME/kv` y `$HOME/kv/tsconfig.check.json` (se pierde entre sesiones; recrear con `npm install @kivora/nextjs` en una carpeta temporal si hace falta).
-- **Dependencias nuevas sin instalar en Windows:** tras `git pull`/al retomar, el usuario debe ejecutar `npm install` (última: `three-bvh-csg`, `three-mesh-bvh`). En la VM, las copias auxiliares `$HOME/kv` (typecheck, alias `three-bvh-csg` en `tsconfig.check.json`) y `$HOME/vt` (tests: `three`, `@types/three`, `three-bvh-csg`, `three-mesh-bvh`, `vitest`) deben tenerlas.
+- **Dependencias nuevas sin instalar en Windows:** tras `git pull`/al retomar, el usuario debe ejecutar `npm install` (últimas: `three-bvh-csg`, `three-mesh-bvh`, `@gradio/client`). En la VM, las copias auxiliares `$HOME/kv` (typecheck, alias `three-bvh-csg` en `tsconfig.check.json`) y `$HOME/vt` (tests: `three`, `@types/three`, `three-bvh-csg`, `three-mesh-bvh`, `vitest`) deben tenerlas.
+- **Typecheck de Electron en la VM:** `node node_modules/typescript/bin/tsc -p $HOME/kv/tsconfig.electron.check.json` (mapea `@gradio/client` a la copia en `$HOME/gc`).
 - **Tests en la VM:** las dependencias del proyecto son de Windows; Vitest se ejecuta desde una copia en `$HOME/vt` con `node node_modules/vitest/vitest.mjs run --config vitest.config.mjs` (config que apunta a `~/mnt/formax`, alias `@`, `@shared` y `vitest`). Si no existe, recrear: `npm install vitest` en `$HOME/vt` y copiar el alias de `vitest.config.ts`.
 - **Reglas de arquitectura comprobables** (deben salir vacías):
   - `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n|lib|io|engine)" src/core src/geometry src/workers`
@@ -175,4 +177,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | Colecciones de la biblioteca con icono y color personalizables (diálogo crear/editar) | `fc7269d` |
 | 2026-12-03 | B4 completo: cola de trabajos + panel, pool de workers, limpieza de malla en segundo plano (61 tests) | `25b1ebb` |
 | 2026-12-03 | B5 (parcial): malla editable + modo edición (vértices/aristas/caras), extruir, insertar, corte en bucle, eliminar (68 tests) | `db49abf` |
-| 2026-12-03 | B5 completo: booleanas (three-bvh-csg), modificadores espejo/subdivisión no destructivos (75 tests) | ver `git log` |
+| 2026-12-03 | B5 completo: booleanas (three-bvh-csg), modificadores espejo/subdivisión no destructivos (75 tests) | `0ac6afb` |
+| 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | ver `git log` |

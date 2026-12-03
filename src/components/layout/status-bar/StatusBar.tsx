@@ -28,6 +28,7 @@ export function StatusBar() {
   const unread = useNotificationStore((s) => s.items.filter((n) => !n.read).length)
 
   const aiLabel = ai.mode === 'off' ? t('status.aiOff') : `${t(`status.ai.${ai.mode}`)}${ai.model ? ` · ${ai.model}` : ''}`
+  const aiTooltip = ai.health === 'ok' ? t('status.aiOnline') : ai.health === 'error' ? t('status.aiOffline', { message: ai.healthMessage ?? '' }) : ai.health === 'checking' ? t('status.aiChecking') : t('menu.aiModels')
 
   return (
     <footer className="status-bar">
@@ -65,7 +66,7 @@ export function StatusBar() {
       </div>
 
       <div className="status-group">
-        <StatusItem tooltip={t('menu.aiModels')} onClick={() => executeCommand('ai.models')} className={`ai-${ai.mode}`}>
+        <StatusItem tooltip={aiTooltip} onClick={() => executeCommand('ai.models')} className={`ai-${ai.mode} ai-health-${ai.health}`}>
           <Icon icon={Sparkles} size={12} />
           {aiLabel}
         </StatusItem>

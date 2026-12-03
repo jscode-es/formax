@@ -9,6 +9,8 @@ export interface SelectChoice {
   label?: string
   /** i18n key, used when there is no literal label. */
   labelKey?: string
+  /** Shown but not selectable (e.g. providers pending implementation). */
+  disabled?: boolean
 }
 
 interface FieldBase {
@@ -22,6 +24,7 @@ export type OptionField =
   | (FieldBase & { type: 'slider'; default: number; min: number; max: number; step?: number; unit?: string })
   | (FieldBase & { type: 'select'; default: string; choices: SelectChoice[] })
   | (FieldBase & { type: 'switch'; default: boolean })
+  | (FieldBase & { type: 'text'; default: string; placeholder?: string })
   | (FieldBase & { type: 'color'; default: string })
   | (FieldBase & {
       type: 'vector3'

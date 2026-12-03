@@ -5,6 +5,8 @@ export interface AppInfo {
   versions: { electron: string; chrome: string; node: string }
 }
 
+import type { AiGenerateRequest, AiHealth, AiProgress, LocalAiProviderId } from './ai'
+
 export interface FileFilter {
   name: string
   extensions: string[]
@@ -62,6 +64,14 @@ export interface FormaxApi {
     writeFile: (path: string, data: Uint8Array) => Promise<void>
     /** Deletes a file inside the app data folder only. */
     deleteFile: (path: string) => Promise<void>
+  }
+  /** Local AI servers (Hunyuan3D-2, TRELLIS), called from the main process. */
+  ai: {
+    health: (provider: LocalAiProviderId, baseUrl: string) => Promise<AiHealth>
+    /** Resolves with the generated GLB. */
+    generate: (request: AiGenerateRequest) => Promise<Uint8Array>
+    cancel: (jobId: string) => void
+    onProgress: (callback: (progress: AiProgress) => void) => () => void
   }
   recent: {
     list: () => Promise<RecentProject[]>

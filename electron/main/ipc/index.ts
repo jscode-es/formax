@@ -1,10 +1,12 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AppInfo } from '../../../shared/types/formax-api'
+import { registerAiHandlers } from './ai'
 import { registerFsHandlers } from './fs'
 
 export function registerIpcHandlers(): void {
   registerFsHandlers()
+  registerAiHandlers()
 
   ipcMain.handle(IpcChannels.appGetInfo, (): AppInfo => ({
     name: app.getName(),
