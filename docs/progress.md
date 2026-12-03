@@ -11,8 +11,8 @@
 
 ## ▶ Punto de reanudación
 
-- **Bloque en curso:** B6 — IA
-- **Siguiente tarea:** validar B6.6 con Claude Code / Copilot CLI reales; después B7.2 editor UV (ver y mover islas, costuras) y B7.3 baking. Pendiente de decisión del usuario: fases de la evaluación de fotogrametría ([photogrammetry-evaluation.md](specs/photogrammetry-evaluation.md)), en especial la revisión de licencias de Hunyuan3D/TRELLIS. B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
+- **Bloque en curso:** B9 — Escultura (F0) y revisión de licencias
+- **Siguiente tarea:** 1) revisión de licencias de los modelos de IA y dependencias (política + avisos; decisión del usuario, 2026-12-03); 2) B9.0 PoC de escultura. Pendiente de validar por el usuario en Windows: B6.6 con los CLI reales, Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -109,12 +109,22 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B8.2 Pintado 3D sobre el modelo con capas y máscaras
 
 ### B9 — Escultura
-- [ ] B9.1 Pinceles (dibujar, arcilla, suavizar, aplanar, pellizcar, inflar, agarrar, máscara) con BVH
-- [ ] B9.2 Simetría, topología dinámica, remallado por vóxeles, multirresolución
+> Plan aprobado: [evaluación de escultura](specs/sculpting-evaluation.md) · ADR 0007–0011. Cada tarea tiene sus criterios de aceptación en el informe (§11 y §13).
+- [ ] B9.0 **F0 — PoC** (código aislado en `src/geometry/sculpt` + bancos de pruebas, sin UI definitiva): PoC 1 pincel Draw/Smooth · PoC 2 selección por BVH y *refit* · PoC 3 actualización parcial de GPU y normales · PoC 4 simetría · PoC 5 deshacer por diferencias · PoC 8 decimación (meshoptimizer). Informe de resultados en `docs/specs/sculpting-poc-results.md`
+- [ ] B9.1 S1 `SculptSession` + capa del visor in situ + MatCap + cursor del pincel
+- [ ] B9.2 S2 historial por diferencias + consolidación en un comando
+- [ ] B9.3 S3 motor de pinceles + Draw, Clay, Smooth, Flatten, Pinch, Inflate, Grab, Mask + presión + simetría X/Y/Z
+- [ ] B9.4 S7 pinceles P1 (Crease, Carve, Scrape/Fill, Clay Buildup, Polish) + alphas + grupos de polígonos
+- [ ] B9.5 S8 pintura de color de vértice
+- [ ] B9.6 S6 remallado por vóxeles (SDF + SurfaceNets en worker) — PoC 6
+- [ ] B9.7 S13 multiresolución / topología dinámica: decisión tras investigar
 
 ### B10 — Retopología y optimización
-- [ ] B10.1 Reducir polígonos (decimate), LOD
-- [ ] B10.2 Remallado en quads automático
+- [ ] B10.1 Reducir polígonos (decimate), LOD — S4, meshoptimizer (ADR 0010)
+- [ ] B10.2 Remallado en quads automático — S9, binario nativo gestionado tras PoC 7
+- [ ] B10.5 S5 `analyzeMesh` + reparación automática + modo de vista de errores (sirve a B14.1)
+- [ ] B10.6 S11 herramientas MCP de procesamiento (analyze/repair/decimate/remesh)
+- [ ] B10.7 S12 booleanas con Manifold (opción, tras PoC)
 - [ ] B10.3 Retopología manual
 - [ ] B10.4 Reconstrucción de superficie desde nube de puntos y comparación original/optimizado — relacionado con B6.5
 
@@ -200,3 +210,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B3.7 nubes de puntos (importar PLY/XYZ/PTS/CSV/glTF, guardar, exportar, tamaño) + B16.6 modo de visualización nube de puntos (107 tests) | ver `git log` |
 | 2026-12-03 | Cualquier equipo (ADR 0005): detección de hardware, compatibilidad por modelo (ok/limitado/no compatible con motivos), PyTorch según GPU (CUDA 12.8/12.6, ROCm, MPS, CPU), «Tu equipo» en el gestor de modelos, instalador que no instala lo incompatible | ver `git log` |
 | 2026-12-03 | B6.5.3: visualización progresiva de la generación (capa de puntos en el visor, motores stdio propios con progreso/geometría reales, overlay de estado) (84 tests) | ver `git log` |
+| 2026-12-03 | Evaluación de escultura aprobada: ADR 0007–0011, backlog B9/B10 reorganizado; arreglo del panel del asistente (efecto que devolvía la promesa de `scrollIntoView`); pestañas de entrada de IA según el modelo | ver `git log` |
