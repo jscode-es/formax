@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { AppDialogs } from '@/components/dialogs/AppDialogs'
 import { SplashScreen } from '@/components/splash/SplashScreen'
 import { useGlobalShortcuts } from '@/hooks/use-global-shortcuts'
+import { installAgentToolHost } from '@/lib/agent/agent-session'
 import { runBoot } from '@/lib/boot/run-boot'
 import { handleCloseRequest } from '@/lib/project/project-files'
 import { useAppStore } from '@/stores/app-store'
@@ -19,6 +20,9 @@ export function AppRoot() {
   useEffect(() => {
     void runBoot()
   }, [])
+
+  // AI agent CLIs call ForMax tools through the MCP server; the renderer runs them.
+  useEffect(() => installAgentToolHost(), [])
 
   // Closing the window (title bar, Alt+F4, OS) goes through the unsaved-changes check.
   useEffect(() => window.formax?.window.onCloseRequested(() => void handleCloseRequest()), [])

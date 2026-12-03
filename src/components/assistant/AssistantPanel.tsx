@@ -1,9 +1,9 @@
 'use client'
 
-import { Eraser, Info, Lightbulb, Send, Sparkles, TriangleAlert } from 'lucide-react'
+import { Bot, CircleCheck, CircleStop, Eraser, Info, Lightbulb, Send, Sparkles, TriangleAlert, Wrench } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Icon, ScrollArea, Textarea } from '@kivora/nextjs'
+import { Button, Icon, ScrollArea, Select, Textarea } from '@kivora/nextjs'
 import { PanelHeader } from '@/components/layout/workbench/PanelHeader'
 import { IconButton } from '@/components/ui/IconButton'
 import { buildContext } from '@/ai/assistant/context'
@@ -11,9 +11,10 @@ import { localAssistant } from '@/ai/assistant/local-provider'
 import type { AssistantAction } from '@/ai/assistant/types'
 import { PROVIDER_MODEL, currentProvider } from '@/lib/ai/generate'
 import { TEXTURE_MODEL } from '@/lib/ai/texture'
+import { cancelAgentSession, refreshAgents, runAgentSession } from '@/lib/agent/agent-session'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useAiStore } from '@/stores/ai-store'
-import { useAssistantStore } from '@/stores/assistant-store'
+import { useAssistantStore, type AssistantEngine } from '@/stores/assistant-store'
 import { selectDirty, useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import type { LocalAiProviderId } from '@shared/types/ai'
@@ -30,7 +31,23 @@ export function AssistantPanel() {
   const workspace = useWorkspaceStore((s) => s.active)
   const models = useAiStore((s) => s.models)
   const messages = useAssistantStore((s) => s.messages)
+  const engine = useAssistantStore((s) => s.engine)
+  const agents = useAssistantStore((s) => s.agents)
+  const running = useAssistantStore((s) => s.running)
   const [text, setText] = useState('')
+
+  useEffect(() => {
+    void refreshAgents()
+  }, [])
+  const engineOptions = [
+    { value: 'local', label: t('assistant.engines.local') },
+    ...agents.map((a) => ({
+      value: a.id,
+      label: `${a.name}${!a.supported ? ` — ${t('assistant.engines.pending')}` : !a.available ? ` — ${t('assistant.engines.notInstalled')}` : ''}`,
+      isDisabled: !a.supported || !a.available,
+    })),
+  ]
+  const agentInfo = agents.find((a) => a.id === engine)
   const endRef = useRef<HTMLDivElement>(null)
 
   const ctx = useMemo(() => {
@@ -59,6 +76,7 @@ export function AssistantPanel() {
     setText('')
     const store = useAssistantStore.getState()
     store.push({ from: 'user', text: value })
+    if (store.engine !== 'local') return void runAgentSession(store.engine, value)
     store.push({ from: 'assistant', ...(await provider.reply(value, ctx)) })
   }
 
@@ -108,20 +126,55 @@ export function AssistantPanel() {
           <h3 className="assistant-heading">
             <Icon icon={Sparkles} size={12} /> {t('assistant.chat')}
           </h3>
-          {messages.length === 0 && <p className="option-note">{t('assistant.examples')}</p>}
+          <Select
+            aria-label={t('assistant.engines.label')}
+            isSearchable={false}
+            options={engineOptions}
+            value={engineOptions.find((o) => o.value === engine) ?? engineOptions[0]}
+            onChange={(o) => o && useAssistantStore.getState().setEngine(o.value as AssistantEngine)}
+            isDisabled={!!running}
+            menuPlacement="auto"
+          />
+          {messages.length === 0 && <p className="option-note">{t(engine === 'local' ? 'assistant.examples' : 'assistant.agent.examples')}</p>}
           <div className="assistant-messages" role="log" aria-live="polite">
-            {messages.map((m) =>
-              m.from === 'user' ? (
-                <p key={m.id} className="assistant-msg user">
-                  {m.text}
-                </p>
-              ) : (
-                <div key={m.id} className="assistant-msg assistant">
-                  <p>{t(m.textKey, m.params ?? {})}</p>
-                  {actions(m.actions, m.id)}
-                </div>
-              ),
-            )}
+            {messages.map((m) => {
+              switch (m.from) {
+                case 'user':
+                  return (
+                    <p key={m.id} className="assistant-msg user">
+                      {m.text}
+                    </p>
+                  )
+                case 'assistant':
+                  return (
+                    <div key={m.id} className="assistant-msg assistant">
+                      <p>{t(m.textKey, m.params ?? {})}</p>
+                      {actions(m.actions, m.id)}
+                    </div>
+                  )
+                case 'agent':
+                  return (
+                    <div key={m.id} className="assistant-msg assistant agent">
+                      <span className="assistant-agent-name">
+                        <Icon icon={Bot} size={11} /> {m.agent}
+                      </span>
+                      <p>{m.text}</p>
+                    </div>
+                  )
+                case 'tool':
+                  return (
+                    <span key={m.id} className="assistant-tool">
+                      <Icon icon={Wrench} size={11} /> {m.name}
+                    </span>
+                  )
+                case 'status':
+                  return (
+                    <p key={m.id} className={`assistant-status ${m.tone ?? ''}`}>
+                      <Icon icon={m.tone === 'error' ? TriangleAlert : m.tone === 'ok' ? CircleCheck : Sparkles} size={11} /> {t(m.textKey, m.params ?? {})}
+                    </p>
+                  )
+              }
+            })}
             <div ref={endRef} />
           </div>
         </section>
@@ -131,7 +184,8 @@ export function AssistantPanel() {
           value={text}
           rows={2}
           maxLength={500}
-          placeholder={t('assistant.placeholder')}
+          placeholder={t(engine === 'local' ? 'assistant.placeholder' : 'assistant.agent.placeholder')}
+          disabled={!!running}
           aria-label={t('assistant.placeholder')}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -141,9 +195,13 @@ export function AssistantPanel() {
             }
           }}
         />
-        <IconButton icon={Send} label={t('assistant.send')} disabled={!text.trim()} onClick={() => void submit()} />
+        {running ? (
+          <IconButton icon={CircleStop} label={t('assistant.agent.stop')} onClick={cancelAgentSession} />
+        ) : (
+          <IconButton icon={Send} label={t('assistant.send')} disabled={!text.trim()} onClick={() => void submit()} />
+        )}
       </form>
-      <p className="assistant-note">{t('assistant.localNote')}</p>
+      <p className="assistant-note">{engine === 'local' ? t('assistant.localNote') : t('assistant.agent.note', { agent: agentInfo?.name ?? engine })}</p>
     </aside>
   )
 }

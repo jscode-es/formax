@@ -1,13 +1,32 @@
 import { create } from 'zustand'
 import type { AssistantReply } from '@/ai/assistant/types'
+import type { AgentId, AgentInfo } from '@shared/types/agent'
 
-export type NewAssistantMessage = { from: 'user'; text: string } | ({ from: 'assistant' } & AssistantReply)
+/** Who answers in the assistant panel: the built-in local assistant or an agent CLI. */
+export type AssistantEngine = 'local' | AgentId
+
+export type NewAssistantMessage =
+  | { from: 'user'; text: string }
+  | ({ from: 'assistant' } & AssistantReply)
+  /** Free text written by an agent CLI. */
+  | { from: 'agent'; agent: string; text: string }
+  /** A ForMax tool the agent called. */
+  | { from: 'tool'; name: string }
+  /** Status line (i18n key). */
+  | { from: 'status'; textKey: string; params?: Record<string, string | number>; tone?: 'ok' | 'error' }
 export type AssistantMessage = NewAssistantMessage & { id: number }
 
 interface AssistantState {
   messages: AssistantMessage[]
+  engine: AssistantEngine
+  agents: AgentInfo[]
+  /** Running agent session id. */
+  running: string | null
   push: (message: NewAssistantMessage) => void
   clear: () => void
+  setEngine: (engine: AssistantEngine) => void
+  setAgents: (agents: AgentInfo[]) => void
+  setRunning: (id: string | null) => void
 }
 
 let seq = 0
@@ -15,6 +34,12 @@ let seq = 0
 /** Conversation with the assistant (session only). */
 export const useAssistantStore = create<AssistantState>((set) => ({
   messages: [],
-  push: (message) => set((s) => ({ messages: [...s.messages.slice(-99), { ...message, id: ++seq }] })),
+  engine: 'local',
+  agents: [],
+  running: null,
+  push: (message) => set((s) => ({ messages: [...s.messages.slice(-199), { ...message, id: ++seq }] })),
   clear: () => set({ messages: [] }),
+  setEngine: (engine) => set({ engine }),
+  setAgents: (agents) => set({ agents }),
+  setRunning: (running) => set({ running }),
 }))

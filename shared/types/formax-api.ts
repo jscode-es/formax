@@ -1,5 +1,6 @@
 import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
+import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
 
 export interface AppInfo {
   name: string
@@ -89,6 +90,17 @@ export interface FormaxApi {
     onProgress: (callback: (progress: AiProgress) => void) => () => void
     /** Stages and intermediate geometry while generating (only what the model really reports). */
     onEvent: (callback: (event: GenerationEvent) => void) => () => void
+  }
+  /** AI agent CLIs (Claude Code, Copilot CLI) editing the scene through ForMax's MCP tools. */
+  agent: {
+    list: () => Promise<AgentInfo[]>
+    /** Resolves when the session has started; progress arrives through onEvent. */
+    run: (request: AgentRunRequest) => Promise<void>
+    cancel: (sessionId: string) => void
+    onEvent: (callback: (event: AgentEvent) => void) => () => void
+    /** The renderer executes the tools the agent calls. */
+    onToolCall: (callback: (request: AgentToolRequest) => void) => () => void
+    respondTool: (response: AgentToolResponse) => void
   }
   recent: {
     list: () => Promise<RecentProject[]>

@@ -971,6 +971,22 @@
         "title": "Unsaved changes",
         "body": "Save the project so you don't lose your work."
       }
+    },
+    "engines": {
+      "label": "Assistant engine",
+      "local": "Local (no AI, offline)",
+      "pending": "pending",
+      "notInstalled": "not installed"
+    },
+    "agent": {
+      "examples": "Describe the change: “make a wooden table with four legs”, “round the cube's edges”, “put three spheres in a row and paint them red”. The agent uses ForMax tools and checks the result.",
+      "placeholder": "Describe what to create or change…",
+      "started": "{{agent}} is working on your scene…",
+      "doneChanged": "Done. All the agent's changes are one step: Ctrl+Z to undo them.",
+      "doneNoChange": "The agent finished without changing the scene.",
+      "error": "Agent error: {{message}}",
+      "stop": "Stop the agent",
+      "note": "{{agent}} can only use ForMax tools (no shell, files or web). It uses your {{agent}} account and subscription."
     }
   }
 }

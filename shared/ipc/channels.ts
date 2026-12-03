@@ -22,6 +22,12 @@ export const IpcChannels = {
   aiGenerate: 'ai:generate',
   aiCancel: 'ai:cancel',
   aiTexture: 'ai:texture',
+  agentList: 'agent:list',
+  agentRun: 'agent:run',
+  agentCancel: 'agent:cancel',
+  agentEvent: 'agent:event',
+  agentToolCall: 'agent:tool-call',
+  agentToolResult: 'agent:tool-result',
   aiProgress: 'ai:progress',
   /** Structured generation events (stages with real progress, intermediate points). */
   aiEvent: 'ai:event',

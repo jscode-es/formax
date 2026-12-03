@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { AiProgress } from '../../shared/types/ai'
 import type { GenerationEvent } from '../../shared/ai/engine-protocol'
+import type { AgentEvent, AgentToolRequest } from '../../shared/types/agent'
 import type { ModelInstallProgress } from '../../shared/types/ai-models'
 import type { FormaxApi } from '../../shared/types/formax-api'
 
@@ -63,6 +64,22 @@ const api: FormaxApi = {
       ipcRenderer.on('ai:event', listener)
       return () => ipcRenderer.removeListener('ai:event', listener)
     },
+  },
+  agent: {
+    list: () => ipcRenderer.invoke('agent:list'),
+    run: (request) => ipcRenderer.invoke('agent:run', request),
+    cancel: (sessionId) => ipcRenderer.send('agent:cancel', sessionId),
+    onEvent: (callback) => {
+      const listener = (_e: IpcRendererEvent, ev: AgentEvent) => callback(ev)
+      ipcRenderer.on('agent:event', listener)
+      return () => ipcRenderer.removeListener('agent:event', listener)
+    },
+    onToolCall: (callback) => {
+      const listener = (_e: IpcRendererEvent, req: AgentToolRequest) => callback(req)
+      ipcRenderer.on('agent:tool-call', listener)
+      return () => ipcRenderer.removeListener('agent:tool-call', listener)
+    },
+    respondTool: (response) => ipcRenderer.send('agent:tool-result', response),
   },
   recent: {
     list: () => ipcRenderer.invoke('recent:list'),

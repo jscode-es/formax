@@ -971,6 +971,22 @@
         "title": "Cambios sin guardar",
         "body": "Guarda el proyecto para no perder el trabajo."
       }
+    },
+    "engines": {
+      "label": "Motor del asistente",
+      "local": "Local (sin IA, sin conexión)",
+      "pending": "pendiente",
+      "notInstalled": "no instalado"
+    },
+    "agent": {
+      "examples": "Describe el cambio: «haz una mesa de madera con cuatro patas», «redondea los bordes del cubo», «pon tres esferas en fila y píntalas de rojo». El agente usa las herramientas de ForMax y comprueba el resultado.",
+      "placeholder": "Describe lo que quieres crear o cambiar…",
+      "started": "{{agent}} está trabajando en tu escena…",
+      "doneChanged": "Hecho. Todos los cambios del agente son un único paso: Ctrl+Z para deshacerlos.",
+      "doneNoChange": "El agente terminó sin cambiar la escena.",
+      "error": "Error del agente: {{message}}",
+      "stop": "Detener el agente",
+      "note": "{{agent}} solo puede usar las herramientas de ForMax (sin terminal, archivos ni web). Usa tu cuenta y tu suscripción de {{agent}}."
     }
   }
 }

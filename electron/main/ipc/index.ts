@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AppInfo } from '../../../shared/types/formax-api'
+import { registerAgentHandlers } from './agent'
 import { registerAiHandlers } from './ai'
 import { registerFsHandlers } from './fs'
 import { detectHardware } from '../system/hardware'
@@ -8,6 +9,7 @@ import { detectHardware } from '../system/hardware'
 export function registerIpcHandlers(): void {
   registerFsHandlers()
   registerAiHandlers()
+  registerAgentHandlers()
 
   ipcMain.handle(IpcChannels.appGetInfo, (): AppInfo => ({
     name: app.getName(),
