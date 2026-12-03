@@ -767,7 +767,7 @@
   },
   "aiModels": {
     "title": "Modelos de IA",
-    "description": "Los modelos se descargan y se ejecutan en tu equipo: no tienes que abrir ningún servidor. Necesitan una GPU NVIDIA. La primera instalación descarga Python, PyTorch y los pesos del modelo (varios GB).",
+    "description": "Los modelos se descargan y se ejecutan en tu equipo: no tienes que abrir ningún servidor. ForMax comprueba tu hardware y elige la versión adecuada (NVIDIA, Apple, AMD en Linux o procesador). La primera instalación descarga Python, PyTorch y los pesos del modelo (varios GB).",
     "experimental": "Experimental",
     "installed": "Instalado",
     "running": "En ejecución",
@@ -799,6 +799,44 @@
     },
     "outdated": "Necesita actualizarse (cambió su instalación). Se reaprovechan las descargas y los pesos.",
     "update": "Actualizar",
-    "needsUpdate": "{{name}} necesita actualizarse: ábrelo en el gestor de modelos."
+    "needsUpdate": "{{name}} necesita actualizarse: ábrelo en el gestor de modelos.",
+    "hw": {
+      "title": "Tu equipo",
+      "noGpu": "Sin GPU dedicada detectada",
+      "cores_one": "{{count}} núcleo",
+      "cores_other": "{{count}} núcleos",
+      "freeDisk": "{{size}} libres"
+    },
+    "compat": {
+      "level": {
+        "ok": "Compatible",
+        "limited": "Compatible con limitaciones",
+        "unsupported": "No compatible con este equipo"
+      },
+      "platform": "Este modelo no funciona en tu sistema operativo ({{os}}).",
+      "experimentalPlatform": "En tu sistema operativo es experimental: la instalación puede fallar.",
+      "needsGpu": "Necesita una GPU compatible ({{needs}}).",
+      "backendFallback": "Tu GPU ({{backend}}) no es compatible con este modelo: se usará el procesador.",
+      "cpuSlow": "Sin GPU compatible se ejecuta en el procesador: cada generación puede tardar muchos minutos.",
+      "experimentalBackend": "Con {{backend}} funciona de forma experimental: puede ser más lento o fallar.",
+      "gpuTooOld": "Tu GPU ({{gpu}}) es demasiado antigua para PyTorch con CUDA.",
+      "amdWindows": "Las GPU AMD solo se aceleran en Linux: en Windows se usará el procesador.",
+      "vramUnknown": "No se pudo leer la memoria de vídeo; se recomiendan {{need}} GB.",
+      "vramLow": "Tu GPU tiene {{have}} GB de memoria de vídeo; se recomiendan {{need}} GB. Puede ir lento o quedarse sin memoria.",
+      "vram": "Tu GPU tiene {{have}} GB de memoria de vídeo; necesita al menos {{need}} GB.",
+      "unifiedLow": "Tu Mac tiene {{have}} GB de memoria; se recomiendan {{need}} GB.",
+      "ramLow": "Tienes {{have}} GB de RAM; se recomiendan {{need}} GB.",
+      "ram": "Tienes {{have}} GB de RAM; necesita al menos {{need}} GB.",
+      "disk": "Hay {{have}} GB libres; la instalación necesita unos {{need}} GB.",
+      "notAvailable": "No disponible",
+      "useCloud": "Este modelo no puede ejecutarse en tu equipo. Podrás usar los servicios en la nube cuando estén disponibles.",
+      "backends": {
+        "cuda": "NVIDIA CUDA",
+        "rocm": "AMD ROCm",
+        "mps": "Apple Metal",
+        "cpu": "Procesador (CPU)"
+      },
+      "backendUnsupported": "Necesita {{needs}}; tu equipo usaría {{backend}}."
+    }
   }
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Trash2, TriangleAlert, X } from 'lucide-react'
+import { Ban, CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Info, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,6 +11,7 @@ import { useFormaxApi } from '@/hooks/use-formax-api'
 import { checkAiHealth, installAiModel } from '@/lib/ai/generate'
 import { useAiStore } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
+import { HardwareSummary } from './HardwareSummary'
 
 /** AI › Models: download, install, stop and remove the local models the app runs itself. */
 export function ModelsDialog() {
@@ -46,7 +47,9 @@ export function ModelsDialog() {
         </DialogHeader>
         <ScrollArea className="models-list">
           {!api && <p className="option-note">{t('project.desktopOnly')}</p>}
-          {models.map(({ info, status }) => {
+          <HardwareSummary refreshKey={open} />
+          {models.map(({ info, status, compat }) => {
+            const unsupported = compat.level === 'unsupported'
             const p = progress[info.id]
             const installing = status.state === 'installing' || !!p
             return (
@@ -60,6 +63,11 @@ export function ModelsDialog() {
                         <Icon icon={FlaskConical} size={11} /> {t('aiModels.experimental')}
                       </Badge>
                     )}
+                    {compat.level !== 'ok' && (
+                      <Badge variant="outline" className={`compat-badge ${compat.level}`}>
+                        <Icon icon={unsupported ? Ban : Info} size={11} /> {t(`aiModels.compat.level.${compat.level}`)}
+                      </Badge>
+                    )}
                     {status.state === 'installed' && (
                       <span className="model-state ok">
                         <Icon icon={CircleCheck} size={12} /> {status.running ? t('aiModels.running') : t('aiModels.installed')}
@@ -68,7 +76,18 @@ export function ModelsDialog() {
                   </div>
                   <span className="model-meta">
                     <Icon icon={HardDrive} size={11} /> ~{info.diskGb} GB · {t('aiModels.vram', { gb: info.vramGb })}
+                    {compat.variant && ` · ${t(`aiModels.compat.backends.${compat.variant.backend}`)}${compat.gpu ? ` (${compat.gpu.name})` : ''}`}
                   </span>
+                  {compat.issues.length > 0 && (
+                    <ul className="compat-issues">
+                      {compat.issues.map((issue) => (
+                        <li key={issue.key} className={issue.severity}>
+                          <Icon icon={issue.severity === 'block' ? Ban : TriangleAlert} size={11} />
+                          {t(`aiModels.compat.${issue.key}`, issue.params ?? {})}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {installing && (
                     <div className="model-progress">
                       <span>
@@ -104,8 +123,12 @@ export function ModelsDialog() {
                         <Icon icon={Trash2} size={13} /> {t('aiModels.remove')}
                       </Button>
                     </>
+                  ) : unsupported && status.state === 'not-installed' ? (
+                    <Button size="sm" variant="ghost" disabled title={t('aiModels.compat.useCloud')}>
+                      <Icon icon={Ban} size={13} /> {t('aiModels.compat.notAvailable')}
+                    </Button>
                   ) : (
-                    <Button size="sm" onClick={() => void installAiModel(info.id, info.name)}>
+                    <Button size="sm" disabled={unsupported} onClick={() => void installAiModel(info.id, info.name)}>
                       <Icon icon={Download} size={13} /> {status.state === 'error' ? t('aiModels.retry') : status.state === 'outdated' ? t('aiModels.update') : t('aiModels.download')}
                     </Button>
                   )}

@@ -1,3 +1,5 @@
+import type { Compatibility, ModelRequirements } from '../ai/compatibility'
+
 /** Managed local AI models (downloaded and run by the app). */
 export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large'
 
@@ -11,6 +13,16 @@ export interface ManagedModelInfo {
   vramGb: number
   /** Shown as experimental (install may need build tools on some systems). */
   experimental: boolean
+  /** Hardware requirements, evaluated against the user's machine. */
+  requirements: ModelRequirements
+}
+
+/** A managed model as listed for the UI. */
+export interface ManagedModelEntry {
+  info: ManagedModelInfo
+  status: ModelStatus
+  /** Compatibility with this machine (PyTorch build, warnings, blockers). */
+  compat: Compatibility
 }
 
 /** outdated = installed with an older recipe: needs an update (reuses downloads) before running. */

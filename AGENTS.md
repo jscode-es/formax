@@ -32,6 +32,11 @@ Detalle completo: [docs/vision.md](docs/vision.md). Requisitos originales (refer
 5. **IPC tipado:** los contratos entre Electron y la UI viven en `shared/ipc` y se validan con Zod (`shared/schemas`). La UI nunca accede a Node directamente: solo a través de `preload`.
 6. **Extensible:** las herramientas, los proveedores de IA y los formatos se registran mediante la API de plugins (`src/plugins/api`). Las funciones del núcleo se escriben igual que un plugin siempre que sea posible.
 7. **Seguridad de Electron:** `contextIsolation: true`, `nodeIntegration: false` y `sandbox: true` en los renderers.
+8. **Cualquier equipo:** ForMax lo puede usar cualquiera, sin saber qué sistema operativo (Windows, macOS, Linux; x64 o ARM), GPU (NVIDIA, AMD, Intel, Apple o ninguna), RAM, disco ni CPU tendrá. Nada puede dar por hecho un hardware concreto:
+   - La app **detecta** el equipo (`electron/main/system/hardware.ts`) y **evalúa** cada función pesada contra él con lógica pura y probada (`shared/ai/compatibility.ts`): compatible / con limitaciones / no compatible, siempre con el motivo explicado al usuario.
+   - Se elige la variante adecuada (p. ej. la versión de PyTorch: CUDA según la generación de la NVIDIA, ROCm, Metal o CPU) y se **degrada con elegancia** (CPU, menos calidad, servicios en la nube) en lugar de fallar.
+   - Nunca se instala ni se ejecuta algo que no puede funcionar en ese equipo; lo lento o experimental se avisa **antes**.
+   - Toda sonda de hardware es opcional y con tiempo límite: un dato desconocido se trata como `null`, nunca rompe la app.
 
 Detalle completo: [docs/architecture/overview.md](docs/architecture/overview.md) y [docs/architecture/estructura.md](docs/architecture/estructura.md).
 

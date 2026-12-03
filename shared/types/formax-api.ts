@@ -1,4 +1,5 @@
 import type { GenerationEvent } from '../ai/engine-protocol'
+import type { HardwareProfile } from './system'
 
 export interface AppInfo {
   name: string
@@ -8,7 +9,7 @@ export interface AppInfo {
 }
 
 import type { AiGenerateRequest, AiProgress } from './ai'
-import type { ManagedModelId, ManagedModelInfo, ModelInstallProgress, ModelStatus } from './ai-models'
+import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress } from './ai-models'
 
 export interface FileFilter {
   name: string
@@ -44,6 +45,8 @@ export interface FormaxApi {
   app: {
     getInfo: () => Promise<AppInfo>
     getPaths: () => Promise<AppPaths>
+    /** Detected OS, CPU, RAM, free disk and GPUs (any vendor). */
+    getHardware: () => Promise<HardwareProfile>
   }
   window: {
     minimize: () => void
@@ -71,7 +74,7 @@ export interface FormaxApi {
   /** Local AI: models downloaded and run by the app (Hunyuan3D-2, TRELLIS). */
   ai: {
     models: {
-      list: () => Promise<{ info: ManagedModelInfo; status: ModelStatus }[]>
+      list: () => Promise<ManagedModelEntry[]>
       install: (id: ManagedModelId) => Promise<void>
       cancel: (id: ManagedModelId) => void
       remove: (id: ManagedModelId) => Promise<void>

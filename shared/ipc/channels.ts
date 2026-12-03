@@ -12,6 +12,7 @@ export const IpcChannels = {
   fsWriteFile: 'fs:write-file',
   fsDelete: 'fs:delete',
   appGetPaths: 'app:get-paths',
+  appGetHardware: 'app:get-hardware',
   aiModelsList: 'ai-models:list',
   aiModelsInstall: 'ai-models:install',
   aiModelsCancel: 'ai-models:cancel',

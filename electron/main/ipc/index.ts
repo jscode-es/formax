@@ -3,6 +3,7 @@ import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AppInfo } from '../../../shared/types/formax-api'
 import { registerAiHandlers } from './ai'
 import { registerFsHandlers } from './fs'
+import { detectHardware } from '../system/hardware'
 
 export function registerIpcHandlers(): void {
   registerFsHandlers()
@@ -18,6 +19,8 @@ export function registerIpcHandlers(): void {
       node: process.versions.node,
     },
   }))
+
+  ipcMain.handle(IpcChannels.appGetHardware, () => detectHardware())
 
   ipcMain.on(IpcChannels.windowMinimize, (event) => {
     BrowserWindow.fromWebContents(event.sender)?.minimize()

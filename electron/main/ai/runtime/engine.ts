@@ -6,7 +6,7 @@ import readline from 'node:readline'
 import { decodeBytes, parseEngineLine, toGenerationEvent, type GenerationEvent } from '../../../../shared/ai/engine-protocol'
 import type { AiGenerateRequest } from '../../../../shared/types/ai'
 import type { ManagedModelId } from '../../../../shared/types/ai-models'
-import { aiRoot, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
+import { aiRoot, installedVariant, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
 import { RECIPES } from './models'
 
 /**
@@ -49,7 +49,8 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
   }
   if (!(await isInstalled(id))) throw new Error('MODEL_NOT_INSTALLED')
 
-  const { script, args, env } = RECIPES[id].start(weightsDir())
+  const backend = (await installedVariant(id))?.backend ?? 'cpu'
+  const { script, args, env } = RECIPES[id].start(weightsDir(), backend)
   const scriptPath = path.join(engineScriptsDir(), script)
   await fsp.mkdir(path.join(aiRoot(), 'logs'), { recursive: true })
   const log = createWriteStream(logPath(id), { flags: 'a' })

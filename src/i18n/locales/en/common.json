@@ -767,7 +767,7 @@
   },
   "aiModels": {
     "title": "AI models",
-    "description": "Models are downloaded and run on your computer: no server to open. They need an NVIDIA GPU. The first install downloads Python, PyTorch and the model weights (several GB).",
+    "description": "Models are downloaded and run on your computer: no server to start. ForMax checks your hardware and picks the right build (NVIDIA, Apple, AMD on Linux or processor). The first install downloads Python, PyTorch and the model weights (several GB).",
     "experimental": "Experimental",
     "installed": "Installed",
     "running": "Running",
@@ -799,6 +799,44 @@
     },
     "outdated": "Needs an update (its setup changed). Downloads and weights are reused.",
     "update": "Update",
-    "needsUpdate": "{{name}} needs an update: open it in the model manager."
+    "needsUpdate": "{{name}} needs an update: open it in the model manager.",
+    "hw": {
+      "title": "Your computer",
+      "noGpu": "No dedicated GPU detected",
+      "cores_one": "{{count}} core",
+      "cores_other": "{{count}} cores",
+      "freeDisk": "{{size}} free"
+    },
+    "compat": {
+      "level": {
+        "ok": "Compatible",
+        "limited": "Compatible with limitations",
+        "unsupported": "Not compatible with this computer"
+      },
+      "platform": "This model does not run on your operating system ({{os}}).",
+      "experimentalPlatform": "Experimental on your operating system: installation may fail.",
+      "needsGpu": "Needs a compatible GPU ({{needs}}).",
+      "backendFallback": "Your GPU ({{backend}}) is not supported by this model: the processor will be used.",
+      "cpuSlow": "Without a compatible GPU it runs on the processor: each generation may take many minutes.",
+      "experimentalBackend": "Runs experimentally with {{backend}}: it may be slower or fail.",
+      "gpuTooOld": "Your GPU ({{gpu}}) is too old for PyTorch with CUDA.",
+      "amdWindows": "AMD GPUs are only accelerated on Linux: on Windows the processor will be used.",
+      "vramUnknown": "Could not read video memory; {{need}} GB recommended.",
+      "vramLow": "Your GPU has {{have}} GB of video memory; {{need}} GB recommended. It may be slow or run out of memory.",
+      "vram": "Your GPU has {{have}} GB of video memory; it needs at least {{need}} GB.",
+      "unifiedLow": "Your Mac has {{have}} GB of memory; {{need}} GB recommended.",
+      "ramLow": "You have {{have}} GB of RAM; {{need}} GB recommended.",
+      "ram": "You have {{have}} GB of RAM; it needs at least {{need}} GB.",
+      "disk": "{{have}} GB free; the installation needs about {{need}} GB.",
+      "notAvailable": "Not available",
+      "useCloud": "This model cannot run on your computer. You will be able to use cloud services when they are available.",
+      "backends": {
+        "cuda": "NVIDIA CUDA",
+        "rocm": "AMD ROCm",
+        "mps": "Apple Metal",
+        "cpu": "Processor (CPU)"
+      },
+      "backendUnsupported": "Needs {{needs}}; your computer would use {{backend}}."
+    }
   }
 }

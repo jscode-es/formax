@@ -22,8 +22,12 @@ import torch  # noqa: E402
 from hy3dgen.rembg import BackgroundRemover  # noqa: E402
 from hy3dgen.shapegen import DegenerateFaceRemover, FaceReducer, FloaterRemover, Hunyuan3DDiTFlowMatchingPipeline  # noqa: E402
 
-log(f"Loading {args.model_path}/{args.subfolder}")
-pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(args.model_path, subfolder=args.subfolder, use_safetensors=True, device=args.device)
+log(f"Loading {args.model_path}/{args.subfolder} on {args.device}")
+load_kwargs = dict(subfolder=args.subfolder, use_safetensors=True, device=args.device)
+# Half precision only where the device supports it well; CPU runs in float32.
+if args.device == "cpu" and "dtype" in inspect.signature(Hunyuan3DDiTFlowMatchingPipeline.from_pretrained).parameters:
+    load_kwargs["dtype"] = torch.float32
+pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(args.model_path, **load_kwargs)
 rembg = BackgroundRemover()
 _params = inspect.signature(pipeline.__call__).parameters
 HAS_CALLBACK = "callback" in _params

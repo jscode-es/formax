@@ -4,7 +4,7 @@ import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AiGenerateRequest } from '../../../shared/types/ai'
 import type { ManagedModelId } from '../../../shared/types/ai-models'
 import { generateWithEngine, isRunning, stopEngine } from '../ai/runtime/engine'
-import { cancelInstall, installModel, modelStatus, removeModel } from '../ai/runtime/installer'
+import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
 
 /**
@@ -40,7 +40,12 @@ const running = new Map<string, AbortController>()
 
 export function registerAiHandlers(): void {
   ipcMain.handle(IpcChannels.aiModelsList, async () =>
-    Promise.all(MANAGED_MODELS.map(async (info) => ({ info, status: await modelStatus(info.id, isRunning(info.id)) }))),
+    Promise.all(
+      MANAGED_MODELS.map(async (info) => {
+        const compat = await modelCompatibility(info.id)
+        return { info, compat, status: await modelStatus(info.id, isRunning(info.id), compat) }
+      }),
+    ),
   )
 
   ipcMain.handle(IpcChannels.aiModelsInstall, async (e, rawId: unknown) => {

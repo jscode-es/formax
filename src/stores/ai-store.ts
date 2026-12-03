@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { GenerationStage } from '@shared/ai/engine-protocol'
-import type { ManagedModelId, ManagedModelInfo, ModelInstallProgress, ModelStatus } from '@shared/types/ai-models'
+import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress } from '@shared/types/ai-models'
 
 /** local = on-device model, remote = external service, off = no provider configured. */
 export type AiMode = 'local' | 'remote' | 'off'
@@ -34,7 +34,7 @@ interface AiState {
   healthMessage: string | null
 
   /** Managed local models and their status (from the main process). */
-  models: { info: ManagedModelInfo; status: ModelStatus }[]
+  models: ManagedModelEntry[]
   installProgress: Partial<Record<ManagedModelId, ModelInstallProgress>>
   setInstallProgress: (p: ModelInstallProgress | null, id?: ManagedModelId) => void
 

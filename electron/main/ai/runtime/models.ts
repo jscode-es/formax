@@ -1,5 +1,9 @@
 import path from 'node:path'
+import type { TorchBackend } from '../../../../shared/ai/compatibility'
 import type { ManagedModelId, ManagedModelInfo } from '../../../../shared/types/ai-models'
+
+/** torch device name for a backend (ROCm builds use the "cuda" device). */
+export const torchDevice = (backend: TorchBackend) => (backend === 'rocm' ? 'cuda' : backend)
 
 /**
  * Install recipes for managed models. Everything lives under <userData>/ai/:
@@ -20,9 +24,8 @@ export interface Recipe {
   sourceZip: string
   /** Folder name inside the archive. */
   sourceDir: string
-  torchIndex: string
-  /** Packages installed from the PyTorch index (so their CUDA build matches torch). */
-  torchPackages: string[]
+  /** Extra packages installed with torch from its index, per backend (their builds must match torch). */
+  torchExtras: Partial<Record<TorchBackend, string[]>>
   /** Extra pip packages after requirements.txt. */
   extraPackages: string[]
   /** Install the source as a package (pip install -e). */
@@ -30,38 +33,69 @@ export interface Recipe {
   /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders]. */
   weights: { repo: string; subfolders: string[] }[]
   /** ForMax engine script (resources/ai-engines, stdio protocol), its arguments and environment. Runs with cwd = source dir. */
-  start: (weightsDir: string) => { script: string; args: string[]; env: Record<string, string> }
+  start: (weightsDir: string, backend: TorchBackend) => { script: string; args: string[]; env: Record<string, string> }
 }
 
 export const RECIPES: Record<ManagedModelId, Recipe> = {
   'hunyuan3d-2mini': {
-    info: { id: 'hunyuan3d-2mini', provider: 'hunyuan3d', name: 'Hunyuan3D-2 mini', diskGb: 12, vramGb: 6, experimental: false },
+    info: {
+      id: 'hunyuan3d-2mini',
+      provider: 'hunyuan3d',
+      name: 'Hunyuan3D-2 mini',
+      diskGb: 12,
+      vramGb: 6,
+      experimental: false,
+      // NVIDIA CUDA is the reference; Apple Silicon (MPS) works but is not official; CPU works, very slowly.
+      requirements: {
+        backends: ['cuda', 'mps', 'cpu'],
+        experimentalBackends: ['mps'],
+        platforms: ['win32', 'linux', 'darwin'],
+        minGpuMemoryMb: 6 * 1024,
+        minRamMb: 16 * 1024,
+        diskMb: 15 * 1024,
+      },
+    },
     python: '3.10',
     sourceZip: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2/archive/refs/heads/main.zip',
     sourceDir: 'Hunyuan3D-2-main',
-    revision: 2,
-    // CUDA 12.8 builds: required for RTX 50 series (Blackwell, sm_120) and still run on older NVIDIA GPUs.
-    torchIndex: 'https://download.pytorch.org/whl/cu128',
-    torchPackages: ['torch', 'torchvision'],
+    revision: 3,
+    // The PyTorch build (CUDA line / ROCm / MPS / CPU) is chosen from the detected hardware (shared/ai/compatibility.ts).
+    torchExtras: {},
     // transformers 5 renamed the DINOv2 layers: the published Hunyuan3D-2 checkpoints need 4.x.
     extraPackages: ['huggingface_hub', 'transformers>=4.46,<5'],
     editable: true,
     weights: [{ repo: 'tencent/Hunyuan3D-2mini', subfolders: ['hunyuan3d-dit-v2-mini', 'hunyuan3d-vae-v2-mini'] }],
-    start: (weightsDir) => ({
+    start: (weightsDir, backend) => ({
       script: 'hunyuan_engine.py',
-      args: ['--model_path', 'tencent/Hunyuan3D-2mini', '--subfolder', 'hunyuan3d-dit-v2-mini'],
+      args: ['--model_path', 'tencent/Hunyuan3D-2mini', '--subfolder', 'hunyuan3d-dit-v2-mini', '--device', torchDevice(backend)],
       // hy3dgen looks for weights in $HY3DGEN_MODELS/<repo>/<subfolder> before downloading.
-      env: { HY3DGEN_MODELS: weightsDir },
+      // On Apple Silicon, ops MPS lacks fall back to the CPU instead of failing.
+      env: { HY3DGEN_MODELS: weightsDir, ...(backend === 'mps' ? { PYTORCH_ENABLE_MPS_FALLBACK: '1' } : {}) },
     }),
   },
   'trellis-image-large': {
-    info: { id: 'trellis-image-large', provider: 'trellis', name: 'TRELLIS image large', diskGb: 16, vramGb: 16, experimental: true },
+    info: {
+      id: 'trellis-image-large',
+      provider: 'trellis',
+      name: 'TRELLIS image large',
+      diskGb: 16,
+      vramGb: 16,
+      experimental: true,
+      // Custom CUDA extensions (spconv, xformers…): NVIDIA only; official on Linux, experimental on Windows.
+      requirements: {
+        backends: ['cuda'],
+        platforms: ['linux', 'win32'],
+        experimentalPlatforms: ['win32'],
+        minGpuMemoryMb: 16 * 1024,
+        minRamMb: 16 * 1024,
+        diskMb: 20 * 1024,
+      },
+    },
     python: '3.10',
     sourceZip: 'https://github.com/microsoft/TRELLIS/archive/refs/heads/main.zip',
     sourceDir: 'TRELLIS-main',
-    revision: 2,
-    torchIndex: 'https://download.pytorch.org/whl/cu128',
-    torchPackages: ['torch', 'torchvision', 'xformers'],
+    revision: 3,
+    torchExtras: { cuda: ['xformers'] },
     extraPackages: ['huggingface_hub', 'transformers>=4.46,<5'],
     editable: false,
     weights: [{ repo: 'microsoft/TRELLIS-image-large', subfolders: [] }],

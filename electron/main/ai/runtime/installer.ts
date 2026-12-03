@@ -5,6 +5,8 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { ManagedModelId, ModelInstallProgress, ModelStatus } from '../../../../shared/types/ai-models'
+import { evaluateModel, type Compatibility, type TorchVariant } from '../../../../shared/ai/compatibility'
+import { detectHardware } from '../../system/hardware'
 import { RECIPES } from './models'
 
 /** Paths of the managed AI runtime. */
@@ -18,7 +20,9 @@ export const pythonOf = (id: ManagedModelId) =>
 
 const UV_ASSETS: Record<string, string> = {
   'win32-x64': 'uv-x86_64-pc-windows-msvc.zip',
+  'win32-arm64': 'uv-aarch64-pc-windows-msvc.zip',
   'linux-x64': 'uv-x86_64-unknown-linux-gnu.tar.gz',
+  'linux-arm64': 'uv-aarch64-unknown-linux-gnu.tar.gz',
   'darwin-arm64': 'uv-aarch64-apple-darwin.tar.gz',
   'darwin-x64': 'uv-x86_64-apple-darwin.tar.gz',
 }
@@ -126,27 +130,54 @@ async function ensureUv(signal: AbortSignal, onProgress: (p: number | null) => v
   return bin
 }
 
-/** Recipe revision of the current install (0 = installed before revisions existed), or null if not installed. */
-async function installedRevision(id: ManagedModelId): Promise<number | null> {
+interface Marker {
+  revision: number
+  /** PyTorch build installed (see TorchVariant). */
+  variant: TorchVariant | null
+}
+
+/** Current install marker (revision 0 = installed before revisions existed), or null if not installed. */
+async function readMarker(id: ManagedModelId): Promise<Marker | null> {
   try {
-    const marker = JSON.parse(await fsp.readFile(markerFile(id), 'utf8')) as { revision?: number }
-    return typeof marker.revision === 'number' ? marker.revision : 0
+    const m = JSON.parse(await fsp.readFile(markerFile(id), 'utf8')) as Partial<Marker>
+    return { revision: typeof m.revision === 'number' ? m.revision : 0, variant: m.variant ?? null }
   } catch {
     return null
   }
 }
 
-export async function modelStatus(id: ManagedModelId, running: boolean): Promise<ModelStatus> {
+/** Compatibility of a model with this machine (hardware is cached by detectHardware). */
+export async function modelCompatibility(id: ManagedModelId): Promise<Compatibility> {
+  return evaluateModel(await detectHardware(), RECIPES[id].info.requirements)
+}
+
+/**
+ * outdated = older recipe, or installed for other hardware (e.g. the GPU changed):
+ * an update repairs it in place, reusing downloads and weights.
+ */
+function isCurrent(marker: Marker, compat: Compatibility, id: ManagedModelId): boolean {
+  return marker.revision >= RECIPES[id].revision && (!compat.variant || marker.variant?.id === compat.variant.id)
+}
+
+export async function modelStatus(id: ManagedModelId, running: boolean, compat?: Compatibility): Promise<ModelStatus> {
   if (installs.has(id)) return { id, state: 'installing', running }
   const error = errors.get(id)
   if (error) return { id, state: 'error', running, error }
-  const revision = await installedRevision(id)
-  const state = revision === null ? 'not-installed' : revision < RECIPES[id].revision ? 'outdated' : 'installed'
-  return { id, state, running }
+  const marker = await readMarker(id)
+  if (!marker) return { id, state: 'not-installed', running }
+  return { id, state: isCurrent(marker, compat ?? (await modelCompatibility(id)), id) ? 'installed' : 'outdated', running }
 }
 
-/** Installed with the current recipe (an outdated install must be updated before running). */
-export const isInstalled = async (id: ManagedModelId) => ((await installedRevision(id)) ?? -1) >= RECIPES[id].revision
+/** Installed with the current recipe for this hardware (an outdated install must be updated before running). */
+export async function isInstalled(id: ManagedModelId): Promise<boolean> {
+  const marker = await readMarker(id)
+  return !!marker && isCurrent(marker, await modelCompatibility(id), id)
+}
+
+/** PyTorch build the model was installed with (decides the device the engine uses). */
+export async function installedVariant(id: ManagedModelId): Promise<TorchVariant | null> {
+  return (await readMarker(id))?.variant ?? null
+}
 
 const STEPS = ['uv', 'python', 'venv', 'source', 'torch', 'requirements', 'packages', 'weights'] as const
 
@@ -165,6 +196,14 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
   const log = (line: string) => progress({ stepKey: `aiModels.steps.${STEPS[step - 1]}`, step, progress: null, log: line })
 
   try {
+    // Never install something that cannot run here; the variant decides the PyTorch build.
+    const compat = await modelCompatibility(id)
+    const variant = compat.variant
+    if (!variant) {
+      const reasons = compat.issues.filter((i) => i.severity === 'block').map((i) => i.key).join(', ')
+      throw new Error(`MODEL_UNSUPPORTED: ${reasons}`)
+    }
+
     begin('uv')
     const uv = await ensureUv(abort.signal, (p) => progress({ stepKey: 'aiModels.steps.uv', step, progress: p }))
     const uvEnv = { UV_PYTHON_INSTALL_DIR: path.join(aiRoot(), 'python'), UV_CACHE_DIR: path.join(aiRoot(), 'cache') }
@@ -184,8 +223,10 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     await extract(zip, path.join(aiRoot(), 'src', id))
 
     begin('torch')
-    // --upgrade replaces a torch build for another CUDA version (e.g. cu124 → cu128).
-    await run(id, uv, ['pip', 'install', '--upgrade', '--python', py, ...recipe.torchPackages, '--index-url', recipe.torchIndex], { env: uvEnv }, log)
+    // --upgrade replaces a torch build made for other hardware (e.g. cu124 → cu128, cuda → cpu).
+    const torchPkgs = ['torch', 'torchvision', ...(recipe.torchExtras[variant.backend] ?? [])]
+    const index = variant.index ? ['--index-url', variant.index] : []
+    await run(id, uv, ['pip', 'install', '--upgrade', '--python', py, ...torchPkgs, ...index], { env: uvEnv }, log)
 
     begin('requirements')
     const req = path.join(srcDir(id), 'requirements.txt')
@@ -206,7 +247,7 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
       await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1' } }, log)
     }
 
-    await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id, revision: recipe.revision }), 'utf8')
+    await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id, revision: recipe.revision, variant }), 'utf8')
   } catch (err) {
     if (!(err instanceof Cancelled)) errors.set(id, err instanceof Error ? err.message : String(err))
     throw err
