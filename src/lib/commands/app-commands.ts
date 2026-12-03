@@ -8,6 +8,7 @@ import {
   toggleEditMode,
 } from '@/lib/edit/edit-mode'
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
+import { textureSelection } from '@/lib/ai/texture'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
 import { mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
@@ -109,6 +110,7 @@ registerCommand('io.export', () => void exportModels())
 registerCommand('export.run', () => void exportModels())
 
 registerCommand('ai.generate', () => void generateModel())
+registerCommand('ai.texture', () => void textureSelection())
 registerCommand('ai.models', () => {
   useDialogStore.getState().setModelsOpen(true)
   void checkAiHealth()

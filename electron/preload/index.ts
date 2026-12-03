@@ -51,6 +51,7 @@ const api: FormaxApi = {
       },
     },
     generate: (request) => ipcRenderer.invoke('ai:generate', request),
+    texture: (request) => ipcRenderer.invoke('ai:texture', request),
     cancel: (jobId) => ipcRenderer.send('ai:cancel', jobId),
     onProgress: (callback) => {
       const listener = (_e: IpcRendererEvent, p: AiProgress) => callback(p)

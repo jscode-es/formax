@@ -30,6 +30,8 @@ export interface Recipe {
   extraPackages: string[]
   /** Install the source as a package (pip install -e). */
   editable: boolean
+  /** Native extensions compiled after the packages (cwd relative to the source dir), with `python <args>`. */
+  buildSteps?: { cwd: string; args: string[] }[]
   /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders]. */
   weights: { repo: string; subfolders: string[] }[]
   /** ForMax engine script (resources/ai-engines, stdio protocol), its arguments and environment. Runs with cwd = source dir. */
@@ -41,6 +43,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     info: {
       id: 'hunyuan3d-2mini',
       provider: 'hunyuan3d',
+      task: 'shape',
       name: 'Hunyuan3D-2 mini',
       diskGb: 12,
       vramGb: 6,
@@ -77,6 +80,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     info: {
       id: 'trellis-image-large',
       provider: 'trellis',
+      task: 'shape',
       name: 'TRELLIS image large',
       diskGb: 16,
       vramGb: 16,
@@ -104,6 +108,44 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       // from_pretrained accepts the local snapshot the installer downloaded (weights/<repo>).
       args: ['--model_path', path.join(weightsDir, 'microsoft', 'TRELLIS-image-large')],
       env: { ATTN_BACKEND: 'xformers', SPCONV_ALGO: 'native' },
+    }),
+  },
+  'hunyuan3d-2paint': {
+    info: {
+      id: 'hunyuan3d-2paint',
+      provider: 'hunyuan3d-paint',
+      task: 'texture',
+      name: 'Hunyuan3D-2 Paint (turbo)',
+      diskGb: 20,
+      vramGb: 12,
+      experimental: true,
+      // Its rasterizer / mesh painter are compiled on install: NVIDIA + C++ compiler + CUDA Toolkit.
+      requirements: {
+        backends: ['cuda'],
+        platforms: ['win32', 'linux'],
+        experimentalPlatforms: ['win32'],
+        minGpuMemoryMb: 12 * 1024,
+        minRamMb: 16 * 1024,
+        diskMb: 25 * 1024,
+        needsToolchain: { cxx: true, nvcc: true },
+      },
+    },
+    python: '3.10',
+    sourceZip: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2/archive/refs/heads/main.zip',
+    sourceDir: 'Hunyuan3D-2-main',
+    revision: 1,
+    torchExtras: {},
+    extraPackages: ['huggingface_hub', 'transformers>=4.46,<5', 'setuptools', 'wheel', 'ninja', 'pybind11'],
+    editable: true,
+    buildSteps: [
+      { cwd: path.join('hy3dgen', 'texgen', 'custom_rasterizer'), args: ['setup.py', 'install'] },
+      { cwd: path.join('hy3dgen', 'texgen', 'differentiable_renderer'), args: ['setup.py', 'install'] },
+    ],
+    weights: [{ repo: 'tencent/Hunyuan3D-2', subfolders: ['hunyuan3d-paint-v2-0-turbo', 'hunyuan3d-delight-v2-0'] }],
+    start: (weightsDir) => ({
+      script: 'hunyuan_paint_engine.py',
+      args: ['--model_path', 'tencent/Hunyuan3D-2', '--subfolder', 'hunyuan3d-paint-v2-0-turbo'],
+      env: { HY3DGEN_MODELS: weightsDir },
     }),
   },
 }

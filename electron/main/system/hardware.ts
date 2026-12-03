@@ -119,6 +119,37 @@ function mergeGpus(primary: GpuInfo[], others: GpuInfo[]): GpuInfo[] {
   return result
 }
 
+/** Visual Studio (Build Tools) with the C++ toolset: its install path, via vswhere. */
+export async function msvcInstallPath(): Promise<string | null> {
+  if (process.platform !== 'win32') return null
+  const vswhere = path.join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Microsoft Visual Studio', 'Installer', 'vswhere.exe')
+  const out = await exec(vswhere, ['-latest', '-products', '*', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64', '-property', 'installationPath'])
+  return out?.trim() || null
+}
+
+async function hasCxx(): Promise<boolean | null> {
+  if (process.platform === 'win32') {
+    if (await msvcInstallPath()) return true
+    // vswhere missing entirely = no Visual Studio installer on this machine.
+    return false
+  }
+  const out = (await exec('c++', ['--version'])) ?? (await exec(process.platform === 'darwin' ? 'clang++' : 'g++', ['--version']))
+  return out ? true : false
+}
+
+/** CUDA Toolkit compiler and where it lives (CUDA_HOME for builds). */
+export async function nvccInfo(): Promise<{ version: string; home: string | null } | null> {
+  const candidates = [process.env.CUDA_PATH, process.env.CUDA_HOME].filter((p): p is string => !!p).map((home) => ({ home, bin: path.join(home, 'bin', process.platform === 'win32' ? 'nvcc.exe' : 'nvcc') }))
+  for (const c of [...candidates, { home: null, bin: 'nvcc' }]) {
+    const out = await exec(c.bin, ['--version'])
+    const m = out && /release\s+(\d+\.\d+)/.exec(out)
+    if (m) return { version: m[1]!, home: c.home ?? (c.bin === 'nvcc' && process.platform !== 'win32' ? '/usr/local/cuda' : null) }
+  }
+  return null
+}
+
+let toolchainCache: { cxx: boolean | null; nvcc: string | null } | null = null
+
 let cached: { at: number; gpus: GpuInfo[] } | null = null
 const GPU_CACHE_MS = 5 * 60 * 1000
 
@@ -135,6 +166,11 @@ export async function detectHardware(): Promise<HardwareProfile> {
       gpus.push({ vendor: 'apple', name: os.cpus()[0]?.model ?? 'Apple Silicon', vramMb: null, computeCapability: null, driver: null })
     }
     cached = { at: Date.now(), gpus }
+    toolchainCache = null
+  }
+  if (!toolchainCache) {
+    const [cxx, nvcc] = await Promise.all([hasCxx().catch(() => null), nvccInfo().catch(() => null)])
+    toolchainCache = { cxx, nvcc: nvcc?.version ?? null }
   }
   const cpus = os.cpus()
   return {
@@ -143,5 +179,6 @@ export async function detectHardware(): Promise<HardwareProfile> {
     ramMb: Math.round(os.totalmem() / 1048576),
     freeDiskMb: await freeDiskMb(path.join(app.getPath('userData'), 'ai')),
     gpus: cached.gpus,
+    toolchain: toolchainCache,
   }
 }

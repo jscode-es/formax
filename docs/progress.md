@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B6 — IA
-- **Siguiente tarea:** B6.3 (textura con IA sobre un modelo existente), después B6.4 (asistente de IA) y B5.5 (bisel y cuchillo). B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
+- **Siguiente tarea:** B6.4 (asistente de IA), después B5.5 (bisel y cuchillo) y B7 (UV y texturas). B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -90,7 +90,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 ### B6 — IA
 - [x] B6.1 Arquitectura de proveedores y **gestor de modelos**: la app descarga, instala y ejecuta Hunyuan3D-2 mini y TRELLIS (experimental en Windows); remotos Tripo/Meshy/Rodin visibles como «pendiente de implementación». Pendiente de validar en un equipo con GPU NVIDIA
 - [~] B6.2 Texto → 3D, imagen → 3D, multivista → 3D — hecho: imagen → 3D (Hunyuan3D-2, TRELLIS) y multivista (TRELLIS). Texto → 3D pendiente (los servidores locales no lo ofrecen; llegará con proveedores remotos o TRELLIS-text)
-- [~] B6.3 Textura con IA (PBR) — hecho: opción «Generar textura» al generar (Hunyuan3D-2 con `--enable_tex`). Falta: texturizar un modelo ya existente
+- [x] B6.3 Textura con IA — al generar (Hunyuan «Generar textura», TRELLIS siempre) y **sobre un modelo existente**: IA › «Texturizar la selección con IA» con la imagen de referencia → modelo gestionado **Hunyuan3D-2 Paint (turbo)** (`resources/ai-engines/hunyuan_paint_engine.py`, tarea `texture` del protocolo stdio). La malla viaja como GLB con modificadores aplicados, vuelve con UV y textura, se reajusta a su tamaño (`fitToBounds`) y se aplica en un paso de deshacer (`applyTexturedMesh`). Compila extensiones nativas: requiere NVIDIA + compilador de C++ + CUDA Toolkit 12, comprobados antes de instalar (paso «Compilando extensiones nativas»; en Windows dentro de `vcvars64`). Sin verificar en GPU real. Pendiente: PBR completo (Hunyuan3D-2.1 Paint) cuando haya VRAM
 - [ ] B6.4 Asistente IA (panel)
 - [ ] B6.5 Nube de puntos y visualización progresiva de la generación — especificación completa en [docs/specs/point-cloud-progressive.md](specs/point-cloud-progressive.md). **Empieza obligatoriamente por la auditoría y la propuesta técnica (fases 1–3) y espera la aprobación del usuario antes de escribir código.**
   - [x] B6.5.1 Auditoría del proyecto — ver [point-cloud-proposal.md](specs/point-cloud-proposal.md) (motor `ViewportEngine`/`SceneSync`, modos de sombreado, flujo `src/lib/ai/generate.ts`, IPC de progreso `ai:progress`, motores gestionados en `electron/main/ai/runtime`) y capacidades reales de Hunyuan3D-2 y TRELLIS (¿exponen geometría intermedia: latentes, vóxeles dispersos, gaussianas?)
@@ -190,6 +190,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | `15ddfad` |
 | 2026-12-03 | Modelos de IA descargados y ejecutados por la app (gestor de modelos, instalador con uv, motor en proceso oculto) en lugar de servidores manuales | ver `git log` |
 | 2026-12-03 | Primera prueba real (RTX 5070): PyTorch cu128 (Blackwell sm_120), `transformers<5` (DINOv2 de Hunyuan), revisión de receta → estado «necesita actualizarse» con reparación in situ, causa real del fallo del motor en el error; `THREE.Timer` en lugar de `Clock` | ver `git log` |
+| 2026-12-03 | B6.3 texturizar con IA un modelo existente (Hunyuan3D-2 Paint gestionado, comprobación de compilador/CUDA Toolkit, paso de compilación, reajuste y deshacer) (115 tests) | ver `git log` |
 | 2026-12-03 | Texturas en el documento (importar sin recomprimir, mostrar, guardar, exportar) — requisito de B6.3 (112 tests) | ver `git log` |
 | 2026-12-03 | B3.7 nubes de puntos (importar PLY/XYZ/PTS/CSV/glTF, guardar, exportar, tamaño) + B16.6 modo de visualización nube de puntos (107 tests) | ver `git log` |
 | 2026-12-03 | Cualquier equipo (ADR 0005): detección de hardware, compatibilidad por modelo (ok/limitado/no compatible con motivos), PyTorch según GPU (CUDA 12.8/12.6, ROCm, MPS, CPU), «Tu equipo» en el gestor de modelos, instalador que no instala lo incompatible | ver `git log` |

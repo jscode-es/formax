@@ -214,6 +214,32 @@ export function replaceNodeMesh(nodeId: string, mesh: import('@/geometry/mesh/me
   }
 }
 
+/**
+ * Applies an AI-textured version of a mesh node as one undo step: new geometry (with
+ * UVs), a new material with its texture maps, and no modifiers (they were baked in).
+ */
+export function applyTexturedMesh(
+  nodeId: string,
+  mesh: import('@/geometry/mesh/mesh-data').MeshData,
+  material: PbrMaterial,
+  textures: readonly import('../project/types').TextureAsset[],
+): Command {
+  const meshId = newId('mesh')
+  return {
+    labelKey: 'history.aiTexture',
+    selectAfter: [nodeId],
+    apply: (scene) => {
+      const node = scene.nodes[nodeId]
+      if (!node || node.kind !== 'mesh') return scene
+      let next = putMaterial(putMesh(scene, meshId, mesh), material)
+      for (const tx of textures) next = putTexture(next, tx)
+      const { modifiers: _baked, ...rest } = node
+      next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...rest, meshId, materialId: material.id } } }
+      return gc(next)
+    },
+  }
+}
+
 /** Replaces a mesh node's modifier stack (merge key lets slider drags be one undo step). */
 export function setModifiers(nodeId: string, modifiers: import('@/geometry/modifiers').Modifier[], mergeKey?: string): Command {
   return {

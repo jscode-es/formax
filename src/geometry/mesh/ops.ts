@@ -1,4 +1,4 @@
-import { computeNormals, type MeshData } from './mesh-data'
+import { computeBounds, computeNormals, type MeshData } from './mesh-data'
 
 /** Pure mesh operations. Each returns a new MeshData. `onProgress` gets 0..1. */
 export type Progress = (p: number) => void
@@ -110,4 +110,25 @@ export function mergeByDistance(mesh: MeshData, distance = 1e-4, onProgress?: Pr
   }
   onProgress?.(1)
   return { mesh: result, removed: count - kept.length }
+}
+
+/**
+ * Uniformly scales and moves `mesh` so its bounding box matches `target` (centre and
+ * largest dimension). Used when an external tool (e.g. AI texturing) returns a
+ * normalised copy of a mesh. Rotation is not changed.
+ */
+export function fitToBounds(mesh: MeshData, target: { min: [number, number, number]; max: [number, number, number] }): MeshData {
+  const src = computeBounds(mesh)
+  const size = (b: typeof src) => Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2])
+  const sSrc = size(src)
+  const sDst = size(target)
+  if (!(sSrc > 0) || !(sDst > 0)) return mesh
+  const k = sDst / sSrc
+  const c = (b: typeof src, a: number) => (b.min[a]! + b.max[a]!) / 2
+  const positions = new Float32Array(mesh.positions.length)
+  for (let i = 0; i < positions.length; i += 3) {
+    for (let a = 0; a < 3; a++) positions[i + a] = (mesh.positions[i + a]! - c(src, a)) * k + c(target, a)
+  }
+  // Uniform scale keeps normal directions.
+  return { ...mesh, positions }
 }

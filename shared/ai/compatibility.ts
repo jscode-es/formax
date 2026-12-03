@@ -27,6 +27,8 @@ export interface ModelRequirements {
   minGpuMemoryMb: number
   minRamMb: number
   diskMb: number
+  /** Native extensions are compiled on install: needs a C++ compiler and/or the CUDA Toolkit. */
+  needsToolchain?: { cxx: boolean; nvcc: boolean }
 }
 
 export type CompatLevel = 'ok' | 'limited' | 'unsupported'
@@ -120,6 +122,18 @@ export function evaluateModel(profile: HardwareProfile, req: ModelRequirements):
 
   if (profile.ramMb < req.minRamMb * 0.5) block('ram', { have: gb(profile.ramMb), need: gb(req.minRamMb) })
   else if (profile.ramMb < req.minRamMb) warn('ramLow', { have: gb(profile.ramMb), need: gb(req.minRamMb) })
+
+  if (req.needsToolchain && variant.backend !== 'cpu') {
+    const tc = profile.toolchain
+    if (req.needsToolchain.cxx) {
+      if (tc.cxx === false) block('compiler', { os: profile.os.platform })
+      else if (tc.cxx === null) warn('compilerUnknown')
+    }
+    if (req.needsToolchain.nvcc && variant.backend === 'cuda') {
+      if (!tc.nvcc) block('cudaToolkit')
+      else if (!tc.nvcc.startsWith('12.')) warn('cudaToolkitVersion', { version: tc.nvcc })
+    }
+  }
 
   if (profile.freeDiskMb != null && profile.freeDiskMb < req.diskMb) block('disk', { have: gb(profile.freeDiskMb), need: gb(req.diskMb) })
 

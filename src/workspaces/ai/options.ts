@@ -24,7 +24,7 @@ export const aiOptions: OptionsDefinition = {
       id: 'aiTexture',
       fields: [
         { id: 'generateTexture', type: 'switch', default: false, helpKey: 'options.help.generateTexture' },
-        { id: 'aiTextureModel', type: 'select', default: 'hunyuan3d-paint-2.1', choices: [lit('hunyuan3d-paint-2.1', 'Hunyuan3D Paint 2.1 PBR'), lit('none', '—')] },
+        { id: 'aiTextureModel', type: 'select', default: 'hunyuan3d-2paint', choices: [lit('hunyuan3d-2paint', 'Hunyuan3D-2 Paint (local)')] },
         { id: 'textureSteps', type: 'number', default: 15, min: 1, max: 100 },
         { id: 'textureGuidance', type: 'number', default: 3, min: 0, max: 20, step: 0.5 },
         { id: 'atlasResolution', type: 'select', default: '1024', choices: [lit('1024', '1024 px'), lit('2048', '2048 px'), lit('4096', '4096 px')] },

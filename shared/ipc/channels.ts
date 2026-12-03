@@ -21,6 +21,7 @@ export const IpcChannels = {
   aiModelsProgress: 'ai-models:progress',
   aiGenerate: 'ai:generate',
   aiCancel: 'ai:cancel',
+  aiTexture: 'ai:texture',
   aiProgress: 'ai:progress',
   /** Structured generation events (stages with real progress, intermediate points). */
   aiEvent: 'ai:event',

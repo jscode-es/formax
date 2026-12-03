@@ -33,3 +33,13 @@ export interface AiProgress {
   progress: number | null
   stageKey: string
 }
+
+/** Texture an existing mesh with AI (B6.3): the mesh travels as GLB, the result comes back textured. */
+export interface AiTextureRequest {
+  jobId: string
+  /** GLB of the mesh to texture (geometry in object space). */
+  mesh: Uint8Array
+  /** Reference image for the look. */
+  image: { mime: string; data: Uint8Array }
+  params: { seed: number; textureSize: number; delight: boolean }
+}

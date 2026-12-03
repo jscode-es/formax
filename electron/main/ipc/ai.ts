@@ -1,9 +1,9 @@
 import { ipcMain } from 'electron'
 import { z } from 'zod'
 import { IpcChannels } from '../../../shared/ipc/channels'
-import type { AiGenerateRequest } from '../../../shared/types/ai'
+import type { AiGenerateRequest, AiTextureRequest } from '../../../shared/types/ai'
 import type { ManagedModelId } from '../../../shared/types/ai-models'
-import { generateWithEngine, isRunning, stopEngine } from '../ai/runtime/engine'
+import { generateWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
 
@@ -16,7 +16,7 @@ const PROVIDER_MODEL: Record<AiGenerateRequest['provider'], ManagedModelId> = {
   trellis: 'trellis-image-large',
 }
 
-const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large'])
+const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large', 'hunyuan3d-2paint'])
 const requestSchema = z.object({
   jobId: z.string().min(1).max(100),
   provider: z.enum(['hunyuan3d', 'trellis']),
@@ -34,6 +34,13 @@ const requestSchema = z.object({
     faceCount: z.number().int().min(0).max(10_000_000),
     textureSize: z.number().int().min(256).max(8192),
   }),
+})
+
+const textureSchema = z.object({
+  jobId: z.string().min(1).max(100),
+  mesh: z.instanceof(Uint8Array).refine((b) => b.byteLength > 0 && b.byteLength < 512 * 1024 * 1024, 'mesh size'),
+  image: z.object({ mime: z.string().max(50), data: z.instanceof(Uint8Array) }),
+  params: z.object({ seed: z.number().int().min(0), textureSize: z.number().int().min(256).max(8192), delight: z.boolean() }),
 })
 
 const running = new Map<string, AbortController>()
@@ -75,6 +82,27 @@ export function registerAiHandlers(): void {
         req,
         (event) => {
           // Typed arrays are structured-cloned to the renderer.
+          send(IpcChannels.aiEvent, event)
+          if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: `ai.stages.${event.stage}`, progress: event.progress })
+        },
+        controller.signal,
+      )
+    } finally {
+      running.delete(req.jobId)
+    }
+  })
+
+  ipcMain.handle(IpcChannels.aiTexture, async (e, raw: unknown) => {
+    const req = textureSchema.parse(raw) as AiTextureRequest
+    const controller = new AbortController()
+    running.set(req.jobId, controller)
+    const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
+    try {
+      send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      return await textureWithEngine(
+        'hunyuan3d-2paint',
+        req,
+        (event) => {
           send(IpcChannels.aiEvent, event)
           if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: `ai.stages.${event.stage}`, progress: event.progress })
         },

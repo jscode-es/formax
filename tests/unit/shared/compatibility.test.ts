@@ -9,6 +9,7 @@ const pc = (p: Partial<HardwareProfile>): HardwareProfile => ({
   ramMb: 32768,
   freeDiskMb: 500_000,
   gpus: [],
+  toolchain: { cxx: true, nvcc: '12.8' },
   ...p,
 })
 
@@ -81,6 +82,15 @@ describe('evaluateModel', () => {
     const r = evaluateModel(amdLinux, hunyuan)
     expect(r.variant?.backend).toBe('cpu')
     expect(r.issues.map((i) => i.key)).toContain('backendFallback')
+  })
+  it('checks the native toolchain for models that compile extensions', () => {
+    const paint: ModelRequirements = { ...trellis, minGpuMemoryMb: 8192, needsToolchain: { cxx: true, nvcc: true } }
+    expect(evaluateModel(pc({ gpus: [rtx5070] }), paint).level).not.toBe('unsupported')
+    expect(evaluateModel(pc({ gpus: [rtx5070], toolchain: { cxx: false, nvcc: '12.8' } }), paint).issues.map((i) => i.key)).toContain('compiler')
+    expect(evaluateModel(pc({ gpus: [rtx5070], toolchain: { cxx: true, nvcc: null } }), paint).issues.map((i) => i.key)).toContain('cudaToolkit')
+    expect(evaluateModel(pc({ gpus: [rtx5070], toolchain: { cxx: null, nvcc: '11.8' } }), paint).issues.map((i) => i.key)).toEqual(
+      expect.arrayContaining(['compilerUnknown', 'cudaToolkitVersion']),
+    )
   })
   it('blocks when there is not enough disk or RAM', () => {
     expect(evaluateModel(pc({ gpus: [rtx5070], freeDiskMb: 4000 }), hunyuan).issues.map((i) => i.key)).toContain('disk')

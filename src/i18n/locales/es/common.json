@@ -486,7 +486,7 @@
       "atlasResolution": "Resolución del atlas",
       "faceLimit": "Límite de caras antes de pintar",
       "delight": "Neutralizar la iluminación de la referencia",
-      "textureNewVersion": "Texturizar en una nueva versión",
+      "textureNewVersion": "Texturizar la selección con IA",
       "removeBackground": "Quitar fondo de la referencia",
       "autoDecimate": "Reducir polígonos al terminar",
       "targetTriangles": "Triángulos objetivo",
@@ -674,7 +674,8 @@
     "boolean": "Operación booleana",
     "modifiers": "Editar modificadores",
     "applyModifiers": "Aplicar modificadores",
-    "pointSize": "Tamaño del punto"
+    "pointSize": "Tamaño del punto",
+    "aiTexture": "Textura con IA"
   },
   "outliner": {
     "title": "Escena",
@@ -800,7 +801,8 @@
       "torch": "Instalando PyTorch (CUDA)",
       "requirements": "Instalando dependencias",
       "packages": "Instalando paquetes adicionales",
-      "weights": "Descargando los pesos del modelo"
+      "weights": "Descargando los pesos del modelo",
+      "build": "Compilando extensiones nativas"
     },
     "outdated": "Necesita actualizarse (cambió su instalación). Se reaprovechan las descargas y los pesos.",
     "update": "Actualizar",
@@ -841,7 +843,15 @@
         "mps": "Apple Metal",
         "cpu": "Procesador (CPU)"
       },
-      "backendUnsupported": "Necesita {{needs}}; tu equipo usaría {{backend}}."
+      "backendUnsupported": "Necesita {{needs}}; tu equipo usaría {{backend}}.",
+      "compiler": "Necesita un compilador de C++ para compilar sus extensiones. En Windows instala «Visual Studio Build Tools» con «Desarrollo para el escritorio con C++»; en Linux, build-essential.",
+      "compilerUnknown": "No se pudo comprobar si hay un compilador de C++; la instalación lo necesita.",
+      "cudaToolkit": "Necesita el CUDA Toolkit 12 (nvcc) para compilar sus extensiones. Descárgalo de NVIDIA (developer.nvidia.com/cuda-downloads).",
+      "cudaToolkitVersion": "Tienes el CUDA Toolkit {{version}}; se recomienda la versión 12."
+    },
+    "task": {
+      "shape": "Forma 3D",
+      "texture": "Textura"
     }
   },
   "pointCloud": {
@@ -851,5 +861,12 @@
     "withColors": "con color",
     "withNormals": "con normales",
     "size": "Tamaño del punto"
+  },
+  "aiTexture": {
+    "selectMesh": "Selecciona una malla para texturizarla.",
+    "needImage": "Añade una imagen de referencia (Una vista o la vista frontal) con el aspecto que quieres.",
+    "jobLabel": "IA · Texturizar «{{name}}»",
+    "done": "«{{name}}» texturizado. Ctrl+Z para volver al original.",
+    "importFailed": "El modelo texturizado no se pudo importar."
   }
 }

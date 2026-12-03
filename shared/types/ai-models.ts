@@ -1,11 +1,13 @@
 import type { Compatibility, ModelRequirements } from '../ai/compatibility'
 
 /** Managed local AI models (downloaded and run by the app). */
-export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large'
+export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large' | 'hunyuan3d-2paint'
 
 export interface ManagedModelInfo {
   id: ManagedModelId
-  provider: 'hunyuan3d' | 'trellis'
+  /** Provider it powers; texture models texture existing meshes. */
+  provider: 'hunyuan3d' | 'trellis' | 'hunyuan3d-paint'
+  task: 'shape' | 'texture'
   name: string
   /** Approximate disk usage after install (GB): runtime + dependencies + weights. */
   diskGb: number

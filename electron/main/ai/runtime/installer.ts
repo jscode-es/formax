@@ -6,7 +6,7 @@ import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import type { ManagedModelId, ModelInstallProgress, ModelStatus } from '../../../../shared/types/ai-models'
 import { evaluateModel, type Compatibility, type TorchVariant } from '../../../../shared/ai/compatibility'
-import { detectHardware } from '../../system/hardware'
+import { detectHardware, msvcInstallPath, nvccInfo } from '../../system/hardware'
 import { RECIPES } from './models'
 
 /** Paths of the managed AI runtime. */
@@ -66,11 +66,17 @@ async function download(url: string, dest: string, signal: AbortSignal, onProgre
 }
 
 /** Runs a tool, streaming its last output line to `onLog`. Rejects on non-zero exit or cancel. */
-function run(id: ManagedModelId, cmd: string, args: string[], opts: { cwd?: string; env?: Record<string, string> }, onLog: (line: string) => void) {
+function run(
+  id: ManagedModelId,
+  cmd: string,
+  args: string[],
+  opts: { cwd?: string; env?: Record<string, string>; verbatim?: boolean },
+  onLog: (line: string) => void,
+) {
   return new Promise<void>((resolve, reject) => {
     const state = installs.get(id)
     if (state?.abort.signal.aborted) return reject(new Cancelled())
-    const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...process.env, ...opts.env }, windowsHide: true })
+    const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...process.env, ...opts.env }, windowsHide: true, windowsVerbatimArguments: opts.verbatim ?? false })
     if (state) state.child = child
     let tail = ''
     const onData = (buf: Buffer) => {
@@ -179,7 +185,7 @@ export async function installedVariant(id: ManagedModelId): Promise<TorchVariant
   return (await readMarker(id))?.variant ?? null
 }
 
-const STEPS = ['uv', 'python', 'venv', 'source', 'torch', 'requirements', 'packages', 'weights'] as const
+const STEPS = ['uv', 'python', 'venv', 'source', 'torch', 'requirements', 'packages', 'build', 'weights'] as const
 
 export async function installModel(id: ManagedModelId, report: (p: ModelInstallProgress) => void): Promise<void> {
   if (installs.has(id)) return
@@ -235,6 +241,25 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     begin('packages')
     if (recipe.extraPackages.length) await run(id, uv, ['pip', 'install', '--python', py, ...recipe.extraPackages], { env: uvEnv }, log)
     if (recipe.editable) await run(id, uv, ['pip', 'install', '--python', py, '-e', srcDir(id)], { env: uvEnv, cwd: srcDir(id) }, log)
+
+    begin('build')
+    if (recipe.buildSteps?.length) {
+      // CUDA/C++ extensions: point the build at the CUDA Toolkit, and on Windows run it inside
+      // the Visual Studio environment (nvcc needs cl.exe on PATH).
+      const cuda = await nvccInfo()
+      const buildEnv: Record<string, string> = { ...(cuda?.home ? { CUDA_HOME: cuda.home } : {}), DISTUTILS_USE_SDK: '1' }
+      const vs = await msvcInstallPath()
+      for (const b of recipe.buildSteps) {
+        const cwd = path.join(srcDir(id), b.cwd)
+        if (process.platform === 'win32' && vs) {
+          const vcvars = path.join(vs, 'VC', 'Auxiliary', 'Build', 'vcvars64.bat')
+          const cmdline = `call "${vcvars}" >nul && "${py}" ${b.args.map((a) => `"${a}"`).join(' ')}`
+          await run(id, 'cmd.exe', ['/d', '/s', '/c', `"${cmdline}"`], { cwd, env: buildEnv, verbatim: true }, log)
+        } else {
+          await run(id, py, b.args, { cwd, env: buildEnv }, log)
+        }
+      }
+    }
 
     begin('weights')
     for (const w of recipe.weights) {

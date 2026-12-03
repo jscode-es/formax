@@ -19,4 +19,14 @@ export interface HardwareProfile {
   /** Free disk space where models are stored (MB), or null if unknown. */
   freeDiskMb: number | null
   gpus: GpuInfo[]
+  /**
+   * Native build tools (some models compile CUDA / C++ extensions on install).
+   * null = could not be determined.
+   */
+  toolchain: {
+    /** A C++ compiler is available (MSVC Build Tools on Windows, g++/clang++ elsewhere). */
+    cxx: boolean | null
+    /** CUDA Toolkit (nvcc) version, e.g. "12.8". */
+    nvcc: string | null
+  }
 }

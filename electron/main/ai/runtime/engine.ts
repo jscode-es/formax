@@ -4,7 +4,7 @@ import { createWriteStream, promises as fsp, type WriteStream } from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
 import { decodeBytes, parseEngineLine, toGenerationEvent, type GenerationEvent } from '../../../../shared/ai/engine-protocol'
-import type { AiGenerateRequest } from '../../../../shared/types/ai'
+import type { AiGenerateRequest, AiTextureRequest } from '../../../../shared/types/ai'
 import type { ManagedModelId } from '../../../../shared/types/ai-models'
 import { aiRoot, installedVariant, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
 import { RECIPES } from './models'
@@ -153,17 +153,20 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
   return engine
 }
 
-/** Runs one generation on the model engine. Cancelling stops waiting at once and asks the engine to stop at its next checkpoint. */
-export async function generateWithEngine(
+/**
+ * Runs one job on the model engine and resolves with the resulting GLB. Cancelling stops
+ * waiting at once and asks the engine to stop at its next checkpoint.
+ */
+async function runEngineJob(
   id: ManagedModelId,
-  request: AiGenerateRequest,
+  jobId: string,
+  payload: Record<string, unknown>,
   onEvent: (event: GenerationEvent) => void,
   signal: AbortSignal,
 ): Promise<Uint8Array> {
   const engine = await ensureEngine(id)
   if (signal.aborted) throw new Error('cancelled')
   return new Promise<Uint8Array>((resolve, reject) => {
-    const { jobId } = request
     const onAbort = () => {
       engine.pending.delete(jobId)
       engine.child.stdin?.write(`${JSON.stringify({ type: 'cancel', jobId })}\n`)
@@ -182,16 +185,38 @@ export async function generateWithEngine(
         reject(err)
       },
     })
-    const payload = {
-      type: 'generate',
-      jobId,
+    engine.child.stdin?.write(`${JSON.stringify({ type: 'generate', jobId, ...payload })}\n`)
+  })
+}
+
+const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64')
+
+/** Shape generation from images (task "shape"). */
+export function generateWithEngine(id: ManagedModelId, request: AiGenerateRequest, onEvent: (event: GenerationEvent) => void, signal: AbortSignal) {
+  return runEngineJob(
+    id,
+    request.jobId,
+    {
+      task: 'shape',
       mode: request.mode,
       prompt: request.prompt,
       params: request.params,
-      images: request.images.map((img) => ({ view: img.view, mime: img.mime, data: Buffer.from(img.data).toString('base64') })),
-    }
-    engine.child.stdin?.write(`${JSON.stringify(payload)}\n`)
-  })
+      images: request.images.map((img) => ({ view: img.view, mime: img.mime, data: b64(img.data) })),
+    },
+    onEvent,
+    signal,
+  )
+}
+
+/** Textures an existing mesh (GLB) from a reference image (task "texture"). */
+export function textureWithEngine(id: ManagedModelId, request: AiTextureRequest, onEvent: (event: GenerationEvent) => void, signal: AbortSignal) {
+  return runEngineJob(
+    id,
+    request.jobId,
+    { task: 'texture', mesh: b64(request.mesh), params: request.params, images: [{ view: 'front', mime: request.image.mime, data: b64(request.image.data) }] },
+    onEvent,
+    signal,
+  )
 }
 
 export function stopEngine(id: ManagedModelId): void {

@@ -486,7 +486,7 @@
       "atlasResolution": "Atlas resolution",
       "faceLimit": "Face limit before painting",
       "delight": "Neutralize reference lighting",
-      "textureNewVersion": "Texture in a new version",
+      "textureNewVersion": "Texture selection with AI",
       "removeBackground": "Remove reference background",
       "autoDecimate": "Decimate when done",
       "targetTriangles": "Target triangles",
@@ -674,7 +674,8 @@
     "boolean": "Boolean operation",
     "modifiers": "Edit modifiers",
     "applyModifiers": "Apply modifiers",
-    "pointSize": "Point size"
+    "pointSize": "Point size",
+    "aiTexture": "AI texture"
   },
   "outliner": {
     "title": "Scene",
@@ -800,7 +801,8 @@
       "torch": "Installing PyTorch (CUDA)",
       "requirements": "Installing dependencies",
       "packages": "Installing extra packages",
-      "weights": "Downloading the model weights"
+      "weights": "Downloading the model weights",
+      "build": "Compiling native extensions"
     },
     "outdated": "Needs an update (its setup changed). Downloads and weights are reused.",
     "update": "Update",
@@ -841,7 +843,15 @@
         "mps": "Apple Metal",
         "cpu": "Processor (CPU)"
       },
-      "backendUnsupported": "Needs {{needs}}; your computer would use {{backend}}."
+      "backendUnsupported": "Needs {{needs}}; your computer would use {{backend}}.",
+      "compiler": "Needs a C++ compiler to build its extensions. On Windows install “Visual Studio Build Tools” with “Desktop development with C++”; on Linux, build-essential.",
+      "compilerUnknown": "Could not check for a C++ compiler; the installation needs one.",
+      "cudaToolkit": "Needs the CUDA Toolkit 12 (nvcc) to build its extensions. Get it from NVIDIA (developer.nvidia.com/cuda-downloads).",
+      "cudaToolkitVersion": "You have CUDA Toolkit {{version}}; version 12 is recommended."
+    },
+    "task": {
+      "shape": "3D shape",
+      "texture": "Texture"
     }
   },
   "pointCloud": {
@@ -851,5 +861,12 @@
     "withColors": "with colours",
     "withNormals": "with normals",
     "size": "Point size"
+  },
+  "aiTexture": {
+    "selectMesh": "Select a mesh to texture it.",
+    "needImage": "Add a reference image (Single view or the front view) with the look you want.",
+    "jobLabel": "AI · Texture “{{name}}”",
+    "done": "“{{name}}” textured. Ctrl+Z to go back to the original.",
+    "importFailed": "The textured model could not be imported."
   }
 }

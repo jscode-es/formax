@@ -58,6 +58,7 @@ export function ModelsDialog() {
                 <div className="model-body">
                   <div className="model-title">
                     <strong>{info.name}</strong>
+                    <Badge variant="secondary">{t(`aiModels.task.${info.task}`)}</Badge>
                     {info.experimental && (
                       <Badge variant="outline">
                         <Icon icon={FlaskConical} size={11} /> {t('aiModels.experimental')}

@@ -67,3 +67,30 @@ describe('glTF texture source', () => {
     expect(Array.from((await source(texture))!.data)).toEqual([97, 98, 99])
   })
 })
+
+describe('AI texture result', () => {
+  it('fits a normalised mesh back to the original bounds', async () => {
+    const { fitToBounds } = await import('@/geometry/mesh/ops')
+    const { computeBounds } = await import('@/geometry/mesh/mesh-data')
+    const cube = createPrimitive('cube') // -0.5..0.5
+    const target = { min: [2, 0, -1] as [number, number, number], max: [6, 4, 3] as [number, number, number] }
+    const b = computeBounds(fitToBounds(cube, target))
+    expect(b.min.map((v) => Math.round(v * 1e4) / 1e4)).toEqual([2, 0, -1])
+    expect(b.max.map((v) => Math.round(v * 1e4) / 1e4)).toEqual([6, 4, 3])
+  })
+
+  it('replaces mesh, material and modifiers in one step and drops the old ones', async () => {
+    const { applyTexturedMesh, setModifiers } = await import('@/core/commands/scene-commands')
+    const { node, mat, scene } = texturedScene()
+    const withMods = setModifiers(node.id, [{ id: 'm', type: 'mirror', enabled: true, axis: 'x' }]).apply(scene)
+    const tex = createTexture('baked', 'image/jpeg', png)
+    const newMat = createMaterial({ maps: { albedo: tex.id } })
+    const next = applyTexturedMesh(node.id, createPrimitive('cube'), newMat, [tex]).apply(withMods)
+    const n = next.nodes[node.id]!
+    expect(n.kind === 'mesh' && n.materialId).toBe(newMat.id)
+    expect(n.kind === 'mesh' && n.modifiers).toBeUndefined()
+    expect(next.materials[mat.id]).toBeUndefined()
+    expect(Object.keys(next.textures)).toEqual([tex.id])
+    expect(next.meshes.m1).toBeUndefined()
+  })
+})

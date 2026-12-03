@@ -16,10 +16,12 @@ export class GenerationPreviewController {
     private readonly jobId: string,
     private readonly provider: string,
     private readonly caps: ProviderCapabilities,
+    /** Decorative particles while nothing real is streamed (off for jobs on an existing model). */
+    private readonly options: { visualParticles?: boolean } = {},
   ) {}
 
   start(): void {
-    const visual = this.caps.intermediatePoints.length === 0
+    const visual = this.caps.intermediatePoints.length === 0 && this.options.visualParticles !== false
     useAiStore.getState().setGeneration({ jobId: this.jobId, provider: this.provider, stage: null, progress: null, representation: visual ? 'visual' : 'geometry' })
     // Providers with real intermediate geometry start empty and fill in when data arrives.
     if (visual) coreEvents.emit('ai:preview', { phase: 'start', visual: true })

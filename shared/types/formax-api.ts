@@ -8,7 +8,7 @@ export interface AppInfo {
   versions: { electron: string; chrome: string; node: string }
 }
 
-import type { AiGenerateRequest, AiProgress } from './ai'
+import type { AiGenerateRequest, AiProgress, AiTextureRequest } from './ai'
 import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress } from './ai-models'
 
 export interface FileFilter {
@@ -83,6 +83,8 @@ export interface FormaxApi {
     }
     /** Starts the model engine if needed and resolves with the generated GLB. */
     generate: (request: AiGenerateRequest) => Promise<Uint8Array>
+    /** Textures an existing mesh (GLB) and resolves with the textured GLB. */
+    texture: (request: AiTextureRequest) => Promise<Uint8Array>
     cancel: (jobId: string) => void
     onProgress: (callback: (progress: AiProgress) => void) => () => void
     /** Stages and intermediate geometry while generating (only what the model really reports). */
