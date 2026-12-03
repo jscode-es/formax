@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B9 — Escultura (F0) y revisión de licencias
-- **Siguiente tarea:** validar la escultura en el equipo del usuario (FPS y ms/pincelada en el visor con 100k–5M) Siguiente: B10.5 análisis y reparación de mallas (sirve a impresión 3D y a los modelos de IA). La parte CPU de B9.0 está hecha (`src/geometry/sculpt`, [resultados](specs/sculpting-poc-results.md)); bancos con `node --import ./scripts/bench/register.mjs scripts/bench/sculpt-bench.mts <tris>`. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: Copilot CLI (Claude Code ya probado), Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
+- **Siguiente tarea:** validar la escultura en el equipo del usuario (FPS y ms/pincelada en el visor con 100k–5M) Siguiente: B14.1 resto de comprobaciones de impresión (grosor mínimo, voladizos, escalar a tamaño) o B9.6 remallado por vóxeles. `npm install` pendiente en Windows por la dependencia nueva `meshoptimizer`. La parte CPU de B9.0 está hecha (`src/geometry/sculpt`, [resultados](specs/sculpting-poc-results.md)); bancos con `node --import ./scripts/bench/register.mjs scripts/bench/sculpt-bench.mts <tris>`. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: Copilot CLI (Claude Code ya probado), Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -122,8 +122,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 ### B10 — Retopología y optimización
 - [x] B10.1 Reducir polígonos (decimate), LOD — S4, meshoptimizer (ADR 0010): `src/geometry/optimization/decimate.ts` en el worker (tareas asíncronas), Retopología › Reducir polígonos y LOD (conservar %, UV, bordes; LOD ocultos «_LODn» que se exportan en glTF/GLB), «Reducir polígonos» automático tras generar con IA, herramienta MCP `decimate`. Dependencia `meshoptimizer` añadida a package.json (ejecutar `npm install` para actualizar el lock)
 - [ ] B10.2 Remallado en quads automático — S9, binario nativo gestionado tras PoC 7
-- [ ] B10.5 S5 `analyzeMesh` + reparación automática + modo de vista de errores (sirve a B14.1)
-- [ ] B10.6 S11 herramientas MCP de procesamiento (analyze/repair/decimate/remesh)
+- [x] B10.5 S5 `analyzeMesh` + reparación automática (sirve a B14.1): `src/geometry/repair` (topología soldada por posición, las costuras UV no cuentan como agujeros), agujeros, aristas abiertas/no manifold, caras invertidas, degenerados, piezas sueltas, cerrada, volumen; reparación (degenerados y duplicados, piezas < 1 %, orientación coherente y hacia fuera, cierre de agujeros ≤ 64 aristas). Impresión 3D › Comprobaciones con informe y botón Reparar; herramientas MCP `analyze_mesh` y `repair_mesh`. Pendiente: modo de vista que resalte los errores
+- [~] B10.6 S11 herramientas MCP de procesamiento — `decimate`, `analyze_mesh`, `repair_mesh` hechas; falta `remesh` (llega con B9.6)
 - [ ] B10.7 S12 booleanas con Manifold (opción, tras PoC)
 - [ ] B10.3 Retopología manual
 - [ ] B10.4 Reconstrucción de superficie desde nube de puntos y comparación original/optimizado — relacionado con B6.5
@@ -217,3 +217,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B9.1–B9.3 (parcial): modo escultura en el visor (capa propia con subidas parciales, MatCap, cursor, BVH para el raycast), 6 pinceles, simetría, presión, deshacer de trazos y consolidación en un comando; B6.6 probado con Claude Code | ver `git log` |
 | 2026-12-03 | B9.3: pinceles Agarrar y Máscara (deshacer guarda posición + máscara) | ver `git log` |
 | 2026-12-03 | B10.1 reducir polígonos y LOD (meshoptimizer en worker), autoDecimate de IA, herramienta MCP `decimate`, LOD exportados en glTF | ver `git log` |
+| 2026-12-03 | B10.5 análisis y reparación de mallas (worker), informe en Impresión 3D, herramientas MCP `analyze_mesh` / `repair_mesh` | ver `git log` |

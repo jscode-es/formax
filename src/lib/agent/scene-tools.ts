@@ -11,7 +11,7 @@ import type { Modifier } from '@/geometry/modifiers'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { decimateSelection, runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { analyzeSelection, decimateSelection, repairSelection, runMeshTask } from '@/lib/jobs/mesh-jobs'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 
@@ -315,6 +315,25 @@ export const SCENE_TOOLS: SceneTool[] = [
       const before = a.ids.map((id) => triangleCountOf(id))
       await decimateSelection({ targetTriangles: a.target_triangles, ratio: a.target_triangles ? undefined : (a.keep_ratio ?? 0.5), preserveUv: true, lockBorder: false }, a.ids)
       return text(JSON.stringify(a.ids.map((id, i) => ({ id, before: before[i], after: triangleCountOf(id) }))))
+    },
+  ),
+
+  tool(
+    'analyze_mesh',
+    'Checks mesh quality: holes, open/non-manifold edges, flipped faces, degenerate triangles, loose pieces, watertightness, size and volume.',
+    z.object({ ids: z.array(z.string()).min(1) }),
+    { properties: { ids: idsSchema }, required: ['ids'] },
+    async (a) => text(JSON.stringify(await analyzeSelection(a.ids))),
+  ),
+
+  tool(
+    'repair_mesh',
+    'Repairs meshes: removes degenerate triangles and small loose pieces, makes faces point outwards consistently and closes small holes.',
+    z.object({ ids: z.array(z.string()).min(1), max_hole_edges: z.number().int().min(3).max(10000).optional() }),
+    { properties: { ids: idsSchema, max_hole_edges: { type: 'integer', minimum: 3 } }, required: ['ids'] },
+    async (a) => {
+      await repairSelection({ maxHoleEdges: a.max_hole_edges }, a.ids)
+      return text(JSON.stringify(await analyzeSelection(a.ids)))
     },
   ),
 

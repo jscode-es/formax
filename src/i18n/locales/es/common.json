@@ -603,7 +603,8 @@
       "decimateApply": "Reducir polígonos",
       "lodLevels": "Niveles de LOD",
       "lodStep": "Cada nivel conserva",
-      "lodApply": "Generar LOD"
+      "lodApply": "Generar LOD",
+      "meshReport": "Informe"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -702,7 +703,8 @@
     "agent": "Agente IA ({{agent}})",
     "sculpt": "Esculpir",
     "decimate": "Reducir polígonos",
-    "lods": "Generar {{count}} LOD"
+    "lods": "Generar {{count}} LOD",
+    "repair": "Reparar malla"
   },
   "outliner": {
     "title": "Escena",
@@ -764,7 +766,9 @@
       "smartUnwrap": "Desplegado UV de «{{name}}»",
       "packIslands": "Empaquetar islas de «{{name}}»",
       "decimate": "Reducir polígonos · {{name}}",
-      "lods": "Generar LOD · {{name}}"
+      "lods": "Generar LOD · {{name}}",
+      "analyze": "Analizar malla · {{name}}",
+      "repair": "Reparar malla · {{name}}"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -1033,5 +1037,36 @@
     "brushPending": "El pincel «{{name}}» llegará pronto",
     "heavy": "Malla de {{count}} triángulos: la escultura puede ir lenta. Prueba a reducir polígonos.",
     "hint": "Arrastra sobre la malla para esculpir · Shift suaviza · Ctrl invierte (o borra la máscara) · Alt + arrastrar orbita"
+  },
+  "meshReport": {
+    "selectMesh": "Selecciona una malla para comprobarla.",
+    "notAnalyzed": "Pulsa «Ejecutar comprobaciones» para analizar la malla activa.",
+    "stale": "La malla ha cambiado desde el último análisis.",
+    "watertight": "Cerrada y orientada: imprimible como sólido",
+    "notWatertight": "No es un sólido cerrado",
+    "triangles": "Triángulos",
+    "pieces": "Piezas",
+    "size": "Tamaño",
+    "volume": "Volumen",
+    "issues": {
+      "holes_one": "{{count}} agujero",
+      "holes_other": "{{count}} agujeros",
+      "openEdges_one": "{{count}} arista abierta",
+      "openEdges_other": "{{count}} aristas abiertas",
+      "nonManifoldEdges_one": "{{count}} arista no manifold",
+      "nonManifoldEdges_other": "{{count}} aristas no manifold",
+      "flippedEdges_one": "{{count}} arista con caras invertidas",
+      "flippedEdges_other": "{{count}} aristas con caras invertidas",
+      "degenerateTriangles_one": "{{count}} triángulo degenerado",
+      "degenerateTriangles_other": "{{count}} triángulos degenerados",
+      "smallComponents_one": "{{count}} pieza suelta pequeña",
+      "smallComponents_other": "{{count}} piezas sueltas pequeñas"
+    },
+    "toastIssues_one": "{{count}} malla tiene problemas: mira el informe en Impresión 3D",
+    "toastIssues_other": "{{count}} mallas tienen problemas: mira el informe en Impresión 3D",
+    "toastOk_one": "La malla está bien",
+    "toastOk_other": "Las {{count}} mallas están bien",
+    "nothingToRepair": "«{{name}}» no tiene nada que reparar automáticamente",
+    "repaired": "«{{name}}» reparada: {{holes}} agujeros cerrados, {{flipped}} caras giradas, {{pieces}} piezas sueltas y {{removed}} triángulos eliminados"
   }
 }

@@ -595,3 +595,12 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 /* Multi-line descriptions (e.g. license restrictions in confirmations). */
 .pre-line { white-space: pre-line; }
+
+/* Print 3D › mesh report (B10.5). */
+.mesh-report { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.mesh-report-status { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
+.mesh-report-status.ok { color: #6ee7a8; }
+.mesh-report-status.warn { color: #e8c170; }
+.mesh-report-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; color: var(--text-soft); }
+.mesh-report-grid dt { color: var(--muted); }
+.mesh-report-grid dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }

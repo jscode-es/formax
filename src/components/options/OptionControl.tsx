@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Icon, Input, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
+import { MeshReportField } from './MeshReportField'
 import { PointCloudField } from './PointCloudField'
 import { TransformField } from './TransformField'
 import { executeCommand } from '@/lib/commands/app-commands'
@@ -59,7 +60,13 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
       )
 
     case 'custom':
-      return field.component === 'modifiers' ? <ModifiersField /> : field.component === 'pointCloud' ? <PointCloudField /> : null
+      return field.component === 'modifiers' ? (
+        <ModifiersField />
+      ) : field.component === 'pointCloud' ? (
+        <PointCloudField />
+      ) : field.component === 'meshReport' ? (
+        <MeshReportField />
+      ) : null
 
     case 'note':
       return <p className="option-note">{t(`options.notes.${field.id}`)}</p>

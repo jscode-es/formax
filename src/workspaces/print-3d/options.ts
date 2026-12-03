@@ -17,6 +17,7 @@ export const print3dOptions: OptionsDefinition = {
         { id: 'overhangAngle', type: 'slider', default: 45, min: 0, max: 90, unit: '°' },
         { id: 'targetSize', type: 'vector3', default: [100, 100, 100], step: 1, unit: 'mm' },
         { id: 'runChecks', type: 'button', command: 'print-3d.runChecks', variant: 'primary' },
+        { id: 'meshReport', type: 'custom', component: 'meshReport' },
       ],
     },
   ],

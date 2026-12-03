@@ -603,7 +603,8 @@
       "decimateApply": "Decimate",
       "lodLevels": "LOD levels",
       "lodStep": "Each level keeps",
-      "lodApply": "Generate LODs"
+      "lodApply": "Generate LODs",
+      "meshReport": "Report"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -702,7 +703,8 @@
     "agent": "AI agent ({{agent}})",
     "sculpt": "Sculpt",
     "decimate": "Decimate",
-    "lods": "Generate {{count}} LODs"
+    "lods": "Generate {{count}} LODs",
+    "repair": "Repair mesh"
   },
   "outliner": {
     "title": "Scene",
@@ -764,7 +766,9 @@
       "smartUnwrap": "UV unwrap of “{{name}}”",
       "packIslands": "Pack islands of “{{name}}”",
       "decimate": "Decimate · {{name}}",
-      "lods": "Generate LODs · {{name}}"
+      "lods": "Generate LODs · {{name}}",
+      "analyze": "Analyze mesh · {{name}}",
+      "repair": "Repair mesh · {{name}}"
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -1033,5 +1037,36 @@
     "brushPending": "The \"{{name}}\" brush is coming soon",
     "heavy": "{{count}}-triangle mesh: sculpting may be slow. Try decimating it.",
     "hint": "Drag on the mesh to sculpt · Shift smooths · Ctrl inverts (or erases the mask) · Alt + drag orbits"
+  },
+  "meshReport": {
+    "selectMesh": "Select a mesh to check it.",
+    "notAnalyzed": "Press \"Run checks\" to analyze the active mesh.",
+    "stale": "The mesh changed since the last analysis.",
+    "watertight": "Closed and oriented: printable as a solid",
+    "notWatertight": "Not a closed solid",
+    "triangles": "Triangles",
+    "pieces": "Pieces",
+    "size": "Size",
+    "volume": "Volume",
+    "issues": {
+      "holes_one": "{{count}} hole",
+      "holes_other": "{{count}} holes",
+      "openEdges_one": "{{count}} open edge",
+      "openEdges_other": "{{count}} open edges",
+      "nonManifoldEdges_one": "{{count}} non-manifold edge",
+      "nonManifoldEdges_other": "{{count}} non-manifold edges",
+      "flippedEdges_one": "{{count}} edge with flipped faces",
+      "flippedEdges_other": "{{count}} edges with flipped faces",
+      "degenerateTriangles_one": "{{count}} degenerate triangle",
+      "degenerateTriangles_other": "{{count}} degenerate triangles",
+      "smallComponents_one": "{{count}} small loose piece",
+      "smallComponents_other": "{{count}} small loose pieces"
+    },
+    "toastIssues_one": "{{count}} mesh has issues: see the report in Print 3D",
+    "toastIssues_other": "{{count}} meshes have issues: see the report in Print 3D",
+    "toastOk_one": "The mesh is fine",
+    "toastOk_other": "All {{count}} meshes are fine",
+    "nothingToRepair": "\"{{name}}\" has nothing to repair automatically",
+    "repaired": "\"{{name}}\" repaired: {{holes}} holes closed, {{flipped}} faces turned, {{pieces}} loose pieces and {{removed}} triangles removed"
   }
 }

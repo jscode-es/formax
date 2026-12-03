@@ -1,6 +1,8 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
+import { analyzeMesh } from '@/geometry/repair/analyze'
+import { repairMesh, type RepairOptions } from '@/geometry/repair/repair'
 import { packIslands, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
 
 /**
@@ -48,6 +50,11 @@ export const TASKS = {
     const out = generateLods(payload.mesh, payload.levels, payload.step, payload.options)
     ctx.progress(1)
     return { result: out, transfer: out.flatMap((l) => meshTransfer(l.mesh)) }
+  },
+  'mesh.analyze': (payload: { mesh: MeshData }) => ({ result: analyzeMesh(payload.mesh) }),
+  'mesh.repair': (payload: { mesh: MeshData; options: RepairOptions }) => {
+    const out = repairMesh(payload.mesh, payload.options)
+    return { result: { ...out, after: analyzeMesh(out.mesh) }, transfer: meshTransfer(out.mesh) }
   },
 } satisfies Record<string, TaskFn>
 

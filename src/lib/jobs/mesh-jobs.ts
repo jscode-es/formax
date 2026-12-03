@@ -2,7 +2,9 @@ import { toast } from '@kivora/nextjs'
 import { addLodNodes, replaceNodeMesh } from '@/core/commands/scene-commands'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import i18n from '@/i18n'
+import type { RepairOptions } from '@/geometry/repair/repair'
 import { useDocumentStore } from '@/stores/document-store'
+import { useMeshReportStore } from '@/stores/mesh-report-store'
 import type { TaskName } from '@/workers/tasks'
 import { runJob } from './queue'
 import { runInWorker } from './worker-pool'
@@ -132,4 +134,63 @@ export async function lodsForSelection(levels: number, step: number, settings: O
     useDocumentStore.getState().execute(addLodNodes(node.id, out.map((l) => l.mesh)))
     toast.success(i18n.t('jobs.lodsDone', { name: node.name, count: out.length }))
   }
+}
+
+/** Print 3D › Check: analyses the selected meshes (results in the Print 3D panel). */
+export async function analyzeSelection(nodeIds?: string[]): Promise<{ id: string; name: string; report: import('@/geometry/repair/analyze').MeshReport }[]> {
+  const targets = nodeIds ? meshesOf(nodeIds) : selectedMeshes()
+  if (!targets.length) {
+    toast.info(i18n.t('jobs.selectMesh'))
+    return []
+  }
+  const results = await Promise.all(
+    targets.map(async ({ node, mesh }) => {
+      const report = await runJob({
+        labelKey: 'jobs.tasks.analyze',
+        labelParams: { name: node.name },
+        // The analysis only reads: structured clone, the document mesh is never transferred.
+        run: ({ signal, setProgress }) => runInWorker('mesh.analyze', { mesh }, { signal, onProgress: setProgress }),
+      })
+      if (!report) return null
+      useMeshReportStore.getState().set(node.id, mesh, report)
+      return { id: node.id, name: node.name, report }
+    }),
+  )
+  const done = results.filter((r): r is NonNullable<typeof r> => !!r)
+  if (done.length) {
+    const bad = done.filter((r) => !r.report.watertight || r.report.smallComponents > 0 || r.report.degenerateTriangles > 0)
+    if (bad.length) toast.warning(i18n.t('meshReport.toastIssues', { count: bad.length }))
+    else toast.success(i18n.t('meshReport.toastOk', { count: done.length }))
+  }
+  return done
+}
+
+/** Print 3D › Auto repair: one undo step per mesh; the report shows before → after. */
+export async function repairSelection(options: RepairOptions, nodeIds?: string[]): Promise<void> {
+  const targets = nodeIds ? meshesOf(nodeIds) : selectedMeshes()
+  if (!targets.length) {
+    toast.info(i18n.t('jobs.selectMesh'))
+    return
+  }
+  await Promise.all(
+    targets.map(async ({ node, mesh }) => {
+      const out = await runJob({
+        labelKey: 'jobs.tasks.repair',
+        labelParams: { name: node.name },
+        run: ({ signal, setProgress }) => {
+          const copy = cloneMesh(mesh)
+          return runInWorker('mesh.repair', { mesh: copy, options }, { signal, onProgress: setProgress, transfer: buffers(copy) })
+        },
+      })
+      if (!out) return
+      const r = out.report
+      if (!r.removedTriangles && !r.removedComponents && !r.flippedTriangles && !r.filledHoles) {
+        useMeshReportStore.getState().set(node.id, mesh, out.after)
+        return void toast.info(i18n.t('meshReport.nothingToRepair', { name: node.name }))
+      }
+      useDocumentStore.getState().execute(replaceNodeMesh(node.id, out.mesh, 'history.repair'))
+      useMeshReportStore.getState().set(node.id, out.mesh, out.after)
+      toast.success(i18n.t('meshReport.repaired', { name: node.name, holes: r.filledHoles, flipped: r.flippedTriangles, pieces: r.removedComponents, removed: r.removedTriangles }))
+    }),
+  )
 }
