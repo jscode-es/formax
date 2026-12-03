@@ -1,2 +1,54 @@
 # Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf
+
+# Windows scripts keep CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Lockfiles: no diff noise
+package-lock.json  -diff linguist-generated
+
+# 3D formats
+*.fbx   binary
+*.glb   binary
+*.blend binary
+*.stl   binary
+*.ply   binary
+*.3mf   binary
+*.usd   binary
+*.usdz  binary
+*.usdc  binary
+*.obj   text
+*.mtl   text
+*.gltf  text
+*.usda  text
+
+# Images and textures
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+*.icns binary
+*.tga  binary
+*.tif  binary
+*.tiff binary
+*.exr  binary
+*.hdr  binary
+*.ktx2 binary
+*.psd  binary
+*.svg  text
+
+# AI models and other binaries
+*.onnx        binary
+*.safetensors binary
+*.bin         binary
+*.wasm        binary
+
+# Fonts
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
