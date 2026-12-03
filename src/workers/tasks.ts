@@ -1,5 +1,6 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
+import { packIslands, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
 
 /**
  * Tasks that can run inside the compute worker. Pure functions only (no DOM, no Three).
@@ -26,6 +27,14 @@ export const TASKS = {
   'mesh.mergeByDistance': (payload: { mesh: MeshData; distance: number }, ctx: TaskContext) => {
     const out = mergeByDistance(payload.mesh, payload.distance, ctx.progress)
     return { result: out, transfer: meshTransfer(out.mesh) }
+  },
+  'uv.smartUnwrap': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {
+    const mesh = smartUnwrap(payload.mesh, payload.options, ctx.progress)
+    return { result: mesh, transfer: meshTransfer(mesh) }
+  },
+  'uv.packIslands': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {
+    const mesh = packIslands(payload.mesh, payload.options, ctx.progress)
+    return { result: mesh, transfer: meshTransfer(mesh) }
   },
 } satisfies Record<string, TaskFn>
 

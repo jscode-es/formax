@@ -84,3 +84,11 @@ describe('assistant intents', () => {
     expect(replyTo('importa un modelo', ctx()).actions[0]?.command).toBe('io.import')
   })
 })
+
+describe('assistant and UVs', () => {
+  it('offers automatic unwrapping for meshes without UVs', () => {
+    const s = suggestions(ctx({ selection: mesh({ hasUvs: false }) })).find((x) => x.id === 'noUvs')
+    expect(s?.actions[0]?.command).toBe('uv-textures.smartUnwrap')
+    expect(commands('despliega las uv', ctx({ selection: mesh() }))).toContain('uv-textures.smartUnwrap')
+  })
+})

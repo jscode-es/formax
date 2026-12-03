@@ -70,6 +70,8 @@ const INTENTS: Intent[] = [
   { groups: [['suaviza', 'smooth']], action: { command: 'modeling.smoothNormals', labelKey: 'assistant.i.smooth' }, weight: 2, when: hasMesh },
   { groups: [['plano', 'facet', 'flat']], action: { command: 'modeling.flatNormals', labelKey: 'assistant.i.flat' }, weight: 1, when: hasMesh },
   { groups: [['fusiona', 'vertices duplicados', 'merge', 'weld']], action: { command: 'modeling.mergeByDistance', labelKey: 'assistant.i.merge' }, weight: 2, when: hasMesh },
+  { groups: [['despliega', 'desplegar', 'unwrap', 'uv auto', 'mapea']], action: { command: 'uv-textures.smartUnwrap', labelKey: 'assistant.i.unwrap' }, weight: 3, when: hasMesh },
+  { groups: [['empaqueta', 'pack']], action: { command: 'uv-textures.packIslands', labelKey: 'assistant.i.pack' }, weight: 3, when: hasMesh },
   { groups: [['biblioteca', 'library']], action: { command: 'view.library', labelKey: 'assistant.i.library' }, weight: 2 },
   { groups: [['comprueba', 'revisa', 'check'], ['impres', 'print']], action: { command: 'print-3d.runChecks', labelKey: 'assistant.i.printChecks' }, weight: 4 },
   ...WORKSPACES.map(([id, words]): Intent => ({ groups: [VERB_GO, words], action: { command: `workspace:${id}`, labelKey: 'assistant.i.workspace', labelParams: { workspace: id } }, weight: 1 })),

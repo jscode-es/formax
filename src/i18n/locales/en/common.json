@@ -151,6 +151,7 @@
       "wireframe": "Wireframe",
       "solid": "Solid",
       "normals": "Normals",
+      "uv": "UV (checker)",
       "texture": "Texture",
       "lit": "Lit"
     },
@@ -586,7 +587,8 @@
       "modifierStack": "Modifier stack",
       "generateTexture": "Generate texture",
       "manageModels": "Manage models…",
-      "bevelWidth": "Bevel width"
+      "bevelWidth": "Bevel width",
+      "angleLimit": "Angle limit"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -638,7 +640,8 @@
       "adaptive": "0 = uniform density; 1 = more polygons where curvature is higher.",
       "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it.",
       "aiProvider": "Local: downloaded and run on your computer (NVIDIA GPU). API: cloud services, pending implementation.",
-      "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture."
+      "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture.",
+      "angleLimit": "Triangles whose normals differ more than this angle go to separate islands. Lower = more islands, less stretching."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs."
@@ -736,7 +739,9 @@
         "union": "Union · {{name}}",
         "difference": "Difference · {{name}}",
         "intersect": "Intersect · {{name}}"
-      }
+      },
+      "smartUnwrap": "UV unwrap of “{{name}}”",
+      "packIslands": "Pack islands of “{{name}}”"
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -901,7 +906,8 @@
       "openUv": "Go to UV & textures",
       "textureAi": "Texture with AI",
       "runChecks": "Check for printing",
-      "save": "Save"
+      "save": "Save",
+      "unwrap": "Unwrap UVs automatically"
     },
     "i": {
       "add": "Add {{what}}",
@@ -922,7 +928,9 @@
       "merge": "Merge duplicate vertices",
       "library": "Open the library",
       "printChecks": "Check for 3D printing",
-      "workspace": "Go to {{workspace}}"
+      "workspace": "Go to {{workspace}}",
+      "unwrap": "Unwrap UVs automatically",
+      "pack": "Pack UV islands"
     },
     "s": {
       "emptyScene": {
@@ -939,7 +947,7 @@
       },
       "noUvs": {
         "title": "“{{name}}” has no UVs",
-        "body": "Without UV coordinates it cannot be textured. Unwrap it in UV & textures."
+        "body": "Without UV coordinates it cannot be textured. Unwrap them automatically or adjust them in UV & textures."
       },
       "noTexture": {
         "title": "“{{name}}” has no texture",

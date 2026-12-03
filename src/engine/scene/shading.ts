@@ -2,12 +2,40 @@ import * as THREE from 'three'
 import { ORIGINAL_MATERIAL as ORIGINAL } from './scene-sync'
 
 /** Mirrors ShadingMode in the viewport store (kept here so the engine does not depend on UI stores). */
-export type ShadingMode = 'points' | 'wireframe' | 'solid' | 'normals' | 'texture' | 'lit'
+export type ShadingMode = 'points' | 'wireframe' | 'solid' | 'normals' | 'uv' | 'texture' | 'lit'
 
 /** Child Points object that shows a mesh as its vertices (points mode). Shares the mesh geometry. */
 const POINTS_VIEW = 'formaxPointsView'
 
+/** Procedural UV checker (8×8 squares with a colour ramp, so orientation and stretching are visible). */
+function checkerTexture(): THREE.DataTexture {
+  const size = 256
+  const cells = 8
+  const data = new Uint8Array(size * size * 4)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const cx = Math.floor((x / size) * cells), cy = Math.floor((y / size) * cells)
+      const dark = (cx + cy) % 2 === 0
+      const i = (y * size + x) * 4
+      // Hue ramp across U (red → blue) and brightness across V keeps every cell unique.
+      const r = 90 + (cx / (cells - 1)) * 120, b = 210 - (cx / (cells - 1)) * 120, g = 110 + (cy / (cells - 1)) * 90
+      const k = dark ? 0.45 : 1
+      data[i] = r * k
+      data[i + 1] = g * k
+      data[i + 2] = b * k
+      data[i + 3] = 255
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size)
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.magFilter = THREE.NearestFilter
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.needsUpdate = true
+  return tex
+}
+
 const shared = {
+  uv: new THREE.MeshBasicMaterial({ map: checkerTexture() }),
   hidden: new THREE.MeshBasicMaterial({ visible: false }),
   pointsView: new THREE.PointsMaterial({ color: 0xc9cbd6, size: 3, sizeAttenuation: false }),
   wireframe: new THREE.MeshBasicMaterial({ color: 0xc9cbd6, wireframe: true }),
@@ -48,6 +76,7 @@ export function applyShading(root: THREE.Object3D, mode: ShadingMode): void {
       case 'wireframe':
       case 'solid':
       case 'normals':
+      case 'uv':
         obj.material = shared[mode]
         break
       case 'texture':

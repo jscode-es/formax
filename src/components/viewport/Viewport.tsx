@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Camera, ChartScatter, Circle, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, Square, type LucideIcon } from 'lucide-react'
+import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
@@ -20,6 +20,7 @@ import { useWorkspaceStore } from '@/stores/workspace-store'
 
 const SHADING_ICONS: Record<ShadingMode, LucideIcon> = {
   points: ChartScatter,
+  uv: Grid2x2,
   wireframe: Globe,
   solid: Circle,
   normals: Rainbow,

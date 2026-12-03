@@ -48,7 +48,10 @@ export function suggestions(ctx: AssistantContext): Suggestion[] {
         titleKey: 'assistant.s.noUvs.title',
         bodyKey: 'assistant.s.noUvs.body',
         params: { name: sel.name },
-        actions: [{ command: 'workspace:uv-textures', labelKey: 'assistant.a.openUv' }],
+        actions: [
+          { command: 'uv-textures.smartUnwrap', labelKey: 'assistant.a.unwrap' },
+          { command: 'workspace:uv-textures', labelKey: 'assistant.a.openUv' },
+        ],
       })
     }
     if (!sel.hasTexture) {

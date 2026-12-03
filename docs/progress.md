@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B6 — IA
-- **Siguiente tarea:** B7 (UV y texturas): B7.1 desplegado automático. B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
+- **Siguiente tarea:** B7.2 editor UV (ver y mover islas, costuras), después B7.3 baking. B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -99,7 +99,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
   - [ ] B6.5.4 Verificación (en el equipo del usuario con GPU): fluidez, consumo de CPU/GPU/RAM/VRAM, liberación de recursos, regresiones, tests
 
 ### B7 — UV y texturas
-- [ ] B7.1 Desplegado automático/inteligente y por costuras
+- [~] B7.1 Desplegado automático/inteligente y por costuras — hecho: **desplegado inteligente** (`src/geometry/uv/unwrap.ts`: islas por ángulo de normales, proyección plana, rotación a la caja mínima, empaquetado con margen, separación de vértices en los bordes de isla; en worker) y **empaquetar islas**; vista «UV (cuadros)» para revisar el desplegado (B16.6). Falta: desplegado por costuras (marcar costuras → B7.2) y proyectar desde la vista
 - [ ] B7.2 Editor UV (islas, empaquetado, atlas)
 - [ ] B7.3 Baking (normales, AO, curvatura)
 
@@ -145,7 +145,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B16.3 Notificaciones y toasts
 - [ ] B16.4 Persistencia de la distribución de paneles y estado de UI
 - [ ] B16.5 Mejoras del visor: contorno de selección real (outline pass), selección por recuadro, gizmo que mueva toda la selección múltiple, gizmo de orientación de vista (ejes)
-- [~] B16.6 Modos de visualización adicionales: **nube de puntos hecho** (los vértices de las mallas como puntos, compartiendo su geometría en la GPU); pendientes UV y rayos X (relacionado con B6.5; reutilizar el sistema de sombreado de `src/engine/scene/shading.ts`)
+- [~] B16.6 Modos de visualización adicionales: **nube de puntos y UV (cuadros) hechos** (los vértices de las mallas como puntos, compartiendo su geometría en la GPU); pendiente rayos X (relacionado con B6.5; reutilizar el sistema de sombreado de `src/engine/scene/shading.ts`)
 
 ### B17 — Plugins
 - [ ] B17.1 API de plugins y cargador; mover herramientas internas a plugins integrados
@@ -190,6 +190,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | `15ddfad` |
 | 2026-12-03 | Modelos de IA descargados y ejecutados por la app (gestor de modelos, instalador con uv, motor en proceso oculto) en lugar de servidores manuales | ver `git log` |
 | 2026-12-03 | Primera prueba real (RTX 5070): PyTorch cu128 (Blackwell sm_120), `transformers<5` (DINOv2 de Hunyuan), revisión de receta → estado «necesita actualizarse» con reparación in situ, causa real del fallo del motor en el error; `THREE.Timer` en lugar de `Clock` | ver `git log` |
+| 2026-12-03 | B7.1 desplegado UV inteligente + empaquetar islas (worker) + vista UV de cuadros; el asistente lo ofrece (139 tests) | ver `git log` |
 | 2026-12-03 | B5.5 bisel y cuchillo + atajos de paneles (Ctrl+B/J/Alt+B, Ctrl+Shift+A) que estaban anunciados pero sin registrar (133 tests) | ver `git log` |
 | 2026-12-03 | B6.4 asistente IA local (sugerencias según la escena + órdenes en lenguaje natural es/en) (126 tests) | ver `git log` |
 | 2026-12-03 | B6.3 texturizar con IA un modelo existente (Hunyuan3D-2 Paint gestionado, comprobación de compilador/CUDA Toolkit, paso de compilación, reajuste y deshacer) (115 tests) | ver `git log` |

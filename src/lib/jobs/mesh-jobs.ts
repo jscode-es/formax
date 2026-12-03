@@ -30,10 +30,10 @@ function selectedMeshes() {
     .filter((x) => x.mesh)
 }
 
-type MeshTask = Extract<TaskName, 'mesh.smoothNormals' | 'mesh.flatNormals'>
+type MeshTask = Extract<TaskName, 'mesh.smoothNormals' | 'mesh.flatNormals' | 'uv.smartUnwrap' | 'uv.packIslands'>
 
 /** Runs a mesh → mesh task in a worker for every selected mesh, as background jobs. */
-export async function runMeshTask(task: MeshTask, labelKey: string): Promise<void> {
+export async function runMeshTask(task: MeshTask, labelKey: string, extra: Record<string, unknown> = {}): Promise<void> {
   const targets = selectedMeshes()
   if (!targets.length) {
     toast.info(i18n.t('jobs.selectMesh'))
@@ -46,7 +46,7 @@ export async function runMeshTask(task: MeshTask, labelKey: string): Promise<voi
         labelParams: { name: node.name },
         run: ({ signal, setProgress }) => {
           const copy = cloneMesh(mesh)
-          return runInWorker(task, { mesh: copy }, { signal, onProgress: setProgress, transfer: buffers(copy) })
+          return runInWorker(task, { mesh: copy, ...extra } as never, { signal, onProgress: setProgress, transfer: buffers(copy) }) as Promise<MeshData>
         },
       })
       if (result) useDocumentStore.getState().execute(replaceNodeMesh(node.id, result, labelKey))

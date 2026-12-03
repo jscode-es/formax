@@ -151,6 +151,7 @@
       "wireframe": "Solo alambre",
       "solid": "Sólido",
       "normals": "Normales",
+      "uv": "UV (cuadros)",
       "texture": "Textura",
       "lit": "Con luces"
     },
@@ -586,7 +587,8 @@
       "modifierStack": "Pila de modificadores",
       "generateTexture": "Generar textura",
       "manageModels": "Gestionar modelos…",
-      "bevelWidth": "Ancho del bisel"
+      "bevelWidth": "Ancho del bisel",
+      "angleLimit": "Ángulo límite"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -638,7 +640,8 @@
       "adaptive": "0 = densidad uniforme; 1 = más polígonos donde hay más curvatura.",
       "draco": "Reduce mucho el tamaño de GLB/GLTF. Algunos motores necesitan un plugin para leerlo.",
       "aiProvider": "Locales: se descargan y ejecutan en tu equipo (GPU NVIDIA). API: servicios en la nube, pendientes de implementar.",
-      "generateTexture": "Hunyuan3D-2 necesita arrancar su servidor con --enable_tex para texturizar."
+      "generateTexture": "Hunyuan3D-2 necesita arrancar su servidor con --enable_tex para texturizar.",
+      "angleLimit": "Triángulos con normales más separadas que este ángulo van a islas distintas. Menos ángulo = más islas y menos estiramiento."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV."
@@ -736,7 +739,9 @@
         "union": "Unión · {{name}}",
         "difference": "Diferencia · {{name}}",
         "intersect": "Intersección · {{name}}"
-      }
+      },
+      "smartUnwrap": "Desplegado UV de «{{name}}»",
+      "packIslands": "Empaquetar islas de «{{name}}»"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -901,7 +906,8 @@
       "openUv": "Ir a UV y texturas",
       "textureAi": "Texturizar con IA",
       "runChecks": "Comprobar para imprimir",
-      "save": "Guardar"
+      "save": "Guardar",
+      "unwrap": "Desplegar UV automáticamente"
     },
     "i": {
       "add": "Añadir {{what}}",
@@ -922,7 +928,9 @@
       "merge": "Fusionar vértices duplicados",
       "library": "Abrir la biblioteca",
       "printChecks": "Comprobar para imprimir en 3D",
-      "workspace": "Ir a {{workspace}}"
+      "workspace": "Ir a {{workspace}}",
+      "unwrap": "Desplegar las UV automáticamente",
+      "pack": "Empaquetar las islas UV"
     },
     "s": {
       "emptyScene": {
@@ -939,7 +947,7 @@
       },
       "noUvs": {
         "title": "«{{name}}» no tiene UV",
-        "body": "Sin coordenadas UV no se le pueden aplicar texturas. Despliégalas en UV y texturas."
+        "body": "Sin coordenadas UV no se le pueden aplicar texturas. Despliégalas automáticamente o ajústalas en UV y texturas."
       },
       "noTexture": {
         "title": "«{{name}}» no tiene textura",
