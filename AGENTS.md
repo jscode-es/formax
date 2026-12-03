@@ -1,5 +1,7 @@
 # AGENTS.md — Contexto del proyecto ForMax
 
+> **Antes de programar, lee [docs/progress.md](docs/progress.md)**: es el control de lo hecho y lo pendiente, con el punto exacto donde retomar. Actualízalo al terminar cada tarea.
+
 Este archivo es la **fuente principal de contexto** para cualquier agente de IA (Claude, Copilot, Codex, Cursor…) y para cualquier persona que se incorpore. Léelo entero antes de cambiar nada.
 
 ## Qué es ForMax
@@ -16,7 +18,8 @@ Detalle completo: [docs/vision.md](docs/vision.md). Requisitos originales (refer
 - **UI:** Next.js 16 (App Router, exportación estática) + React 19 + TypeScript 6
 - **3D:** Three.js 0.187
 - **Estado:** Zustand 5 · **Validación:** Zod 4 · **i18n:** i18next / react-i18next (`es` por defecto, `en`)
-- **Iconos:** lucide-react
+- **Componentes UI:** [Kivora](https://www.kivora.pro/docs) (`@kivora/nextjs`, basado en Radix) — ver sección *Interfaz*
+- **Iconos:** lucide-react, renderizados con `Icon` de Kivora
 - **Calidad:** ESLint 9, Playwright (e2e), Husky + Commitlint (Conventional Commits)
 - **Empaquetado:** electron-builder · **Node:** >= 20.19
 
@@ -31,6 +34,15 @@ Detalle completo: [docs/vision.md](docs/vision.md). Requisitos originales (refer
 7. **Seguridad de Electron:** `contextIsolation: true`, `nodeIntegration: false` y `sandbox: true` en los renderers.
 
 Detalle completo: [docs/architecture/overview.md](docs/architecture/overview.md) y [docs/architecture/estructura.md](docs/architecture/estructura.md).
+
+## Interfaz (Kivora)
+
+- Todos los componentes de UI se construyen con **Kivora** (`import { Button, Menu, Tooltip… } from '@kivora/nextjs'`). Antes de crear un componente propio, comprueba si Kivora ya lo tiene: [catálogo](https://www.kivora.pro/docs/componentes) · índice para agentes: https://www.kivora.pro/llms.txt · documentación completa: https://www.kivora.pro/llms-full.txt
+- Configuración: estilos en `src/app/globals.css` (`@import "@kivora/nextjs/styles.css"`), `transpilePackages` en `next.config.ts` y `KivoraProvider` (modo oscuro) + `TooltipProvider` en `src/app/providers.tsx`.
+- **Iconos:** se renderizan siempre con el componente `Icon` de Kivora (`<Icon icon={Search} label="…" />`), que aporta accesibilidad. Kivora no trae iconos propios: los glifos se importan de `lucide-react`. Solo si un icono no existe en Lucide se crea un SVG propio en `src/components/ui/icons/`.
+- Solo se escriben a mano las piezas que Kivora no cubre o que dependen del sistema operativo (controles de ventana, visor 3D).
+- **Colores:** paleta grafito definida una sola vez en `src/app/globals.css` (`:root`), con los tokens de Kivora (`--color-*`) mapeados a ella. **Nunca negro puro** (`#000`) ni colores sueltos en componentes: usa las variables. Lo que pinta en canvas/WebGL (visor, línea de tiempo) replica esos valores en una constante comentada.
+- Componentes compartidos sobre Kivora en `src/components/ui/` (p. ej. `IconButton`).
 
 ## Espacios de trabajo
 
@@ -67,3 +79,21 @@ Más detalle: [docs/conventions.md](docs/conventions.md).
 - Cualquier tarea que pueda tardar más de unos 50 ms va a un worker.
 - Si cambias la arquitectura, actualiza este archivo y los documentos de `docs/`.
 - Estado y próximos pasos: [docs/roadmap.md](docs/roadmap.md).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

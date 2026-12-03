@@ -1,0 +1,171 @@
+import * as THREE from 'three'
+import type { PbrMaterial, Scene, SceneNode } from '@/core/project/types'
+import type { MeshData } from '@/geometry/mesh/mesh-data'
+
+/** userData key holding the document node id on every synced Object3D. */
+export const NODE_ID = 'formaxNodeId'
+/** userData key with the real material (shading modes swap the displayed one). */
+export const ORIGINAL_MATERIAL = 'formaxOriginalMaterial'
+
+/**
+ * Keeps a Three.js subtree in sync with the immutable document Scene.
+ * Diffing is by reference: unchanged nodes / meshes / materials are skipped,
+ * so updates are cheap thanks to the document's structural sharing.
+ */
+export class SceneSync {
+  private objects = new Map<string, { node: SceneNode; object: THREE.Object3D }>()
+  private geometries = new Map<MeshData, THREE.BufferGeometry>()
+  private materials = new Map<string, { source: PbrMaterial; material: THREE.MeshStandardMaterial }>()
+  private scene: Scene | null = null
+
+  constructor(private readonly root: THREE.Object3D) {}
+
+  /** Object for a node id (for selection helpers, framing…). */
+  objectFor(id: string): THREE.Object3D | undefined {
+    return this.objects.get(id)?.object
+  }
+
+  update(scene: Scene): void {
+    if (scene === this.scene) return
+    this.scene = scene
+    this.syncMaterials(scene)
+
+    // Remove deleted nodes.
+    for (const [id, entry] of this.objects) {
+      if (!scene.nodes[id]) {
+        entry.object.removeFromParent()
+        this.disposeObject(entry.object)
+        this.objects.delete(id)
+      }
+    }
+
+    // Create / update.
+    for (const node of Object.values(scene.nodes)) {
+      const existing = this.objects.get(node.id)
+      if (existing && existing.node === node) continue
+      const object = existing && existing.node.kind === node.kind ? existing.object : this.create(node)
+      if (existing && existing.object !== object) {
+        existing.object.removeFromParent()
+        this.disposeObject(existing.object)
+      }
+      this.apply(node, object, scene)
+      this.objects.set(node.id, { node, object })
+    }
+
+    // Hierarchy and order.
+    const attach = (ids: readonly string[], parent: THREE.Object3D) => {
+      ids.forEach((id) => {
+        const obj = this.objects.get(id)?.object
+        if (obj && obj.parent !== parent) parent.add(obj)
+      })
+    }
+    attach(scene.rootIds, this.root)
+    for (const node of Object.values(scene.nodes)) {
+      const obj = this.objects.get(node.id)?.object
+      if (obj && node.children.length) attach(node.children, obj)
+    }
+
+    // Free GPU buffers of meshes no longer in the document.
+    const live = new Set(Object.values(scene.meshes))
+    for (const [data, geo] of this.geometries) {
+      if (!live.has(data)) {
+        geo.dispose()
+        this.geometries.delete(data)
+      }
+    }
+  }
+
+  dispose(): void {
+    for (const { object } of this.objects.values()) {
+      object.removeFromParent()
+      this.disposeObject(object)
+    }
+    this.objects.clear()
+    for (const { material } of this.materials.values()) material.dispose()
+    this.materials.clear()
+    for (const geo of this.geometries.values()) geo.dispose()
+    this.geometries.clear()
+    this.scene = null
+  }
+
+  private create(node: SceneNode): THREE.Object3D {
+    switch (node.kind) {
+      case 'mesh':
+        return new THREE.Mesh()
+      case 'light': {
+        const light = node.lightType === 'directional' ? new THREE.DirectionalLight() : node.lightType === 'spot' ? new THREE.SpotLight() : new THREE.PointLight()
+        return light
+      }
+      case 'camera':
+        return new THREE.PerspectiveCamera(node.fov, 1, 0.1, 1000)
+      case 'group':
+        return new THREE.Group()
+    }
+  }
+
+  private apply(node: SceneNode, object: THREE.Object3D, scene: Scene): void {
+    object.userData[NODE_ID] = node.id
+    object.name = node.name
+    object.visible = node.visible
+    object.position.fromArray(node.transform.position)
+    object.rotation.set(...node.transform.rotation)
+    object.scale.fromArray(node.transform.scale)
+
+    if (node.kind === 'mesh' && object instanceof THREE.Mesh) {
+      const data = scene.meshes[node.meshId]
+      if (data) object.geometry = this.geometryFor(data)
+      const material = this.materials.get(node.materialId)?.material
+      if (material) {
+        object.userData[ORIGINAL_MATERIAL] = material
+        object.material = material
+      }
+    } else if (node.kind === 'light' && object instanceof THREE.Light) {
+      object.color.set(node.color)
+      object.intensity = node.intensity
+    } else if (node.kind === 'camera' && object instanceof THREE.PerspectiveCamera) {
+      object.fov = node.fov
+      object.updateProjectionMatrix()
+    }
+  }
+
+  private geometryFor(data: MeshData): THREE.BufferGeometry {
+    let geo = this.geometries.get(data)
+    if (!geo) {
+      geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.BufferAttribute(data.positions, 3))
+      if (data.normals) geo.setAttribute('normal', new THREE.BufferAttribute(data.normals, 3))
+      if (data.uvs) geo.setAttribute('uv', new THREE.BufferAttribute(data.uvs, 2))
+      geo.setIndex(new THREE.BufferAttribute(data.indices, 1))
+      if (!data.normals) geo.computeVertexNormals()
+      geo.computeBoundingSphere()
+      this.geometries.set(data, geo)
+    }
+    return geo
+  }
+
+  private syncMaterials(scene: Scene): void {
+    for (const [id, entry] of this.materials) {
+      if (!scene.materials[id]) {
+        entry.material.dispose()
+        this.materials.delete(id)
+      }
+    }
+    for (const source of Object.values(scene.materials)) {
+      const entry = this.materials.get(source.id)
+      if (entry?.source === source) continue
+      const material = entry?.material ?? new THREE.MeshStandardMaterial()
+      material.color.set(source.baseColor)
+      material.metalness = source.metallic
+      material.roughness = source.roughness
+      material.emissive.set(source.emissive)
+      material.emissiveIntensity = source.emissiveIntensity
+      material.needsUpdate = true
+      this.materials.set(source.id, { source, material })
+    }
+  }
+
+  private disposeObject(object: THREE.Object3D): void {
+    // Geometries and materials are cached and freed in update()/dispose().
+    if (object instanceof THREE.Light) object.dispose()
+  }
+}

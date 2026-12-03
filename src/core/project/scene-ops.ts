@@ -1,0 +1,150 @@
+import type { MeshData } from '@/geometry/mesh/mesh-data'
+import type { PbrMaterial, Scene, SceneNode, Transform } from './types'
+
+/**
+ * Pure, immutable scene operations. Each returns a new Scene and never mutates the input.
+ * Commands are built on top of these.
+ */
+
+export function addNode(scene: Scene, node: SceneNode, parentId: string | null = null, index?: number): Scene {
+  const placed = { ...node, parentId }
+  const nodes = { ...scene.nodes, [node.id]: placed }
+  if (parentId) {
+    const parent = scene.nodes[parentId]
+    if (!parent) throw new Error(`Parent ${parentId} not found`)
+    const children = [...parent.children]
+    children.splice(index ?? children.length, 0, node.id)
+    nodes[parentId] = { ...parent, children }
+    return { ...scene, nodes }
+  }
+  const rootIds = [...scene.rootIds]
+  rootIds.splice(index ?? rootIds.length, 0, node.id)
+  return { ...scene, nodes, rootIds }
+}
+
+/** All descendant ids (depth-first), excluding the node itself. */
+export function descendants(scene: Scene, id: string): string[] {
+  const out: string[] = []
+  const walk = (nid: string) => {
+    for (const c of scene.nodes[nid]?.children ?? []) {
+      out.push(c)
+      walk(c)
+    }
+  }
+  walk(id)
+  return out
+}
+
+/** Removes nodes and their descendants. Meshes/materials no longer referenced are dropped too. */
+export function removeNodes(scene: Scene, ids: readonly string[]): Scene {
+  const doomed = new Set<string>()
+  for (const id of ids) {
+    if (!scene.nodes[id]) continue
+    doomed.add(id)
+    for (const d of descendants(scene, id)) doomed.add(d)
+  }
+  if (doomed.size === 0) return scene
+
+  const nodes: Record<string, SceneNode> = {}
+  for (const [id, n] of Object.entries(scene.nodes)) {
+    if (doomed.has(id)) continue
+    nodes[id] = n.children.some((c) => doomed.has(c)) ? { ...n, children: n.children.filter((c) => !doomed.has(c)) } : n
+  }
+  return gc({ ...scene, nodes, rootIds: scene.rootIds.filter((id) => !doomed.has(id)) })
+}
+
+/** Drops meshes and materials that no mesh node references. */
+export function gc(scene: Scene): Scene {
+  const usedMeshes = new Set<string>()
+  const usedMaterials = new Set<string>()
+  for (const n of Object.values(scene.nodes)) {
+    if (n.kind === 'mesh') {
+      usedMeshes.add(n.meshId)
+      usedMaterials.add(n.materialId)
+    }
+  }
+  const meshes = Object.fromEntries(Object.entries(scene.meshes).filter(([id]) => usedMeshes.has(id)))
+  const materials = Object.fromEntries(Object.entries(scene.materials).filter(([id]) => usedMaterials.has(id)))
+  return { ...scene, meshes, materials }
+}
+
+export function updateNode<T extends SceneNode>(scene: Scene, id: string, patch: Partial<Omit<T, 'id' | 'kind' | 'children' | 'parentId'>>): Scene {
+  const node = scene.nodes[id]
+  if (!node) return scene
+  return { ...scene, nodes: { ...scene.nodes, [id]: { ...node, ...patch } as SceneNode } }
+}
+
+export function setTransform(scene: Scene, id: string, transform: Partial<Transform>): Scene {
+  const node = scene.nodes[id]
+  if (!node) return scene
+  return updateNode(scene, id, { transform: { ...node.transform, ...transform } })
+}
+
+export function putMesh(scene: Scene, id: string, mesh: MeshData): Scene {
+  return { ...scene, meshes: { ...scene.meshes, [id]: mesh } }
+}
+
+export function putMaterial(scene: Scene, material: PbrMaterial): Scene {
+  return { ...scene, materials: { ...scene.materials, [material.id]: material } }
+}
+
+export function updateMaterial(scene: Scene, id: string, patch: Partial<Omit<PbrMaterial, 'id'>>): Scene {
+  const m = scene.materials[id]
+  if (!m) return scene
+  return putMaterial(scene, { ...m, ...patch })
+}
+
+/** True when `id` is `ancestorId` or inside it. */
+export function isWithin(scene: Scene, id: string, ancestorId: string): boolean {
+  let cur: string | null = id
+  while (cur) {
+    if (cur === ancestorId) return true
+    cur = scene.nodes[cur]?.parentId ?? null
+  }
+  return false
+}
+
+/** Moves a node under a new parent (null = root). Refuses cycles. */
+export function reparent(scene: Scene, id: string, parentId: string | null, index?: number): Scene {
+  const node = scene.nodes[id]
+  if (!node || (parentId && isWithin(scene, parentId, id))) return scene
+  let next: Scene = scene
+  if (node.parentId) {
+    const oldParent = next.nodes[node.parentId]!
+    next = { ...next, nodes: { ...next.nodes, [oldParent.id]: { ...oldParent, children: oldParent.children.filter((c) => c !== id) } } }
+  } else {
+    next = { ...next, rootIds: next.rootIds.filter((r) => r !== id) }
+  }
+  return addNode(next, next.nodes[id]!, parentId, index)
+}
+
+/** Node names are unique-ish for readability: "Cubo", "Cubo.001"… */
+export function uniqueName(scene: Scene, base: string): string {
+  const names = new Set(Object.values(scene.nodes).map((n) => n.name))
+  if (!names.has(base)) return base
+  for (let i = 1; ; i++) {
+    const candidate = `${base}.${String(i).padStart(3, '0')}`
+    if (!names.has(candidate)) return candidate
+  }
+}
+
+export interface SceneStats {
+  objects: number
+  vertices: number
+  triangles: number
+}
+
+export function sceneStats(scene: Scene): SceneStats {
+  let vertices = 0, triangles = 0, objects = 0
+  for (const n of Object.values(scene.nodes)) {
+    objects++
+    if (n.kind === 'mesh') {
+      const m = scene.meshes[n.meshId]
+      if (m) {
+        vertices += m.positions.length / 3
+        triangles += m.indices.length / 3
+      }
+    }
+  }
+  return { objects, vertices, triangles }
+}

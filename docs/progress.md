@@ -1,0 +1,158 @@
+# Progreso de desarrollo — ForMax
+
+> **Archivo de control.** Cualquier agente o persona que retome el trabajo empieza aquí:
+> 1. Lee **▶ Punto de reanudación**.
+> 2. Continúa por la primera tarea `[ ]` del bloque en curso.
+> 3. Al terminar cada tarea: márcala `[x]`, actualiza el punto de reanudación y añade una línea al registro de sesiones.
+>
+> Leyenda: `[ ]` pendiente · `[~]` en curso / parcial · `[x]` hecho · `[-]` descartado (explicar por qué)
+
+---
+
+## ▶ Punto de reanudación
+
+- **Bloque en curso:** B2 — Motor del visor
+- **Siguiente tarea:** B2.3 Gizmos de transformación (usar `TransformControls` de Three; al soltar/arrastrar → `setTransform(id, …, mergeKey)` para que el arrastre sea un solo paso de deshacer).
+- **Notas para retomar:**
+  - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
+  - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
+  - El visor (`src/components/viewport/Viewport.tsx`) ya dibuja el documento con `SceneSync` (`src/engine/scene/scene-sync.ts`) y selecciona con clic.
+- **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
+
+---
+
+## Estado actual (hecho antes de este plan)
+
+Shell de la aplicación (sin lógica de negocio):
+
+- Electron: ventana sin marco, maximizada, preload seguro, IPC tipado (`shared/ipc`), protocolo `app://` para producción, icono propio.
+- Next 16 + Kivora (tema mapeado a la paleta grafito) + i18n es/en.
+- Pantalla de carga con pasos de arranque (`src/lib/boot`).
+- Barra de título estilo VS Code (menús, buscador de comandos, toggles de paneles, controles de ventana).
+- Barra de estado (espacio de trabajo, estadísticas de escena, procesos, IA, render, notificaciones).
+- Workbench: barra de iconos → panel lateral por espacio de trabajo (12, declarativos en `src/workspaces/<id>/sidebar.ts`) + Biblioteca con colecciones (datos demo en memoria); visor 3D Three.js provisional con modos de sombreado; panel inferior (línea de tiempo funcional: reproducción, scrub, zoom, fotogramas clave en store); panel de opciones declarativo (`src/workspaces/<id>/options.ts`, valores en `options-store`).
+- Campo numérico estilo Blender (`src/components/ui/NumberInput.tsx`).
+
+---
+
+## Plan por bloques
+
+Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
+
+### B1 — Núcleo (TS puro, sin React/Three en `src/core`)
+- [x] B1.1 Modelo de documento: `Project` → `Scene` → nodos (`Mesh`, `Light`, `Camera`, `Group`), transformaciones, materiales PBR, ids estables (`src/core/project`)
+- [x] B1.2 Datos de malla serializables (posiciones, índices, normales, UV) + utilidades (`src/geometry/mesh`)
+- [x] B1.3 Sistema de comandos con deshacer/rehacer y agrupación (`src/core/commands`, `src/core/history`)
+- [x] B1.4 Selección (objetos; más adelante vértices/aristas/caras) y bus de eventos (`src/core/events`)
+- [x] B1.5 Store de documento (Zustand) que expone el núcleo a la UI; deshacer/rehacer en barra de título, menú y atajos (Ctrl+Z/Y)
+- [x] B1.6 Primitivas como comandos (cubo, esfera, cilindro, cono, toroide, plano) desde panel lateral y menú Añadir
+- [x] B1.7 Tests unitarios del núcleo (Vitest) — 33 tests en `tests/unit`
+
+### B2 — Motor del visor (`src/engine`)
+- [x] B2.1 Sincronizar escena Three.js ← documento (añadir/quitar/actualizar nodos)
+- [~] B2.2 Selección por clic (raycast) y resaltado de contorno — hecho: clic/Shift+clic, recuadro (`BoxHelper`). Falta: contorno real (outline pass) y selección por recuadro
+- [ ] B2.3 Gizmos de transformación (mover/rotar/escalar) que generan comandos
+- [~] B2.4 Vistas (frontal/lateral/superior, perspectiva/ortográfica, encuadrar selección) — hecho: encuadrar selección/escena (F). Falta: vistas y proyección
+- [ ] B2.5 Panel de opciones de Modelado → Transformación enlazado al objeto seleccionado
+- [ ] B2.6 Outliner / jerarquía de escena (en panel lateral de Modelado)
+- [~] B2.7 Atajos de teclado globales (sistema central de keymaps) — hecho: `src/hooks/use-global-shortcuts.ts` (Ctrl+Z/Y, Supr/X, Shift+D, Ctrl+A, Alt+A, Ctrl+Shift+I, Ctrl+N, F, F11). Falta: keymap central configurable
+
+### B3 — Proyecto, archivos y biblioteca
+- [ ] B3.1 IPC de sistema de archivos seguro (abrir/guardar diálogos, leer/escribir en carpeta de datos)
+- [ ] B3.2 Formato de proyecto `.formax` (documento + recursos) — nuevo/abrir/guardar/guardar como/recientes
+- [ ] B3.3 Importar GLB/GLTF, OBJ, STL, PLY, FBX
+- [ ] B3.4 Exportar GLB/GLTF, OBJ, STL, PLY (+ 3MF, USD, FBX más adelante) con perfiles (Unity/Unreal/Godot/Web/Impresión)
+- [ ] B3.5 Biblioteca persistente en disco (assets + colecciones + miniaturas renderizadas); quitar datos demo
+- [ ] B3.6 Historial de versiones del proyecto
+
+### B4 — Cola de trabajos y workers
+- [ ] B4.1 Cola de trabajos con progreso/cancelación (`src/core/jobs`) + UI (barra de estado, panel)
+- [ ] B4.2 Workers (Web Workers / utilityProcess de Electron) para tareas pesadas
+
+### B5 — Modelado avanzado
+- [ ] B5.1 Estructura de malla editable (half-edge) y modo edición (vértices/aristas/caras)
+- [ ] B5.2 Extruir, insertar cara, biselar, corte en bucle, cuchillo
+- [ ] B5.3 Booleanas (unión/diferencia/intersección)
+- [ ] B5.4 Modificadores no destructivos (espejo, subdivisión)
+
+### B6 — IA
+- [ ] B6.1 Arquitectura de proveedores (local/remoto) y configuración de modelos
+- [ ] B6.2 Texto → 3D, imagen → 3D, multivista → 3D
+- [ ] B6.3 Textura con IA (PBR)
+- [ ] B6.4 Asistente IA (panel)
+
+### B7 — UV y texturas
+- [ ] B7.1 Desplegado automático/inteligente y por costuras
+- [ ] B7.2 Editor UV (islas, empaquetado, atlas)
+- [ ] B7.3 Baking (normales, AO, curvatura)
+
+### B8 — Pintado y materiales
+- [ ] B8.1 Editor de material PBR enlazado al objeto
+- [ ] B8.2 Pintado 3D sobre el modelo con capas y máscaras
+
+### B9 — Escultura
+- [ ] B9.1 Pinceles (dibujar, arcilla, suavizar, aplanar, pellizcar, inflar, agarrar, máscara) con BVH
+- [ ] B9.2 Simetría, topología dinámica, remallado por vóxeles, multirresolución
+
+### B10 — Retopología y optimización
+- [ ] B10.1 Reducir polígonos (decimate), LOD
+- [ ] B10.2 Remallado en quads automático
+- [ ] B10.3 Retopología manual
+
+### B11 — Rigging
+- [ ] B11.1 Esqueletos y huesos, modo pose
+- [ ] B11.2 Rig automático humanoide
+- [ ] B11.3 Pesos automáticos y weight painting, IK
+
+### B12 — Animación
+- [ ] B12.1 Fotogramas clave por propiedad/objeto conectados a la línea de tiempo
+- [ ] B12.2 Interpolación y editor de curvas
+- [ ] B12.3 Animación con IA / captura de movimiento
+
+### B13 — Renderizado
+- [ ] B13.1 Entorno HDRI, luces, cámaras
+- [ ] B13.2 Render final (rasterizado y trazado de rayos), imagen y giro 360°
+
+### B14 — Impresión 3D
+- [ ] B14.1 Comprobaciones (manifold, grosor, voladizos)
+- [ ] B14.2 Reparación automática, escalado y vaciado; exportar STL/3MF
+
+### B15 — Diseño 2D
+- [ ] B15.1 Lienzo 2D con capas y herramientas de dibujo
+- [ ] B15.2 Hojas de sprites y exportación de imágenes
+
+### B16 — Experiencia general
+- [ ] B16.1 Paleta de comandos (Ctrl+Shift+P)
+- [ ] B16.2 Preferencias (idioma, tema, atajos, rutas, modelos IA)
+- [ ] B16.3 Notificaciones y toasts
+- [ ] B16.4 Persistencia de la distribución de paneles y estado de UI
+
+### B17 — Plugins
+- [ ] B17.1 API de plugins y cargador; mover herramientas internas a plugins integrados
+
+### B18 — Calidad y distribución
+- [ ] B18.1 Tests E2E (Playwright)
+- [ ] B18.2 Empaquetado (instalador Windows/macOS/Linux) y auto-actualización
+- [ ] B18.3 CI
+
+---
+
+## Entorno y notas técnicas
+
+- **Instalar dependencias en Windows** (`npm install` en `F:\personal\formax`), no en la VM Linux de Claude: Electron y binarios nativos deben ser de Windows. Desde la VM solo `npm install --package-lock-only` para actualizar `package.json`/lock.
+- En la VM: `node_modules/.bin/*` no funcionan (shims de Windows); usar `node node_modules/<pkg>/bin/<cli>.js`.
+- Kivora no está en `node_modules` hasta que se instala en Windows; para typecheck en la VM existe una copia en `$HOME/kv` y `$HOME/kv/tsconfig.check.json` (se pierde entre sesiones; recrear con `npm install @kivora/nextjs` en una carpeta temporal si hace falta).
+- **Tests en la VM:** las dependencias del proyecto son de Windows; Vitest se ejecuta desde una copia en `$HOME/vt` con `node node_modules/vitest/vitest.mjs run --config vitest.config.mjs` (config que apunta a `~/mnt/formax`, alias `@`, `@shared` y `vitest`). Si no existe, recrear: `npm install vitest` en `$HOME/vt` y copiar el alias de `vitest.config.ts`.
+- **Regla de arquitectura comprobable:** `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n)" src/core src/geometry` debe salir vacío.
+- Next 16 tiene cambios incompatibles: leer `node_modules/next/dist/docs/` antes de usar APIs nuevas.
+
+## Decisiones
+
+- Ver `docs/decisions/` (ADR). Registrar ahí cualquier decisión de arquitectura nueva.
+
+## Registro de sesiones
+
+| Fecha | Qué se hizo | Commit |
+|---|---|---|
+| 2026-12-03 | Shell completo de la UI (ver *Estado actual*) y creación de este plan | — |
+| 2026-12-03 | B1 completo (documento, comandos, historial con agrupación, selección, store, primitivas, 33 tests) + B2.1 (visor dibuja el documento) + parte de B2.2/B2.4/B2.7 | — |

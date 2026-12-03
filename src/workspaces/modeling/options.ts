@@ -1,0 +1,33 @@
+import { key, type OptionsDefinition } from '../options-types'
+
+export const modelingOptions: OptionsDefinition = {
+  sections: [
+    {
+      id: 'objectTransform',
+      fields: [
+        { id: 'location', type: 'vector3', default: [0, 0, 0], step: 0.1, unit: 'm' },
+        { id: 'rotation', type: 'vector3', default: [0, 0, 0], step: 1, unit: '°' },
+        { id: 'scaleVec', type: 'vector3', default: [1, 1, 1], step: 0.1 },
+        { id: 'dimensions', type: 'vector3', default: [1, 1, 1], step: 0.1, unit: 'm' },
+      ],
+    },
+    {
+      id: 'pivotSnap',
+      fields: [
+        { id: 'pivot', type: 'select', default: 'median', choices: [key('median', 'options.choices.median'), key('cursor', 'options.choices.cursor3d'), key('origin', 'options.choices.individualOrigins')] },
+        { id: 'orientation', type: 'select', default: 'global', choices: [key('global', 'options.choices.global'), key('local', 'options.choices.local3d')] },
+        { id: 'snap', type: 'switch', default: false },
+        { id: 'snapIncrement', type: 'number', default: 0.25, min: 0.001, step: 0.05, unit: 'm' },
+      ],
+    },
+    {
+      id: 'modifiers',
+      collapsed: true,
+      fields: [
+        { id: 'mirrorModifier', type: 'switch', default: false },
+        { id: 'subdivision', type: 'slider', default: 0, min: 0, max: 4, step: 1 },
+        { id: 'addModifier', type: 'button', command: 'modeling.addModifier', variant: 'outline' },
+      ],
+    },
+  ],
+}

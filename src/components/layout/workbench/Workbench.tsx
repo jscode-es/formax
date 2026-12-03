@@ -1,0 +1,64 @@
+'use client'
+
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@kivora/nextjs'
+import { Viewport } from '@/components/viewport/Viewport'
+import { useLayoutStore } from '@/stores/layout-store'
+import { useWorkspaceStore } from '@/stores/workspace-store'
+import { getWorkspace } from '@/workspaces/registry'
+import { ActivityBar } from './ActivityBar'
+import { BottomPanel } from './BottomPanel'
+import { OptionsPanel } from './OptionsPanel'
+import { SideBar } from './SideBar'
+
+/**
+ * Main layout:
+ * activity bar | side bar | (viewport / bottom panel) | options panel
+ * The bottom panel only exists in workspaces that declare one (animation → timeline).
+ */
+export function Workbench() {
+  const panels = useLayoutStore((s) => s.panels)
+  const workspace = getWorkspace(useWorkspaceStore((s) => s.active))
+  const showBottom = Boolean(workspace.bottomPanel) && panels.bottom
+
+  return (
+    <div className="workbench">
+      <ActivityBar />
+
+      <ResizablePanelGroup direction="horizontal" autoSaveId="formax:layout:h" className="workbench-panels">
+        {panels.left && (
+          <>
+            <ResizablePanel id="side-bar" order={1} defaultSize={18} minSize={12} maxSize={35}>
+              <SideBar />
+            </ResizablePanel>
+            <ResizableHandle />
+          </>
+        )}
+
+        <ResizablePanel id="center" order={2} minSize={30}>
+          <ResizablePanelGroup direction="vertical" autoSaveId="formax:layout:v">
+            <ResizablePanel id="viewport" order={1} minSize={30}>
+              <Viewport />
+            </ResizablePanel>
+            {showBottom && workspace.bottomPanel && (
+              <>
+                <ResizableHandle />
+                <ResizablePanel id="bottom-panel" order={2} defaultSize={28} minSize={12} maxSize={60}>
+                  <BottomPanel kind={workspace.bottomPanel} />
+                </ResizablePanel>
+              </>
+            )}
+          </ResizablePanelGroup>
+        </ResizablePanel>
+
+        {panels.right && (
+          <>
+            <ResizableHandle />
+            <ResizablePanel id="options" order={3} defaultSize={22} minSize={15} maxSize={40}>
+              <OptionsPanel />
+            </ResizablePanel>
+          </>
+        )}
+      </ResizablePanelGroup>
+    </div>
+  )
+}

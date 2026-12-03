@@ -1,0 +1,176 @@
+'use client'
+
+import { CircleHelp } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Button, Icon, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
+import { NumberInput } from '@/components/ui/NumberInput'
+import { executeCommand } from '@/lib/commands/app-commands'
+import { useOptionsStore } from '@/stores/options-store'
+import type { OptionField, OptionValue, SelectChoice } from '@/workspaces/options-types'
+
+function Help({ helpKey }: { helpKey?: string }) {
+  const { t } = useTranslation()
+  if (!helpKey) return null
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="option-help" tabIndex={0}>
+          <Icon icon={CircleHelp} size={12} label={t('options.helpLabel')} />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent size="sm" side="left" className="option-help-content">
+        {t(helpKey)}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(n < 1 && n > -1 ? 3 : 2).replace(/0+$/, ''))
+
+/** Renders one declarative option field bound to the options store. */
+export function OptionControl({ field, storeKey }: { field: OptionField; storeKey: string }) {
+  const { t } = useTranslation()
+  const stored = useOptionsStore((s) => s.values[storeKey])
+  const setValue = useOptionsStore((s) => s.setValue)
+  const label = t(`options.fields.${field.id}`)
+  const set = (v: OptionValue) => setValue(storeKey, v)
+
+  const labelEl = (
+    <span className="option-label">
+      {label}
+      <Help helpKey={field.helpKey} />
+    </span>
+  )
+
+  switch (field.type) {
+    case 'button':
+      return (
+        <Button
+          size="sm"
+          variant={field.variant === 'outline' ? 'outline' : 'default'}
+          className="option-button"
+          onClick={() => executeCommand(field.command)}
+        >
+          {label}
+        </Button>
+      )
+
+    case 'note':
+      return <p className="option-note">{t(`options.notes.${field.id}`)}</p>
+
+    case 'switch': {
+      const value = (stored as boolean | undefined) ?? field.default
+      return (
+        <label className="option-row">
+          {labelEl}
+          <Switch checked={value} onCheckedChange={set} aria-label={label} />
+        </label>
+      )
+    }
+
+    case 'number': {
+      const value = (stored as number | undefined) ?? field.default
+      return (
+        <div className="option-row">
+          {labelEl}
+          <NumberInput
+            className="option-number"
+            value={value}
+            min={field.min}
+            max={field.max}
+            step={field.step}
+            unit={field.unit}
+            ariaLabel={label}
+            onCommit={set}
+          />
+        </div>
+      )
+    }
+
+    case 'slider': {
+      const value = (stored as number | undefined) ?? field.default
+      return (
+        <div className="option-stack">
+          <div className="option-row compact">
+            {labelEl}
+            <span className="option-value">
+              {fmt(value)}
+              {field.unit ? ` ${field.unit}` : ''}
+            </span>
+          </div>
+          <Slider
+            value={[value]}
+            min={field.min}
+            max={field.max}
+            step={field.step ?? 1}
+            aria-label={label}
+            onValueChange={(v) => set(v[0] ?? field.default)}
+          />
+        </div>
+      )
+    }
+
+    case 'select': {
+      const value = (stored as string | undefined) ?? field.default
+      const options = field.choices.map((c: SelectChoice) => ({ value: c.value, label: c.label ?? t(c.labelKey ?? c.value) }))
+      return (
+        <div className="option-stack">
+          {labelEl}
+          <Select
+            aria-label={label}
+            isSearchable={false}
+            options={options}
+            value={options.find((o) => o.value === value) ?? null}
+            onChange={(o) => {
+              if (o) set(o.value)
+            }}
+            menuPlacement="auto"
+          />
+        </div>
+      )
+    }
+
+    case 'color': {
+      const value = (stored as string | undefined) ?? field.default
+      return (
+        <label className="option-row">
+          {labelEl}
+          <span className="option-color">
+            <span className="option-color-hex">{value.toUpperCase()}</span>
+            <input type="color" value={value} aria-label={label} onChange={(e) => set(e.currentTarget.value)} />
+          </span>
+        </label>
+      )
+    }
+
+    case 'vector3': {
+      const value = (stored as [number, number, number] | undefined) ?? field.default
+      return (
+        <div className="option-stack">
+          <span className="option-label">
+            {label}
+            {field.unit && <span className="option-unit">({field.unit})</span>}
+            <Help helpKey={field.helpKey} />
+          </span>
+          <div className="option-vector">
+            {(['X', 'Y', 'Z'] as const).map((axis, i) => (
+              <NumberInput
+                key={axis}
+                prefix={axis}
+                className={`axis-${axis.toLowerCase()}`}
+                value={value[i]!}
+                step={field.step}
+                ariaLabel={`${label} ${axis}`}
+                onCommit={(n) => {
+                  const next: [number, number, number] = [...value]
+                  next[i] = n
+                  set(next)
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )
+    }
+  }
+}

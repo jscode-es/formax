@@ -1,0 +1,106 @@
+import { create } from 'zustand'
+import type { Command } from '@/core/commands/command'
+import { addPrimitive } from '@/core/commands/scene-commands'
+import { coreEvents } from '@/core/events/emitter'
+import { createHistory, execute as runCommand, redo as redoStep, undo as undoStep, type HistoryState } from '@/core/history/history'
+import { createProject } from '@/core/project/factory'
+import { sceneStats } from '@/core/project/scene-ops'
+import type { Project, Scene } from '@/core/project/types'
+import {
+  emptySelection, invertSelection as invertSel, pruneSelection, select as selectOp, selectAll as selectAllOp,
+  type SelectMode, type Selection,
+} from '@/core/selection/selection'
+import i18n from '@/i18n'
+import { useSceneStore } from './scene-store'
+
+interface DocumentState {
+  history: HistoryState
+  selection: Selection
+  /** Project as last saved/opened; `present !== saved` means unsaved changes. */
+  saved: Project
+
+  execute: (command: Command) => void
+  undo: () => void
+  redo: () => void
+  newProject: () => void
+  /** Replace the document (open file). */
+  load: (project: Project) => void
+  markSaved: () => void
+
+  select: (id: string | null, mode?: SelectMode) => void
+  selectAll: () => void
+  clearSelection: () => void
+  invertSelection: () => void
+}
+
+/** New projects start with a cube, like Blender. */
+function createStarterProject(): Project {
+  const project = createProject()
+  return { ...project, scene: addPrimitive('cube', i18n.t('tools.cube')).apply(project.scene) }
+}
+
+const initial = createStarterProject()
+
+export const useDocumentStore = create<DocumentState>((set, get) => ({
+  history: createHistory(initial),
+  selection: emptySelection,
+  saved: initial,
+
+  execute: (command) => {
+    const { history, selection } = get()
+    const next = runCommand(history, command)
+    if (next === history) return
+    const sel = command.selectAfter
+      ? { ids: command.selectAfter, activeId: command.selectAfter[command.selectAfter.length - 1] ?? null }
+      : pruneSelection(selection, next.present.scene)
+    set({ history: next, selection: sel })
+    coreEvents.emit('history:changed', { labelKey: command.labelKey })
+  },
+  undo: () => {
+    const { history, selection } = get()
+    const next = undoStep(history)
+    if (next === history) return
+    set({ history: next, selection: pruneSelection(selection, next.present.scene) })
+    coreEvents.emit('history:changed', { labelKey: null })
+  },
+  redo: () => {
+    const { history, selection } = get()
+    const next = redoStep(history)
+    if (next === history) return
+    set({ history: next, selection: pruneSelection(selection, next.present.scene) })
+    coreEvents.emit('history:changed', { labelKey: null })
+  },
+  newProject: () => {
+    const project = createStarterProject()
+    set({ history: createHistory(project), selection: emptySelection, saved: project })
+  },
+  load: (project) => set({ history: createHistory(project), selection: emptySelection, saved: project }),
+  markSaved: () => set((s) => ({ saved: s.history.present })),
+
+  select: (id, mode) => set((s) => ({ selection: selectOp(s.selection, id, mode) })),
+  selectAll: () => set((s) => ({ selection: selectAllOp(s.history.present.scene) })),
+  clearSelection: () => set({ selection: emptySelection }),
+  invertSelection: () => set((s) => ({ selection: invertSel(s.selection, s.history.present.scene) })),
+}))
+
+/** Convenience selectors. */
+export const selectScene = (s: DocumentState): Scene => s.history.present.scene
+export const selectProject = (s: DocumentState): Project => s.history.present
+export const selectCanUndo = (s: DocumentState) => s.history.past.length > 0
+export const selectCanRedo = (s: DocumentState) => s.history.future.length > 0
+export const selectDirty = (s: DocumentState) => s.history.present !== s.saved
+
+/** Non-React access for commands and the engine. */
+export const getScene = () => selectScene(useDocumentStore.getState())
+
+// Keep status-bar stats in sync with the document.
+useDocumentStore.subscribe((state, prev) => {
+  if (state.history.present.scene === prev.history.present.scene && state.selection === prev.selection) return
+  const stats = sceneStats(state.history.present.scene)
+  useSceneStore.getState().setStats({
+    objects: stats.objects,
+    vertices: stats.vertices,
+    faces: stats.triangles,
+    selected: state.selection.ids.length,
+  })
+})

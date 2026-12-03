@@ -1,0 +1,23 @@
+import type { OptionsDefinition } from '../options-types'
+
+export const sculptOptions: OptionsDefinition = {
+  sections: [
+    {
+      id: 'brushSettings',
+      fields: [
+        { id: 'radius', type: 'slider', default: 50, min: 1, max: 500, unit: 'px' },
+        { id: 'strength', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01 },
+        { id: 'falloff', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01 },
+        { id: 'frontFacesOnly', type: 'switch', default: true },
+      ],
+    },
+    {
+      id: 'dynamicTopology',
+      fields: [
+        { id: 'dyntopo', type: 'switch', default: false, helpKey: 'options.help.dyntopo' },
+        { id: 'detailSize', type: 'slider', default: 12, min: 1, max: 40, unit: 'px' },
+        { id: 'voxelSize', type: 'number', default: 0.02, min: 0.001, step: 0.005, unit: 'm' },
+      ],
+    },
+  ],
+}

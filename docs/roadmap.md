@@ -1,5 +1,7 @@
 # Roadmap
 
+> El plan detallado y el estado de cada tarea están en [progress.md](progress.md). Este archivo es solo la visión general por fases.
+
 ## Fase 0 — Cimientos
 - [x] Estructura de carpetas
 - [x] Contexto para agentes (AGENTS.md, CLAUDE.md, docs)

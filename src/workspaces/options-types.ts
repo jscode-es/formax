@@ -1,0 +1,45 @@
+/**
+ * Declarative options for the right-hand panel. Each workspace lists sections of fields;
+ * values live in useOptionsStore under "<workspace>.<field id>".
+ * Labels: options.sections.<section id>, options.fields.<field id>.
+ */
+export interface SelectChoice {
+  value: string
+  /** Literal label (model names, sizes…). */
+  label?: string
+  /** i18n key, used when there is no literal label. */
+  labelKey?: string
+}
+
+interface FieldBase {
+  id: string
+  /** Optional i18n key for a help tooltip. */
+  helpKey?: string
+}
+
+export type OptionField =
+  | (FieldBase & { type: 'number'; default: number; min?: number; max?: number; step?: number; unit?: string })
+  | (FieldBase & { type: 'slider'; default: number; min: number; max: number; step?: number; unit?: string })
+  | (FieldBase & { type: 'select'; default: string; choices: SelectChoice[] })
+  | (FieldBase & { type: 'switch'; default: boolean })
+  | (FieldBase & { type: 'color'; default: string })
+  | (FieldBase & { type: 'vector3'; default: [number, number, number]; step?: number; unit?: string })
+  | (FieldBase & { type: 'button'; command: string; variant?: 'primary' | 'outline' })
+  | (FieldBase & { type: 'note' })
+
+export type OptionValue = number | string | boolean | [number, number, number]
+
+export interface OptionSection {
+  id: string
+  fields: OptionField[]
+  /** Collapsed by default. */
+  collapsed?: boolean
+}
+
+export interface OptionsDefinition {
+  sections: OptionSection[]
+}
+
+/** Shorthands for choices. */
+export const lit = (value: string, label = value): SelectChoice => ({ value, label })
+export const key = (value: string, labelKey: string): SelectChoice => ({ value, labelKey })

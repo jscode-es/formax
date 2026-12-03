@@ -11,3 +11,6 @@ test-results/
 !.env.example
 .DS_Store
 Thumbs.db
+dist-electron/
+*.tsbuildinfo
+next-env.d.ts

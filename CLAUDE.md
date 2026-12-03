@@ -8,5 +8,5 @@ El contexto principal del proyecto está en **[AGENTS.md](AGENTS.md)**: léelo p
 
 - Responde y documenta en español; el código y los commits van en inglés.
 - Antes de implementar una funcionalidad grande, propón un plan corto (archivos que tocarás y por qué).
-- Actualiza `docs/roadmap.md` cuando completes o descubras una tarea.
+- Empieza cada sesión leyendo `docs/progress.md` y continúa desde su *Punto de reanudación*. Al terminar cada tarea, márcala, actualiza el punto de reanudación y el registro de sesiones.
 - Registra en `docs/decisions/` (con un ADR) cualquier decisión de arquitectura que tomes.

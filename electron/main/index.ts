@@ -1,0 +1,40 @@
+import { app, BrowserWindow } from 'electron'
+import path from 'node:path'
+import { registerIpcHandlers } from './ipc'
+import { registerAppProtocol, registerSchemePrivileges } from './protocol'
+import { createMainWindow } from './windows/main-window'
+
+const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
+
+registerSchemePrivileges()
+
+// Windows: own taskbar identity/icon instead of being grouped as "Electron".
+if (process.platform === 'win32') app.setAppUserModelId('es.jscode.formax')
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+}
+
+app.on('second-instance', () => {
+  const [win] = BrowserWindow.getAllWindows()
+  if (win) {
+    if (win.isMinimized()) win.restore()
+    win.focus()
+  }
+})
+
+void app.whenReady().then(() => {
+  if (!isDev) {
+    registerAppProtocol(path.join(app.getAppPath(), 'out'))
+  }
+  registerIpcHandlers()
+  createMainWindow(isDev)
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createMainWindow(isDev)
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})

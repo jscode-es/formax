@@ -1,0 +1,80 @@
+import type { MeshData } from '@/geometry/mesh/mesh-data'
+
+export type Vec3 = [number, number, number]
+
+export interface Transform {
+  position: Vec3
+  /** Euler XYZ, radians. */
+  rotation: Vec3
+  scale: Vec3
+}
+
+export interface PbrMaterial {
+  id: string
+  name: string
+  /** Hex colour, e.g. "#dedfe6". */
+  baseColor: string
+  metallic: number
+  roughness: number
+  emissive: string
+  emissiveIntensity: number
+  /** Texture asset ids per channel (filled by import / AI texturing / painting). */
+  maps: Partial<Record<'albedo' | 'normal' | 'roughness' | 'metallic' | 'ao' | 'height' | 'emission', string>>
+}
+
+interface NodeBase {
+  id: string
+  name: string
+  parentId: string | null
+  children: string[]
+  transform: Transform
+  visible: boolean
+}
+
+export interface MeshNode extends NodeBase {
+  kind: 'mesh'
+  meshId: string
+  materialId: string
+}
+
+export interface GroupNode extends NodeBase {
+  kind: 'group'
+}
+
+export interface LightNode extends NodeBase {
+  kind: 'light'
+  lightType: 'directional' | 'point' | 'spot'
+  color: string
+  intensity: number
+}
+
+export interface CameraNode extends NodeBase {
+  kind: 'camera'
+  /** Vertical field of view, degrees. */
+  fov: number
+}
+
+export type SceneNode = MeshNode | GroupNode | LightNode | CameraNode
+export type NodeKind = SceneNode['kind']
+
+/**
+ * Immutable scene. Every edit produces a new Scene that shares unchanged parts
+ * (structural sharing), which is what makes undo/redo cheap.
+ */
+export interface Scene {
+  nodes: Readonly<Record<string, SceneNode>>
+  /** Top-level node ids, in order. */
+  rootIds: readonly string[]
+  meshes: Readonly<Record<string, MeshData>>
+  materials: Readonly<Record<string, PbrMaterial>>
+}
+
+export interface Project {
+  id: string
+  name: string
+  /** File format version. */
+  version: 1
+  scene: Scene
+  createdAt: string
+  updatedAt: string
+}

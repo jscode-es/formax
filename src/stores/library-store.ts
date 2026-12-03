@@ -1,0 +1,125 @@
+import { create } from 'zustand'
+import { DEMO_ASSETS, DEMO_COLLECTIONS } from '@/library/demo-assets'
+import { COLLECTION_COLORS, type LibraryAsset, type LibraryCollection, type LibraryOriginFilter, type LibrarySort } from '@/library/types'
+
+const isDev = process.env.NODE_ENV === 'development'
+const newId = () => `col-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+
+interface LibraryState {
+  assets: LibraryAsset[]
+  collections: LibraryCollection[]
+  /** Open collection; null = library root. */
+  currentId: string | null
+  query: string
+  origin: LibraryOriginFilter
+  sort: LibrarySort
+  size: 'sm' | 'lg'
+  selectedId: string | null
+
+  setQuery: (query: string) => void
+  setOrigin: (origin: LibraryOriginFilter) => void
+  setSort: (sort: LibrarySort) => void
+  toggleSize: () => void
+  select: (id: string | null) => void
+
+  openCollection: (id: string | null) => void
+  createCollection: (name: string, parentId: string | null) => string
+  renameCollection: (id: string, name: string) => void
+  recolorCollection: (id: string, color: string) => void
+  /** Deletes the folder; its sub-folders and assets move up to its parent. */
+  deleteCollection: (id: string) => void
+  moveAsset: (assetId: string, collectionId: string | null) => void
+  moveCollection: (id: string, parentId: string | null) => void
+}
+
+export const useLibraryStore = create<LibraryState>((set, get) => ({
+  assets: isDev ? DEMO_ASSETS : [],
+  collections: isDev ? DEMO_COLLECTIONS : [],
+  currentId: null,
+  query: '',
+  origin: 'all',
+  sort: 'recent',
+  size: 'sm',
+  selectedId: null,
+
+  setQuery: (query) => set({ query }),
+  setOrigin: (origin) => set({ origin }),
+  setSort: (sort) => set({ sort }),
+  toggleSize: () => set((s) => ({ size: s.size === 'sm' ? 'lg' : 'sm' })),
+  select: (selectedId) => set({ selectedId }),
+
+  openCollection: (currentId) => set({ currentId, query: '' }),
+  createCollection: (name, parentId) => {
+    const id = newId()
+    const color = COLLECTION_COLORS[get().collections.length % COLLECTION_COLORS.length]!
+    set((s) => ({ collections: [...s.collections, { id, name, parentId, color, createdAt: new Date().toISOString() }] }))
+    return id
+  },
+  renameCollection: (id, name) => set((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, name } : c)) })),
+  recolorCollection: (id, color) => set((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, color } : c)) })),
+  deleteCollection: (id) =>
+    set((s) => {
+      const target = s.collections.find((c) => c.id === id)
+      if (!target) return s
+      const parent = target.parentId
+      return {
+        collections: s.collections.filter((c) => c.id !== id).map((c) => (c.parentId === id ? { ...c, parentId: parent } : c)),
+        assets: s.assets.map((a) => (a.collectionId === id ? { ...a, collectionId: parent } : a)),
+        currentId: s.currentId === id ? parent : s.currentId,
+      }
+    }),
+  moveAsset: (assetId, collectionId) =>
+    set((s) => ({ assets: s.assets.map((a) => (a.id === assetId ? { ...a, collectionId } : a)) })),
+  moveCollection: (id, parentId) => {
+    // Never move a folder into itself or one of its descendants.
+    if (parentId && (parentId === id || isDescendant(get().collections, parentId, id))) return
+    set((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, parentId } : c)) }))
+  },
+}))
+
+/** True if `id` is inside `ancestorId` (at any depth). */
+export function isDescendant(collections: LibraryCollection[], id: string, ancestorId: string): boolean {
+  let current = collections.find((c) => c.id === id)
+  while (current?.parentId) {
+    if (current.parentId === ancestorId) return true
+    current = collections.find((c) => c.id === current!.parentId)
+  }
+  return false
+}
+
+/** Root → … → collection. */
+export function collectionPath(collections: LibraryCollection[], id: string | null): LibraryCollection[] {
+  const path: LibraryCollection[] = []
+  let current = collections.find((c) => c.id === id)
+  while (current) {
+    path.unshift(current)
+    current = collections.find((c) => c.id === current!.parentId)
+  }
+  return path
+}
+
+/** Assets inside a collection, including sub-folders. */
+export function countAssets(assets: LibraryAsset[], collections: LibraryCollection[], id: string): number {
+  return assets.filter((a) => a.collectionId && (a.collectionId === id || isDescendant(collections, a.collectionId, id))).length
+}
+
+/** Flattened tree (depth-first) for "Move to…" menus. */
+export function flattenCollections(collections: LibraryCollection[], parentId: string | null = null, depth = 0): { c: LibraryCollection; depth: number }[] {
+  return collections
+    .filter((c) => c.parentId === parentId)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap((c) => [{ c, depth }, ...flattenCollections(collections, c.id, depth + 1)])
+}
+
+/** Applies search, origin filter and sort. */
+export function filterAssets(assets: LibraryAsset[], query: string, origin: LibraryOriginFilter, sort: LibrarySort) {
+  const q = query.trim().toLowerCase()
+  const result = assets.filter(
+    (a) =>
+      (origin === 'all' || a.origin === origin) &&
+      (!q || a.name.toLowerCase().includes(q) || a.prompt?.toLowerCase().includes(q) || a.format.includes(q)),
+  )
+  return result.sort((a, b) =>
+    sort === 'name' ? a.name.localeCompare(b.name) : sort === 'triangles' ? b.triangles - a.triangles : b.createdAt.localeCompare(a.createdAt),
+  )
+}
