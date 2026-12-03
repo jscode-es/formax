@@ -145,7 +145,7 @@ export function LibraryPanel() {
         open={creating}
         mode="create"
         onOpenChange={setCreating}
-        onSubmit={(name) => createCollection(name, currentId)}
+        onSubmit={(values) => createCollection(values, currentId)}
       />
     </aside>
   )

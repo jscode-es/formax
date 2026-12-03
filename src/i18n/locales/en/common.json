@@ -377,7 +377,11 @@
       "emptyTitle": "Empty collection",
       "emptyHint": "Drag models here or use “Move to…” from their menu.",
       "count_one": "{{count}} collection",
-      "count_other": "{{count}} collections"
+      "count_other": "{{count}} collections",
+      "edit": "Edit collection",
+      "name": "Name",
+      "icon": "Icon",
+      "customColor": "Custom colour"
     },
     "addSelection": "Add selection to library",
     "addToLibrary": "Add to library",

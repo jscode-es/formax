@@ -166,4 +166,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | Shell completo de la UI (ver *Estado actual*) y creación de este plan | `71ffacf` |
 | 2026-12-03 | B1 completo (documento, comandos, historial con agrupación, selección, store, primitivas, 33 tests) + B2.1 (visor dibuja el documento) + parte de B2.2/B2.4/B2.7 | `71ffacf` |
 | 2026-12-03 | B2 completo: `ViewportEngine`, gizmos, vistas y proyección, transformación enlazada al panel, outliner, keymap central (36 tests) | `7e7d05a` |
-| 2026-12-03 | B3 completo: IPC de archivos seguro, formato `.formax`, abrir/guardar/recientes, aviso de cambios sin guardar, importar/exportar con perfiles, biblioteca en disco con miniaturas, versiones (51 tests) | ver `git log` |
+| 2026-12-03 | B3 completo: IPC de archivos seguro, formato `.formax`, abrir/guardar/recientes, aviso de cambios sin guardar, importar/exportar con perfiles, biblioteca en disco con miniaturas, versiones (51 tests) | `713db84` |
+| 2026-12-03 | Colecciones de la biblioteca con icono y color personalizables (diálogo crear/editar) | ver `git log` |

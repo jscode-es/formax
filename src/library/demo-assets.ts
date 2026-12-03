@@ -16,8 +16,8 @@ export const DEMO_ASSETS: LibraryAsset[] = [
 ]
 
 export const DEMO_COLLECTIONS: LibraryCollection[] = [
-  { id: 'demo-characters', name: 'Personajes', parentId: null, color: '#8b8fff', createdAt: '2026-11-20T10:00:00Z' },
-  { id: 'demo-enemies', name: 'Enemigos', parentId: 'demo-characters', color: '#ef7b7b', createdAt: '2026-11-21T10:00:00Z' },
-  { id: 'demo-props', name: 'Props', parentId: null, color: '#f0b35a', createdAt: '2026-11-20T11:00:00Z' },
-  { id: 'demo-print', name: 'Impresión 3D', parentId: null, color: '#6ee7a8', createdAt: '2026-11-22T09:00:00Z' },
+  { id: 'demo-characters', name: 'Personajes', parentId: null, color: '#8b8fff', icon: 'users', createdAt: '2026-11-20T10:00:00Z' },
+  { id: 'demo-enemies', name: 'Enemigos', parentId: 'demo-characters', color: '#ef7b7b', icon: 'skull', createdAt: '2026-11-21T10:00:00Z' },
+  { id: 'demo-props', name: 'Props', parentId: null, color: '#f0b35a', icon: 'package', createdAt: '2026-11-20T11:00:00Z' },
+  { id: 'demo-print', name: 'Impresión 3D', parentId: null, color: '#6ee7a8', icon: 'printer', createdAt: '2026-11-22T09:00:00Z' },
 ]

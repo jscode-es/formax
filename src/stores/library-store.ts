@@ -24,9 +24,8 @@ interface LibraryState {
   select: (id: string | null) => void
 
   openCollection: (id: string | null) => void
-  createCollection: (name: string, parentId: string | null) => string
-  renameCollection: (id: string, name: string) => void
-  recolorCollection: (id: string, color: string) => void
+  createCollection: (data: { name: string; color?: string; icon?: string }, parentId: string | null) => string
+  updateCollection: (id: string, patch: Partial<Pick<LibraryCollection, 'name' | 'color' | 'icon'>>) => void
   /** Deletes the folder; its sub-folders and assets move up to its parent. */
   deleteCollection: (id: string) => void
   moveAsset: (assetId: string, collectionId: string | null) => void
@@ -56,14 +55,15 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   select: (selectedId) => set({ selectedId }),
 
   openCollection: (currentId) => set({ currentId, query: '' }),
-  createCollection: (name, parentId) => {
+  createCollection: ({ name, color, icon }, parentId) => {
     const id = newId()
-    const color = COLLECTION_COLORS[get().collections.length % COLLECTION_COLORS.length]!
-    set((s) => ({ collections: [...s.collections, { id, name, parentId, color, createdAt: new Date().toISOString() }] }))
+    const fallback = COLLECTION_COLORS[get().collections.length % COLLECTION_COLORS.length]!
+    set((s) => ({
+      collections: [...s.collections, { id, name, parentId, color: color ?? fallback, icon, createdAt: new Date().toISOString() }],
+    }))
     return id
   },
-  renameCollection: (id, name) => set((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, name } : c)) })),
-  recolorCollection: (id, color) => set((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, color } : c)) })),
+  updateCollection: (id, patch) => set((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
   deleteCollection: (id) =>
     set((s) => {
       const target = s.collections.find((c) => c.id === id)

@@ -11,6 +11,7 @@ import { executeCommand } from '@/lib/commands/app-commands'
 import type { LibraryAsset } from '@/library/types'
 import { collectionPath, flattenCollections, useLibraryStore } from '@/stores/library-store'
 import { AssetThumbnail } from './AssetThumbnail'
+import { collectionIcon } from './collection-icons'
 import { DRAG_ASSET } from './drag'
 
 const num = new Intl.NumberFormat('es-ES')
@@ -112,7 +113,7 @@ export function AssetCard({ asset, showPath }: { asset: LibraryAsset; showPath?:
             {flattenCollections(collections).map(({ c, depth }) => (
               <ContextMenuItem key={c.id} disabled={asset.collectionId === c.id} onSelect={() => moveAsset(asset.id, c.id)}>
                 <span style={{ width: depth * 12 }} />
-                <Icon icon={Folder} size={14} style={{ color: c.color }} />
+                <Icon icon={collectionIcon(c.icon)} size={14} style={{ color: c.color }} />
                 {c.name}
               </ContextMenuItem>
             ))}

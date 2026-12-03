@@ -377,7 +377,11 @@
       "emptyTitle": "Colección vacía",
       "emptyHint": "Arrastra modelos aquí o usa «Mover a…» desde su menú.",
       "count_one": "{{count}} colección",
-      "count_other": "{{count}} colecciones"
+      "count_other": "{{count}} colecciones",
+      "edit": "Editar colección",
+      "name": "Nombre",
+      "icon": "Icono",
+      "customColor": "Color personalizado"
     },
     "addSelection": "Añadir la selección a la biblioteca",
     "addToLibrary": "Añadir a la biblioteca",

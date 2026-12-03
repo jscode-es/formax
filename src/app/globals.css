@@ -319,6 +319,31 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .version-info strong { color: var(--text); font-weight: 500; }
 .version-info span { color: var(--muted); font-size: 11px; }
 .collection-dialog form { display: flex; flex-direction: column; gap: 14px; }
+.collection-dialog.wide { max-width: 460px; }
+.collection-form { display: flex; flex-direction: column; gap: 14px; }
+.collection-field { display: flex; flex-direction: column; gap: 6px; }
+.collection-preview {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--folder) 40%, var(--panel-border)); border-radius: 10px;
+  background: color-mix(in srgb, var(--folder) 9%, transparent); color: var(--folder);
+}
+.collection-preview span { color: var(--text); font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch {
+  position: relative; width: 24px; height: 24px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%; color: #16171b; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+.swatch.active { box-shadow: 0 0 0 2px var(--menu-bg), 0 0 0 3.5px var(--text); }
+.swatch.custom { background: conic-gradient(#ef7b7b, #f0b35a, #e8d36a, #6ee7a8, #7ec8ef, #8b8fff, #f08bd0, #ef7b7b); color: #16171b; overflow: hidden; }
+.swatch.custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; max-height: 170px; overflow-y: auto; padding: 2px; }
+.icon-choice {
+  height: 34px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--panel-border); border-radius: 7px; background: transparent; color: var(--text-soft); cursor: pointer;
+}
+.icon-choice:hover { color: var(--text); background: var(--hover); }
+.icon-choice.active { color: var(--folder); border-color: var(--folder); background: color-mix(in srgb, var(--folder) 14%, transparent); }
 
 /*
  * Accordion content clips overflow (needed for its open/close animation), which would cut the

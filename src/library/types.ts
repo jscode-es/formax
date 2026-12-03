@@ -29,10 +29,15 @@ export interface LibraryCollection {
   name: string
   parentId: string | null
   color: string
+  /** Icon key (see components/library/collection-icons). Missing = folder. */
+  icon?: string
   createdAt: string
 }
 
-export const COLLECTION_COLORS = ['#8b8fff', '#6ee7a8', '#f0b35a', '#ef7b7b', '#7ec8ef', '#c98bff'] as const
+export const COLLECTION_COLORS = [
+  '#8b8fff', '#c98bff', '#f08bd0', '#ef7b7b', '#f09a5a', '#f0b35a',
+  '#e8d36a', '#a8d86e', '#6ee7a8', '#5ad0c8', '#7ec8ef', '#a3a8b8',
+] as const
 
 export type LibrarySort = 'recent' | 'name' | 'triangles'
 export type LibraryOriginFilter = 'all' | AssetOrigin

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
 import { collectionPath, useLibraryStore } from '@/stores/library-store'
+import { collectionIcon } from './collection-icons'
 import { acceptsDrop, readDrop } from './drag'
 
 /** One crumb; also a drop target so items can be moved up the tree. */
@@ -58,7 +59,16 @@ export function LibraryBreadcrumb() {
       {path.map((c, i) => (
         <span key={c.id} className="crumb-wrap">
           <Icon icon={ChevronRight} size={11} className="crumb-sep" />
-          <Crumb id={c.id} current={i === path.length - 1} label={c.name} />
+          <Crumb
+            id={c.id}
+            current={i === path.length - 1}
+            label={
+              <>
+                <Icon icon={collectionIcon(c.icon)} size={12} style={{ color: c.color }} />
+                {c.name}
+              </>
+            }
+          />
         </span>
       ))}
     </nav>

@@ -1,14 +1,12 @@
 'use client'
 
-import { Folder, FolderOpen, Palette, Pencil, Trash2 } from 'lucide-react'
+import { FolderOpen, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubContent,
-  ContextMenuSubTrigger, ContextMenuTrigger, Icon,
-} from '@kivora/nextjs'
-import { COLLECTION_COLORS, type LibraryCollection } from '@/library/types'
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Icon } from '@kivora/nextjs'
+import type { LibraryCollection } from '@/library/types'
 import { countAssets, useLibraryStore } from '@/stores/library-store'
+import { collectionIcon } from './collection-icons'
 import { CollectionDialog } from './CollectionDialog'
 import { DRAG_COLLECTION, acceptsDrop, readDrop } from './drag'
 
@@ -16,9 +14,10 @@ import { DRAG_COLLECTION, acceptsDrop, readDrop } from './drag'
 export function CollectionCard({ collection }: { collection: LibraryCollection }) {
   const { t } = useTranslation()
   const count = useLibraryStore((s) => countAssets(s.assets, s.collections, collection.id))
-  const { openCollection, renameCollection, recolorCollection, deleteCollection, moveAsset, moveCollection } = useLibraryStore()
+  const { openCollection, updateCollection, deleteCollection, moveAsset, moveCollection } = useLibraryStore()
   const [dragOver, setDragOver] = useState(false)
-  const [renaming, setRenaming] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const CollectionIcon = collectionIcon(collection.icon)
 
   return (
     <>
@@ -49,7 +48,7 @@ export function CollectionCard({ collection }: { collection: LibraryCollection }
             }}
           >
             <span className="collection-card-icon">
-              <Icon icon={dragOver ? FolderOpen : Folder} size={30} strokeWidth={1.4} />
+              <Icon icon={dragOver ? FolderOpen : CollectionIcon} size={30} strokeWidth={1.4} />
             </span>
             <span className="collection-card-name">{collection.name}</span>
             <span className="collection-card-meta">{t('library.count', { count })}</span>
@@ -61,23 +60,10 @@ export function CollectionCard({ collection }: { collection: LibraryCollection }
             <Icon icon={FolderOpen} size={14} />
             {t('library.collections.open')}
           </ContextMenuItem>
-          <ContextMenuItem onSelect={() => setRenaming(true)}>
+          <ContextMenuItem onSelect={() => setEditing(true)}>
             <Icon icon={Pencil} size={14} />
-            {t('library.collections.rename')}
+            {t('library.collections.edit')}
           </ContextMenuItem>
-          <ContextMenuSub>
-            <ContextMenuSubTrigger>
-              <Icon icon={Palette} size={14} />
-              {t('library.collections.color')}
-            </ContextMenuSubTrigger>
-            <ContextMenuSubContent className="menu-content color-menu">
-              {COLLECTION_COLORS.map((c) => (
-                <ContextMenuItem key={c} onSelect={() => recolorCollection(collection.id, c)} aria-label={c}>
-                  <span className={c === collection.color ? 'color-dot active' : 'color-dot'} style={{ background: c }} />
-                </ContextMenuItem>
-              ))}
-            </ContextMenuSubContent>
-          </ContextMenuSub>
           <ContextMenuSeparator />
           <ContextMenuItem className="danger" onSelect={() => deleteCollection(collection.id)}>
             <Icon icon={Trash2} size={14} />
@@ -87,11 +73,11 @@ export function CollectionCard({ collection }: { collection: LibraryCollection }
       </ContextMenu>
 
       <CollectionDialog
-        open={renaming}
-        mode="rename"
-        initialName={collection.name}
-        onOpenChange={setRenaming}
-        onSubmit={(name) => renameCollection(collection.id, name)}
+        open={editing}
+        mode="edit"
+        initial={{ name: collection.name, color: collection.color, icon: collection.icon }}
+        onOpenChange={setEditing}
+        onSubmit={(values) => updateCollection(collection.id, values)}
       />
     </>
   )
