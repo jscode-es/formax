@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B5 — Modelado avanzado
-- **Siguiente tarea:** B5.1 Estructura de malla editable y modo edición. Plan: representación editable en `src/geometry/edit` (vértices soldados + caras poligonales con mapa a triángulos, o half-edge), conversión `MeshData ⇄ EditMesh`; modo objeto/edición en `tool-store`/`viewport-store` (Tab), selección de vértices/aristas/caras (1/2/3) con helpers en el motor; empezar por extruir caras (B5.2) sobre esa base. Las operaciones pesadas se registran como tareas en `src/workers/tasks.ts` y se lanzan con `runJob` + `runInWorker`.
+- **Siguiente tarea:** B5.3 Booleanas (unión/diferencia/intersección) con `three-bvh-csg` (añadir dependencia con `npm install three-bvh-csg --package-lock-only` en la VM; el usuario instala en Windows). Operar sobre los objetos seleccionados: el activo es A, el resto B; resultado = malla nueva en A (`replaceNodeMesh`) y se ocultan/eliminan los B; ejecutar como trabajo (`runJob`), idealmente en worker. Después B5.4 modificadores no destructivos (espejo, subdivisión) y los pendientes de B5.2 (biselar, cuchillo).
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -21,6 +21,7 @@
   - Archivos: puente seguro `window.formax.fs` / `recent` / `app.getPaths` (main: `electron/main/ipc/fs.ts`). Flujo de proyecto en `src/lib/project/` (archivos, importar/exportar, versiones). Biblioteca en disco: `src/library/storage.ts` + `src/lib/library/library-service.ts`.
   - Diálogos modales globales por `useDialogStore` (confirmar, pedir nombre, cambios sin guardar, versiones) montados en `AppDialogs`. Avisos con `toast` de Kivora.
   - Comandos con argumento: `registerArgCommand('prefix', (arg) => …)` → `executeCommand('prefix:arg')`.
+  - Modo edición: estado en `src/stores/edit-store.ts`, controlador en `src/lib/edit/edit-mode.ts` (cada edición = `replaceNodeMesh`, así deshacer funciona; si el documento cambia por deshacer, la malla editable se reconstruye). Motor: `EditOverlay` + picking + gizmo sobre la selección (`setEdit` en `ViewportEngine`).
   - Trabajos en segundo plano: `runJob(spec)` (`src/lib/jobs/queue.ts`, cola pura en `src/core/jobs`); cálculo pesado en workers con `runInWorker(task, payload, { signal, onProgress, transfer })` (`src/lib/jobs/worker-pool.ts`; tareas puras registradas en `src/workers/tasks.ts`). **Enviar siempre copias de mallas del documento** (`cloneMesh`) antes de transferir buffers.
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
 - **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
@@ -76,8 +77,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B4.2 Workers — pool de Web Workers genérico con buffers transferibles y cancelación; primeras tareas: sombreado suave/plano y fusionar por distancia (Modelado › Limpieza). `utilityProcess` de Electron para procesos nativos (IA local) se hará en B6
 
 ### B5 — Modelado avanzado
-- [ ] B5.1 Estructura de malla editable (half-edge) y modo edición (vértices/aristas/caras)
-- [ ] B5.2 Extruir, insertar cara, biselar, corte en bucle, cuchillo
+- [x] B5.1 Estructura de malla editable y modo edición — polígonos con vértices soldados (`src/geometry/edit`), Tab, modos 1/2/3, overlay, picking, gizmo (G) sobre la selección
+- [~] B5.2 Extruir, insertar cara, biselar, corte en bucle, cuchillo — hecho: extruir (E), insertar (I), corte en bucle (Ctrl+R), eliminar (Supr). Falta: biselar y cuchillo
 - [ ] B5.3 Booleanas (unión/diferencia/intersección)
 - [ ] B5.4 Modificadores no destructivos (espejo, subdivisión)
 
@@ -169,4 +170,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B2 completo: `ViewportEngine`, gizmos, vistas y proyección, transformación enlazada al panel, outliner, keymap central (36 tests) | `7e7d05a` |
 | 2026-12-03 | B3 completo: IPC de archivos seguro, formato `.formax`, abrir/guardar/recientes, aviso de cambios sin guardar, importar/exportar con perfiles, biblioteca en disco con miniaturas, versiones (51 tests) | `713db84` |
 | 2026-12-03 | Colecciones de la biblioteca con icono y color personalizables (diálogo crear/editar) | `fc7269d` |
-| 2026-12-03 | B4 completo: cola de trabajos + panel, pool de workers, limpieza de malla en segundo plano (61 tests) | ver `git log` |
+| 2026-12-03 | B4 completo: cola de trabajos + panel, pool de workers, limpieza de malla en segundo plano (61 tests) | `25b1ebb` |
+| 2026-12-03 | B5 (parcial): malla editable + modo edición (vértices/aristas/caras), extruir, insertar, corte en bucle, eliminar (68 tests) | ver `git log` |

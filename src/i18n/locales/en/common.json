@@ -198,10 +198,10 @@
     "move": "Move",
     "rotate": "Rotate",
     "scale": "Scale",
-    "extrude": "Extrude",
-    "inset": "Inset Faces",
+    "extrude": "Extrude (E)",
+    "inset": "Inset faces (I)",
     "bevel": "Bevel",
-    "loopCut": "Loop Cut",
+    "loopCut": "Loop cut (Ctrl+R)",
     "knife": "Knife",
     "union": "Union",
     "difference": "Difference",
@@ -284,7 +284,9 @@
     "threeMf": "3MF",
     "smoothNormals": "Shade smooth",
     "flatNormals": "Shade flat",
-    "mergeByDistance": "Merge by distance"
+    "mergeByDistance": "Merge by distance",
+    "toggleEdit": "Edit mode (Tab)",
+    "deleteElements": "Delete elements"
   },
   "ai": {
     "fromText": "From Text",
@@ -430,7 +432,8 @@
       "printer": "Printer",
       "printChecks": "Checks",
       "exportSettings": "Export",
-      "include": "Include"
+      "include": "Include",
+      "meshEditSettings": "Mesh editing"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -539,7 +542,9 @@
       "includeAnimations": "Animations",
       "includeSkeleton": "Skeleton",
       "compressDraco": "Draco compression",
-      "exportNow": "Export"
+      "exportNow": "Export",
+      "extrudeDistance": "Extrude distance",
+      "insetAmount": "Inset amount"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -615,7 +620,13 @@
     "material": "Edit material",
     "reparent": "Move in hierarchy",
     "import": "Import {{name}}",
-    "editMesh": "Edit mesh"
+    "editMesh": "Edit mesh",
+    "enterEdit": "Enter edit mode",
+    "moveElements": "Move elements",
+    "extrude": "Extrude",
+    "inset": "Inset faces",
+    "loopCut": "Loop cut",
+    "deleteElements": "Delete elements"
   },
   "outliner": {
     "title": "Scene",
@@ -673,5 +684,19 @@
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
     "merged_other": "{{count}} vertices merged in “{{name}}”"
+  },
+  "edit": {
+    "toggle": "Edit mode",
+    "badge": "Edit mode · {{mode}} · {{count}} sel.",
+    "modes": {
+      "vertex": "Vertices",
+      "edge": "Edges",
+      "face": "Faces"
+    },
+    "selectMesh": "Select a mesh object to edit it.",
+    "selectFaces": "Select faces (mode 3) for this operation.",
+    "selectEdge": "Select an edge (mode 2) for the loop cut.",
+    "loopCutNotQuads": "Loop cut needs 4-sided faces around the edge.",
+    "cantDeleteAll": "Can't delete the whole mesh in edit mode; delete the object instead."
   }
 }

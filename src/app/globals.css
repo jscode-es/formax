@@ -458,6 +458,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   background: rgba(21, 22, 26, 0.85); border: 1px solid var(--panel-border); border-radius: 8px;
   backdrop-filter: blur(6px);
 }
+.viewport-edit-badge { margin-top: 4px; color: var(--accent); font-weight: 600; }
 .viewport-toolbar-divider { width: 1px; margin: 4px 3px; background: var(--panel-border); }
 .viewport-shading { display: flex; gap: 2px; }
 .viewport-toolbar .icon-button.active { color: var(--text); background: var(--accent-soft); }

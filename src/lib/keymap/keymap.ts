@@ -42,6 +42,15 @@ export const KEYMAP: KeyBinding[] = [
   { keys: 'Ctrl+Num7', command: 'view.bottom' },
   { keys: 'Num5', command: 'view.toggleProjection' },
 
+  // Mesh edit mode (Blender-style)
+  { keys: 'Tab', command: 'modeling.toggleEdit', workspace: 'modeling' },
+  { keys: '1', command: 'selection.mode.vertex', workspace: 'modeling' },
+  { keys: '2', command: 'selection.mode.edge', workspace: 'modeling' },
+  { keys: '3', command: 'selection.mode.face', workspace: 'modeling' },
+  { keys: 'E', command: 'modeling.extrude', workspace: 'modeling' },
+  { keys: 'I', command: 'modeling.inset', workspace: 'modeling' },
+  { keys: 'Ctrl+R', command: 'modeling.loopCut', workspace: 'modeling' },
+
   // Modeling tools (Blender-style)
   { keys: 'W', command: 'modeling.tool.select', workspace: 'modeling' },
   { keys: 'G', command: 'modeling.tool.move', workspace: 'modeling' },

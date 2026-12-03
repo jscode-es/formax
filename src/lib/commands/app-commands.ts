@@ -3,7 +3,12 @@ import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
+import {
+  deleteSelection as deleteEditSelection, extrude, inset, loopCutSelected, selectAllElements, selectElement, setSelectMode,
+  toggleEditMode,
+} from '@/lib/edit/edit-mode'
 import { mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { useEditStore } from '@/stores/edit-store'
 import { exportModels, importModels } from '@/lib/project/import-export'
 import { newProject, openProject, saveProject, saveProjectAs } from '@/lib/project/project-files'
 import { getScene, useDocumentStore } from '@/stores/document-store'
@@ -71,6 +76,20 @@ for (const preset of ['front', 'back', 'right', 'left', 'top', 'bottom'] as cons
 }
 registerCommand('view.toggleProjection', () => coreEvents.emit('viewport:projection', {}))
 
+// ── Mesh edit mode (B5) ────────────────────────────────────────────────────
+registerCommand('modeling.toggleEdit', () => toggleEditMode())
+registerCommand('modeling.extrude', () => extrude())
+registerCommand('modeling.inset', () => inset())
+registerCommand('modeling.loopCut', () => loopCutSelected())
+registerCommand('modeling.deleteElements', () => deleteEditSelection())
+for (const mode of ['vertex', 'edge', 'face'] as const) {
+  registerCommand(`selection.mode.${mode}`, () => {
+    if (!editing()) toggleEditMode()
+    setSelectMode(mode)
+  })
+}
+registerCommand('selection.mode.object', () => editing() && toggleEditMode())
+
 // ── Tools ──────────────────────────────────────────────────────────────────
 for (const tool of ['select', 'move', 'rotate', 'scale']) {
   registerCommand(`modeling.tool.${tool}`, () => useToolStore.getState().setTool('modeling', tool))
@@ -101,12 +120,14 @@ registerCommand('edit.undo', () => doc().undo())
 registerCommand('edit.redo', () => doc().redo())
 
 // ── Selection ──────────────────────────────────────────────────────────────
-registerCommand('selection.all', () => doc().selectAll())
-registerCommand('selection.none', () => doc().clearSelection())
+const editing = () => useEditStore.getState().active
+registerCommand('selection.all', () => (editing() ? selectAllElements() : doc().selectAll()))
+registerCommand('selection.none', () => (editing() ? selectElement(null, false) : doc().clearSelection()))
 registerCommand('selection.invert', () => doc().invertSelection())
 
 // ── Objects ────────────────────────────────────────────────────────────────
 registerCommand('edit.delete', () => {
+  if (editing()) return deleteEditSelection()
   const { ids } = doc().selection
   if (ids.length) doc().execute(deleteNodes(ids))
 })

@@ -12,6 +12,13 @@ export const modelingOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'meshEditSettings',
+      fields: [
+        { id: 'extrudeDistance', type: 'number', default: 0.25, step: 0.05, unit: 'm' },
+        { id: 'insetAmount', type: 'slider', default: 0.2, min: 0.01, max: 0.9, step: 0.01 },
+      ],
+    },
+    {
       id: 'pivotSnap',
       fields: [
         { id: 'pivot', type: 'select', default: 'median', choices: [key('median', 'options.choices.median'), key('cursor', 'options.choices.cursor3d'), key('origin', 'options.choices.individualOrigins')] },

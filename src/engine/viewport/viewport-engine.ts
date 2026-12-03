@@ -2,8 +2,10 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
 import type { Scene, Transform } from '@/core/project/types'
+import { selectionCenter, selectionVertices, type Vec3 } from '@/geometry/edit/edit-mesh'
 import { NODE_ID, SceneSync } from '../scene/scene-sync'
 import { applyShading, type ShadingMode } from '../scene/shading'
+import { EditOverlay, elementFromHit, type EditView } from './edit-overlay'
 import { frameObjects } from './framing'
 import { pickNode } from './picking'
 import { SelectionHelpers } from './selection-helpers'
@@ -28,6 +30,16 @@ export interface ViewportCallbacks {
   onPick: (id: string | null, additive: boolean) => void
   /** Live gizmo edits. `dragId` is stable for the whole drag (use it as merge key). */
   onTransform: (id: string, transform: Transform, dragId: string) => void
+  /** Edit mode: element picked (vertex index, edge key or face index; null = empty space). */
+  onEditPick: (id: number | string | null, additive: boolean) => void
+  /** Edit mode: gizmo moved the element selection by `delta` (object local space) since drag start. */
+  onEditTranslate: (delta: Vec3, dragId: string) => void
+}
+
+/** Edit mode state pushed by the app. */
+export interface EditState extends EditView {
+  nodeId: string
+  faceOfTriangle: Uint32Array
 }
 
 /**
@@ -55,6 +67,10 @@ export class ViewportEngine {
   private dragId: string | null = null
   private pointerDown: { x: number; y: number } | null = null
   private justDragged = false
+  private readonly editOverlay = new EditOverlay()
+  private readonly editProxy = new THREE.Object3D()
+  private edit: EditState | null = null
+  private editDragStart: THREE.Vector3 | null = null
 
   constructor(
     private readonly container: HTMLElement,
@@ -97,13 +113,22 @@ export class ViewportEngine {
     this.gizmo.addEventListener('dragging-changed', (e) => {
       const dragging = Boolean((e as { value?: unknown }).value)
       this.controls.enabled = !dragging
-      if (dragging) this.dragId = `${this.activeId}:${performance.now()}`
-      else {
+      if (dragging) {
+        this.dragId = `${this.activeId}:${performance.now()}`
+        this.editDragStart = this.edit ? this.editProxy.position.clone() : null
+      } else {
         this.dragId = null
+        this.editDragStart = null
         this.justDragged = true
+        this.placeEditProxy()
       }
     })
     this.gizmo.addEventListener('objectChange', () => {
+      if (this.edit && this.gizmo.object === this.editProxy && this.editDragStart && this.dragId) {
+        const d = this.editProxy.position.clone().sub(this.editDragStart)
+        this.callbacks.onEditTranslate([d.x, d.y, d.z], this.dragId)
+        return
+      }
       const obj = this.gizmo.object
       const id = obj?.userData[NODE_ID] as string | undefined
       if (!obj || !id || !this.dragId) return
@@ -137,6 +162,28 @@ export class ViewportEngine {
     this.sync.update(scene)
     applyShading(this.content, this.shading)
     this.reattachGizmo()
+  }
+
+  /** Enters/updates/leaves mesh edit mode (null = object mode). */
+  setEdit(state: EditState | null): void {
+    this.edit = state
+    const target = state ? this.sync.objectFor(state.nodeId) ?? null : null
+    this.editOverlay.update(target, state)
+    if (!this.editDragStart) this.placeEditProxy()
+    this.reattachGizmo()
+  }
+
+  private placeEditProxy(): void {
+    const target = this.edit ? this.sync.objectFor(this.edit.nodeId) : undefined
+    if (!this.edit || !target) {
+      this.editProxy.removeFromParent()
+      return
+    }
+    if (this.editProxy.parent !== target) target.add(this.editProxy)
+    const verts = selectionVertices(this.edit.mesh, this.edit.mode, this.edit.selection)
+    this.editProxy.position.set(...selectionCenter(this.edit.mesh, verts))
+    this.editProxy.rotation.set(0, 0, 0)
+    this.editProxy.scale.set(1, 1, 1)
   }
 
   setSelection(ids: readonly string[], activeId: string | null): void {
@@ -234,6 +281,7 @@ export class ViewportEngine {
     this.gizmo.dispose()
     this.controls.dispose()
     applyShading(this.content, 'lit') // restore real materials before disposing
+    this.editOverlay.dispose()
     this.helpers.dispose()
     this.sync.dispose()
     this.renderer.dispose()
@@ -242,6 +290,15 @@ export class ViewportEngine {
 
   // ── Internals ───────────────────────────────────────────────────────────
   private reattachGizmo(): void {
+    if (this.edit) {
+      // Edit mode: only translate, on the element selection.
+      const hasSelection = this.edit.selection.length > 0 && !!this.editProxy.parent
+      if (this.gizmoMode && hasSelection) {
+        this.gizmo.setMode('translate')
+        if (this.gizmo.object !== this.editProxy) this.gizmo.attach(this.editProxy)
+      } else this.gizmo.detach()
+      return
+    }
     const obj = this.activeId ? this.sync.objectFor(this.activeId) : undefined
     if (!this.gizmoMode || !obj) {
       this.gizmo.detach()
@@ -294,6 +351,24 @@ export class ViewportEngine {
     }
     if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > CLICK_TOLERANCE) return
     if (this.gizmo.axis) return // clicked on the gizmo itself
+    if (this.edit) {
+      this.callbacks.onEditPick(this.pickElement(e), e.shiftKey)
+      return
+    }
     this.callbacks.onPick(pickNode(e, this.renderer.domElement, this.camera, this.content), e.shiftKey)
+  }
+
+  private readonly raycaster = new THREE.Raycaster()
+
+  private pickElement(e: PointerEvent): number | string | null {
+    const edit = this.edit
+    const target = edit ? this.sync.objectFor(edit.nodeId) : undefined
+    if (!edit || !(target instanceof THREE.Mesh)) return null
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
+    this.raycaster.setFromCamera(ndc, this.camera)
+    const hit = this.raycaster.intersectObject(target, false)[0]
+    if (!hit || hit.faceIndex == null) return null
+    return elementFromHit(edit.mesh, edit.faceOfTriangle, edit.mode, hit.faceIndex, target.worldToLocal(hit.point.clone()))
   }
 }

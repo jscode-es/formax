@@ -1,14 +1,16 @@
 'use client'
 
-import { Box, Camera, Circle, Globe, Grid3x3, Image, Lightbulb, Maximize, MousePointer2, Rainbow, type LucideIcon } from 'lucide-react'
+import { Box, Camera, Circle, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
 import { IconButton } from '@/components/ui/IconButton'
 import { setTransform } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
-import { ViewportEngine, type GizmoMode } from '@/engine/viewport/viewport-engine'
+import { ViewportEngine, type EditState, type GizmoMode } from '@/engine/viewport/viewport-engine'
+import { selectElement, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
 import { useDocumentStore } from '@/stores/document-store'
+import { useEditStore } from '@/stores/edit-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { useSceneStore } from '@/stores/scene-store'
 import { useToolStore } from '@/stores/tool-store'
@@ -27,6 +29,14 @@ const SHADING_ICONS: Record<ShadingMode, LucideIcon> = {
 const TOOL_GIZMO: Record<string, GizmoMode> = { move: 'translate', rotate: 'rotate', scale: 'scale' }
 
 /** Reads the gizmo configuration from app state (active tool + Modeling › Pivot & snapping options). */
+/** Edit-store → engine edit state. */
+function editState(): EditState | null {
+  const e = useEditStore.getState()
+  return e.active && e.nodeId && e.mesh && e.faceOfTriangle
+    ? { nodeId: e.nodeId, mesh: e.mesh, mode: e.mode, selection: e.selection, faceOfTriangle: e.faceOfTriangle }
+    : null
+}
+
 function gizmoConfig() {
   const workspace = useWorkspaceStore.getState().active
   const tool = useToolStore.getState().active.modeling
@@ -48,6 +58,9 @@ export function Viewport() {
   const orthographic = useViewportStore((s) => s.orthographic)
   const setShading = useViewportStore((s) => s.setShading)
   const toggleGrid = useViewportStore((s) => s.toggleGrid)
+  const editActive = useEditStore((s) => s.active)
+  const editMode = useEditStore((s) => s.mode)
+  const editCount = useEditStore((s) => s.selection.length)
 
   useEffect(() => {
     const container = containerRef.current
@@ -56,6 +69,8 @@ export function Viewport() {
     const engine = new ViewportEngine(container, {
       onPick: (id, additive) => useDocumentStore.getState().select(id, additive ? 'toggle' : 'replace'),
       onTransform: (id, transform, dragId) => useDocumentStore.getState().execute(setTransform(id, transform, `gizmo:${dragId}`)),
+      onEditPick: (id, additive) => selectElement(id, additive),
+      onEditTranslate: (delta, dragId) => translateSelection(delta, dragId),
     })
     engineRef.current = engine
 
@@ -74,7 +89,10 @@ export function Viewport() {
 
     const unsubs = [
       useDocumentStore.subscribe((s, prev) => {
-        if (s.history.present.scene !== prev.history.present.scene) engine.setDocument(s.history.present.scene)
+        if (s.history.present.scene !== prev.history.present.scene) {
+          engine.setDocument(s.history.present.scene)
+          engine.setEdit(editState())
+        }
         if (s.selection !== prev.selection || s.history.present.scene !== prev.history.present.scene) {
           engine.setSelection(s.selection.ids, s.selection.activeId)
         }
@@ -84,6 +102,7 @@ export function Viewport() {
         if (s.grid !== prev.grid) engine.setGrid(s.grid)
         if (s.orthographic !== prev.orthographic) engine.setOrthographic(s.orthographic)
       }),
+      useEditStore.subscribe(() => engine.setEdit(editState())),
       useToolStore.subscribe(applyGizmo),
       useWorkspaceStore.subscribe(applyGizmo),
       useOptionsStore.subscribe(applyGizmo),
@@ -119,6 +138,11 @@ export function Viewport() {
         <span>{t('viewport.vertices', { count: stats.vertices })}</span>
         <span>{t('viewport.triangles', { count: stats.faces })}</span>
         <span>{t(orthographic ? 'viewport.orthographic' : 'viewport.perspective')}</span>
+        {editActive && (
+          <span className="viewport-edit-badge">
+            {t('edit.badge', { mode: t(`edit.modes.${editMode}`), count: editCount })}
+          </span>
+        )}
       </div>
 
       <div className="viewport-toolbar" role="toolbar" aria-label={t('viewport.toolbar')}>
@@ -135,6 +159,18 @@ export function Viewport() {
           active={orthographic}
           onClick={() => coreEvents.emit('viewport:projection', {})}
         />
+        <IconButton icon={PenTool} label={t('edit.toggle')} shortcut="Tab" active={editActive} onClick={toggleEditMode} />
+        {editActive &&
+          (
+            [
+              ['vertex', CircleDot, '1'],
+              ['edge', Minus, '2'],
+              ['face', Square, '3'],
+            ] as const
+          ).map(([mode, icon, key]) => (
+            <IconButton key={mode} icon={icon} label={t(`edit.modes.${mode}`)} shortcut={key} active={editMode === mode} onClick={() => setSelectMode(mode)} />
+          ))}
+        <span className="viewport-toolbar-divider" />
         <IconButton icon={Camera} label={t('viewport.screenshot')} onClick={screenshot} />
         <IconButton icon={Grid3x3} label={t('viewport.grid')} active={grid} onClick={toggleGrid} />
 

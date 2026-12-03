@@ -198,10 +198,10 @@
     "move": "Mover",
     "rotate": "Rotar",
     "scale": "Escalar",
-    "extrude": "Extruir",
-    "inset": "Insertar cara",
+    "extrude": "Extruir (E)",
+    "inset": "Insertar cara (I)",
     "bevel": "Biselar",
-    "loopCut": "Corte en bucle",
+    "loopCut": "Corte en bucle (Ctrl+R)",
     "knife": "Cuchillo",
     "union": "Unión",
     "difference": "Diferencia",
@@ -284,7 +284,9 @@
     "threeMf": "3MF",
     "smoothNormals": "Sombreado suave",
     "flatNormals": "Sombreado plano",
-    "mergeByDistance": "Fusionar por distancia"
+    "mergeByDistance": "Fusionar por distancia",
+    "toggleEdit": "Modo edición (Tab)",
+    "deleteElements": "Eliminar elementos"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -430,7 +432,8 @@
       "printer": "Impresora",
       "printChecks": "Comprobaciones",
       "exportSettings": "Exportación",
-      "include": "Incluir"
+      "include": "Incluir",
+      "meshEditSettings": "Edición de malla"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -539,7 +542,9 @@
       "includeAnimations": "Animaciones",
       "includeSkeleton": "Esqueleto",
       "compressDraco": "Compresión Draco",
-      "exportNow": "Exportar"
+      "exportNow": "Exportar",
+      "extrudeDistance": "Distancia de extrusión",
+      "insetAmount": "Cantidad de inserción"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -615,7 +620,13 @@
     "material": "Editar material",
     "reparent": "Mover en la jerarquía",
     "import": "Importar {{name}}",
-    "editMesh": "Editar malla"
+    "editMesh": "Editar malla",
+    "enterEdit": "Entrar en modo edición",
+    "moveElements": "Mover elementos",
+    "extrude": "Extruir",
+    "inset": "Insertar caras",
+    "loopCut": "Corte en bucle",
+    "deleteElements": "Eliminar elementos"
   },
   "outliner": {
     "title": "Escena",
@@ -673,5 +684,19 @@
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
     "merged_other": "{{count}} vértices fusionados en «{{name}}»"
+  },
+  "edit": {
+    "toggle": "Modo edición",
+    "badge": "Modo edición · {{mode}} · {{count}} sel.",
+    "modes": {
+      "vertex": "Vértices",
+      "edge": "Aristas",
+      "face": "Caras"
+    },
+    "selectMesh": "Selecciona un objeto de malla para editarlo.",
+    "selectFaces": "Selecciona caras (modo 3) para esta operación.",
+    "selectEdge": "Selecciona una arista (modo 2) para el corte en bucle.",
+    "loopCutNotQuads": "El corte en bucle necesita caras de 4 lados alrededor de la arista.",
+    "cantDeleteAll": "No se puede eliminar toda la malla en modo edición; elimina el objeto."
   }
 }
