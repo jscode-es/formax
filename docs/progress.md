@@ -23,7 +23,7 @@
   - Comandos con argumento: `registerArgCommand('prefix', (arg) => …)` → `executeCommand('prefix:arg')`.
   - Modo edición: estado en `src/stores/edit-store.ts`, controlador en `src/lib/edit/edit-mode.ts` (cada edición = `replaceNodeMesh`, así deshacer funciona; si el documento cambia por deshacer, la malla editable se reconstruye). Motor: `EditOverlay` + picking + gizmo sobre la selección (`setEdit` en `ViewportEngine`).
   - Booleanas: `src/engine/csg/boolean.ts` (three-bvh-csg) + `src/lib/jobs/boolean-jobs.ts`. Modificadores no destructivos: `src/geometry/modifiers.ts` (espejo, subdivisión Loop), pila en `MeshNode.modifiers`, evaluados y cacheados en `SceneSync` (desactivados para el objeto en modo edición).
-  - IA local: adaptadores en el proceso principal (`electron/main/ai/hunyuan.ts`, `trellis.ts` con `@gradio/client`; IPC `electron/main/ipc/ai.ts`), registro de proveedores `src/ai/providers/registry.ts`, flujo `src/lib/ai/generate.ts` (trabajo → GLB → importar → biblioteca con prompt), estado y referencias en `ai-store`. URLs y parámetros en Opciones del espacio IA.
+  - IA local **gestionada por la app** (el usuario no abre servidores): recetas de instalación en `electron/main/ai/runtime/models.ts`, instalador (`installer.ts`: uv → Python → venv → código → PyTorch CUDA → dependencias → pesos de Hugging Face, todo en `userData/ai/`) y motor (`engine.ts`: arranca el script del modelo oculto en un puerto libre, espera a que responda, lo reutiliza y lo para al salir; registros en `userData/ai/logs/`). Adaptadores HTTP `hunyuan.ts` / `trellis.ts`. Gestor de modelos en la UI (`ModelsDialog`, IA › Modelos de IA…). Flujo `src/lib/ai/generate.ts`. **Sin verificar en una máquina real con GPU**: revisar recetas (paquetes, argumentos de `api_server.py`, rutas de pesos `HY3DGEN_MODELS`) en la primera prueba.
   - Trabajos en segundo plano: `runJob(spec)` (`src/lib/jobs/queue.ts`, cola pura en `src/core/jobs`); cálculo pesado en workers con `runInWorker(task, payload, { signal, onProgress, transfer })` (`src/lib/jobs/worker-pool.ts`; tareas puras registradas en `src/workers/tasks.ts`). **Enviar siempre copias de mallas del documento** (`cloneMesh`) antes de transferir buffers.
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
 - **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
@@ -86,7 +86,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B5.5 Biselar y cuchillo (herramientas interactivas en modo edición)
 
 ### B6 — IA
-- [x] B6.1 Arquitectura de proveedores (local/remoto) y configuración de modelos — locales Hunyuan3D-2 y TRELLIS; remotos Tripo/Meshy/Rodin visibles como pendientes; comprobación de conexión (barra de estado)
+- [x] B6.1 Arquitectura de proveedores y **gestor de modelos**: la app descarga, instala y ejecuta Hunyuan3D-2 mini y TRELLIS (experimental en Windows); remotos Tripo/Meshy/Rodin visibles como «pendiente de implementación». Pendiente de validar en un equipo con GPU NVIDIA
 - [~] B6.2 Texto → 3D, imagen → 3D, multivista → 3D — hecho: imagen → 3D (Hunyuan3D-2, TRELLIS) y multivista (TRELLIS). Texto → 3D pendiente (los servidores locales no lo ofrecen; llegará con proveedores remotos o TRELLIS-text)
 - [~] B6.3 Textura con IA (PBR) — hecho: opción «Generar textura» al generar (Hunyuan3D-2 con `--enable_tex`). Falta: texturizar un modelo ya existente
 - [ ] B6.4 Asistente IA (panel)
@@ -178,4 +178,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B4 completo: cola de trabajos + panel, pool de workers, limpieza de malla en segundo plano (61 tests) | `25b1ebb` |
 | 2026-12-03 | B5 (parcial): malla editable + modo edición (vértices/aristas/caras), extruir, insertar, corte en bucle, eliminar (68 tests) | `db49abf` |
 | 2026-12-03 | B5 completo: booleanas (three-bvh-csg), modificadores espejo/subdivisión no destructivos (75 tests) | `0ac6afb` |
-| 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | ver `git log` |
+| 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | `15ddfad` |
+| 2026-12-03 | Modelos de IA descargados y ejecutados por la app (gestor de modelos, instalador con uv, motor en proceso oculto) en lugar de servidores manuales | ver `git log` |

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { ManagedModelId, ManagedModelInfo, ModelInstallProgress, ModelStatus } from '@shared/types/ai-models'
 
 /** local = on-device model, remote = external service, off = no provider configured. */
 export type AiMode = 'local' | 'remote' | 'off'
@@ -20,6 +21,11 @@ interface AiState {
   health: 'unknown' | 'checking' | 'ok' | 'error'
   healthMessage: string | null
 
+  /** Managed local models and their status (from the main process). */
+  models: { info: ManagedModelInfo; status: ModelStatus }[]
+  installProgress: Partial<Record<ManagedModelId, ModelInstallProgress>>
+  setInstallProgress: (p: ModelInstallProgress | null, id?: ManagedModelId) => void
+
   tab: AiInputTab
   prompt: string
   single: ReferenceImage | null
@@ -38,6 +44,15 @@ export const useAiStore = create<AiState>((set, get) => ({
   model: null,
   health: 'unknown',
   healthMessage: null,
+  models: [],
+  installProgress: {},
+  setInstallProgress: (p, id) =>
+    set((s) => {
+      const next = { ...s.installProgress }
+      if (p) next[p.id] = p
+      else if (id) delete next[id]
+      return { installProgress: next }
+    }),
   tab: 'multiview',
   prompt: '',
   single: null,

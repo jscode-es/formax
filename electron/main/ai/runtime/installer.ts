@@ -1,0 +1,217 @@
+import { app } from 'electron'
+import { spawn, type ChildProcess } from 'node:child_process'
+import { createWriteStream, promises as fsp } from 'node:fs'
+import path from 'node:path'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import type { ManagedModelId, ModelInstallProgress, ModelStatus } from '../../../../shared/types/ai-models'
+import { RECIPES } from './models'
+
+/** Paths of the managed AI runtime. */
+export const aiRoot = () => path.join(app.getPath('userData'), 'ai')
+export const envDir = (id: ManagedModelId) => path.join(aiRoot(), 'envs', id)
+export const srcDir = (id: ManagedModelId) => path.join(aiRoot(), 'src', id, RECIPES[id].sourceDir)
+export const weightsDir = () => path.join(aiRoot(), 'weights')
+const markerFile = (id: ManagedModelId) => path.join(envDir(id), 'formax-installed.json')
+export const pythonOf = (id: ManagedModelId) =>
+  process.platform === 'win32' ? path.join(envDir(id), 'Scripts', 'python.exe') : path.join(envDir(id), 'bin', 'python')
+
+const UV_ASSETS: Record<string, string> = {
+  'win32-x64': 'uv-x86_64-pc-windows-msvc.zip',
+  'linux-x64': 'uv-x86_64-unknown-linux-gnu.tar.gz',
+  'darwin-arm64': 'uv-aarch64-apple-darwin.tar.gz',
+  'darwin-x64': 'uv-x86_64-apple-darwin.tar.gz',
+}
+const uvBinary = () => path.join(aiRoot(), 'uv', process.platform === 'win32' ? 'uv.exe' : 'uv')
+
+type Progress = (p: Omit<ModelInstallProgress, 'id' | 'steps'>) => void
+
+class Cancelled extends Error {
+  constructor() {
+    super('cancelled')
+  }
+}
+
+/** One install at a time per model; cancel kills the running tool / download. */
+const installs = new Map<ManagedModelId, { abort: AbortController; child: ChildProcess | null }>()
+const errors = new Map<ManagedModelId, string>()
+
+async function exists(p: string) {
+  try {
+    await fsp.access(p)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function download(url: string, dest: string, signal: AbortSignal, onProgress: (p: number | null) => void) {
+  const res = await fetch(url, { signal, redirect: 'follow' })
+  if (!res.ok || !res.body) throw new Error(`Download failed (${res.status}): ${url}`)
+  const total = Number(res.headers.get('content-length')) || 0
+  let received = 0
+  const counter = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      received += chunk.byteLength
+      onProgress(total ? received / total : null)
+      controller.enqueue(chunk)
+    },
+  })
+  await fsp.mkdir(path.dirname(dest), { recursive: true })
+  await pipeline(Readable.fromWeb(res.body.pipeThrough(counter) as never), createWriteStream(dest))
+}
+
+/** Runs a tool, streaming its last output line to `onLog`. Rejects on non-zero exit or cancel. */
+function run(id: ManagedModelId, cmd: string, args: string[], opts: { cwd?: string; env?: Record<string, string> }, onLog: (line: string) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const state = installs.get(id)
+    if (state?.abort.signal.aborted) return reject(new Cancelled())
+    const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...process.env, ...opts.env }, windowsHide: true })
+    if (state) state.child = child
+    let tail = ''
+    const onData = (buf: Buffer) => {
+      const text = buf.toString()
+      tail = (tail + text).slice(-4000)
+      const line = text.split(/\r?\n|\r/).filter((l) => l.trim()).pop()
+      if (line) onLog(line.slice(0, 300))
+    }
+    child.stdout?.on('data', onData)
+    child.stderr?.on('data', onData)
+    child.on('error', reject)
+    child.on('close', (code) => {
+      if (state) state.child = null
+      if (state?.abort.signal.aborted) return reject(new Cancelled())
+      if (code === 0) resolve()
+      else reject(new Error(`${path.basename(cmd)} exited with code ${code}\n${tail.slice(-1500)}`))
+    })
+  })
+}
+
+async function extract(archive: string, dest: string) {
+  await fsp.mkdir(dest, { recursive: true })
+  // bsdtar (bundled with Windows 10+ and macOS) and GNU tar handle .tar.gz; bsdtar also handles .zip.
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn('tar', ['-xf', archive, '-C', dest], { windowsHide: true })
+    child.on('error', reject)
+    child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`tar exited with code ${code}`))))
+  })
+}
+
+async function findFile(dir: string, name: string): Promise<string | null> {
+  for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name)
+    if (entry.isFile() && entry.name === name) return p
+    if (entry.isDirectory()) {
+      const found = await findFile(p, name)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+async function ensureUv(signal: AbortSignal, onProgress: (p: number | null) => void): Promise<string> {
+  const bin = uvBinary()
+  if (await exists(bin)) return bin
+  const asset = UV_ASSETS[`${process.platform}-${process.arch}`]
+  if (!asset) throw new Error(`Unsupported platform: ${process.platform}-${process.arch}`)
+  const tmp = path.join(aiRoot(), 'downloads', asset)
+  await download(`https://github.com/astral-sh/uv/releases/latest/download/${asset}`, tmp, signal, onProgress)
+  const out = path.join(aiRoot(), 'downloads', 'uv')
+  await extract(tmp, out)
+  const found = await findFile(out, path.basename(bin))
+  if (!found) throw new Error('uv binary not found in archive')
+  await fsp.mkdir(path.dirname(bin), { recursive: true })
+  await fsp.copyFile(found, bin)
+  if (process.platform !== 'win32') await fsp.chmod(bin, 0o755)
+  return bin
+}
+
+export async function modelStatus(id: ManagedModelId, running: boolean): Promise<ModelStatus> {
+  if (installs.has(id)) return { id, state: 'installing', running }
+  const error = errors.get(id)
+  if (error) return { id, state: 'error', running, error }
+  return { id, state: (await exists(markerFile(id))) ? 'installed' : 'not-installed', running }
+}
+
+export const isInstalled = (id: ManagedModelId) => exists(markerFile(id))
+
+const STEPS = ['uv', 'python', 'venv', 'source', 'torch', 'requirements', 'packages', 'weights'] as const
+
+export async function installModel(id: ManagedModelId, report: (p: ModelInstallProgress) => void): Promise<void> {
+  if (installs.has(id)) return
+  const recipe = RECIPES[id]
+  const abort = new AbortController()
+  installs.set(id, { abort, child: null })
+  errors.delete(id)
+  let step = 0
+  const progress: Progress = (p) => report({ id, steps: STEPS.length, ...p })
+  const begin = (name: (typeof STEPS)[number]) => {
+    step = STEPS.indexOf(name) + 1
+    progress({ stepKey: `aiModels.steps.${name}`, step, progress: null })
+  }
+  const log = (line: string) => progress({ stepKey: `aiModels.steps.${STEPS[step - 1]}`, step, progress: null, log: line })
+
+  try {
+    begin('uv')
+    const uv = await ensureUv(abort.signal, (p) => progress({ stepKey: 'aiModels.steps.uv', step, progress: p }))
+    const uvEnv = { UV_PYTHON_INSTALL_DIR: path.join(aiRoot(), 'python'), UV_CACHE_DIR: path.join(aiRoot(), 'cache') }
+
+    begin('python')
+    await run(id, uv, ['python', 'install', recipe.python], { env: uvEnv }, log)
+
+    begin('venv')
+    await run(id, uv, ['venv', '--python', recipe.python, envDir(id)], { env: uvEnv }, log)
+    const py = pythonOf(id)
+
+    begin('source')
+    const zip = path.join(aiRoot(), 'downloads', `${id}.zip`)
+    await download(recipe.sourceZip, zip, abort.signal, (p) => progress({ stepKey: 'aiModels.steps.source', step, progress: p }))
+    await fsp.rm(path.join(aiRoot(), 'src', id), { recursive: true, force: true })
+    await extract(zip, path.join(aiRoot(), 'src', id))
+
+    begin('torch')
+    await run(id, uv, ['pip', 'install', '--python', py, 'torch', 'torchvision', '--index-url', recipe.torchIndex], { env: uvEnv }, log)
+
+    begin('requirements')
+    const req = path.join(srcDir(id), 'requirements.txt')
+    if (await exists(req)) await run(id, uv, ['pip', 'install', '--python', py, '-r', req], { env: uvEnv, cwd: srcDir(id) }, log)
+
+    begin('packages')
+    if (recipe.extraPackages.length) await run(id, uv, ['pip', 'install', '--python', py, ...recipe.extraPackages], { env: uvEnv }, log)
+    if (recipe.editable) await run(id, uv, ['pip', 'install', '--python', py, '-e', srcDir(id)], { env: uvEnv, cwd: srcDir(id) }, log)
+
+    begin('weights')
+    for (const w of recipe.weights) {
+      const script = [
+        'from huggingface_hub import snapshot_download',
+        `snapshot_download(repo_id=${JSON.stringify(w.repo)}, local_dir=${JSON.stringify(path.join(weightsDir(), w.repo))}` +
+          (w.subfolders.length ? `, allow_patterns=${JSON.stringify(w.subfolders.map((s) => `${s}/*`))}` : '') +
+          ')',
+      ].join('\n')
+      await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1' } }, log)
+    }
+
+    await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id }), 'utf8')
+  } catch (err) {
+    if (!(err instanceof Cancelled)) errors.set(id, err instanceof Error ? err.message : String(err))
+    throw err
+  } finally {
+    installs.delete(id)
+  }
+}
+
+export function cancelInstall(id: ManagedModelId): void {
+  const state = installs.get(id)
+  if (!state) return
+  state.abort.abort()
+  state.child?.kill()
+}
+
+/** Removes the model's environment and source (weights and the shared uv/python stay for reuse). */
+export async function removeModel(id: ManagedModelId): Promise<void> {
+  cancelInstall(id)
+  errors.delete(id)
+  await fsp.rm(envDir(id), { recursive: true, force: true })
+  await fsp.rm(path.join(aiRoot(), 'src', id), { recursive: true, force: true })
+  for (const w of RECIPES[id].weights) await fsp.rm(path.join(weightsDir(), w.repo), { recursive: true, force: true })
+}

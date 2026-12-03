@@ -127,8 +127,8 @@
     "notifications": "Notificaciones",
     "notificationsUnread_one": "{{count}} notificación sin leer",
     "notificationsUnread_other": "{{count}} notificaciones sin leer",
-    "aiOnline": "Servidor de IA conectado",
-    "aiOffline": "Servidor de IA no disponible: {{message}}",
+    "aiOnline": "Modelo de IA instalado",
+    "aiOffline": "IA: {{message}} (abre Modelos de IA)",
     "aiChecking": "Comprobando servidor de IA…"
   },
   "panels": {
@@ -309,7 +309,7 @@
     "pickImage": "Elegir imagen de referencia",
     "images": "Imágenes",
     "removeImage": "Quitar imagen",
-    "textNote": "Los modelos locales (Hunyuan3D-2, TRELLIS) generan desde imágenes. Texto → 3D llegará con los proveedores remotos.",
+    "textNote": "Los modelos locales generan desde imágenes. Texto → 3D llegará con los servicios en la nube.",
     "multiviewNote": "Con varias vistas se usa TRELLIS multivista; Hunyuan3D-2 usa solo la vista frontal.",
     "needInput": "Añade una imagen (o un texto) antes de generar.",
     "providerPending": "{{name}} está pendiente de implementación. Usa un proveedor local.",
@@ -322,7 +322,8 @@
       "connecting": "Conectando",
       "generating": "Generando",
       "extracting": "Extrayendo GLB",
-      "downloading": "Descargando"
+      "downloading": "Descargando",
+      "starting": "Arrancando el modelo (la primera vez tarda más)"
     }
   },
   "timeline": {
@@ -568,9 +569,8 @@
       "extrudeDistance": "Distancia de extrusión",
       "insetAmount": "Cantidad de inserción",
       "modifierStack": "Pila de modificadores",
-      "trellisUrl": "URL del servidor TRELLIS",
-      "hunyuanUrl": "URL del servidor Hunyuan3D-2",
-      "generateTexture": "Generar textura"
+      "generateTexture": "Generar textura",
+      "manageModels": "Gestionar modelos…"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -621,7 +621,7 @@
       "dyntopo": "Añade y elimina geometría bajo el pincel para mantener el detalle uniforme.",
       "adaptive": "0 = densidad uniforme; 1 = más polígonos donde hay más curvatura.",
       "draco": "Reduce mucho el tamaño de GLB/GLTF. Algunos motores necesitan un plugin para leerlo.",
-      "aiProvider": "Locales: servidores en tu equipo (necesitan GPU). API: servicios en la nube, pendientes de implementar.",
+      "aiProvider": "Locales: se descargan y ejecutan en tu equipo (GPU NVIDIA). API: servicios en la nube, pendientes de implementar.",
       "generateTexture": "Hunyuan3D-2 necesita arrancar su servidor con --enable_tex para texturizar."
     },
     "notes": {
@@ -753,5 +753,38 @@
     "levels": "Niveles",
     "add": "Añadir modificador",
     "apply": "Aplicar a la malla"
+  },
+  "aiModels": {
+    "title": "Modelos de IA",
+    "description": "Los modelos se descargan y se ejecutan en tu equipo: no tienes que abrir ningún servidor. Necesitan una GPU NVIDIA. La primera instalación descarga Python, PyTorch y los pesos del modelo (varios GB).",
+    "experimental": "Experimental",
+    "installed": "Instalado",
+    "running": "En ejecución",
+    "vram": "VRAM ≥ {{gb}} GB",
+    "step": "Paso {{step}}/{{steps}}",
+    "preparing": "Preparando…",
+    "error": "Error",
+    "download": "Descargar",
+    "retry": "Reintentar",
+    "stop": "Detener",
+    "remove": "Eliminar",
+    "removeTitle": "¿Eliminar {{name}}?",
+    "removeDescription": "Se borrarán su entorno, su código y sus pesos. Podrás volver a descargarlo.",
+    "remoteTitle": "Servicios en la nube (API)",
+    "pending": "Pendiente de implementación",
+    "remoteNote": "Necesitará una clave de API del servicio. Aún no está implementado.",
+    "notInstalled": "El modelo seleccionado no está instalado",
+    "installFirst": "Descarga primero {{name}} en el gestor de modelos.",
+    "jobLabel": "Instalar modelo · {{name}}",
+    "steps": {
+      "uv": "Descargando el gestor de Python (uv)",
+      "python": "Instalando Python",
+      "venv": "Creando el entorno aislado",
+      "source": "Descargando el código del modelo",
+      "torch": "Instalando PyTorch (CUDA)",
+      "requirements": "Instalando dependencias",
+      "packages": "Instalando paquetes adicionales",
+      "weights": "Descargando los pesos del modelo"
+    }
   }
 }

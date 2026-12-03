@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { AiProgress } from '../../shared/types/ai'
+import type { ModelInstallProgress } from '../../shared/types/ai-models'
 import type { FormaxApi } from '../../shared/types/formax-api'
 
 // Sandboxed preloads cannot require local modules, so channel names are inlined.
@@ -35,7 +36,18 @@ const api: FormaxApi = {
     deleteFile: (path) => ipcRenderer.invoke('fs:delete', path),
   },
   ai: {
-    health: (provider, baseUrl) => ipcRenderer.invoke('ai:health', provider, baseUrl),
+    models: {
+      list: () => ipcRenderer.invoke('ai-models:list'),
+      install: (id) => ipcRenderer.invoke('ai-models:install', id),
+      cancel: (id) => ipcRenderer.send('ai-models:cancel', id),
+      remove: (id) => ipcRenderer.invoke('ai-models:remove', id),
+      stop: (id) => ipcRenderer.send('ai-models:stop', id),
+      onProgress: (callback) => {
+        const listener = (_e: IpcRendererEvent, p: ModelInstallProgress) => callback(p)
+        ipcRenderer.on('ai-models:progress', listener)
+        return () => ipcRenderer.removeListener('ai-models:progress', listener)
+      },
+    },
     generate: (request) => ipcRenderer.invoke('ai:generate', request),
     cancel: (jobId) => ipcRenderer.send('ai:cancel', jobId),
     onProgress: (callback) => {

@@ -1,4 +1,4 @@
-import type { AiGenerateRequest, AiHealth } from '../../../shared/types/ai'
+import type { AiEngineRequest } from '../../../shared/types/ai'
 
 /**
  * TRELLIS local Gradio app (app.py, default port 7860), two steps in one session:
@@ -11,27 +11,13 @@ type GradioModule = typeof import('@gradio/client')
 let gradio: Promise<GradioModule> | null = null
 const loadGradio = () => (gradio ??= import('@gradio/client'))
 
-export async function trellisHealth(baseUrl: string): Promise<AiHealth> {
-  try {
-    const { Client } = await loadGradio()
-    const client = await Promise.race([
-      Client.connect(baseUrl),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000)),
-    ])
-    client.close()
-    return { ok: true }
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : String(err) }
-  }
-}
-
 interface FileOutput {
   url?: string
   path?: string
 }
 
 export async function trellisGenerate(
-  req: AiGenerateRequest,
+  req: AiEngineRequest,
   signal: AbortSignal,
   onStage: (stageKey: string, progress: number | null) => void,
 ): Promise<Uint8Array> {
@@ -42,7 +28,7 @@ export async function trellisGenerate(
   const abort = () => client.close()
   signal.addEventListener('abort', abort, { once: true })
   try {
-    const blob = (i: (typeof req.images)[number]) => handle_file(new Blob([Buffer.from(i.data)], { type: i.mime }))
+    const blob = (i: AiEngineRequest['images'][number]) => handle_file(new Blob([Buffer.from(i.data)], { type: i.mime }))
     const [first, ...rest] = req.images
     try {
       await client.predict('/start_session', {})

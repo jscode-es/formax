@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from '@kivora/nextjs'
 import { useDialogStore } from '@/stores/dialog-store'
 import { UnsavedChangesDialog } from './UnsavedChangesDialog'
+import { ModelsDialog } from './ModelsDialog'
 import { VersionsDialog } from './VersionsDialog'
 
 function ConfirmDialog() {
@@ -79,6 +80,7 @@ export function AppDialogs() {
       <ConfirmDialog />
       <PromptDialog />
       <VersionsDialog />
+      <ModelsDialog />
     </>
   )
 }

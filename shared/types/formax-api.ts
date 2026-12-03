@@ -5,7 +5,8 @@ export interface AppInfo {
   versions: { electron: string; chrome: string; node: string }
 }
 
-import type { AiGenerateRequest, AiHealth, AiProgress, LocalAiProviderId } from './ai'
+import type { AiGenerateRequest, AiProgress } from './ai'
+import type { ManagedModelId, ManagedModelInfo, ModelInstallProgress, ModelStatus } from './ai-models'
 
 export interface FileFilter {
   name: string
@@ -65,10 +66,17 @@ export interface FormaxApi {
     /** Deletes a file inside the app data folder only. */
     deleteFile: (path: string) => Promise<void>
   }
-  /** Local AI servers (Hunyuan3D-2, TRELLIS), called from the main process. */
+  /** Local AI: models downloaded and run by the app (Hunyuan3D-2, TRELLIS). */
   ai: {
-    health: (provider: LocalAiProviderId, baseUrl: string) => Promise<AiHealth>
-    /** Resolves with the generated GLB. */
+    models: {
+      list: () => Promise<{ info: ManagedModelInfo; status: ModelStatus }[]>
+      install: (id: ManagedModelId) => Promise<void>
+      cancel: (id: ManagedModelId) => void
+      remove: (id: ManagedModelId) => Promise<void>
+      stop: (id: ManagedModelId) => void
+      onProgress: (callback: (progress: ModelInstallProgress) => void) => () => void
+    }
+    /** Starts the model engine if needed and resolves with the generated GLB. */
     generate: (request: AiGenerateRequest) => Promise<Uint8Array>
     cancel: (jobId: string) => void
     onProgress: (callback: (progress: AiProgress) => void) => () => void

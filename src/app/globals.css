@@ -330,6 +330,20 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .collection-dialog { max-width: 380px; }
 .confirm-dialog { max-width: 440px; }
 .versions-dialog { max-width: 520px; }
+.models-dialog { max-width: 620px; }
+.models-list { max-height: 460px; }
+.models-section { margin: 14px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.model-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--panel-border); }
+.model-row.muted { opacity: 0.7; }
+.model-icon { margin-top: 2px; color: var(--accent); }
+.model-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.model-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--text); }
+.model-state.ok { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #6ee7a8; }
+.model-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.model-progress { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 11px; color: var(--text-soft); }
+.model-log { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--muted); }
+.model-error { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font-size: 11px; color: #ef7b7b; }
+.model-actions { display: flex; gap: 4px; flex: 0 0 auto; }
 .versions-list { max-height: 360px; }
 .version-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--panel-border); color: var(--text-soft); }
 .version-info { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }

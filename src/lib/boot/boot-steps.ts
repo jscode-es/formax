@@ -45,7 +45,7 @@ export const BOOT_STEPS: BootStep[] = [
       void checkAiHealth()
       let timer: ReturnType<typeof setTimeout> | undefined
       useOptionsStore.subscribe((s, prev) => {
-        const keys = ['ai.aiShapeModel', 'ai.trellisUrl', 'ai.hunyuanUrl']
+        const keys = ['ai.aiShapeModel']
         if (keys.every((k) => s.values[k] === prev.values[k])) return
         clearTimeout(timer)
         timer = setTimeout(() => void checkAiHealth(), 400)

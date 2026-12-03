@@ -127,8 +127,8 @@
     "notifications": "Notifications",
     "notificationsUnread_one": "{{count}} unread notification",
     "notificationsUnread_other": "{{count}} unread notifications",
-    "aiOnline": "AI server connected",
-    "aiOffline": "AI server not available: {{message}}",
+    "aiOnline": "AI model installed",
+    "aiOffline": "AI: {{message}} (open AI models)",
     "aiChecking": "Checking AI server…"
   },
   "panels": {
@@ -309,7 +309,7 @@
     "pickImage": "Choose reference image",
     "images": "Images",
     "removeImage": "Remove image",
-    "textNote": "Local models (Hunyuan3D-2, TRELLIS) generate from images. Text → 3D will come with remote providers.",
+    "textNote": "Local models generate from images. Text → 3D will come with cloud services.",
     "multiviewNote": "Several views use TRELLIS multiview; Hunyuan3D-2 only uses the front view.",
     "needInput": "Add an image (or text) before generating.",
     "providerPending": "{{name}} is pending implementation. Use a local provider.",
@@ -322,7 +322,8 @@
       "connecting": "Connecting",
       "generating": "Generating",
       "extracting": "Extracting GLB",
-      "downloading": "Downloading"
+      "downloading": "Downloading",
+      "starting": "Starting the model (slower the first time)"
     }
   },
   "timeline": {
@@ -568,9 +569,8 @@
       "extrudeDistance": "Extrude distance",
       "insetAmount": "Inset amount",
       "modifierStack": "Modifier stack",
-      "trellisUrl": "TRELLIS server URL",
-      "hunyuanUrl": "Hunyuan3D-2 server URL",
-      "generateTexture": "Generate texture"
+      "generateTexture": "Generate texture",
+      "manageModels": "Manage models…"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -621,7 +621,7 @@
       "dyntopo": "Adds and removes geometry under the brush to keep detail even.",
       "adaptive": "0 = uniform density; 1 = more polygons where curvature is higher.",
       "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it.",
-      "aiProvider": "Local: servers on your machine (need a GPU). API: cloud services, pending implementation.",
+      "aiProvider": "Local: downloaded and run on your computer (NVIDIA GPU). API: cloud services, pending implementation.",
       "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture."
     },
     "notes": {
@@ -753,5 +753,38 @@
     "levels": "Levels",
     "add": "Add modifier",
     "apply": "Apply to mesh"
+  },
+  "aiModels": {
+    "title": "AI models",
+    "description": "Models are downloaded and run on your computer: no server to open. They need an NVIDIA GPU. The first install downloads Python, PyTorch and the model weights (several GB).",
+    "experimental": "Experimental",
+    "installed": "Installed",
+    "running": "Running",
+    "vram": "VRAM ≥ {{gb}} GB",
+    "step": "Step {{step}}/{{steps}}",
+    "preparing": "Preparing…",
+    "error": "Error",
+    "download": "Download",
+    "retry": "Retry",
+    "stop": "Stop",
+    "remove": "Remove",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "Its environment, code and weights will be deleted. You can download it again.",
+    "remoteTitle": "Cloud services (API)",
+    "pending": "Pending implementation",
+    "remoteNote": "Will need an API key from the service. Not implemented yet.",
+    "notInstalled": "The selected model is not installed",
+    "installFirst": "Download {{name}} first in the model manager.",
+    "jobLabel": "Install model · {{name}}",
+    "steps": {
+      "uv": "Downloading the Python manager (uv)",
+      "python": "Installing Python",
+      "venv": "Creating the isolated environment",
+      "source": "Downloading the model code",
+      "torch": "Installing PyTorch (CUDA)",
+      "requirements": "Installing dependencies",
+      "packages": "Installing extra packages",
+      "weights": "Downloading the model weights"
+    }
   }
 }

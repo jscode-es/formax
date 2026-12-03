@@ -21,8 +21,6 @@ export interface AiGenerateParams {
 export interface AiGenerateRequest {
   jobId: string
   provider: LocalAiProviderId
-  /** Base URL of the local server, e.g. http://127.0.0.1:8081 */
-  baseUrl: string
   mode: 'single' | 'multiview' | 'text'
   images: AiImageInput[]
   prompt?: string
@@ -36,7 +34,7 @@ export interface AiProgress {
   stageKey: string
 }
 
-export interface AiHealth {
-  ok: boolean
-  message?: string
+/** Generation request after the main process resolved the engine URL. */
+export interface AiEngineRequest extends AiGenerateRequest {
+  baseUrl: string
 }

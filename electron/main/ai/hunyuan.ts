@@ -1,4 +1,4 @@
-import type { AiGenerateRequest, AiHealth } from '../../../shared/types/ai'
+import type { AiEngineRequest } from '../../../shared/types/ai'
 
 /**
  * Hunyuan3D-2 local API server (api_server.py, default port 8081):
@@ -10,17 +10,8 @@ const POLL_MS = 1500
 
 const join = (base: string, path: string) => `${base.replace(/\/+$/, '')}${path}`
 
-export async function hunyuanHealth(baseUrl: string): Promise<AiHealth> {
-  try {
-    const res = await fetch(join(baseUrl, '/status/formax-healthcheck'), { signal: AbortSignal.timeout(3000) })
-    return res.ok ? { ok: true } : { ok: false, message: `HTTP ${res.status}` }
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : String(err) }
-  }
-}
-
 export async function hunyuanGenerate(
-  req: AiGenerateRequest,
+  req: AiEngineRequest,
   signal: AbortSignal,
   onStage: (stageKey: string, progress: number | null) => void,
 ): Promise<Uint8Array> {

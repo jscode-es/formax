@@ -1,0 +1,128 @@
+'use client'
+
+import { CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Trash2, TriangleAlert, X } from 'lucide-react'
+import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Icon, Progress, ScrollArea,
+} from '@kivora/nextjs'
+import { AI_PROVIDERS } from '@/ai/providers/registry'
+import { checkAiHealth, installAiModel } from '@/lib/ai/generate'
+import { useAiStore } from '@/stores/ai-store'
+import { useDialogStore } from '@/stores/dialog-store'
+
+/** AI › Models: download, install, stop and remove the local models the app runs itself. */
+export function ModelsDialog() {
+  const { t } = useTranslation()
+  const open = useDialogStore((s) => s.modelsOpen)
+  const setOpen = useDialogStore((s) => s.setModelsOpen)
+  const models = useAiStore((s) => s.models)
+  const progress = useAiStore((s) => s.installProgress)
+
+  useEffect(() => {
+    if (open) void checkAiHealth()
+  }, [open])
+
+  const remove = async (id: (typeof models)[number]['info']['id'], name: string) => {
+    const ok = await useDialogStore.getState().askConfirm({
+      title: t('aiModels.removeTitle', { name }),
+      description: t('aiModels.removeDescription'),
+      confirmLabel: t('aiModels.remove'),
+      danger: true,
+    })
+    if (!ok) return
+    await window.formax?.ai.models.remove(id)
+    void checkAiHealth()
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="models-dialog">
+        <DialogHeader>
+          <DialogTitle>{t('aiModels.title')}</DialogTitle>
+          <DialogDescription>{t('aiModels.description')}</DialogDescription>
+        </DialogHeader>
+        <ScrollArea className="models-list">
+          {!window.formax && <p className="option-note">{t('project.desktopOnly')}</p>}
+          {models.map(({ info, status }) => {
+            const p = progress[info.id]
+            const installing = status.state === 'installing' || !!p
+            return (
+              <div key={info.id} className="model-row">
+                <Icon icon={Cpu} size={18} className="model-icon" />
+                <div className="model-body">
+                  <div className="model-title">
+                    <strong>{info.name}</strong>
+                    {info.experimental && (
+                      <Badge variant="outline">
+                        <Icon icon={FlaskConical} size={11} /> {t('aiModels.experimental')}
+                      </Badge>
+                    )}
+                    {status.state === 'installed' && (
+                      <span className="model-state ok">
+                        <Icon icon={CircleCheck} size={12} /> {status.running ? t('aiModels.running') : t('aiModels.installed')}
+                      </span>
+                    )}
+                  </div>
+                  <span className="model-meta">
+                    <Icon icon={HardDrive} size={11} /> ~{info.diskGb} GB · {t('aiModels.vram', { gb: info.vramGb })}
+                  </span>
+                  {installing && (
+                    <div className="model-progress">
+                      <span>
+                        {p ? `${t('aiModels.step', { step: p.step, steps: p.steps })} · ${t(p.stepKey)}` : t('aiModels.preparing')}
+                      </span>
+                      <Progress size="sm" value={p ? ((p.step - 1 + (p.progress ?? 0)) / p.steps) * 100 : undefined} />
+                      {p?.log && <code className="model-log">{p.log}</code>}
+                    </div>
+                  )}
+                  {status.state === 'error' && (
+                    <p className="model-error">
+                      <Icon icon={TriangleAlert} size={12} /> {t('aiModels.error')}: {status.error?.split('\n')[0]}
+                    </p>
+                  )}
+                </div>
+                <div className="model-actions">
+                  {installing ? (
+                    <Button size="sm" variant="ghost" onClick={() => window.formax?.ai.models.cancel(info.id)}>
+                      <Icon icon={X} size={13} /> {t('common.cancel')}
+                    </Button>
+                  ) : status.state === 'installed' ? (
+                    <>
+                      {status.running && (
+                        <Button size="sm" variant="ghost" onClick={() => { window.formax?.ai.models.stop(info.id); void checkAiHealth() }}>
+                          <Icon icon={CircleStop} size={13} /> {t('aiModels.stop')}
+                        </Button>
+                      )}
+                      <Button size="sm" variant="ghost" onClick={() => void remove(info.id, info.name)}>
+                        <Icon icon={Trash2} size={13} /> {t('aiModels.remove')}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button size="sm" onClick={() => void installAiModel(info.id, info.name)}>
+                      <Icon icon={Download} size={13} /> {status.state === 'error' ? t('aiModels.retry') : t('aiModels.download')}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+
+          <h3 className="models-section">{t('aiModels.remoteTitle')}</h3>
+          {AI_PROVIDERS.filter((p) => p.kind === 'remote').map((p) => (
+            <div key={p.id} className="model-row muted">
+              <Icon icon={Cloud} size={18} className="model-icon" />
+              <div className="model-body">
+                <div className="model-title">
+                  <strong>{p.name}</strong>
+                  <Badge variant="secondary">{t('aiModels.pending')}</Badge>
+                </div>
+                <span className="model-meta">{t('aiModels.remoteNote')}</span>
+              </div>
+            </div>
+          ))}
+        </ScrollArea>
+      </DialogContent>
+    </Dialog>
+  )
+}

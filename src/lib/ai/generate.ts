@@ -8,19 +8,22 @@ import { importModel } from '@/io/importers/import-model'
 import { runJob } from '@/lib/jobs/queue'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { useAiStore, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
+import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 import type { AiGenerateRequest, AiImageInput, LocalAiProviderId } from '@shared/types/ai'
+import type { ManagedModelId } from '@shared/types/ai-models'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
 
-/** Selected provider + its server URL (from AI options). */
+/** Selected provider (from AI options). Hunyuan3D-2 is the default: it installs automatically on Windows. */
 export function currentProvider() {
-  const provider = getProvider(opt('aiShapeModel', 'trellis'))
-  const url = opt(provider.id === 'hunyuan3d' ? 'hunyuanUrl' : 'trellisUrl', provider.defaultUrl ?? '')
-  return { provider, url }
+  return { provider: getProvider(opt('aiShapeModel', 'hunyuan3d')) }
 }
+
+/** Managed model that runs each local provider. */
+export const PROVIDER_MODEL: Record<LocalAiProviderId, ManagedModelId> = { hunyuan3d: 'hunyuan3d-2mini', trellis: 'trellis-image-large' }
 
 /** Picks an image file for a reference slot. */
 export async function pickReference(): Promise<ReferenceImage | null> {
@@ -37,17 +40,22 @@ export async function pickReference(): Promise<ReferenceImage | null> {
   return { name: file.replace(/^.*[\\/]/, ''), mime, data, previewUrl: URL.createObjectURL(new Blob([data.slice()], { type: mime })) }
 }
 
-/** Checks whether the selected local server answers; updates the status bar indicator. */
+/** Refreshes installed-model status; the status bar shows whether the selected model is ready. */
 export async function checkAiHealth(): Promise<void> {
-  const { provider, url } = currentProvider()
+  const { provider } = currentProvider()
   useAiStore.setState({ mode: provider.kind, model: provider.name })
   if (!provider.available || !window.formax) {
     useAiStore.setState({ health: 'unknown', healthMessage: null })
     return
   }
   useAiStore.setState({ health: 'checking' })
-  const res = await window.formax.ai.health(provider.id as LocalAiProviderId, url)
-  useAiStore.setState({ health: res.ok ? 'ok' : 'error', healthMessage: res.message ?? null })
+  const models = await window.formax.ai.models.list()
+  useAiStore.setState({ models })
+  const status = models.find((m) => m.info.id === PROVIDER_MODEL[provider.id as LocalAiProviderId])?.status
+  useAiStore.setState({
+    health: status?.state === 'installed' ? 'ok' : 'error',
+    healthMessage: status?.state === 'installed' ? null : i18n.t('aiModels.notInstalled'),
+  })
 }
 
 function collectInputs(): { mode: AiGenerateRequest['mode']; images: AiImageInput[]; prompt?: string } | null {
@@ -65,8 +73,15 @@ function collectInputs(): { mode: AiGenerateRequest['mode']; images: AiImageInpu
 export async function generateModel(): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
-  const { provider, url } = currentProvider()
+  const { provider } = currentProvider()
   if (!provider.available) return void toast.info(t('ai.providerPending', { name: provider.name }))
+  const models = await api.ai.models.list()
+  const modelId = PROVIDER_MODEL[provider.id as LocalAiProviderId]
+  if (models.find((m) => m.info.id === modelId)?.status.state !== 'installed') {
+    toast.info(t('aiModels.installFirst', { name: provider.name }))
+    useDialogStore.getState().setModelsOpen(true)
+    return
+  }
 
   const inputs = collectInputs()
   if (!inputs) return void toast.info(t('ai.needInput'))
@@ -78,7 +93,6 @@ export async function generateModel(): Promise<void> {
   const request: AiGenerateRequest = {
     jobId,
     provider: provider.id as LocalAiProviderId,
-    baseUrl: url,
     ...inputs,
     params: {
       seed: opt('seed', 42),
@@ -118,4 +132,33 @@ export async function generateModel(): Promise<void> {
     console.error(err)
     toast.error(t('ai.importFailed'))
   }
+}
+
+/** Downloads and installs a managed model as a background job. */
+export async function installAiModel(id: ManagedModelId, name: string): Promise<void> {
+  const api = window.formax
+  if (!api) return void toast.error(t('project.desktopOnly'))
+  const ok = await runJob(
+    {
+      labelKey: 'aiModels.jobLabel',
+      labelParams: { name },
+      run: ({ signal, setProgress }) => {
+        const off = api.ai.models.onProgress((p) => {
+          if (p.id !== id) return
+          useAiStore.getState().setInstallProgress(p)
+          setProgress((p.step - 1 + (p.progress ?? 0)) / p.steps)
+        })
+        const onAbort = () => api.ai.models.cancel(id)
+        signal.addEventListener('abort', onAbort, { once: true })
+        return api.ai.models.install(id).then(() => true).finally(() => {
+          off()
+          signal.removeEventListener('abort', onAbort)
+          useAiStore.getState().setInstallProgress(null, id)
+        })
+      },
+    },
+    { notifySuccess: true },
+  )
+  void checkAiHealth()
+  if (!ok) void checkAiHealth()
 }

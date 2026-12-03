@@ -21,6 +21,8 @@ interface DialogState {
   prompt: (PromptRequest & { resolve: (value: string | null) => void }) | null
   versionsOpen: boolean
   setVersionsOpen: (open: boolean) => void
+  modelsOpen: boolean
+  setModelsOpen: (open: boolean) => void
   askConfirm: (req: ConfirmRequest) => Promise<boolean>
   answerConfirm: (ok: boolean) => void
   askPrompt: (req: PromptRequest) => Promise<string | null>
@@ -36,6 +38,8 @@ export const useDialogStore = create<DialogState>((set, get) => ({
   prompt: null,
   versionsOpen: false,
   setVersionsOpen: (versionsOpen) => set({ versionsOpen }),
+  modelsOpen: false,
+  setModelsOpen: (modelsOpen) => set({ modelsOpen }),
   askConfirm: (req) =>
     new Promise<boolean>((resolve) => {
       get().confirm?.resolve(false)

@@ -110,8 +110,7 @@ registerCommand('export.run', () => void exportModels())
 
 registerCommand('ai.generate', () => void generateModel())
 registerCommand('ai.models', () => {
-  useWorkspaceStore.getState().setActive('ai')
-  useLayoutStore.getState().setSidebarView('workspace')
+  useDialogStore.getState().setModelsOpen(true)
   void checkAiHealth()
 })
 
