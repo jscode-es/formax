@@ -1,15 +1,17 @@
 import { create } from 'zustand'
-
-export interface Job {
-  id: string
-  labelKey: string
-  /** 0..1, or null when indeterminate. */
-  progress: number | null
-}
+import type { JobInfo } from '@/core/jobs/job-queue'
 
 interface JobsState {
-  jobs: Job[]
+  jobs: JobInfo[]
+  panelOpen: boolean
+  setPanelOpen: (open: boolean) => void
 }
 
-/** Background jobs (AI generation, baking, remeshing…). Filled by src/core/jobs. */
-export const useJobsStore = create<JobsState>(() => ({ jobs: [] }))
+/** Mirror of the app job queue (src/lib/jobs/queue.ts) for React. */
+export const useJobsStore = create<JobsState>((set) => ({
+  jobs: [],
+  panelOpen: false,
+  setPanelOpen: (panelOpen) => set({ panelOpen }),
+}))
+
+export const isActive = (j: JobInfo) => j.status === 'queued' || j.status === 'running'

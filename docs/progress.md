@@ -11,8 +11,8 @@
 
 ## ▶ Punto de reanudación
 
-- **Bloque en curso:** B4 — Cola de trabajos y workers
-- **Siguiente tarea:** B4.1 Cola de trabajos (`src/core/jobs`): modelo puro de trabajo (id, etiqueta, estado, progreso 0..1|null, cancelable, error), cola con concurrencia limitada y `AbortSignal`; conectar `jobs-store` (ya lo lee la barra de estado) y un panel "Cola de trabajos" (menú Ventana › Cola de procesos → comando `jobs.open`). Después B4.2: ejecutar trabajos pesados en Web Workers (empezar por un worker genérico que reciba `MeshData` transferibles).
+- **Bloque en curso:** B5 — Modelado avanzado
+- **Siguiente tarea:** B5.1 Estructura de malla editable y modo edición. Plan: representación editable en `src/geometry/edit` (vértices soldados + caras poligonales con mapa a triángulos, o half-edge), conversión `MeshData ⇄ EditMesh`; modo objeto/edición en `tool-store`/`viewport-store` (Tab), selección de vértices/aristas/caras (1/2/3) con helpers en el motor; empezar por extruir caras (B5.2) sobre esa base. Las operaciones pesadas se registran como tareas en `src/workers/tasks.ts` y se lanzan con `runJob` + `runInWorker`.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -21,6 +21,7 @@
   - Archivos: puente seguro `window.formax.fs` / `recent` / `app.getPaths` (main: `electron/main/ipc/fs.ts`). Flujo de proyecto en `src/lib/project/` (archivos, importar/exportar, versiones). Biblioteca en disco: `src/library/storage.ts` + `src/lib/library/library-service.ts`.
   - Diálogos modales globales por `useDialogStore` (confirmar, pedir nombre, cambios sin guardar, versiones) montados en `AppDialogs`. Avisos con `toast` de Kivora.
   - Comandos con argumento: `registerArgCommand('prefix', (arg) => …)` → `executeCommand('prefix:arg')`.
+  - Trabajos en segundo plano: `runJob(spec)` (`src/lib/jobs/queue.ts`, cola pura en `src/core/jobs`); cálculo pesado en workers con `runInWorker(task, payload, { signal, onProgress, transfer })` (`src/lib/jobs/worker-pool.ts`; tareas puras registradas en `src/workers/tasks.ts`). **Enviar siempre copias de mallas del documento** (`cloneMesh`) antes de transferir buffers.
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
 - **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
 
@@ -71,8 +72,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B3.6 Historial de versiones del proyecto — instantánea en cada guardado (`userData/versions/<projectId>/`, máx. 20); Archivo › Versiones… para restaurar (como cambios sin guardar)
 
 ### B4 — Cola de trabajos y workers
-- [ ] B4.1 Cola de trabajos con progreso/cancelación (`src/core/jobs`) + UI (barra de estado, panel)
-- [ ] B4.2 Workers (Web Workers / utilityProcess de Electron) para tareas pesadas
+- [x] B4.1 Cola de trabajos con progreso/cancelación (`src/core/jobs`) + UI (barra de estado con progreso medio, panel emergente con cancelar/limpiar, avisos)
+- [x] B4.2 Workers — pool de Web Workers genérico con buffers transferibles y cancelación; primeras tareas: sombreado suave/plano y fusionar por distancia (Modelado › Limpieza). `utilityProcess` de Electron para procesos nativos (IA local) se hará en B6
 
 ### B5 — Modelado avanzado
 - [ ] B5.1 Estructura de malla editable (half-edge) y modo edición (vértices/aristas/caras)
@@ -150,7 +151,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - Kivora no está en `node_modules` hasta que se instala en Windows; para typecheck en la VM existe una copia en `$HOME/kv` y `$HOME/kv/tsconfig.check.json` (se pierde entre sesiones; recrear con `npm install @kivora/nextjs` en una carpeta temporal si hace falta).
 - **Tests en la VM:** las dependencias del proyecto son de Windows; Vitest se ejecuta desde una copia en `$HOME/vt` con `node node_modules/vitest/vitest.mjs run --config vitest.config.mjs` (config que apunta a `~/mnt/formax`, alias `@`, `@shared` y `vitest`). Si no existe, recrear: `npm install vitest` en `$HOME/vt` y copiar el alias de `vitest.config.ts`.
 - **Reglas de arquitectura comprobables** (deben salir vacías):
-  - `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n|lib|io|engine)" src/core src/geometry`
+  - `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n|lib|io|engine)" src/core src/geometry src/workers`
   - `grep -rnE "from '(react|@kivora|zustand)|from '@/(components|stores|hooks|i18n|lib)" src/engine src/io`
 - La verificación completa tarda: en la VM lanzar typecheck, lint y tests en comandos separados (límite de 180 s por comando).
 - Next 16 tiene cambios incompatibles: leer `node_modules/next/dist/docs/` antes de usar APIs nuevas.
@@ -167,4 +168,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B1 completo (documento, comandos, historial con agrupación, selección, store, primitivas, 33 tests) + B2.1 (visor dibuja el documento) + parte de B2.2/B2.4/B2.7 | `71ffacf` |
 | 2026-12-03 | B2 completo: `ViewportEngine`, gizmos, vistas y proyección, transformación enlazada al panel, outliner, keymap central (36 tests) | `7e7d05a` |
 | 2026-12-03 | B3 completo: IPC de archivos seguro, formato `.formax`, abrir/guardar/recientes, aviso de cambios sin guardar, importar/exportar con perfiles, biblioteca en disco con miniaturas, versiones (51 tests) | `713db84` |
-| 2026-12-03 | Colecciones de la biblioteca con icono y color personalizables (diálogo crear/editar) | ver `git log` |
+| 2026-12-03 | Colecciones de la biblioteca con icono y color personalizables (diálogo crear/editar) | `fc7269d` |
+| 2026-12-03 | B4 completo: cola de trabajos + panel, pool de workers, limpieza de malla en segundo plano (61 tests) | ver `git log` |

@@ -3,10 +3,12 @@ import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
+import { mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
 import { exportModels, importModels } from '@/lib/project/import-export'
 import { newProject, openProject, saveProject, saveProjectAs } from '@/lib/project/project-files'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useDialogStore } from '@/stores/dialog-store'
+import { useJobsStore } from '@/stores/jobs-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
 
@@ -85,6 +87,10 @@ registerCommand('io.export', () => void exportModels())
 registerCommand('export.run', () => void exportModels())
 
 // ── Library ────────────────────────────────────────────────────────────────
+registerCommand('jobs.open', () => useJobsStore.getState().setPanelOpen(true))
+registerCommand('modeling.smoothNormals', () => void runMeshTask('mesh.smoothNormals', 'jobs.tasks.smoothNormals'))
+registerCommand('modeling.flatNormals', () => void runMeshTask('mesh.flatNormals', 'jobs.tasks.flatNormals'))
+registerCommand('modeling.mergeByDistance', () => void mergeSelectedByDistance())
 registerCommand('library.addSelection', () => void addSelectionToLibrary())
 registerArgCommand('library.open', (id) => void openAsset(id))
 registerArgCommand('library.duplicate', (id) => void duplicateAsset(id))

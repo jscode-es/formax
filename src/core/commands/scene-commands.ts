@@ -1,7 +1,7 @@
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
 import { createGroupNode, createMaterial, createMeshNode, newId } from '../project/factory'
 import {
-  addNode, descendants, putMaterial, putMesh, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
+  addNode, descendants, gc, putMaterial, putMesh, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
 } from '../project/scene-ops'
 import type { PbrMaterial, Scene, SceneNode, Transform, Vec3 } from '../project/types'
@@ -166,5 +166,21 @@ export function sceneToContent(scene: Scene): ImportedContent {
     meshes: Object.fromEntries(Object.entries(scene.meshes).map(([id, m]) => [meshIds.get(id)!, m])),
     materials: Object.values(scene.materials).map((m) => ({ ...m, id: materialIds.get(m.id)! })),
     rootIds: scene.rootIds.map((id) => nodeIds.get(id)!).filter(Boolean),
+  }
+}
+
+/**
+ * Gives a mesh node new geometry. The node gets its own mesh id, so other nodes that
+ * shared the old mesh (duplicates) are not affected; the old mesh is dropped if unused.
+ */
+export function replaceNodeMesh(nodeId: string, mesh: import('@/geometry/mesh/mesh-data').MeshData, labelKey = 'history.editMesh'): Command {
+  const meshId = newId('mesh')
+  return {
+    labelKey,
+    apply: (scene) => {
+      const node = scene.nodes[nodeId]
+      if (!node || node.kind !== 'mesh') return scene
+      return gc(updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, mesh), nodeId, { meshId }))
+    },
   }
 }

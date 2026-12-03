@@ -182,7 +182,8 @@
     "repair": "Repair",
     "prepare": "Prepare",
     "exportProfiles": "Export Profiles",
-    "formats": "Formats"
+    "formats": "Formats",
+    "cleanup": "Clean up"
   },
   "tools": {
     "generationHistory": "History",
@@ -280,7 +281,10 @@
     "obj": "OBJ",
     "stl": "STL",
     "usd": "USD",
-    "threeMf": "3MF"
+    "threeMf": "3MF",
+    "smoothNormals": "Shade smooth",
+    "flatNormals": "Shade flat",
+    "mergeByDistance": "Merge by distance"
   },
   "ai": {
     "fromText": "From Text",
@@ -610,7 +614,8 @@
     "hide": "Hide",
     "material": "Edit material",
     "reparent": "Move in hierarchy",
-    "import": "Import {{name}}"
+    "import": "Import {{name}}",
+    "editMesh": "Edit mesh"
   },
   "outliner": {
     "title": "Scene",
@@ -645,5 +650,28 @@
     "restore": "Restore",
     "restored": "Version from {{date}} restored (unsaved)",
     "restoreError": "Couldn't restore the version."
+  },
+  "jobs": {
+    "finished": "“{{label}}” finished",
+    "failed": "“{{label}}” failed",
+    "cancel": "Cancel",
+    "cancelAll": "Cancel all",
+    "clear": "Clear finished",
+    "empty": "No background jobs.",
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "tasks": {
+      "smoothNormals": "Shade smooth · {{name}}",
+      "flatNormals": "Shade flat · {{name}}",
+      "mergeByDistance": "Merge vertices · {{name}}"
+    },
+    "selectMesh": "Select at least one mesh.",
+    "merged_one": "{{count}} vertex merged in “{{name}}”",
+    "merged_other": "{{count}} vertices merged in “{{name}}”"
   }
 }
