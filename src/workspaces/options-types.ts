@@ -23,9 +23,19 @@ export type OptionField =
   | (FieldBase & { type: 'select'; default: string; choices: SelectChoice[] })
   | (FieldBase & { type: 'switch'; default: boolean })
   | (FieldBase & { type: 'color'; default: string })
-  | (FieldBase & { type: 'vector3'; default: [number, number, number]; step?: number; unit?: string })
+  | (FieldBase & {
+      type: 'vector3'
+      default: [number, number, number]
+      step?: number
+      unit?: string
+      /** Bind to the active object's transform instead of a stored option value. */
+      bind?: TransformBinding
+    })
   | (FieldBase & { type: 'button'; command: string; variant?: 'primary' | 'outline' })
   | (FieldBase & { type: 'note' })
+
+/** Transform property of the active document node a vector field can edit. */
+export type TransformBinding = 'position' | 'rotation' | 'scale' | 'dimensions'
 
 export type OptionValue = number | string | boolean | [number, number, number]
 

@@ -1,5 +1,5 @@
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
-import { createMaterial, createMeshNode, newId } from '../project/factory'
+import { createGroupNode, createMaterial, createMeshNode, newId } from '../project/factory'
 import {
   addNode, descendants, putMaterial, putMesh, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
@@ -90,4 +90,19 @@ export function updateMaterial(id: string, patch: Partial<Omit<PbrMaterial, 'id'
 
 export function moveNode(id: string, parentId: string | null, index?: number): Command {
   return { labelKey: 'history.reparent', apply: (scene) => reparent(scene, id, parentId, index) }
+}
+
+/** Adds an empty group (optionally wrapping existing nodes). */
+export function addGroup(name: string, childIds: readonly string[] = []): Command {
+  const group = createGroupNode(name)
+  return {
+    labelKey: 'history.addObject',
+    labelParams: { name },
+    selectAfter: [group.id],
+    apply: (scene) => {
+      let next = addNode(scene, { ...group, name: uniqueName(scene, name) })
+      for (const id of childIds) next = reparent(next, id, group.id)
+      return next
+    },
+  }
 }

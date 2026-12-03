@@ -11,12 +11,13 @@
 
 ## ▶ Punto de reanudación
 
-- **Bloque en curso:** B2 — Motor del visor
-- **Siguiente tarea:** B2.3 Gizmos de transformación (usar `TransformControls` de Three; al soltar/arrastrar → `setTransform(id, …, mergeKey)` para que el arrastre sea un solo paso de deshacer).
+- **Bloque en curso:** B3 — Proyecto, archivos y biblioteca
+- **Siguiente tarea:** B3.1 IPC de sistema de archivos seguro: canales en `shared/ipc/channels.ts`, handlers en `electron/main/ipc/` (diálogos abrir/guardar con `dialog`, leer/escribir solo en rutas elegidas por el usuario o en `app.getPath('userData')`), API en el preload (`window.formax.fs`) y tipos en `shared/types/formax-api.ts`. Recuerda: el preload está en sandbox y no puede importar módulos locales (canales escritos a mano).
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
-  - El visor (`src/components/viewport/Viewport.tsx`) ya dibuja el documento con `SceneSync` (`src/engine/scene/scene-sync.ts`) y selecciona con clic.
+  - Visor: toda la lógica Three.js está en `ViewportEngine` (`src/engine/viewport/viewport-engine.ts`, sin React); `Viewport.tsx` solo lo conecta a los stores. Eventos del visor por `coreEvents` (`viewport:frame|view|projection`).
+  - Atajos: keymap central en `src/lib/keymap/keymap.ts` (despachado por `use-global-shortcuts`).
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
 - **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
 
@@ -51,12 +52,12 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B2 — Motor del visor (`src/engine`)
 - [x] B2.1 Sincronizar escena Three.js ← documento (añadir/quitar/actualizar nodos)
-- [~] B2.2 Selección por clic (raycast) y resaltado de contorno — hecho: clic/Shift+clic, recuadro (`BoxHelper`). Falta: contorno real (outline pass) y selección por recuadro
-- [ ] B2.3 Gizmos de transformación (mover/rotar/escalar) que generan comandos
-- [~] B2.4 Vistas (frontal/lateral/superior, perspectiva/ortográfica, encuadrar selección) — hecho: encuadrar selección/escena (F). Falta: vistas y proyección
-- [ ] B2.5 Panel de opciones de Modelado → Transformación enlazado al objeto seleccionado
-- [ ] B2.6 Outliner / jerarquía de escena (en panel lateral de Modelado)
-- [~] B2.7 Atajos de teclado globales (sistema central de keymaps) — hecho: `src/hooks/use-global-shortcuts.ts` (Ctrl+Z/Y, Supr/X, Shift+D, Ctrl+A, Alt+A, Ctrl+Shift+I, Ctrl+N, F, F11). Falta: keymap central configurable
+- [x] B2.2 Selección por clic (raycast) y resaltado — clic/Shift+clic, recuadro de selección (`BoxHelper`). Mejoras visuales movidas a B16.5
+- [x] B2.3 Gizmos de transformación (mover/rotar/escalar) que generan comandos — `TransformControls`; herramienta activa de Modelado (W/G/R/S); ajuste y orientación desde Opciones › Pivote y ajuste; un arrastre = un paso de deshacer. Limitación: con varios objetos seleccionados solo mueve el activo
+- [x] B2.4 Vistas (frontal/lateral/superior, perspectiva/ortográfica, encuadrar selección) — Num1/3/7 (+Ctrl opuestas), Num5, F; menú Ver y botón en la barra del visor
+- [x] B2.5 Panel de opciones de Modelado → Transformación enlazado al objeto seleccionado — campos `vector3` con `bind` (posición, rotación en grados, escala, dimensiones)
+- [x] B2.6 Outliner / jerarquía de escena (en panel lateral de Modelado) — selección, visibilidad, renombrar, plegar, arrastrar para reparentar, menú contextual, nuevo grupo
+- [x] B2.7 Atajos de teclado globales (sistema central de keymaps) — `src/lib/keymap/keymap.ts` con ámbito por espacio de trabajo. Personalización por el usuario: B16.2
 
 ### B3 — Proyecto, archivos y biblioteca
 - [ ] B3.1 IPC de sistema de archivos seguro (abrir/guardar diálogos, leer/escribir en carpeta de datos)
@@ -127,6 +128,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B16.2 Preferencias (idioma, tema, atajos, rutas, modelos IA)
 - [ ] B16.3 Notificaciones y toasts
 - [ ] B16.4 Persistencia de la distribución de paneles y estado de UI
+- [ ] B16.5 Mejoras del visor: contorno de selección real (outline pass), selección por recuadro, gizmo que mueva toda la selección múltiple, gizmo de orientación de vista (ejes)
 
 ### B17 — Plugins
 - [ ] B17.1 API de plugins y cargador; mover herramientas internas a plugins integrados
@@ -144,7 +146,9 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - En la VM: `node_modules/.bin/*` no funcionan (shims de Windows); usar `node node_modules/<pkg>/bin/<cli>.js`.
 - Kivora no está en `node_modules` hasta que se instala en Windows; para typecheck en la VM existe una copia en `$HOME/kv` y `$HOME/kv/tsconfig.check.json` (se pierde entre sesiones; recrear con `npm install @kivora/nextjs` en una carpeta temporal si hace falta).
 - **Tests en la VM:** las dependencias del proyecto son de Windows; Vitest se ejecuta desde una copia en `$HOME/vt` con `node node_modules/vitest/vitest.mjs run --config vitest.config.mjs` (config que apunta a `~/mnt/formax`, alias `@`, `@shared` y `vitest`). Si no existe, recrear: `npm install vitest` en `$HOME/vt` y copiar el alias de `vitest.config.ts`.
-- **Regla de arquitectura comprobable:** `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n)" src/core src/geometry` debe salir vacío.
+- **Reglas de arquitectura comprobables** (deben salir vacías):
+  - `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n)" src/core src/geometry`
+  - `grep -rnE "from '(react|@kivora|zustand)|from '@/(components|stores|hooks|i18n)" src/engine`
 - Next 16 tiene cambios incompatibles: leer `node_modules/next/dist/docs/` antes de usar APIs nuevas.
 
 ## Decisiones
@@ -157,3 +161,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 |---|---|---|
 | 2026-12-03 | Shell completo de la UI (ver *Estado actual*) y creación de este plan | `71ffacf` |
 | 2026-12-03 | B1 completo (documento, comandos, historial con agrupación, selección, store, primitivas, 33 tests) + B2.1 (visor dibuja el documento) + parte de B2.2/B2.4/B2.7 | `71ffacf` |
+| 2026-12-03 | B2 completo: `ViewportEngine`, gizmos, vistas y proyección, transformación enlazada al panel, outliner, keymap central (36 tests) | ver `git log` |

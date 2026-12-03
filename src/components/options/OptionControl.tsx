@@ -4,6 +4,7 @@ import { CircleHelp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
 import { NumberInput } from '@/components/ui/NumberInput'
+import { TransformField } from './TransformField'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useOptionsStore } from '@/stores/options-store'
 import type { OptionField, OptionValue, SelectChoice } from '@/workspaces/options-types'
@@ -144,6 +145,7 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
     }
 
     case 'vector3': {
+      if (field.bind) return <TransformField bind={field.bind} label={label} unit={field.unit} step={field.step} />
       const value = (stored as [number, number, number] | undefined) ?? field.default
       return (
         <div className="option-stack">

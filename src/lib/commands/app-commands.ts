@@ -4,6 +4,7 @@ import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useLayoutStore } from '@/stores/layout-store'
+import { useToolStore } from '@/stores/tool-store'
 
 /**
  * App-level command registry used by menus, toolbars, shortcuts and (later) the command palette.
@@ -46,6 +47,15 @@ registerCommand('view.fullscreen', () => {
 })
 
 registerCommand('view.frameSelection', () => coreEvents.emit('viewport:frame', { nodeIds: doc().selection.ids }))
+for (const preset of ['front', 'back', 'right', 'left', 'top', 'bottom'] as const) {
+  registerCommand(`view.${preset}`, () => coreEvents.emit('viewport:view', { preset }))
+}
+registerCommand('view.toggleProjection', () => coreEvents.emit('viewport:projection', {}))
+
+// ── Tools ──────────────────────────────────────────────────────────────────
+for (const tool of ['select', 'move', 'rotate', 'scale']) {
+  registerCommand(`modeling.tool.${tool}`, () => useToolStore.getState().setTool('modeling', tool))
+}
 
 // ── Project / history ──────────────────────────────────────────────────────
 registerCommand('project.new', () => doc().newProject())

@@ -137,7 +137,9 @@
       "texture": "Textura",
       "lit": "Con luces"
     },
-    "toolbar": "Herramientas del visor"
+    "toolbar": "Herramientas del visor",
+    "orthographic": "Ortográfica",
+    "perspective": "Perspectiva"
   },
   "sidebar": {
     "aiRecent": "Generaciones",
@@ -563,7 +565,8 @@
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV."
     },
-    "noActiveObject": "Ninguno"
+    "noActiveObject": "Ninguno",
+    "selectObject": "Selecciona un objeto para editar su transformación."
   },
   "common": {
     "cancel": "Cancelar",
@@ -582,5 +585,17 @@
     "hide": "Ocultar",
     "material": "Editar material",
     "reparent": "Mover en la jerarquía"
+  },
+  "outliner": {
+    "title": "Escena",
+    "newGroup": "Nuevo grupo (agrupa la selección)",
+    "group": "Grupo",
+    "rename": "Renombrar",
+    "unparent": "Sacar del grupo",
+    "expand": "Desplegar",
+    "collapse": "Plegar",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "empty": "La escena está vacía. Añade una primitiva o importa un modelo."
   }
 }

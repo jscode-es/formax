@@ -17,6 +17,10 @@ export class Emitter<Events extends Record<string, unknown>> {
 export interface CoreEvents extends Record<string, unknown> {
   /** Request the viewport to frame these nodes (empty = whole scene). */
   'viewport:frame': { nodeIds: readonly string[] }
+  /** Align the viewport camera to a preset view. */
+  'viewport:view': { preset: 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom' }
+  /** Toggle (or set) orthographic projection. */
+  'viewport:projection': { orthographic?: boolean }
   /** A command finished; useful for status messages. */
   'history:changed': { labelKey: string | null }
 }

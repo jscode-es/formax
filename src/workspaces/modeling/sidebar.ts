@@ -2,9 +2,11 @@ import {
   ArrowUpFromLine, Box, Cone, Cylinder, Globe, Move, MousePointer2, Rotate3d, Scale3d, Scissors,
   Slice, Square, SquareDashed, SquaresIntersect, SquaresSubtract, SquaresUnite, Torus, Spline,
 } from 'lucide-react'
+import { Outliner } from '@/components/outliner/Outliner'
 import { action, tool, type SidebarDefinition } from '../types'
 
 export const modelingSidebar: SidebarDefinition = {
+  custom: Outliner,
   sections: [
     {
       id: 'primitives',

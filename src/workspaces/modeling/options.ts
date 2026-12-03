@@ -5,10 +5,10 @@ export const modelingOptions: OptionsDefinition = {
     {
       id: 'objectTransform',
       fields: [
-        { id: 'location', type: 'vector3', default: [0, 0, 0], step: 0.1, unit: 'm' },
-        { id: 'rotation', type: 'vector3', default: [0, 0, 0], step: 1, unit: '°' },
-        { id: 'scaleVec', type: 'vector3', default: [1, 1, 1], step: 0.1 },
-        { id: 'dimensions', type: 'vector3', default: [1, 1, 1], step: 0.1, unit: 'm' },
+        { id: 'location', type: 'vector3', default: [0, 0, 0], step: 0.1, unit: 'm', bind: 'position' },
+        { id: 'rotation', type: 'vector3', default: [0, 0, 0], step: 1, unit: '°', bind: 'rotation' },
+        { id: 'scaleVec', type: 'vector3', default: [1, 1, 1], step: 0.1, bind: 'scale' },
+        { id: 'dimensions', type: 'vector3', default: [1, 1, 1], step: 0.1, unit: 'm', bind: 'dimensions' },
       ],
     },
     {

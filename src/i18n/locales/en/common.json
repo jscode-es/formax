@@ -137,7 +137,9 @@
       "texture": "Texture",
       "lit": "Lit"
     },
-    "toolbar": "Viewport tools"
+    "toolbar": "Viewport tools",
+    "orthographic": "Orthographic",
+    "perspective": "Perspective"
   },
   "sidebar": {
     "aiRecent": "Generations",
@@ -563,7 +565,8 @@
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs."
     },
-    "noActiveObject": "None"
+    "noActiveObject": "None",
+    "selectObject": "Select an object to edit its transform."
   },
   "common": {
     "cancel": "Cancel",
@@ -582,5 +585,17 @@
     "hide": "Hide",
     "material": "Edit material",
     "reparent": "Move in hierarchy"
+  },
+  "outliner": {
+    "title": "Scene",
+    "newGroup": "New group (groups the selection)",
+    "group": "Group",
+    "rename": "Rename",
+    "unparent": "Move out of group",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "show": "Show",
+    "hide": "Hide",
+    "empty": "The scene is empty. Add a primitive or import a model."
   }
 }
