@@ -106,7 +106,7 @@ export class ViewportEngine {
   private readonly preview: GenerationPreview
   private readonly timer = new THREE.Timer()
   private sculpt: { binding: SculptBinding; layer: SculptLayer; hidden: THREE.Object3D | null } | null = null
-  private stroke: { last: THREE.Vector3; radius: number } | null = null
+  private stroke: { last: THREE.Vector3; radius: number; grab?: { plane: THREE.Plane; start: THREE.Vector3 } } | null = null
   private strokeHappened = false
   private readonly perf = { frames: 0, dabs: 0, dabMs: 0, upload: 0, since: performance.now() }
 
@@ -312,12 +312,45 @@ export class ViewportEngine {
     sc.binding.session.beginStroke()
     this.stroke = { last: hit.point.clone(), radius: brush.radius }
     this.strokeHappened = true
+    if (brush.state.brush.target === 'grab') {
+      // Grab drags on a plane through the hit, facing the camera.
+      const facing = this.camera.getWorldDirection(new THREE.Vector3())
+      this.stroke.grab = { plane: new THREE.Plane().setFromNormalAndCoplanarPoint(facing, hit.worldPoint), start: hit.worldPoint.clone() }
+      const pressure = e.pointerType === 'pen' ? Math.max(0.05, e.pressure) : 1
+      sc.binding.session.beginGrab(
+        { center: [hit.point.x, hit.point.y, hit.point.z], normal: [hit.normal.x, hit.normal.y, hit.normal.z], pressure },
+        { ...brush.state.params, radius: brush.radius },
+      )
+      return
+    }
     this.dab(e, hit.point, hit.normal, brush)
+  }
+
+  /** Grab: pointer → plane → mesh-space offset from the start point. */
+  private dragGrab(e: PointerEvent): void {
+    const sc = this.sculpt!
+    const grab = this.stroke!.grab!
+    this.raycaster.setFromCamera(this.ndc(e), this.camera)
+    const world = this.raycaster.ray.intersectPlane(grab.plane, new THREE.Vector3())
+    if (!world) return
+    const inv = sc.layer.mesh.matrixWorld.clone().invert()
+    const d = world.applyMatrix4(inv).sub(grab.start.clone().applyMatrix4(inv))
+    const t0 = performance.now()
+    const result = sc.binding.session.updateGrab([d.x, d.y, d.z])
+    this.perf.dabMs += performance.now() - t0
+    this.perf.dabs++
+    sc.layer.markDirty(result.verts)
+    sc.layer.markDirty(result.normals)
   }
 
   private onSculptMove = (e: PointerEvent) => {
     const sc = this.sculpt
     if (!sc) return
+    if (this.stroke?.grab) {
+      sc.layer.setCursor(null, 0)
+      this.dragGrab(e)
+      return
+    }
     const hit = sc.layer.raycast(this.ndc(e), this.camera)
     const brush = hit ? this.brushAt(e, hit) : null
     sc.layer.setCursor(hit, brush ? brush.radius * this.sculptScale() : 0, hit ? this.worldNormal(hit) : undefined)

@@ -19,6 +19,15 @@ export interface DabResult {
   verts: Uint32Array
   /** Vertices whose normal was recomputed (moved vertices and their neighbours). */
   normals: number[]
+  /** The mask changed (the viewport recolours `verts`). */
+  mask?: boolean
+}
+
+interface GrabState {
+  entries: { verts: Uint32Array; weights: Float32Array; sign: [number, number, number] }[]
+  /** Positions when the grab started, per touched vertex. */
+  touched: Uint32Array
+  origin: Float32Array
 }
 
 export class SculptSession {
@@ -34,6 +43,7 @@ export class SculptSession {
   private readonly stamp: Uint32Array
   private stampId = 0
   private readonly accum: Float32Array
+  private grab: GrabState | null = null
 
   constructor(positions: Float32Array, indices: Uint32Array, options: { undoBudgetBytes?: number } = {}) {
     this.mesh = buildSculptMesh(positions, indices)
@@ -53,6 +63,7 @@ export class SculptSession {
   }
 
   endStroke(): void {
+    this.grab = null
     this.undoStack.endStroke()
   }
 
@@ -100,7 +111,7 @@ export class SculptSession {
       const view = params.viewDir ? [params.viewDir[0] * sign[0], params.viewDir[1] * sign[1], params.viewDir[2] * sign[2]] : null
       for (let i = 0; i < count; i++) {
         const v = this.queryVerts[i]!
-        const mask = params.useMask ? 1 - m.mask[v]! : 1
+        const mask = params.useMask && brush.target !== 'mask' ? 1 - m.mask[v]! : 1
         const facing = view ? m.normals[v * 3]! * view[0]! + m.normals[v * 3 + 1]! * view[1]! + m.normals[v * 3 + 2]! * view[2]! : -1
         this.weights[i] = facing < 0 ? falloff(this.queryDist[i]! / params.radius, params.hardness) * scale * mask : 0
       }
@@ -121,7 +132,14 @@ export class SculptSession {
       }
     }
     const verts = Uint32Array.from(touched)
-    this.undoStack.touch(m.positions, verts)
+    this.undoStack.touch(m.positions, m.mask, verts)
+    if (brush.target === 'mask') {
+      for (let i = 0; i < verts.length; i++) {
+        const v = verts[i]!
+        m.mask[v] = Math.min(1, Math.max(0, m.mask[v]! + this.accum[v * 3]!))
+      }
+      return { verts, normals: [], mask: true }
+    }
     const p = m.positions
     for (let i = 0; i < verts.length; i++) {
       const v = verts[i]! * 3
@@ -135,12 +153,85 @@ export class SculptSession {
     return { verts, normals }
   }
 
+  /** Grab: freezes the vertices under the dab (and its mirrors) and their weights. */
+  beginGrab(dab: Dab, params: BrushParams): void {
+    const m = this.mesh
+    const entries: GrabState['entries'] = []
+    const id = ++this.stampId
+    const touched: number[] = []
+    for (const { dab: d, sign } of this.mirrored(dab)) {
+      let count = this.grid.query(m.positions, d.center[0], d.center[1], d.center[2], params.radius, this.queryVerts, this.queryDist)
+      if (count > this.queryVerts.length) {
+        this.ensureCapacity(count)
+        count = this.grid.query(m.positions, d.center[0], d.center[1], d.center[2], params.radius, this.queryVerts, this.queryDist)
+      }
+      const verts = this.queryVerts.slice(0, count)
+      const weights = new Float32Array(count)
+      for (let i = 0; i < count; i++) {
+        const v = verts[i]!
+        weights[i] = falloff(this.queryDist[i]! / params.radius, params.hardness) * d.pressure * (params.useMask ? 1 - m.mask[v]! : 1)
+        if (this.stamp[v] !== id) {
+          this.stamp[v] = id
+          touched.push(v)
+        }
+      }
+      entries.push({ verts, weights, sign })
+    }
+    const t = Uint32Array.from(touched)
+    const origin = new Float32Array(t.length * 3)
+    for (let i = 0; i < t.length; i++) origin.set(m.positions.subarray(t[i]! * 3, t[i]! * 3 + 3), i * 3)
+    this.undoStack.touch(m.positions, m.mask, t)
+    this.grab = { entries, touched: t, origin }
+  }
+
+  /** Grab: moves the frozen vertices by `delta` (mesh space) from where they started. */
+  updateGrab(delta: [number, number, number]): DabResult {
+    const g = this.grab
+    if (!g) return { verts: new Uint32Array(0), normals: [] }
+    const m = this.mesh
+    const p = m.positions
+    for (let i = 0; i < g.touched.length; i++) {
+      const v = g.touched[i]! * 3
+      p[v] = g.origin[i * 3]!
+      p[v + 1] = g.origin[i * 3 + 1]!
+      p[v + 2] = g.origin[i * 3 + 2]!
+    }
+    for (const { verts, weights, sign } of g.entries) {
+      const dx = delta[0] * sign[0]
+      const dy = delta[1] * sign[1]
+      const dz = delta[2] * sign[2]
+      for (let i = 0; i < verts.length; i++) {
+        const v = verts[i]! * 3
+        const w = weights[i]!
+        p[v] = p[v]! + dx * w
+        p[v + 1] = p[v + 1]! + dy * w
+        p[v + 2] = p[v + 2]! + dz * w
+      }
+    }
+    this.grid.update(p, g.touched)
+    const normals: number[] = []
+    updateNormals(m, g.touched, this.stamp, ++this.stampId, normals)
+    return { verts: g.touched, normals }
+  }
+
+  /** Mask operations over the whole mesh (one undo step each). */
+  editMask(op: 'clear' | 'invert' | 'fill'): Uint32Array {
+    const m = this.mesh
+    const all = new Uint32Array(m.vertexCount)
+    for (let i = 0; i < all.length; i++) all[i] = i
+    this.undoStack.beginStroke()
+    this.undoStack.touch(m.positions, m.mask, all)
+    for (let v = 0; v < m.vertexCount; v++) m.mask[v] = op === 'clear' ? 0 : op === 'fill' ? 1 : 1 - m.mask[v]!
+    this.undoStack.endStroke()
+    return all
+  }
+
   undo(): Uint32Array | null {
-    return this.refreshAfter(this.undoStack.undo(this.mesh.positions))
+    return this.refreshAfter(this.undoStack.undo(this.mesh.positions, this.mesh.mask))
   }
 
   redo(): Uint32Array | null {
-    return this.refreshAfter(this.undoStack.redo(this.mesh.positions))
+    return this.refreshAfter(this.undoStack.redo(this.mesh.positions, this.mesh.mask))
   }
 
   private refreshAfter(verts: Uint32Array | null): Uint32Array | null {

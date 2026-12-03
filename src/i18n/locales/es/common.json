@@ -191,7 +191,8 @@
     "prepare": "Preparar",
     "exportProfiles": "Perfiles de exportación",
     "formats": "Formatos",
-    "cleanup": "Limpieza"
+    "cleanup": "Limpieza",
+    "mask": "Máscara"
   },
   "tools": {
     "generationHistory": "Historial",
@@ -294,7 +295,9 @@
     "flatNormals": "Sombreado plano",
     "mergeByDistance": "Fusionar por distancia",
     "toggleEdit": "Modo edición (Tab)",
-    "deleteElements": "Eliminar elementos"
+    "deleteElements": "Eliminar elementos",
+    "maskInvert": "Invertir máscara",
+    "maskClear": "Quitar máscara"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -1012,6 +1015,6 @@
     "selectMesh": "Selecciona una malla para esculpir",
     "brushPending": "El pincel «{{name}}» llegará pronto",
     "heavy": "Malla de {{count}} triángulos: la escultura puede ir lenta. Prueba a reducir polígonos.",
-    "hint": "Arrastra sobre la malla para esculpir · Shift suaviza · Ctrl invierte · Alt + arrastrar orbita"
+    "hint": "Arrastra sobre la malla para esculpir · Shift suaviza · Ctrl invierte (o borra la máscara) · Alt + arrastrar orbita"
   }
 }

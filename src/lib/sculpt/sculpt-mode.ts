@@ -141,6 +141,13 @@ export function sculptRedo(): void {
   doc().redo()
 }
 
+/** Sculpt › Mask actions (one sculpt undo step each). */
+export function editSculptMask(op: 'clear' | 'invert'): void {
+  if (!active) return void toast.info(i18n.t('sculpt.selectMesh'))
+  const verts = active.session.editMask(op)
+  useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
+}
+
 export const isSculpting = () => active !== null
 
 /** Wires the controller to the stores; returns the uninstaller. Mounted once by AppRoot. */

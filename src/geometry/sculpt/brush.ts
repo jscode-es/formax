@@ -41,6 +41,12 @@ export interface DabContext {
 
 export interface Brush {
   id: string
+  /**
+   * position (default): ctx.out holds xyz displacements.
+   * mask: ctx.out[i * 3] holds the mask change (the mask itself does not attenuate it).
+   * grab: handled by the session (beginGrab / updateGrab); displace is not called.
+   */
+  target?: 'position' | 'mask' | 'grab'
   /** Fills ctx.out; must only read the mesh. */
   displace(ctx: DabContext): void
 }
@@ -207,6 +213,23 @@ export const pinchBrush: Brush = {
   },
 }
 
-export const BUILTIN_BRUSHES: Brush[] = [drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush]
+/** Paints the protection mask (Ctrl erases). */
+export const maskBrush: Brush = {
+  id: 'mask',
+  target: 'mask',
+  displace(ctx) {
+    const sign = ctx.params.invert ? -1 : 1
+    for (let i = 0; i < ctx.count; i++) ctx.out[i * 3] = ctx.weights[i]! * sign
+  },
+}
+
+/** Moves the area under the brush with the pointer (selection frozen when the stroke starts). */
+export const grabBrush: Brush = {
+  id: 'grab',
+  target: 'grab',
+  displace() {},
+}
+
+export const BUILTIN_BRUSHES: Brush[] = [drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush, grabBrush, maskBrush]
 
 export const brushById = (id: string): Brush | undefined => BUILTIN_BRUSHES.find((b) => b.id === id)

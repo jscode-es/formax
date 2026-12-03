@@ -191,7 +191,8 @@
     "prepare": "Prepare",
     "exportProfiles": "Export Profiles",
     "formats": "Formats",
-    "cleanup": "Clean up"
+    "cleanup": "Clean up",
+    "mask": "Mask"
   },
   "tools": {
     "generationHistory": "History",
@@ -294,7 +295,9 @@
     "flatNormals": "Shade flat",
     "mergeByDistance": "Merge by distance",
     "toggleEdit": "Edit mode (Tab)",
-    "deleteElements": "Delete elements"
+    "deleteElements": "Delete elements",
+    "maskInvert": "Invert mask",
+    "maskClear": "Clear mask"
   },
   "ai": {
     "fromText": "From Text",
@@ -1012,6 +1015,6 @@
     "selectMesh": "Select a mesh to sculpt",
     "brushPending": "The \"{{name}}\" brush is coming soon",
     "heavy": "{{count}}-triangle mesh: sculpting may be slow. Try decimating it.",
-    "hint": "Drag on the mesh to sculpt · Shift smooths · Ctrl inverts · Alt + drag orbits"
+    "hint": "Drag on the mesh to sculpt · Shift smooths · Ctrl inverts (or erases the mask) · Alt + drag orbits"
   }
 }

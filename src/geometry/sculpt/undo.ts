@@ -1,5 +1,5 @@
 /**
- * Sculpt undo by sparse diffs (ADR 0008): per stroke, each vertex's previous position is stored
+ * Sculpt undo by sparse diffs (ADR 0008): per stroke, each vertex's previous position and mask are stored
  * the first time it changes. The budget is in bytes, not steps; the oldest strokes are dropped.
  */
 
@@ -12,7 +12,7 @@ export class SculptUndo {
   private readonly stamp: Uint32Array
   private strokeId = 0
   private verts = new Uint32Array(1024)
-  private values = new Float32Array(1024 * 3)
+  private values = new Float32Array(1024 * 4)
   private size = 0
   private readonly done: StrokeRecord[] = []
   private readonly undone: StrokeRecord[] = []
@@ -29,17 +29,18 @@ export class SculptUndo {
     this.size = 0
   }
 
-  /** Records the current position of each vertex not yet recorded in this stroke. */
-  touch(positions: Float32Array, verts: Uint32Array, count = verts.length): void {
+  /** Records the current position and mask of each vertex not yet recorded in this stroke. */
+  touch(positions: Float32Array, mask: Float32Array, verts: ArrayLike<number>, count = verts.length): void {
     for (let i = 0; i < count; i++) {
       const v = verts[i]!
       if (this.stamp[v] === this.strokeId) continue
       this.stamp[v] = this.strokeId
       if (this.size === this.verts.length) this.grow()
       this.verts[this.size] = v
-      this.values[this.size * 3] = positions[v * 3]!
-      this.values[this.size * 3 + 1] = positions[v * 3 + 1]!
-      this.values[this.size * 3 + 2] = positions[v * 3 + 2]!
+      this.values[this.size * 4] = positions[v * 3]!
+      this.values[this.size * 4 + 1] = positions[v * 3 + 1]!
+      this.values[this.size * 4 + 2] = positions[v * 3 + 2]!
+      this.values[this.size * 4 + 3] = mask[v]!
       this.size++
     }
   }
@@ -55,7 +56,7 @@ export class SculptUndo {
 
   endStroke(): void {
     if (!this.size) return
-    const record = { verts: this.verts.slice(0, this.size), values: this.values.slice(0, this.size * 3) }
+    const record = { verts: this.verts.slice(0, this.size), values: this.values.slice(0, this.size * 4) }
     this.done.push(record)
     this.undone.length = 0
     this.bytes += recordBytes(record)
@@ -63,34 +64,37 @@ export class SculptUndo {
     this.size = 0
   }
 
-  /** Swaps the stored positions with the current ones; returns the touched vertices. */
-  private swap(positions: Float32Array, record: StrokeRecord): Uint32Array {
+  /** Swaps the stored values with the current ones; returns the touched vertices. */
+  private swap(positions: Float32Array, mask: Float32Array, record: StrokeRecord): Uint32Array {
     const { verts, values } = record
     for (let i = 0; i < verts.length; i++) {
-      const v = verts[i]! * 3
+      const v = verts[i]!
       for (let a = 0; a < 3; a++) {
-        const tmp = positions[v + a]!
-        positions[v + a] = values[i * 3 + a]!
-        values[i * 3 + a] = tmp
+        const tmp = positions[v * 3 + a]!
+        positions[v * 3 + a] = values[i * 4 + a]!
+        values[i * 4 + a] = tmp
       }
+      const m = mask[v]!
+      mask[v] = values[i * 4 + 3]!
+      values[i * 4 + 3] = m
     }
     return verts
   }
 
-  undo(positions: Float32Array): Uint32Array | null {
+  undo(positions: Float32Array, mask: Float32Array): Uint32Array | null {
     const record = this.done.pop()
     if (!record) return null
     this.bytes -= recordBytes(record)
     this.undone.push(record)
-    return this.swap(positions, record)
+    return this.swap(positions, mask, record)
   }
 
-  redo(positions: Float32Array): Uint32Array | null {
+  redo(positions: Float32Array, mask: Float32Array): Uint32Array | null {
     const record = this.undone.pop()
     if (!record) return null
     this.done.push(record)
     this.bytes += recordBytes(record)
-    return this.swap(positions, record)
+    return this.swap(positions, mask, record)
   }
 
   get canUndo(): boolean {

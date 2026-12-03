@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createSphere } from '@/geometry/primitives'
-import { drawBrush, falloff, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
+import { drawBrush, falloff, maskBrush, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
 import { SculptSession } from '@/geometry/sculpt/session'
 
 /** UV sphere with single poles and diagonals mirrored across X = 0 (exactly symmetric topology). */
@@ -143,5 +143,52 @@ describe('falloff', () => {
       expect(f).toBeLessThanOrEqual(last)
       last = f
     }
+  })
+})
+
+describe('grab and mask', () => {
+  it('grab moves the frozen area by the pointer offset and undoes exactly', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    const before = s.mesh.positions.slice()
+    s.beginStroke()
+    s.beginGrab({ center: [0, 0, 1], normal: [0, 0, 1], pressure: 1 }, params(0.3))
+    const r1 = s.updateGrab([0, 0, 0.2])
+    s.updateGrab([0, 0, 0.5])
+    s.endStroke()
+    expect(r1.verts.length).toBeGreaterThan(0)
+    // The vertex nearest the centre moves (almost) the full offset; it is not cumulative.
+    let near = 0
+    let best = Infinity
+    for (let v = 0; v < s.mesh.vertexCount; v++) {
+      const d = Math.hypot(before[v * 3]!, before[v * 3 + 1]!, before[v * 3 + 2]! - 1)
+      if (d < best) {
+        best = d
+        near = v
+      }
+    }
+    const moved = s.mesh.positions[near * 3 + 2]! - before[near * 3 + 2]!
+    expect(moved).toBeGreaterThan(0.3)
+    expect(moved).toBeLessThan(0.51)
+    s.undo()
+    expect(Array.from(s.mesh.positions)).toEqual(Array.from(before))
+  })
+
+  it('mask brush paints the mask and protects the surface from other brushes', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    s.beginStroke()
+    const r = s.applyDab(maskBrush, { center: [0, 0, 1], normal: [0, 0, 1], pressure: 1 }, params(0.4, { strength: 1, hardness: 0.95 }))
+    s.endStroke()
+    expect(r.mask).toBe(true)
+    const v = r.verts[0]!
+    expect(s.mesh.mask[v]).toBeGreaterThan(0)
+    s.editMask('invert')
+    s.editMask('invert')
+    expect(s.mesh.mask[v]).toBeGreaterThan(0)
+    s.undo()
+    s.undo()
+    s.undo()
+    expect(s.mesh.mask.every((m) => m === 0)).toBe(true)
   })
 })

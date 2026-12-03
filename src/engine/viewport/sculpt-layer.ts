@@ -43,6 +43,8 @@ export interface SculptHit {
 export class SculptLayer {
   readonly mesh: THREE.Mesh
   private readonly geometry = new THREE.BufferGeometry()
+  /** Mask shown as darker vertex colour (1 = free, 0.4 = fully masked). */
+  private readonly colors: Float32Array
   private readonly cursor: THREE.Mesh
   private readonly matcap = createMatcap()
   private readonly bvh: MeshBVH
@@ -62,13 +64,18 @@ export class SculptLayer {
     const normal = new THREE.BufferAttribute(m.normals, 3)
     position.setUsage(THREE.DynamicDrawUsage)
     normal.setUsage(THREE.DynamicDrawUsage)
+    this.colors = new Float32Array(m.vertexCount * 3)
+    for (let v = 0; v < m.vertexCount; v++) this.recolor(v)
+    const color = new THREE.BufferAttribute(this.colors, 3)
+    color.setUsage(THREE.DynamicDrawUsage)
     this.geometry.setAttribute('position', position)
     this.geometry.setAttribute('normal', normal)
+    this.geometry.setAttribute('color', color)
     this.geometry.setIndex(new THREE.BufferAttribute(m.indices, 1))
     this.geometry.computeBoundingSphere()
     this.bvh = new MeshBVH(this.geometry)
     this.geometry.boundsTree = this.bvh
-    this.mesh = new THREE.Mesh(this.geometry, new THREE.MeshMatcapMaterial({ matcap: this.matcap }))
+    this.mesh = new THREE.Mesh(this.geometry, new THREE.MeshMatcapMaterial({ matcap: this.matcap, vertexColors: true }))
     this.mesh.raycast = acceleratedRaycast
     this.mesh.userData.formaxHelper = true
     this.raycaster.firstHitOnly = true
@@ -91,6 +98,13 @@ export class SculptLayer {
     this.mesh.matrixAutoUpdate = false
     this.mesh.matrix.copy(target.matrixWorld)
     this.mesh.matrixWorldNeedsUpdate = true
+  }
+
+  private recolor(v: number): void {
+    const c = 1 - 0.6 * this.session.mesh.mask[v]!
+    this.colors[v * 3] = c
+    this.colors[v * 3 + 1] = c
+    this.colors[v * 3 + 2] = c
   }
 
   /** Mesh-space raycast from normalized device coordinates. */
@@ -117,6 +131,7 @@ export class SculptLayer {
   /** Everything changed (undo/redo of a big stroke, rebuild). */
   markAllDirty(): void {
     this.dirty.length = 0
+    for (let v = 0; v < this.session.mesh.vertexCount; v++) this.recolor(v)
     this.uploadRanges([[0, this.session.mesh.vertexCount]])
   }
 
@@ -126,6 +141,7 @@ export class SculptLayer {
       this.lastUploadBytes = 0
       return
     }
+    for (let i = 0; i < this.dirty.length; i++) this.recolor(this.dirty[i]!)
     const sorted = Uint32Array.from(this.dirty).sort()
     this.dirty.length = 0
     this.stampId++
@@ -165,7 +181,7 @@ export class SculptLayer {
 
   private uploadRanges(ranges: [number, number][]): void {
     let bytes = 0
-    for (const name of ['position', 'normal'] as const) {
+    for (const name of ['position', 'normal', 'color'] as const) {
       const attr = this.geometry.getAttribute(name) as THREE.BufferAttribute
       attr.clearUpdateRanges()
       for (const [a, b] of ranges) {
