@@ -67,7 +67,10 @@ export function AssistantPanel() {
   }, [scene, activeId, workspace, dirty, models])
   const tips = useMemo(() => provider.suggest(ctx), [ctx])
 
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'end' }), [messages.length])
+  // Braces matter: recent Chromium returns a Promise from scrollIntoView, and React would call it as the cleanup.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' })
+  }, [messages.length])
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault()
