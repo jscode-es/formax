@@ -18,6 +18,7 @@
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
   - El visor (`src/components/viewport/Viewport.tsx`) ya dibuja el documento con `SceneSync` (`src/engine/scene/scene-sync.ts`) y selecciona con clic.
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
+- **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
 
 ---
 
@@ -154,5 +155,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 | Fecha | Qué se hizo | Commit |
 |---|---|---|
-| 2026-12-03 | Shell completo de la UI (ver *Estado actual*) y creación de este plan | — |
-| 2026-12-03 | B1 completo (documento, comandos, historial con agrupación, selección, store, primitivas, 33 tests) + B2.1 (visor dibuja el documento) + parte de B2.2/B2.4/B2.7 | — |
+| 2026-12-03 | Shell completo de la UI (ver *Estado actual*) y creación de este plan | `71ffacf` |
+| 2026-12-03 | B1 completo (documento, comandos, historial con agrupación, selección, store, primitivas, 33 tests) + B2.1 (visor dibuja el documento) + parte de B2.2/B2.4/B2.7 | `71ffacf` |
