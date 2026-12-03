@@ -111,6 +111,10 @@ export function Viewport() {
       useOptionsStore.subscribe(applyGizmo),
       coreEvents.on('viewport:frame', ({ nodeIds }) => engine.frame(nodeIds)),
       coreEvents.on('viewport:view', ({ preset }) => engine.viewFrom(preset)),
+      coreEvents.on('viewport:capture', ({ resolve }) => {
+        // Wait one frame so the latest document / camera change is on screen.
+        requestAnimationFrame(() => resolve(engine.screenshot()))
+      }),
       coreEvents.on('ai:preview', (ev) => {
         if (ev.phase === 'start') engine.previewStart()
         else if (ev.phase === 'progress') engine.previewProgress(ev.progress)

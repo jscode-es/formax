@@ -28,7 +28,10 @@ export function execute(state: HistoryState, command: Command, now = Date.now())
 
   const present: Project = { ...state.present, scene, updatedAt: new Date(now).toISOString() }
   const last = state.past[state.past.length - 1]
-  const merge = command.mergeKey && last?.mergeKey === command.mergeKey && now - last.time < MERGE_WINDOW_MS && state.future.length === 0
+  const group = command.group
+  const mergeKey = group ? `group:${group.key}` : command.mergeKey
+  const merge =
+    !!mergeKey && last?.mergeKey === mergeKey && state.future.length === 0 && (group !== undefined || now - last.time < MERGE_WINDOW_MS)
 
   if (merge) {
     // Keep the original "before" snapshot; just refresh the timestamp.
@@ -38,9 +41,9 @@ export function execute(state: HistoryState, command: Command, now = Date.now())
 
   const entry: HistoryEntry = {
     project: state.present,
-    labelKey: command.labelKey,
-    labelParams: command.labelParams,
-    mergeKey: command.mergeKey,
+    labelKey: group?.labelKey ?? command.labelKey,
+    labelParams: group ? group.labelParams : command.labelParams,
+    mergeKey,
     time: now,
   }
   const past = [...state.past, entry].slice(-HISTORY_LIMIT)

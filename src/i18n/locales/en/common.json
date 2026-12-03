@@ -681,7 +681,8 @@
     "pointSize": "Point size",
     "aiTexture": "AI texture",
     "bevel": "Bevel",
-    "knife": "Knife"
+    "knife": "Knife",
+    "agent": "AI agent ({{agent}})"
   },
   "outliner": {
     "title": "Scene",

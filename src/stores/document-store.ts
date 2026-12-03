@@ -22,6 +22,9 @@ interface DocumentState {
   filePath: string | null
 
   execute: (command: Command) => void
+  /** Active command group (AI agent session): its commands become one undo step. */
+  group: import('@/core/commands/command').CommandGroup | null
+  setGroup: (group: import('@/core/commands/command').CommandGroup | null) => void
   undo: () => void
   redo: () => void
   newProject: () => void
@@ -50,8 +53,11 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   saved: initial,
   filePath: null,
 
-  execute: (command) => {
-    const { history, selection } = get()
+  group: null,
+  setGroup: (group) => set({ group }),
+  execute: (raw) => {
+    const { history, selection, group } = get()
+    const command = group && !raw.group ? { ...raw, group } : raw
     const next = runCommand(history, command)
     if (next === history) return
     const sel = command.selectAfter

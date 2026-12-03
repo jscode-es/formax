@@ -1,0 +1,326 @@
+import { z } from 'zod'
+import {
+  addGroup, addPrimitive, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
+  setVisibility, updateMaterial,
+} from '@/core/commands/scene-commands'
+import { coreEvents } from '@/core/events/emitter'
+import { createMaterial, createMeshNode, newId } from '@/core/project/factory'
+import type { Scene, SceneNode, Vec3 } from '@/core/project/types'
+import { computeBounds, computeNormals, type MeshData } from '@/geometry/mesh/mesh-data'
+import type { Modifier } from '@/geometry/modifiers'
+import type { PrimitiveKind } from '@/geometry/primitives'
+import i18n from '@/i18n'
+import { runBoolean } from '@/lib/jobs/boolean-jobs'
+import { runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { getScene, useDocumentStore } from '@/stores/document-store'
+import { useOptionsStore } from '@/stores/options-store'
+
+/**
+ * Scene tools for AI agents (Claude Code, Copilot CLI… through the ForMax MCP server,
+ * and any future in-app agent). Every mutation goes through a document command, so it is
+ * undoable and, during an agent session, grouped into a single undo step.
+ *
+ * Conventions given to agents: Y is up, units are metres, rotations are degrees.
+ */
+export type ToolContent = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string }
+export interface ToolResult {
+  content: ToolContent[]
+  isError?: boolean
+}
+
+export interface SceneTool {
+  name: string
+  description: string
+  /** JSON Schema of the arguments (sent to agents as-is). */
+  inputSchema: Record<string, unknown>
+  run: (args: unknown) => Promise<ToolResult>
+}
+
+const MAX_VERTICES = 100_000
+const MAX_FACES = 200_000
+const deg = (v: number) => (v * Math.PI) / 180
+const toDeg = (v: number) => Math.round(((v * 180) / Math.PI) * 1000) / 1000
+const round = (v: number) => Math.round(v * 10000) / 10000
+const doc = () => useDocumentStore.getState()
+const text = (value: unknown): ToolResult => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 1) }] })
+const fail = (message: string): ToolResult => ({ content: [{ type: 'text', text: message }], isError: true })
+
+const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()])
+const vec3Schema = { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 }
+const idsSchema = { type: 'array', items: { type: 'string' }, minItems: 1 }
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'hex colour like #aabbcc')
+
+function node(scene: Scene, id: string): SceneNode {
+  const n = scene.nodes[id]
+  if (!n) throw new ToolError(`No object with id "${id}". Call get_scene to list ids.`)
+  return n
+}
+class ToolError extends Error {}
+
+/** Compact description of one object for the agent. */
+function describe(scene: Scene, n: SceneNode) {
+  const t = n.transform
+  const base = {
+    id: n.id,
+    name: n.name,
+    kind: n.kind,
+    parentId: n.parentId,
+    position: t.position.map(round),
+    rotation_deg: t.rotation.map(toDeg),
+    scale: t.scale.map(round),
+    visible: n.visible,
+  }
+  if (n.kind === 'mesh') {
+    const mesh = scene.meshes[n.meshId]
+    const mat = scene.materials[n.materialId]
+    const b = mesh ? computeBounds(mesh) : null
+    return {
+      ...base,
+      triangles: mesh ? mesh.indices.length / 3 : 0,
+      vertices: mesh ? mesh.positions.length / 3 : 0,
+      hasUvs: !!mesh?.uvs,
+      // Local bounds scaled and moved (rotation ignored) — good enough to place things.
+      approxWorldBounds: b && {
+        min: b.min.map((v, a) => round(v * t.scale[a]! + t.position[a]!)),
+        max: b.max.map((v, a) => round(v * t.scale[a]! + t.position[a]!)),
+      },
+      material: mat && { color: mat.baseColor, metallic: mat.metallic, roughness: mat.roughness, textured: Object.keys(mat.maps).length > 0 },
+      modifiers: n.modifiers?.map((m) => ({ type: m.type, enabled: m.enabled, ...(m.type === 'mirror' ? { axis: m.axis } : { levels: m.levels }) })) ?? [],
+    }
+  }
+  if (n.kind === 'points') return { ...base, points: (scene.pointClouds[n.pointsId]?.positions.length ?? 0) / 3 }
+  return { ...base, children: n.children }
+}
+
+function selectIds(ids: readonly string[]) {
+  const scene = getScene()
+  const valid = ids.filter((id) => scene.nodes[id])
+  useDocumentStore.setState({ selection: { ids: valid, activeId: valid[valid.length - 1] ?? null } })
+}
+
+/** Defines a tool whose arguments are validated with Zod. */
+function tool<S extends z.ZodTypeAny>(name: string, description: string, schema: S, inputSchema: Record<string, unknown>, run: (args: z.infer<S>) => Promise<ToolResult> | ToolResult): SceneTool {
+  return {
+    name,
+    description,
+    inputSchema: { type: 'object', additionalProperties: false, ...inputSchema },
+    run: async (raw) => {
+      const parsed = schema.safeParse(raw ?? {})
+      if (!parsed.success) return fail(`Invalid arguments: ${parsed.error.issues.map((i) => `${i.path.join('.') || 'args'}: ${i.message}`).join('; ')}`)
+      try {
+        return await run(parsed.data)
+      } catch (err) {
+        return fail(err instanceof ToolError ? err.message : `Error: ${(err as Error).message}`)
+      }
+    },
+  }
+}
+
+const PRIMITIVES = ['cube', 'sphere', 'cylinder', 'cone', 'torus', 'plane'] as const
+
+export const SCENE_TOOLS: SceneTool[] = [
+  tool('get_scene', 'Lists every object of the open ForMax scene (ids, names, transforms, approximate bounds, materials, modifiers) and the current selection. Call it first. Y is up, metres, degrees.', z.object({}), { properties: {} }, () => {
+    const scene = getScene()
+    const sel = doc().selection
+    return text({ conventions: 'Y up, metres, rotations in degrees', selection: sel.ids, active: sel.activeId, objects: Object.values(scene.nodes).map((n) => describe(scene, n)) })
+  }),
+
+  tool(
+    'add_primitive',
+    'Adds a primitive mesh (1 m size, resting on the grid unless position is given). Returns the new object id.',
+    z.object({ kind: z.enum(PRIMITIVES), name: z.string().max(80).optional(), position: vec3.optional(), rotation_deg: vec3.optional(), scale: vec3.optional(), color: color.optional() }),
+    {
+      properties: { kind: { type: 'string', enum: PRIMITIVES }, name: { type: 'string' }, position: vec3Schema, rotation_deg: vec3Schema, scale: vec3Schema, color: { type: 'string', description: '#rrggbb' } },
+      required: ['kind'],
+    },
+    (a) => {
+      const label = a.name ?? i18n.t(`tools.${a.kind}`)
+      const cmd = addPrimitive(a.kind as PrimitiveKind, label, [0, 0, 0])
+      doc().execute(cmd)
+      const id = cmd.selectAfter?.[0]
+      if (!id) throw new ToolError('Could not add the primitive')
+      const n = getScene().nodes[id]!
+      const position = a.position ?? n.transform.position
+      doc().execute(setTransform(id, { position: position as Vec3, ...(a.rotation_deg ? { rotation: a.rotation_deg.map(deg) as Vec3 } : {}), ...(a.scale ? { scale: a.scale as Vec3 } : {}) }))
+      if (a.color && n.kind === 'mesh') doc().execute(updateMaterial(n.materialId, { baseColor: a.color }))
+      return text({ id, name: label })
+    },
+  ),
+
+  tool(
+    'set_transform',
+    'Sets absolute position (m), rotation (degrees, XYZ Euler) and/or scale of an object. Omitted fields keep their value.',
+    z.object({ id: z.string(), position: vec3.optional(), rotation_deg: vec3.optional(), scale: vec3.optional() }),
+    { properties: { id: { type: 'string' }, position: vec3Schema, rotation_deg: vec3Schema, scale: vec3Schema }, required: ['id'] },
+    (a) => {
+      node(getScene(), a.id)
+      doc().execute(setTransform(a.id, { ...(a.position ? { position: a.position as Vec3 } : {}), ...(a.rotation_deg ? { rotation: a.rotation_deg.map(deg) as Vec3 } : {}), ...(a.scale ? { scale: a.scale as Vec3 } : {}) }))
+      return text(describe(getScene(), getScene().nodes[a.id]!))
+    },
+  ),
+
+  tool(
+    'set_material',
+    "Changes the PBR material of a mesh object: base colour (#rrggbb), metallic and roughness (0..1), emissive colour and intensity. Duplicated objects may share a material.",
+    z.object({ id: z.string(), color: color.optional(), metallic: z.number().min(0).max(1).optional(), roughness: z.number().min(0).max(1).optional(), emissive: color.optional(), emissive_intensity: z.number().min(0).max(100).optional() }),
+    {
+      properties: { id: { type: 'string' }, color: { type: 'string' }, metallic: { type: 'number' }, roughness: { type: 'number' }, emissive: { type: 'string' }, emissive_intensity: { type: 'number' } },
+      required: ['id'],
+    },
+    (a) => {
+      const n = node(getScene(), a.id)
+      if (n.kind !== 'mesh') throw new ToolError(`"${n.name}" is not a mesh`)
+      doc().execute(
+        updateMaterial(n.materialId, {
+          ...(a.color ? { baseColor: a.color } : {}),
+          ...(a.metallic !== undefined ? { metallic: a.metallic } : {}),
+          ...(a.roughness !== undefined ? { roughness: a.roughness } : {}),
+          ...(a.emissive ? { emissive: a.emissive } : {}),
+          ...(a.emissive_intensity !== undefined ? { emissiveIntensity: a.emissive_intensity } : {}),
+        }),
+      )
+      return text('ok')
+    },
+  ),
+
+  tool('rename_object', 'Renames an object.', z.object({ id: z.string(), name: z.string().min(1).max(80) }), { properties: { id: { type: 'string' }, name: { type: 'string' } }, required: ['id', 'name'] }, (a) => {
+    node(getScene(), a.id)
+    doc().execute(renameNode(a.id, a.name))
+    return text('ok')
+  }),
+
+  tool('delete_objects', 'Deletes objects (and their children).', z.object({ ids: z.array(z.string()).min(1) }), { properties: { ids: idsSchema }, required: ['ids'] }, (a) => {
+    a.ids.forEach((id) => node(getScene(), id))
+    doc().execute(deleteNodes(a.ids))
+    return text('ok')
+  }),
+
+  tool('duplicate_objects', 'Duplicates objects. Returns the ids of the copies (they share geometry until edited).', z.object({ ids: z.array(z.string()).min(1) }), { properties: { ids: idsSchema }, required: ['ids'] }, (a) => {
+    a.ids.forEach((id) => node(getScene(), id))
+    const cmd = duplicateNodes(getScene(), a.ids)
+    doc().execute(cmd)
+    return text({ ids: cmd.selectAfter ?? [] })
+  }),
+
+  tool('group_objects', 'Puts objects inside a new group (empty parent). Returns the group id.', z.object({ name: z.string().min(1).max(80), ids: z.array(z.string()).min(1) }), { properties: { name: { type: 'string' }, ids: idsSchema }, required: ['name', 'ids'] }, (a) => {
+    a.ids.forEach((id) => node(getScene(), id))
+    const cmd = addGroup(a.name, a.ids)
+    doc().execute(cmd)
+    return text({ id: cmd.selectAfter?.[0] })
+  }),
+
+  tool('set_visibility', 'Shows or hides objects.', z.object({ ids: z.array(z.string()).min(1), visible: z.boolean() }), { properties: { ids: idsSchema, visible: { type: 'boolean' } }, required: ['ids', 'visible'] }, (a) => {
+    doc().execute(setVisibility(a.ids, a.visible))
+    return text('ok')
+  }),
+
+  tool(
+    'add_modifier',
+    'Adds a non-destructive modifier to a mesh: "mirror" (axis x|y|z, mirrors across the object origin) or "subdivision" (levels 1-3, smooths and densifies).',
+    z.object({ id: z.string(), type: z.enum(['mirror', 'subdivision']), axis: z.enum(['x', 'y', 'z']).optional(), levels: z.number().int().min(1).max(3).optional() }),
+    { properties: { id: { type: 'string' }, type: { type: 'string', enum: ['mirror', 'subdivision'] }, axis: { type: 'string', enum: ['x', 'y', 'z'] }, levels: { type: 'integer' } }, required: ['id', 'type'] },
+    (a) => {
+      const n = node(getScene(), a.id)
+      if (n.kind !== 'mesh') throw new ToolError(`"${n.name}" is not a mesh`)
+      const mod: Modifier = a.type === 'mirror' ? { id: newId('mod'), type: 'mirror', enabled: true, axis: a.axis ?? 'x' } : { id: newId('mod'), type: 'subdivision', enabled: true, levels: a.levels ?? 1 }
+      doc().execute(setModifiers(a.id, [...(n.modifiers ?? []), mod]))
+      return text('ok')
+    },
+  ),
+
+  tool('apply_modifiers', "Bakes a mesh's modifiers into its geometry.", z.object({ id: z.string() }), { properties: { id: { type: 'string' } }, required: ['id'] }, (a) => {
+    node(getScene(), a.id)
+    doc().execute(applyModifiers(a.id))
+    return text('ok')
+  }),
+
+  tool(
+    'boolean',
+    'Boolean operation: combines target_id with tool_ids ("union", "difference" = cut the tools out of the target, "intersect"). The target mesh is replaced; tool objects are kept (delete or hide them afterwards if needed).',
+    z.object({ target_id: z.string(), tool_ids: z.array(z.string()).min(1), operation: z.enum(['union', 'difference', 'intersect']) }),
+    { properties: { target_id: { type: 'string' }, tool_ids: idsSchema, operation: { type: 'string', enum: ['union', 'difference', 'intersect'] } }, required: ['target_id', 'tool_ids', 'operation'] },
+    async (a) => {
+      ;[a.target_id, ...a.tool_ids].forEach((id) => node(getScene(), id))
+      selectIds([...a.tool_ids, a.target_id]) // active (last) = target
+      await runBoolean(a.operation)
+      return text(describe(getScene(), getScene().nodes[a.target_id]!))
+    },
+  ),
+
+  tool(
+    'create_mesh',
+    `Creates a new mesh object from your own geometry: vertices [[x,y,z],…] in metres (object space) and faces as lists of vertex indices (polygons, counter-clockwise seen from outside). Up to ${MAX_VERTICES} vertices.`,
+    z.object({
+      name: z.string().min(1).max(80),
+      vertices: z.array(vec3).min(3).max(MAX_VERTICES),
+      faces: z.array(z.array(z.number().int().min(0)).min(3)).min(1).max(MAX_FACES),
+      position: vec3.optional(),
+      color: color.optional(),
+    }),
+    {
+      properties: {
+        name: { type: 'string' },
+        vertices: { type: 'array', items: vec3Schema },
+        faces: { type: 'array', items: { type: 'array', items: { type: 'integer' }, minItems: 3 } },
+        position: vec3Schema,
+        color: { type: 'string' },
+      },
+      required: ['name', 'vertices', 'faces'],
+    },
+    (a) => {
+      const n = a.vertices.length
+      const tris: number[] = []
+      for (const f of a.faces) {
+        if (f.some((i) => i >= n)) throw new ToolError(`Face uses vertex index out of range (0..${n - 1})`)
+        for (let k = 1; k + 1 < f.length; k++) tris.push(f[0]!, f[k]!, f[k + 1]!) // fan triangulation
+      }
+      const mesh: MeshData = { positions: Float32Array.from(a.vertices.flat()), indices: Uint32Array.from(tris) }
+      mesh.normals = computeNormals(mesh)
+      const meshId = newId('mesh')
+      const material = createMaterial({ name: `${a.name} material`, ...(a.color ? { baseColor: a.color } : {}) })
+      const created = createMeshNode(a.name, meshId, material.id, { position: (a.position ?? [0, 0, 0]) as Vec3 })
+      doc().execute(importContent({ nodes: [created], meshes: { [meshId]: mesh }, materials: [material], rootIds: [created.id] }, a.name))
+      return text({ id: created.id, triangles: tris.length / 3 })
+    },
+  ),
+
+  tool('shade', 'Sets smooth or flat shading on meshes (recomputes normals).', z.object({ ids: z.array(z.string()).min(1), mode: z.enum(['smooth', 'flat']) }), { properties: { ids: idsSchema, mode: { type: 'string', enum: ['smooth', 'flat'] } }, required: ['ids', 'mode'] }, async (a) => {
+    selectIds(a.ids)
+    await runMeshTask(a.mode === 'smooth' ? 'mesh.smoothNormals' : 'mesh.flatNormals', a.mode === 'smooth' ? 'jobs.tasks.smoothNormals' : 'jobs.tasks.flatNormals')
+    return text('ok')
+  }),
+
+  tool('uv_unwrap', 'Automatic UV unwrap of meshes (needed before texturing).', z.object({ ids: z.array(z.string()).min(1) }), { properties: { ids: idsSchema }, required: ['ids'] }, async (a) => {
+    selectIds(a.ids)
+    const v = useOptionsStore.getState().values
+    await runMeshTask('uv.smartUnwrap', 'jobs.tasks.smartUnwrap', { options: { margin: Number(v['uv-textures.islandMargin'] ?? 0.01), rotate: true, angleLimit: 66 } })
+    return text('ok')
+  }),
+
+  tool('select', 'Selects objects in the editor (the user sees the selection).', z.object({ ids: z.array(z.string()) }), { properties: { ids: { type: 'array', items: { type: 'string' } } }, required: ['ids'] }, (a) => {
+    selectIds(a.ids)
+    return text('ok')
+  }),
+
+  tool(
+    'capture_viewport',
+    'Returns a PNG image of the 3D viewport so you can check your work. Optionally frames some objects and/or looks from a preset view.',
+    z.object({ frame_ids: z.array(z.string()).optional(), view: z.enum(['front', 'back', 'left', 'right', 'top', 'bottom']).optional() }),
+    { properties: { frame_ids: { type: 'array', items: { type: 'string' } }, view: { type: 'string', enum: ['front', 'back', 'left', 'right', 'top', 'bottom'] } } },
+    async (a) => {
+      if (a.view) coreEvents.emit('viewport:view', { preset: a.view })
+      if (a.frame_ids) coreEvents.emit('viewport:frame', { nodeIds: a.frame_ids })
+      const url = await new Promise<string | null>((resolve) => {
+        const timer = setTimeout(() => resolve(null), 3000)
+        coreEvents.emit('viewport:capture', { resolve: (u) => (clearTimeout(timer), resolve(u)) })
+      })
+      if (!url) throw new ToolError('The viewport is not available')
+      return { content: [{ type: 'image', data: url.replace(/^data:image\/png;base64,/, ''), mimeType: 'image/png' }] }
+    },
+  ),
+]
+
+export const toolByName = (name: string) => SCENE_TOOLS.find((t) => t.name === name)
+
+/** Tool list in MCP format. */
+export const mcpToolList = () => SCENE_TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))

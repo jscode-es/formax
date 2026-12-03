@@ -21,6 +21,8 @@ export interface CoreEvents extends Record<string, unknown> {
   'viewport:view': { preset: 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom' }
   /** Toggle (or set) orthographic projection. */
   'viewport:projection': { orthographic?: boolean }
+  /** Renders the viewport and hands back a PNG data URL (null if there is no viewport). */
+  'viewport:capture': { resolve: (dataUrl: string | null) => void }
   /** Progressive AI generation preview (B6.5). Positions are model-space xyz triplets. */
   'ai:preview':
     | { phase: 'start'; visual: boolean }

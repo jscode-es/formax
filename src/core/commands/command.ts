@@ -16,4 +16,15 @@ export interface Command {
   mergeKey?: string
   /** Node ids to select after the command runs (e.g. the newly added object). */
   selectAfter?: string[]
+  /**
+   * Explicit group (e.g. one AI agent session): every command of the same group collapses
+   * into a single undo step labelled with the group's label, with no time window.
+   */
+  group?: CommandGroup
+}
+
+export interface CommandGroup {
+  key: string
+  labelKey: string
+  labelParams?: Record<string, string | number>
 }

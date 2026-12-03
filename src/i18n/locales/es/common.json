@@ -681,7 +681,8 @@
     "pointSize": "Tamaño del punto",
     "aiTexture": "Textura con IA",
     "bevel": "Biselar",
-    "knife": "Cuchillo"
+    "knife": "Cuchillo",
+    "agent": "Agente IA ({{agent}})"
   },
   "outliner": {
     "title": "Escena",

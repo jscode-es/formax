@@ -57,3 +57,21 @@ describe('history', () => {
     expect(h.past).toHaveLength(HISTORY_LIMIT)
   })
 })
+
+describe('command groups', () => {
+  it('collapses a whole group into one undo step, regardless of time', async () => {
+    const { createHistory, execute, undo } = await import('@/core/history/history')
+    const { addPrimitive } = await import('@/core/commands/scene-commands')
+    const { createProject } = await import('@/core/project/factory')
+    const group = { key: 'agent-1', labelKey: 'history.agent', labelParams: { agent: 'Claude' } }
+    let h = createHistory(createProject())
+    h = execute(h, { ...addPrimitive('cube', 'A'), group }, 0)
+    h = execute(h, { ...addPrimitive('sphere', 'B'), group }, 60_000)
+    h = execute(h, addPrimitive('cone', 'C'), 61_000)
+    expect(h.past).toHaveLength(2)
+    expect(h.past[0]!.labelKey).toBe('history.agent')
+    expect(Object.keys(h.present.scene.nodes)).toHaveLength(3)
+    h = undo(undo(h))
+    expect(Object.keys(h.present.scene.nodes)).toHaveLength(0)
+  })
+})
