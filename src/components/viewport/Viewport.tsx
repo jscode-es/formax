@@ -10,10 +10,12 @@ import { setTransform } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { ViewportEngine, type EditState, type GizmoMode } from '@/engine/viewport/viewport-engine'
 import { selectElement, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
+import { markSculptStroke } from '@/lib/sculpt/sculpt-mode'
 import { useDocumentStore } from '@/stores/document-store'
 import { useEditStore } from '@/stores/edit-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { useSceneStore } from '@/stores/scene-store'
+import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
 import { SHADING_MODES, useViewportStore, type ShadingMode } from '@/stores/viewport-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -64,6 +66,9 @@ export function Viewport() {
   const editActive = useEditStore((s) => s.active)
   const editMode = useEditStore((s) => s.mode)
   const editCount = useEditStore((s) => s.selection.length)
+  const sculpting = useSculptStore((s) => s.binding !== null)
+  const sculptStats = useSculptStore((s) => s.stats)
+  const sculptTris = useSculptStore((s) => s.triangles)
 
   useEffect(() => {
     const container = containerRef.current
@@ -74,12 +79,15 @@ export function Viewport() {
       onTransform: (id, transform, dragId) => useDocumentStore.getState().execute(setTransform(id, transform, `gizmo:${dragId}`)),
       onEditPick: (id, additive) => selectElement(id, additive),
       onEditTranslate: (delta, dragId) => translateSelection(delta, dragId),
+      onSculptStroke: () => markSculptStroke(),
+      onSculptStats: (stats) => useSculptStore.setState({ stats }),
     })
     engineRef.current = engine
 
     const doc = useDocumentStore.getState()
     engine.setDocument(doc.history.present.scene)
     engine.setSelection(doc.selection.ids, doc.selection.activeId)
+    engine.setSculpt(useSculptStore.getState().binding)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
     engine.setGrid(view.grid)
@@ -106,6 +114,10 @@ export function Viewport() {
         if (s.orthographic !== prev.orthographic) engine.setOrthographic(s.orthographic)
       }),
       useEditStore.subscribe(() => engine.setEdit(editState())),
+      useSculptStore.subscribe((s, prev) => {
+        if (s.binding !== prev.binding) engine.setSculpt(s.binding)
+        else if (s.revision !== prev.revision) engine.sculptRefresh(s.changed)
+      }),
       useToolStore.subscribe(applyGizmo),
       useWorkspaceStore.subscribe(applyGizmo),
       useOptionsStore.subscribe(applyGizmo),
@@ -154,6 +166,13 @@ export function Viewport() {
         <span>{t('viewport.triangles', { count: stats.faces })}</span>
         {stats.points > 0 && <span>{t('viewport.points', { count: stats.points })}</span>}
         <span>{t(orthographic ? 'viewport.orthographic' : 'viewport.perspective')}</span>
+        {sculpting && (
+          <span className="viewport-edit-badge">
+            {sculptStats && sculptStats.dabs > 0
+              ? t('sculpt.badge', { fps: sculptStats.fps, ms: sculptStats.dabMs, kb: sculptStats.uploadKb })
+              : t('sculpt.idle', { fps: sculptStats?.fps ?? '–', tris: sculptTris.toLocaleString() })}
+          </span>
+        )}
         {editActive && (
           <span className="viewport-edit-badge">
             {t('edit.badge', { mode: t(`edit.modes.${editMode}`), count: editCount })}
@@ -207,7 +226,7 @@ export function Viewport() {
 
       <p className="viewport-hint">
         <Icon icon={MousePointer2} size={11} />
-        {t('viewport.hint')}
+        {sculpting ? t('sculpt.hint') : t('viewport.hint')}
       </p>
     </div>
   )

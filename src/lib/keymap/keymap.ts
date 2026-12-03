@@ -9,19 +9,24 @@ export interface KeyBinding {
   keys: string
   command: string
   workspace?: WorkspaceId
-  /** Only while mesh edit mode is active (takes precedence over other bindings of the same keys). */
-  when?: 'editMode'
+  /** Only while mesh edit mode / sculpt mode is active (takes precedence over other bindings of the same keys). */
+  when?: 'editMode' | 'sculptMode'
 }
 
 /** State that decides which binding applies. */
 export interface KeyContext {
   workspace: WorkspaceId
   editMode: boolean
+  sculptMode?: boolean
 }
 
 export const KEYMAP: KeyBinding[] = [
   // History / project
   { keys: 'Ctrl+Z', command: 'edit.undo' },
+  // Sculpt mode: strokes first, then the document history.
+  { keys: 'Ctrl+Z', command: 'sculpt.undo', workspace: 'sculpt', when: 'sculptMode' },
+  { keys: 'Ctrl+Y', command: 'sculpt.redo', workspace: 'sculpt', when: 'sculptMode' },
+  { keys: 'Ctrl+Shift+Z', command: 'sculpt.redo', workspace: 'sculpt', when: 'sculptMode' },
   { keys: 'Ctrl+Y', command: 'edit.redo' },
   { keys: 'Ctrl+Shift+Z', command: 'edit.redo' },
   { keys: 'Ctrl+N', command: 'project.new' },
@@ -90,7 +95,9 @@ export function comboFromEvent(e: KeyboardEvent): string {
 /** Most specific binding first: edit-mode → workspace → global. Accepts a workspace id for convenience. */
 export function findBinding(combo: string, context: KeyContext | WorkspaceId): KeyBinding | undefined {
   const ctx: KeyContext = typeof context === 'string' ? { workspace: context, editMode: false } : context
-  const matches = KEYMAP.filter((b) => b.keys === combo && (!b.when || (b.when === 'editMode' && ctx.editMode)))
+  const matches = KEYMAP.filter(
+    (b) => b.keys === combo && (!b.when || (b.when === 'editMode' && ctx.editMode) || (b.when === 'sculptMode' && !!ctx.sculptMode)),
+  )
   return (
     matches.find((b) => b.when && b.workspace === ctx.workspace) ??
     matches.find((b) => !b.when && b.workspace === ctx.workspace) ??

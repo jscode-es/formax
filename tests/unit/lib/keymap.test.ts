@@ -25,6 +25,12 @@ describe('keymap', () => {
     expect(findBinding('K', { workspace: 'modeling', editMode: false })).toBeUndefined()
   })
 
+  it('undoes sculpt strokes first while sculpting', () => {
+    expect(findBinding('Ctrl+Z', { workspace: 'sculpt', editMode: false, sculptMode: true })?.command).toBe('sculpt.undo')
+    expect(findBinding('Ctrl+Y', { workspace: 'sculpt', editMode: false, sculptMode: true })?.command).toBe('sculpt.redo')
+    expect(findBinding('Ctrl+Z', { workspace: 'sculpt', editMode: false, sculptMode: false })?.command).toBe('edit.undo')
+  })
+
   it('has no duplicated key in the same scope', () => {
     const seen = new Set<string>()
     for (const b of KEYMAP) {

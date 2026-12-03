@@ -5,6 +5,7 @@ import { useDialogStore } from '@/stores/dialog-store'
 import { sceneStats } from '@/core/project/scene-ops'
 import { selectDirty, useDocumentStore } from '@/stores/document-store'
 import { recordVersion } from './versions'
+import { flushPendingEdits } from '@/lib/document/pending-edits'
 
 /**
  * Project file workflow (new / open / save / save as / recent) on top of the
@@ -59,6 +60,7 @@ async function writeTo(file: string): Promise<boolean> {
   if (!api) return false
   try {
     const name = baseName(file)
+    flushPendingEdits()
     const project = { ...useDocumentStore.getState().history.present, name }
     await api.fs.writeFile(file, serializeProject(project))
     useDocumentStore.getState().markSaved(file, name)

@@ -472,7 +472,8 @@
       "exportSettings": "Export",
       "include": "Include",
       "meshEditSettings": "Mesh editing",
-      "pointCloud": "Point cloud"
+      "pointCloud": "Point cloud",
+      "symmetry": "Symmetry"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -588,7 +589,10 @@
       "generateTexture": "Generate texture",
       "manageModels": "Manage models…",
       "bevelWidth": "Bevel width",
-      "angleLimit": "Angle limit"
+      "angleLimit": "Angle limit",
+      "symmetryX": "X axis",
+      "symmetryY": "Y axis",
+      "symmetryZ": "Z axis"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -682,7 +686,8 @@
     "aiTexture": "AI texture",
     "bevel": "Bevel",
     "knife": "Knife",
-    "agent": "AI agent ({{agent}})"
+    "agent": "AI agent ({{agent}})",
+    "sculpt": "Sculpt"
   },
   "outliner": {
     "title": "Scene",
@@ -1000,5 +1005,13 @@
       "stop": "Stop the agent",
       "note": "{{agent}} can only use ForMax tools (no shell, files or web). It uses your {{agent}} account and subscription."
     }
+  },
+  "sculpt": {
+    "badge": "Sculpt · {{fps}} FPS · {{ms}} ms/dab · {{kb}} KB/frame",
+    "idle": "Sculpt · {{fps}} FPS · {{tris}} triangles",
+    "selectMesh": "Select a mesh to sculpt",
+    "brushPending": "The \"{{name}}\" brush is coming soon",
+    "heavy": "{{count}}-triangle mesh: sculpting may be slow. Try decimating it.",
+    "hint": "Drag on the mesh to sculpt · Shift smooths · Ctrl inverts · Alt + drag orbits"
   }
 }

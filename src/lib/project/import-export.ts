@@ -10,6 +10,7 @@ import { EXPORT_PROFILES, type ExportFormat, type ExportProfileId } from '@/io/p
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
+import { flushPendingEdits } from '@/lib/document/pending-edits'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const fileName = (p: string) => p.replace(/^.*[\\/]/, '')
@@ -76,6 +77,7 @@ export async function exportModels(source?: { name: string; scene: Scene }): Pro
     toast.error(t('project.desktopOnly'))
     return
   }
+  flushPendingEdits()
   const { history, selection: docSelection } = useDocumentStore.getState()
   const selection = source ? { ids: [] as string[] } : docSelection
   const settings = exportSettings()

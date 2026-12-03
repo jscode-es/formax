@@ -23,6 +23,7 @@ import { useDialogStore } from '@/stores/dialog-store'
 import { useJobsStore } from '@/stores/jobs-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
+import { sculptRedo, sculptUndo } from '@/lib/sculpt/sculpt-mode'
 
 /**
  * App-level command registry used by menus, toolbars, shortcuts and (later) the command palette.
@@ -187,4 +188,12 @@ for (const kind of PRIMITIVES) {
   const add = () => doc().execute(addPrimitive(kind, i18n.t(`tools.${kind}`)))
   registerCommand(`add.mesh.${kind}`, add) // menu Añadir
   registerCommand(`modeling.${kind}`, add) // side bar of Modeling
+}
+
+// ── Sculpt (B9) ────────────────────────────────────────────────────────────
+registerCommand('sculpt.undo', () => sculptUndo())
+registerCommand('sculpt.redo', () => sculptRedo())
+// Brushes are read from the tool store at each dab; the command only needs to exist.
+for (const brush of ['draw', 'clay', 'smooth', 'flatten', 'pinch', 'inflate', 'grab', 'mask']) {
+  registerCommand(`sculpt.tool.${brush}`, () => {})
 }

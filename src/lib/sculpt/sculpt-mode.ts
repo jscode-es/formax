@@ -1,0 +1,160 @@
+/**
+ * Sculpt mode controller (B9.1, ADR 0007/0008). Active while the Sculpt workspace is open and a
+ * mesh is the active object. Brush strokes change the SculptSession in place; the document gets
+ * ONE command ("Sculpt") when leaving the mode, switching object, saving, exporting or running an
+ * agent. Ctrl+Z inside the mode undoes strokes first, then falls back to the document history.
+ */
+import { toast } from '@kivora/nextjs'
+import { replaceNodeMesh } from '@/core/commands/scene-commands'
+import type { MeshData } from '@/geometry/mesh/mesh-data'
+import { brushById } from '@/geometry/sculpt/brush'
+import { SculptSession } from '@/geometry/sculpt/session'
+import type { SculptBinding, SculptBrushState } from '@/engine/viewport/viewport-engine'
+import i18n from '@/i18n'
+import { registerPendingFlush } from '@/lib/document/pending-edits'
+import { useDocumentStore } from '@/stores/document-store'
+import { useOptionsStore } from '@/stores/options-store'
+import { useSculptStore } from '@/stores/sculpt-store'
+import { useToolStore } from '@/stores/tool-store'
+import { useWorkspaceStore } from '@/stores/workspace-store'
+
+/** Above this the mesh still loads, with a warning (ADR 0011; benchmarks in sculpting-poc-results.md). */
+const HEAVY_TRIANGLES = 5_000_000
+
+interface Active {
+  nodeId: string
+  /** Mesh the session was built from, or the last one we wrote (to tell our writes from undo/agents). */
+  base: MeshData
+  session: SculptSession
+  binding: SculptBinding
+  dirty: boolean
+}
+
+let active: Active | null = null
+
+const doc = () => useDocumentStore.getState()
+const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`sculpt.${key}`] as T | undefined) ?? fallback
+
+function meshOf(nodeId: string | null): MeshData | undefined {
+  if (!nodeId) return undefined
+  const scene = doc().history.present.scene
+  const node = scene.nodes[nodeId]
+  return node?.kind === 'mesh' ? scene.meshes[node.meshId] : undefined
+}
+
+let warnedTool: string | null = null
+
+function brushState(mods: { shift: boolean; ctrl: boolean }): SculptBrushState | null {
+  if (!active) return null
+  const tool = mods.shift ? 'smooth' : (useToolStore.getState().active.sculpt ?? 'draw')
+  const brush = brushById(tool)
+  if (!brush) {
+    if (warnedTool !== tool) {
+      warnedTool = tool
+      toast.info(i18n.t('sculpt.brushPending', { name: i18n.t(`tools.${tool}`) }))
+    }
+    return null
+  }
+  active.session.symmetry = { x: opt('symmetryX', true), y: opt('symmetryY', false), z: opt('symmetryZ', false) }
+  return {
+    brush,
+    radiusPx: opt('radius', 50),
+    frontFacesOnly: opt('frontFacesOnly', true),
+    params: {
+      strength: opt('strength', 0.5),
+      hardness: 1 - opt('falloff', 0.5),
+      invert: mods.ctrl,
+      useMask: true,
+    },
+  }
+}
+
+/** Writes the session to the document as one undoable command. */
+function commit(): void {
+  if (!active?.dirty) return
+  const { session, nodeId, base } = active
+  const mesh: MeshData = { ...base, positions: session.toSourcePositions(), normals: session.toSourceNormals() }
+  active.base = mesh
+  active.dirty = false
+  doc().execute(replaceNodeMesh(nodeId, mesh, 'history.sculpt'))
+}
+
+function stop(): void {
+  commit()
+  active = null
+  useSculptStore.setState({ binding: null, stats: null, triangles: 0, changed: null })
+}
+
+function start(nodeId: string, mesh: MeshData): void {
+  const triangles = mesh.indices.length / 3
+  if (triangles > HEAVY_TRIANGLES) toast.warning(i18n.t('sculpt.heavy', { count: triangles.toLocaleString() }))
+  const session = new SculptSession(mesh.positions, mesh.indices)
+  const binding: SculptBinding = { nodeId, session, brush: brushState }
+  active = { nodeId, base: mesh, session, binding, dirty: false }
+  useSculptStore.setState({ binding, triangles, stats: null, changed: null })
+}
+
+/** Starts, switches or stops the session to match the workspace, the selection and the document. */
+function sync(): void {
+  const inSculpt = useWorkspaceStore.getState().active === 'sculpt'
+  const nodeId = inSculpt ? doc().selection.activeId : null
+  const mesh = meshOf(nodeId)
+  if (!nodeId || !mesh) {
+    if (active) stop()
+    return
+  }
+  if (active && active.nodeId === nodeId) {
+    // The document mesh changed without us (undo, agent, modifier applied): rebuild from it.
+    if (mesh !== active.base) {
+      active = null
+      start(nodeId, mesh)
+    }
+    return
+  }
+  if (active) stop()
+  start(nodeId, mesh)
+}
+
+/** Called by the viewport when a stroke ends. */
+export function markSculptStroke(): void {
+  if (active) active.dirty = true
+}
+
+export function sculptUndo(): void {
+  const verts = active?.session.undoStack.canUndo ? active.session.undo() : null
+  if (verts && active) {
+    active.dirty = true
+    useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
+    return
+  }
+  commit()
+  doc().undo()
+}
+
+export function sculptRedo(): void {
+  const verts = active?.session.redo() ?? null
+  if (verts && active) {
+    active.dirty = true
+    useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
+    return
+  }
+  doc().redo()
+}
+
+export const isSculpting = () => active !== null
+
+/** Wires the controller to the stores; returns the uninstaller. Mounted once by AppRoot. */
+export function installSculptMode(): () => void {
+  const unsubs = [
+    useWorkspaceStore.subscribe(sync),
+    useDocumentStore.subscribe((s, prev) => {
+      if (s.history.present !== prev.history.present || s.selection.activeId !== prev.selection.activeId) sync()
+    }),
+    registerPendingFlush(commit),
+  ]
+  sync()
+  return () => {
+    unsubs.forEach((u) => u())
+    if (active) stop()
+  }
+}

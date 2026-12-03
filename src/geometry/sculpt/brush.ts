@@ -15,6 +15,8 @@ export interface BrushParams {
   invert: boolean
   /** Respect the protection mask. */
   useMask: boolean
+  /** View direction in mesh space: vertices facing away from it are skipped (front faces only). */
+  viewDir?: [number, number, number]
 }
 
 export interface Dab {
@@ -67,6 +69,40 @@ function areaNormal(ctx: DabContext): [number, number, number] {
   }
   const len = Math.hypot(x, y, z)
   return len > 1e-12 ? [x / len, y / len, z / len] : ctx.dab.normal
+}
+
+/** Weighted average position of the area under the dab. */
+function areaCenter(ctx: DabContext): [number, number, number] {
+  const p = ctx.mesh.positions
+  let x = 0
+  let y = 0
+  let z = 0
+  let total = 0
+  for (let i = 0; i < ctx.count; i++) {
+    const v = ctx.verts[i]! * 3
+    const w = ctx.weights[i]!
+    x += p[v]! * w
+    y += p[v + 1]! * w
+    z += p[v + 2]! * w
+    total += w
+  }
+  return total > 1e-12 ? [x / total, y / total, z / total] : ctx.dab.center
+}
+
+/** Moves vertices towards a plane (n, c + n·offset). `side`: 1 = only those below it, 0 = both sides. */
+function towardsPlane(ctx: DabContext, offset: number, side: 0 | 1): void {
+  const [nx, ny, nz] = areaNormal(ctx)
+  const [cx, cy, cz] = areaCenter(ctx)
+  const p = ctx.mesh.positions
+  for (let i = 0; i < ctx.count; i++) {
+    const v = ctx.verts[i]! * 3
+    const d = (p[v]! - cx) * nx + (p[v + 1]! - cy) * ny + (p[v + 2]! - cz) * nz - offset
+    if (side === 1 && (offset >= 0 ? d >= 0 : d <= 0)) continue
+    const w = -d * Math.min(1, ctx.weights[i]!)
+    ctx.out[i * 3] = nx * w
+    ctx.out[i * 3 + 1] = ny * w
+    ctx.out[i * 3 + 2] = nz * w
+  }
 }
 
 /** Fraction of the radius a full-strength dab moves the surface. */
@@ -129,4 +165,48 @@ export const smoothBrush: Brush = {
   },
 }
 
-export const BUILTIN_BRUSHES: Brush[] = [drawBrush, inflateBrush, smoothBrush]
+/** Builds up material towards a plane slightly above the surface (flat-topped, like clay strips). */
+export const clayBrush: Brush = {
+  id: 'clay',
+  displace(ctx) {
+    const offset = ctx.params.radius * DAB_SCALE * 0.6 * ctx.params.strength * (ctx.params.invert ? -1 : 1)
+    towardsPlane(ctx, offset, 1)
+  },
+}
+
+/** Pulls the area onto its average plane. */
+export const flattenBrush: Brush = {
+  id: 'flatten',
+  displace(ctx) {
+    towardsPlane(ctx, 0, 0)
+  },
+}
+
+/** Pulls vertices towards the dab centre along the surface (sharpens creases). */
+export const pinchBrush: Brush = {
+  id: 'pinch',
+  displace(ctx) {
+    const [nx, ny, nz] = areaNormal(ctx)
+    const [cx, cy, cz] = ctx.dab.center
+    const p = ctx.mesh.positions
+    const k = 0.3 * (ctx.params.invert ? -1 : 1)
+    for (let i = 0; i < ctx.count; i++) {
+      const v = ctx.verts[i]! * 3
+      let x = cx - p[v]!
+      let y = cy - p[v + 1]!
+      let z = cz - p[v + 2]!
+      const d = x * nx + y * ny + z * nz
+      x -= nx * d
+      y -= ny * d
+      z -= nz * d
+      const w = ctx.weights[i]! * k
+      ctx.out[i * 3] = x * w
+      ctx.out[i * 3 + 1] = y * w
+      ctx.out[i * 3 + 2] = z * w
+    }
+  },
+}
+
+export const BUILTIN_BRUSHES: Brush[] = [drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush]
+
+export const brushById = (id: string): Brush | undefined => BUILTIN_BRUSHES.find((b) => b.id === id)

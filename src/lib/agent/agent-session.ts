@@ -4,6 +4,7 @@ import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import type { AgentId } from '@shared/types/agent'
 import { mcpToolList, toolByName } from './scene-tools'
+import { flushPendingEdits } from '@/lib/document/pending-edits'
 
 /**
  * Agent sessions: an agent CLI (Claude Code, Copilot CLI) edits the open scene through the
@@ -50,6 +51,7 @@ export async function runAgentSession(agent: AgentId, prompt: string): Promise<v
   const info = store.agents.find((a) => a.id === agent)
   const name = info?.name ?? agent
   const sessionId = `ag_${Date.now().toString(36)}`
+  flushPendingEdits()
   const doc = useDocumentStore.getState()
   const before = doc.history.past.length
   let changed = false

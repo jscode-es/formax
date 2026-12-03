@@ -472,7 +472,8 @@
       "exportSettings": "Exportación",
       "include": "Incluir",
       "meshEditSettings": "Edición de malla",
-      "pointCloud": "Nube de puntos"
+      "pointCloud": "Nube de puntos",
+      "symmetry": "Simetría"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -588,7 +589,10 @@
       "generateTexture": "Generar textura",
       "manageModels": "Gestionar modelos…",
       "bevelWidth": "Ancho del bisel",
-      "angleLimit": "Ángulo límite"
+      "angleLimit": "Ángulo límite",
+      "symmetryX": "Eje X",
+      "symmetryY": "Eje Y",
+      "symmetryZ": "Eje Z"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -682,7 +686,8 @@
     "aiTexture": "Textura con IA",
     "bevel": "Biselar",
     "knife": "Cuchillo",
-    "agent": "Agente IA ({{agent}})"
+    "agent": "Agente IA ({{agent}})",
+    "sculpt": "Esculpir"
   },
   "outliner": {
     "title": "Escena",
@@ -1000,5 +1005,13 @@
       "stop": "Detener el agente",
       "note": "{{agent}} solo puede usar las herramientas de ForMax (sin terminal, archivos ni web). Usa tu cuenta y tu suscripción de {{agent}}."
     }
+  },
+  "sculpt": {
+    "badge": "Escultura · {{fps}} FPS · {{ms}} ms/pincelada · {{kb}} KB/frame",
+    "idle": "Escultura · {{fps}} FPS · {{tris}} triángulos",
+    "selectMesh": "Selecciona una malla para esculpir",
+    "brushPending": "El pincel «{{name}}» llegará pronto",
+    "heavy": "Malla de {{count}} triángulos: la escultura puede ir lenta. Prueba a reducir polígonos.",
+    "hint": "Arrastra sobre la malla para esculpir · Shift suaviza · Ctrl invierte · Alt + arrastrar orbita"
   }
 }

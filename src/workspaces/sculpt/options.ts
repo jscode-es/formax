@@ -12,6 +12,14 @@ export const sculptOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'symmetry',
+      fields: [
+        { id: 'symmetryX', type: 'switch', default: true },
+        { id: 'symmetryY', type: 'switch', default: false },
+        { id: 'symmetryZ', type: 'switch', default: false },
+      ],
+    },
+    {
       id: 'dynamicTopology',
       fields: [
         { id: 'dyntopo', type: 'switch', default: false, helpKey: 'options.help.dyntopo' },

@@ -3,12 +3,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
 import type { Scene, Transform } from '@/core/project/types'
 import { selectionCenter, selectionVertices, type Vec3 } from '@/geometry/edit/edit-mesh'
+import type { Brush, BrushParams } from '@/geometry/sculpt/brush'
+import type { SculptSession } from '@/geometry/sculpt/session'
 import { NODE_ID, SceneSync } from '../scene/scene-sync'
 import { applyShading, type ShadingMode } from '../scene/shading'
 import { EditOverlay, elementFromHit, type EditView } from './edit-overlay'
 import { frameObjects } from './framing'
 import { GenerationPreview } from './generation-preview'
 import { pickNode } from './picking'
+import { SculptLayer, type SculptHit } from './sculpt-layer'
 import { SelectionHelpers } from './selection-helpers'
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale' | null
@@ -35,6 +38,34 @@ export interface ViewportCallbacks {
   onEditPick: (id: number | string | null, additive: boolean) => void
   /** Edit mode: gizmo moved the element selection by `delta` (object local space) since drag start. */
   onEditTranslate: (delta: Vec3, dragId: string) => void
+  /** Sculpt mode: a stroke finished (the session changed). */
+  onSculptStroke?: () => void
+  /** Sculpt mode: performance figures, about twice a second. */
+  onSculptStats?: (stats: SculptStats) => void
+}
+
+/** Brush to use for the next dabs; `radiusPx` is converted to world units at the hit point. */
+export interface SculptBrushState {
+  brush: Brush
+  params: Omit<BrushParams, 'radius' | 'viewDir'>
+  radiusPx: number
+  frontFacesOnly: boolean
+}
+
+export interface SculptBinding {
+  nodeId: string
+  session: SculptSession
+  /** Resolved per dab so modifier keys (Shift = smooth, Ctrl = invert) apply live. */
+  brush: (mods: { shift: boolean; ctrl: boolean }) => SculptBrushState | null
+}
+
+export interface SculptStats {
+  fps: number
+  /** Average CPU time per dab (ms) in the last interval. */
+  dabMs: number
+  dabs: number
+  /** Average GPU upload per frame while sculpting (KB). */
+  uploadKb: number
 }
 
 /** Edit mode state pushed by the app. */
@@ -74,6 +105,10 @@ export class ViewportEngine {
   private editDragStart: THREE.Vector3 | null = null
   private readonly preview: GenerationPreview
   private readonly timer = new THREE.Timer()
+  private sculpt: { binding: SculptBinding; layer: SculptLayer; hidden: THREE.Object3D | null } | null = null
+  private stroke: { last: THREE.Vector3; radius: number } | null = null
+  private strokeHappened = false
+  private readonly perf = { frames: 0, dabs: 0, dabMs: 0, upload: 0, since: performance.now() }
 
   constructor(
     private readonly container: HTMLElement,
@@ -149,6 +184,11 @@ export class ViewportEngine {
 
     canvas.addEventListener('pointerdown', this.onPointerDown)
     canvas.addEventListener('pointerup', this.onPointerUp)
+    // Capture phase: runs before OrbitControls' own pointerdown, so a stroke can stop the orbit.
+    canvas.addEventListener('pointerdown', this.onSculptDown, { capture: true })
+    canvas.addEventListener('pointermove', this.onSculptMove)
+    canvas.addEventListener('pointerup', this.onSculptUp)
+    canvas.addEventListener('pointerleave', this.onSculptLeave)
 
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(container)
@@ -159,6 +199,10 @@ export class ViewportEngine {
       this.helpers.refresh()
       this.timer.update()
       this.preview.update(Math.min(0.1, this.timer.getDelta()))
+      if (this.sculpt) {
+        this.sculpt.layer.flush()
+        this.trackPerf(this.sculpt.layer.lastUploadBytes)
+      }
       this.renderer.render(this.scene, this.camera)
     })
   }
@@ -168,6 +212,156 @@ export class ViewportEngine {
     this.sync.update(scene)
     applyShading(this.content, this.shading)
     this.reattachGizmo()
+    if (this.sculpt) this.placeSculpt()
+  }
+
+  // ── Sculpt mode (B9) ────────────────────────────────────────────────────
+  /** Enters sculpt mode on a session (null leaves it). The document object is hidden meanwhile. */
+  setSculpt(binding: SculptBinding | null): void {
+    if (this.sculpt?.binding === binding) return
+    if (this.sculpt) {
+      if (this.sculpt.hidden) this.sculpt.hidden.visible = true
+      this.sculpt.layer.dispose()
+      this.sculpt = null
+      this.stroke = null
+      this.controls.enabled = true
+    }
+    if (!binding) return
+    const layer = new SculptLayer(this.scene, binding.session)
+    this.sculpt = { binding, layer, hidden: null }
+    this.placeSculpt()
+    this.perf.since = performance.now()
+  }
+
+  /** The session changed outside a stroke (undo/redo): upload everything. */
+  sculptRefresh(verts?: ArrayLike<number> | null): void {
+    if (!this.sculpt) return
+    if (verts) this.sculpt.layer.markDirty(verts)
+    else this.sculpt.layer.markAllDirty()
+    this.sculpt.layer.endStroke()
+  }
+
+  private placeSculpt(): void {
+    const sc = this.sculpt
+    if (!sc) return
+    const target = this.sync.objectFor(sc.binding.nodeId)
+    if (sc.hidden && sc.hidden !== target) sc.hidden.visible = true
+    if (target) {
+      target.visible = false
+      sc.hidden = target
+      sc.layer.follow(target)
+    }
+  }
+
+  private ndc(e: PointerEvent): THREE.Vector2 {
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    return new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1)
+  }
+
+  /** World units covered by one screen pixel at `point`. */
+  private worldPerPixel(point: THREE.Vector3): number {
+    const h = Math.max(1, this.container.clientHeight)
+    if (this.camera instanceof THREE.OrthographicCamera) return (this.camera.top - this.camera.bottom) / this.camera.zoom / h
+    const dist = this.camera.position.distanceTo(point)
+    return (2 * dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / h
+  }
+
+  private sculptScale(): number {
+    const e = this.sculpt!.layer.mesh.matrixWorld.elements
+    return Math.max(Math.hypot(e[0]!, e[1]!, e[2]!), Math.hypot(e[4]!, e[5]!, e[6]!), Math.hypot(e[8]!, e[9]!, e[10]!)) || 1
+  }
+
+  /** Brush state for this event + radius in mesh units; null = no brush. */
+  private brushAt(e: PointerEvent, hit: SculptHit): { state: SculptBrushState; radius: number } | null {
+    const state = this.sculpt?.binding.brush({ shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey })
+    if (!state) return null
+    return { state, radius: (state.radiusPx * this.worldPerPixel(hit.worldPoint)) / this.sculptScale() }
+  }
+
+  private worldNormal(hit: SculptHit): THREE.Vector3 {
+    return hit.normal.clone().transformDirection(this.sculpt!.layer.mesh.matrixWorld)
+  }
+
+  private dab(e: PointerEvent, point: THREE.Vector3, normal: THREE.Vector3, brush: { state: SculptBrushState; radius: number }): void {
+    const sc = this.sculpt!
+    const camLocal = this.camera.position.clone().applyMatrix4(sc.layer.mesh.matrixWorld.clone().invert())
+    const view = point.clone().sub(camLocal).normalize()
+    const pressure = e.pointerType === 'pen' ? Math.max(0.05, e.pressure) : 1
+    const t0 = performance.now()
+    const result = sc.binding.session.applyDab(
+      brush.state.brush,
+      { center: [point.x, point.y, point.z], normal: [normal.x, normal.y, normal.z], pressure },
+      { ...brush.state.params, radius: brush.radius, viewDir: brush.state.frontFacesOnly ? [view.x, view.y, view.z] : undefined },
+    )
+    this.perf.dabMs += performance.now() - t0
+    this.perf.dabs++
+    sc.layer.markDirty(result.verts)
+    sc.layer.markDirty(result.normals)
+  }
+
+  private onSculptDown = (e: PointerEvent) => {
+    const sc = this.sculpt
+    // Alt + drag orbits even over the mesh; other buttons keep their camera roles.
+    if (!sc || e.button !== 0 || e.altKey) return
+    const hit = sc.layer.raycast(this.ndc(e), this.camera)
+    if (!hit) return
+    const brush = this.brushAt(e, hit)
+    if (!brush) return
+    this.controls.enabled = false
+    this.renderer.domElement.setPointerCapture(e.pointerId)
+    sc.binding.session.beginStroke()
+    this.stroke = { last: hit.point.clone(), radius: brush.radius }
+    this.strokeHappened = true
+    this.dab(e, hit.point, hit.normal, brush)
+  }
+
+  private onSculptMove = (e: PointerEvent) => {
+    const sc = this.sculpt
+    if (!sc) return
+    const hit = sc.layer.raycast(this.ndc(e), this.camera)
+    const brush = hit ? this.brushAt(e, hit) : null
+    sc.layer.setCursor(hit, brush ? brush.radius * this.sculptScale() : 0, hit ? this.worldNormal(hit) : undefined)
+    if (!this.stroke || !hit || !brush) return
+    // Dabs every 15 % of the radius along the path, so fast strokes stay continuous.
+    const spacing = Math.max(brush.radius * 0.15, 1e-6)
+    const dist = this.stroke.last.distanceTo(hit.point)
+    const steps = Math.min(30, Math.floor(dist / spacing))
+    for (let k = 1; k <= steps; k++) {
+      const p = this.stroke.last.clone().lerp(hit.point, (k * spacing) / dist)
+      this.dab(e, p, hit.normal, brush)
+    }
+    if (steps > 0) this.stroke.last.lerp(hit.point, Math.min(1, (steps * spacing) / dist))
+  }
+
+  private onSculptUp = (e: PointerEvent) => {
+    if (!this.sculpt || !this.stroke) return
+    this.stroke = null
+    this.controls.enabled = true
+    if (this.renderer.domElement.hasPointerCapture(e.pointerId)) this.renderer.domElement.releasePointerCapture(e.pointerId)
+    this.sculpt.binding.session.endStroke()
+    this.sculpt.layer.endStroke()
+    this.callbacks.onSculptStroke?.()
+  }
+
+  private onSculptLeave = () => {
+    if (this.sculpt && !this.stroke) this.sculpt.layer.setCursor(null, 0)
+  }
+
+  private trackPerf(uploadBytes: number): void {
+    const p = this.perf
+    p.frames++
+    p.upload += uploadBytes
+    const now = performance.now()
+    if (now - p.since < 500) return
+    const secs = (now - p.since) / 1000
+    this.callbacks.onSculptStats?.({
+      fps: Math.round(p.frames / secs),
+      dabMs: p.dabs ? +(p.dabMs / p.dabs).toFixed(2) : 0,
+      dabs: p.dabs,
+      uploadKb: Math.round(p.upload / p.frames / 1024),
+    })
+    p.frames = p.dabs = p.dabMs = p.upload = 0
+    p.since = now
   }
 
   /** Enters/updates/leaves mesh edit mode (null = object mode). */
@@ -313,6 +507,11 @@ export class ViewportEngine {
     const canvas = this.renderer.domElement
     canvas.removeEventListener('pointerdown', this.onPointerDown)
     canvas.removeEventListener('pointerup', this.onPointerUp)
+    canvas.removeEventListener('pointerdown', this.onSculptDown, { capture: true })
+    canvas.removeEventListener('pointermove', this.onSculptMove)
+    canvas.removeEventListener('pointerup', this.onSculptUp)
+    canvas.removeEventListener('pointerleave', this.onSculptLeave)
+    this.setSculpt(null)
     this.renderer.setAnimationLoop(null)
     this.observer.disconnect()
     this.gizmo.detach()
@@ -385,6 +584,11 @@ export class ViewportEngine {
     const down = this.pointerDown
     this.pointerDown = null
     if (e.button !== 0 || !down) return
+    // A sculpt stroke is not a click either.
+    if (this.strokeHappened) {
+      this.strokeHappened = false
+      return
+    }
     // A gizmo drag ends with a pointerup too: never treat it as a click.
     if (this.justDragged) {
       this.justDragged = false

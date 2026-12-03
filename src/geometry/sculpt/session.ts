@@ -4,7 +4,7 @@
  */
 import type { Brush, BrushParams, Dab } from './brush'
 import { falloff } from './brush'
-import { buildSculptMesh, toSourcePositions, updateNormals, type SculptMesh } from './sculpt-mesh'
+import { buildSculptMesh, toSourceNormals, toSourcePositions, updateNormals, type SculptMesh } from './sculpt-mesh'
 import { SpatialGrid } from './spatial-grid'
 import { SculptUndo } from './undo'
 
@@ -17,6 +17,8 @@ export interface Symmetry {
 export interface DabResult {
   /** Vertices whose position changed (for partial GPU uploads). */
   verts: Uint32Array
+  /** Vertices whose normal was recomputed (moved vertices and their neighbours). */
+  normals: number[]
 }
 
 export class SculptSession {
@@ -54,17 +56,19 @@ export class SculptSession {
     this.undoStack.endStroke()
   }
 
-  /** The dab plus its mirrors for the active symmetry axes. */
-  private mirrored(dab: Dab): Dab[] {
-    let dabs = [dab]
-    const axes = (['x', 'y', 'z'] as const).map((a, i) => (this.symmetry[a] ? i : -1)).filter((i) => i >= 0)
-    for (const axis of axes) {
-      dabs = dabs.flatMap((d) => {
-        const center = [...d.center] as [number, number, number]
-        const normal = [...d.normal] as [number, number, number]
+  /** The dab plus its mirrors for the active symmetry axes, with the sign applied to each axis. */
+  private mirrored(dab: Dab): { dab: Dab; sign: [number, number, number] }[] {
+    let dabs: { dab: Dab; sign: [number, number, number] }[] = [{ dab, sign: [1, 1, 1] }]
+    for (const axis of [0, 1, 2] as const) {
+      if (!this.symmetry[(['x', 'y', 'z'] as const)[axis]]) continue
+      dabs = dabs.flatMap((entry) => {
+        const center = [...entry.dab.center] as [number, number, number]
+        const normal = [...entry.dab.normal] as [number, number, number]
+        const sign = [...entry.sign] as [number, number, number]
         center[axis] = -center[axis]!
         normal[axis] = -normal[axis]!
-        return [d, { ...d, center, normal }]
+        sign[axis] = -sign[axis]!
+        return [entry, { dab: { ...entry.dab, center, normal }, sign }]
       })
     }
     return dabs
@@ -84,7 +88,7 @@ export class SculptSession {
     const m = this.mesh
     const id = ++this.stampId
     const touched: number[] = []
-    for (const d of this.mirrored(dab)) {
+    for (const { dab: d, sign } of this.mirrored(dab)) {
       let count = this.grid.query(m.positions, d.center[0], d.center[1], d.center[2], params.radius, this.queryVerts, this.queryDist)
       if (count > this.queryVerts.length) {
         // The buffers were too small: the query reports the real total, so one retry is enough.
@@ -92,9 +96,13 @@ export class SculptSession {
         count = this.grid.query(m.positions, d.center[0], d.center[1], d.center[2], params.radius, this.queryVerts, this.queryDist)
       }
       const scale = params.strength * d.pressure
+      // Mirrored dabs see the scene from the mirrored side too.
+      const view = params.viewDir ? [params.viewDir[0] * sign[0], params.viewDir[1] * sign[1], params.viewDir[2] * sign[2]] : null
       for (let i = 0; i < count; i++) {
-        const mask = params.useMask ? 1 - m.mask[this.queryVerts[i]!]! : 1
-        this.weights[i] = falloff(this.queryDist[i]! / params.radius, params.hardness) * scale * mask
+        const v = this.queryVerts[i]!
+        const mask = params.useMask ? 1 - m.mask[v]! : 1
+        const facing = view ? m.normals[v * 3]! * view[0]! + m.normals[v * 3 + 1]! * view[1]! + m.normals[v * 3 + 2]! * view[2]! : -1
+        this.weights[i] = facing < 0 ? falloff(this.queryDist[i]! / params.radius, params.hardness) * scale * mask : 0
       }
       this.out.fill(0, 0, count * 3)
       brush.displace({ mesh: m, dab: d, params, verts: this.queryVerts, weights: this.weights, count, out: this.out })
@@ -122,8 +130,9 @@ export class SculptSession {
       p[v + 2] = p[v + 2]! + this.accum[v + 2]!
     }
     this.grid.update(p, verts)
-    updateNormals(m, verts, this.stamp, ++this.stampId)
-    return { verts }
+    const normals: number[] = []
+    updateNormals(m, verts, this.stamp, ++this.stampId, normals)
+    return { verts, normals }
   }
 
   undo(): Uint32Array | null {
@@ -145,4 +154,9 @@ export class SculptSession {
   toSourcePositions(): Float32Array {
     return toSourcePositions(this.mesh)
   }
+
+  toSourceNormals(): Float32Array {
+    return toSourceNormals(this.mesh)
+  }
 }
+

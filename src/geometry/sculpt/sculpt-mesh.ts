@@ -179,7 +179,7 @@ function vertexNormal(m: SculptMesh, v: number, out: Float32Array): void {
  * Recomputes normals of the given vertices and of their neighbours (whose incident faces moved).
  * `verts = null` recomputes everything.
  */
-export function updateNormals(m: SculptMesh, verts: Uint32Array | null, stamp?: Uint32Array, stampId = 0): void {
+export function updateNormals(m: SculptMesh, verts: Uint32Array | null, stamp?: Uint32Array, stampId = 0, changed?: number[]): void {
   if (!verts) {
     for (let v = 0; v < m.vertexCount; v++) vertexNormal(m, v, m.normals)
     return
@@ -191,12 +191,14 @@ export function updateNormals(m: SculptMesh, verts: Uint32Array | null, stamp?: 
     if (seen[v] !== id) {
       seen[v] = id
       vertexNormal(m, v, m.normals)
+      changed?.push(v)
     }
     for (let j = m.vvOffsets[v]!; j < m.vvOffsets[v + 1]!; j++) {
       const u = m.vvList[j]!
       if (seen[u] !== id) {
         seen[u] = id
         vertexNormal(m, u, m.normals)
+        changed?.push(u)
       }
     }
   }
@@ -211,6 +213,19 @@ export function toSourcePositions(m: SculptMesh): Float32Array {
     out[i * 3] = m.positions[w]!
     out[i * 3 + 1] = m.positions[w + 1]!
     out[i * 3 + 2] = m.positions[w + 2]!
+  }
+  return out
+}
+
+/** Welded normals in the original vertex layout. */
+export function toSourceNormals(m: SculptMesh): Float32Array {
+  const map = m.sourceToWelded
+  const out = new Float32Array(map.length * 3)
+  for (let i = 0; i < map.length; i++) {
+    const w = map[i]! * 3
+    out[i * 3] = m.normals[w]!
+    out[i * 3 + 1] = m.normals[w + 1]!
+    out[i * 3 + 2] = m.normals[w + 2]!
   }
   return out
 }
