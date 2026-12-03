@@ -541,3 +541,24 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   display: flex; justify-content: center; align-items: center; gap: 6px;
   font-size: 11px; color: var(--muted); pointer-events: none;
 }
+
+/* AI assistant (B6.4) */
+.assistant-panel { display: flex; flex-direction: column; height: 100%; min-width: 0; background: var(--panel); }
+.assistant-body { display: flex; flex-direction: column; }
+.assistant-section { display: flex; flex-direction: column; gap: 8px; padding: 6px 3px 12px; border-bottom: 1px solid var(--panel-border); }
+.assistant-heading { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.assistant-tip { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid var(--panel-border); border-radius: 8px; background: var(--surface); font-size: 12px; }
+.assistant-tip strong { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
+.assistant-tip p { margin: 0; color: var(--text-soft); line-height: 1.45; }
+.assistant-tip.warn { border-color: color-mix(in srgb, #e8c170 35%, var(--panel-border)); }
+.assistant-tip.warn strong svg { color: #e8c170; }
+.assistant-tip.tip strong svg { color: var(--accent); }
+.assistant-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.assistant-messages { display: flex; flex-direction: column; gap: 8px; }
+.assistant-msg { margin: 0; padding: 7px 10px; border-radius: 8px; font-size: 12px; line-height: 1.45; max-width: 92%; }
+.assistant-msg p { margin: 0; }
+.assistant-msg.user { align-self: flex-end; background: var(--accent-soft); color: var(--text); }
+.assistant-msg.assistant { align-self: flex-start; background: var(--surface); color: var(--text-soft); border: 1px solid var(--panel-border); }
+.assistant-input { display: flex; align-items: flex-end; gap: 6px; padding: 8px 12px 4px; border-top: 1px solid var(--panel-border); }
+.assistant-input textarea { flex: 1; min-height: 40px; resize: none; font-size: 12px; }
+.assistant-note { margin: 0; padding: 2px 12px 8px; font-size: 10.5px; color: var(--muted); }

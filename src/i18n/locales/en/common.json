@@ -868,5 +868,93 @@
     "jobLabel": "AI · Texture “{{name}}”",
     "done": "“{{name}}” textured. Ctrl+Z to go back to the original.",
     "importFailed": "The textured model could not be imported."
+  },
+  "assistant": {
+    "title": "AI assistant",
+    "clear": "Clear conversation",
+    "suggestions": "Suggestions for your scene",
+    "allGood": "All good. Select an object or type what you want to do.",
+    "chat": "Ask me",
+    "examples": "Try: “add a sphere”, “texture this”, “export for Unity”, “go to sculpt”, “undo”.",
+    "placeholder": "Type what you want to do…",
+    "send": "Send",
+    "localNote": "Local assistant: understands commands and analyses your scene offline. Conversations with language models will come as an optional provider.",
+    "r": {
+      "empty": "Type what you want to do.",
+      "one": "Here is what I can do:",
+      "many": "Did you mean one of these?",
+      "unknown": "I did not understand. Try verbs like “add”, “texture”, “export for…”, “go to…”, “import” or “save”."
+    },
+    "a": {
+      "generateAi": "Generate with AI",
+      "addCube": "Add a cube",
+      "import": "Import a model",
+      "models": "AI models…",
+      "optimize": "Go to Retopology",
+      "openUv": "Go to UV & textures",
+      "textureAi": "Texture with AI",
+      "runChecks": "Check for printing",
+      "save": "Save"
+    },
+    "i": {
+      "add": "Add {{what}}",
+      "exportProfile": "Export for {{profile}}",
+      "texture": "Texture selection with AI",
+      "generate": "Generate a model with AI",
+      "models": "Open AI models",
+      "import": "Import a model",
+      "save": "Save the project",
+      "versions": "Show versions",
+      "undo": "Undo",
+      "redo": "Redo",
+      "duplicate": "Duplicate selection",
+      "delete": "Delete selection",
+      "frame": "Frame selection",
+      "smooth": "Smooth shading",
+      "flat": "Flat shading",
+      "merge": "Merge duplicate vertices",
+      "library": "Open the library",
+      "printChecks": "Check for 3D printing",
+      "workspace": "Go to {{workspace}}"
+    },
+    "s": {
+      "emptyScene": {
+        "title": "The scene is empty",
+        "body": "Generate a model from an image, start from a primitive or import a file."
+      },
+      "noShapeModel": {
+        "title": "The AI model is not installed",
+        "body": "To generate models on your computer, download a model compatible with your hardware."
+      },
+      "heavyMesh": {
+        "title": "“{{name}}” is very heavy",
+        "body": "It has {{count}} triangles. For games or the web, reduce it in Retopology."
+      },
+      "noUvs": {
+        "title": "“{{name}}” has no UVs",
+        "body": "Without UV coordinates it cannot be textured. Unwrap it in UV & textures."
+      },
+      "noTexture": {
+        "title": "“{{name}}” has no texture",
+        "body": "You can texture it with AI from a reference image."
+      },
+      "modifiers": {
+        "title": "Active modifiers",
+        "body": "They will be applied on export ({{count}}). Save a version first if you want to edit them later."
+      },
+      "pointCloud": {
+        "title": "“{{name}}” is a point cloud",
+        "body": "It has {{count}} points without colour. Adjust the point size in Modeling › Point cloud. Surface reconstruction will come with Retopology.",
+        "bodyColor": "It has {{count}} coloured points. Adjust the point size in Modeling › Point cloud. Surface reconstruction will come with Retopology."
+      },
+      "print": {
+        "title": "Before printing",
+        "body": "Check that the mesh is closed and error-free."
+      },
+      "unsaved": {
+        "title": "Unsaved changes",
+        "body": "Save the project so you don't lose your work."
+      }
+    }
   }
 }

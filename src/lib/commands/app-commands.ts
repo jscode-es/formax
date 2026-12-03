@@ -10,6 +10,8 @@ import {
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
 import { textureSelection } from '@/lib/ai/texture'
 import { useWorkspaceStore } from '@/stores/workspace-store'
+import { useOptionsStore } from '@/stores/options-store'
+import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
 import { mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
@@ -123,6 +125,14 @@ registerCommand('modeling.flatNormals', () => void runMeshTask('mesh.flatNormals
 registerCommand('modeling.mergeByDistance', () => void mergeSelectedByDistance())
 for (const op of ['union', 'difference', 'intersect'] as const) registerCommand(`modeling.${op}`, () => void runBoolean(op))
 registerCommand('library.addSelection', () => void addSelectionToLibrary())
+registerArgCommand('workspace', (id) => {
+  if ((WORKSPACE_IDS as readonly string[]).includes(id)) useWorkspaceStore.getState().setActive(id as WorkspaceId)
+})
+/** Export profile (Unity, Unreal…): selects it and opens the Export workspace. */
+registerArgCommand('export.profile', (id) => {
+  useOptionsStore.getState().setValue('export.exportProfile', id)
+  useWorkspaceStore.getState().setActive('export')
+})
 registerArgCommand('library.open', (id) => void openAsset(id))
 registerArgCommand('library.duplicate', (id) => void duplicateAsset(id))
 registerArgCommand('library.rename', (id) => void renameAsset(id))

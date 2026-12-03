@@ -1,6 +1,7 @@
 'use client'
 
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@kivora/nextjs'
+import { AssistantPanel } from '@/components/assistant/AssistantPanel'
 import { Viewport } from '@/components/viewport/Viewport'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -12,7 +13,7 @@ import { SideBar } from './SideBar'
 
 /**
  * Main layout:
- * activity bar | side bar | (viewport / bottom panel) | options panel
+ * activity bar | side bar | (viewport / bottom panel) | options panel | assistant
  * The bottom panel only exists in workspaces that declare one (animation → timeline).
  */
 export function Workbench() {
@@ -55,6 +56,15 @@ export function Workbench() {
             <ResizableHandle />
             <ResizablePanel id="options" order={3} defaultSize={22} minSize={15} maxSize={40}>
               <OptionsPanel />
+            </ResizablePanel>
+          </>
+        )}
+
+        {panels.assistant && (
+          <>
+            <ResizableHandle />
+            <ResizablePanel id="assistant" order={4} defaultSize={20} minSize={14} maxSize={35}>
+              <AssistantPanel />
             </ResizablePanel>
           </>
         )}

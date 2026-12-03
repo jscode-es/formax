@@ -868,5 +868,93 @@
     "jobLabel": "IA · Texturizar «{{name}}»",
     "done": "«{{name}}» texturizado. Ctrl+Z para volver al original.",
     "importFailed": "El modelo texturizado no se pudo importar."
+  },
+  "assistant": {
+    "title": "Asistente IA",
+    "clear": "Vaciar conversación",
+    "suggestions": "Sugerencias para tu escena",
+    "allGood": "Todo en orden. Selecciona un objeto o escribe lo que quieres hacer.",
+    "chat": "Pídeme algo",
+    "examples": "Prueba: «añade una esfera», «texturiza esto», «exporta para Unity», «ve a escultura», «deshacer».",
+    "placeholder": "Escribe lo que quieres hacer…",
+    "send": "Enviar",
+    "localNote": "Asistente local: entiende órdenes y analiza tu escena sin conexión. Las conversaciones con modelos de lenguaje llegarán como proveedor opcional.",
+    "r": {
+      "empty": "Escribe qué quieres hacer.",
+      "one": "Esto es lo que puedo hacer:",
+      "many": "¿Te refieres a alguna de estas opciones?",
+      "unknown": "No he entendido la orden. Prueba con verbos como «añade», «texturiza», «exporta para…», «ve a…», «importa» o «guarda»."
+    },
+    "a": {
+      "generateAi": "Generar con IA",
+      "addCube": "Añadir un cubo",
+      "import": "Importar un modelo",
+      "models": "Modelos de IA…",
+      "optimize": "Ir a Retopología",
+      "openUv": "Ir a UV y texturas",
+      "textureAi": "Texturizar con IA",
+      "runChecks": "Comprobar para imprimir",
+      "save": "Guardar"
+    },
+    "i": {
+      "add": "Añadir {{what}}",
+      "exportProfile": "Exportar para {{profile}}",
+      "texture": "Texturizar la selección con IA",
+      "generate": "Generar un modelo con IA",
+      "models": "Abrir los modelos de IA",
+      "import": "Importar un modelo",
+      "save": "Guardar el proyecto",
+      "versions": "Ver las versiones",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "duplicate": "Duplicar la selección",
+      "delete": "Eliminar la selección",
+      "frame": "Encuadrar la selección",
+      "smooth": "Suavizar el sombreado",
+      "flat": "Sombreado plano",
+      "merge": "Fusionar vértices duplicados",
+      "library": "Abrir la biblioteca",
+      "printChecks": "Comprobar para imprimir en 3D",
+      "workspace": "Ir a {{workspace}}"
+    },
+    "s": {
+      "emptyScene": {
+        "title": "La escena está vacía",
+        "body": "Genera un modelo a partir de una imagen, empieza con una primitiva o importa un archivo."
+      },
+      "noShapeModel": {
+        "title": "El modelo de IA no está instalado",
+        "body": "Para generar modelos en tu equipo, descarga un modelo compatible con tu hardware."
+      },
+      "heavyMesh": {
+        "title": "«{{name}}» es muy pesado",
+        "body": "Tiene {{count}} triángulos. Para videojuegos o la web conviene reducirlo en Retopología."
+      },
+      "noUvs": {
+        "title": "«{{name}}» no tiene UV",
+        "body": "Sin coordenadas UV no se le pueden aplicar texturas. Despliégalas en UV y texturas."
+      },
+      "noTexture": {
+        "title": "«{{name}}» no tiene textura",
+        "body": "Puedes texturizarlo con IA usando una imagen de referencia."
+      },
+      "modifiers": {
+        "title": "Modificadores activos",
+        "body": "Se aplicarán al exportar ({{count}}). Si quieres editarlos después, guarda antes una versión."
+      },
+      "pointCloud": {
+        "title": "«{{name}}» es una nube de puntos",
+        "body": "Tiene {{count}} puntos sin color. Ajusta el tamaño del punto en Modelado › Nube de puntos. La reconstrucción de superficie llegará con Retopología.",
+        "bodyColor": "Tiene {{count}} puntos con color. Ajusta el tamaño del punto en Modelado › Nube de puntos. La reconstrucción de superficie llegará con Retopología."
+      },
+      "print": {
+        "title": "Antes de imprimir",
+        "body": "Comprueba que la malla esté cerrada y sin errores."
+      },
+      "unsaved": {
+        "title": "Cambios sin guardar",
+        "body": "Guarda el proyecto para no perder el trabajo."
+      }
+    }
   }
 }
