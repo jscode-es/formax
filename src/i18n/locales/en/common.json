@@ -7,7 +7,8 @@
     "desktop": "Connecting to desktop…",
     "interface": "Preparing interface…",
     "done": "Ready",
-    "error": "Startup error"
+    "error": "Startup error",
+    "library": "Loading library…"
   },
   "workspaces": {
     "ai": "AI Generation",
@@ -94,10 +95,21 @@
     "docs": "Documentation",
     "shortcuts": "Keyboard Shortcuts",
     "checkUpdates": "Check for Updates",
-    "about": "About ForMax"
+    "about": "About ForMax",
+    "versions": "Versions…"
   },
   "project": {
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "unsavedTitle": "Save changes to “{{name}}”?",
+    "unsavedDescription": "Your changes will be lost if you don't save them.",
+    "dontSave": "Don't save",
+    "desktopOnly": "This action is only available in the desktop app.",
+    "opened": "Project “{{name}}” opened",
+    "openError": "Couldn't open “{{name}}”. Is it a valid .formax file?",
+    "saved": "Project “{{name}}” saved",
+    "saveError": "Couldn't save the project.",
+    "noRecent": "No recent projects",
+    "clearRecent": "Clear recent list"
   },
   "status": {
     "workspace": "Workspace",
@@ -366,7 +378,16 @@
       "emptyHint": "Drag models here or use “Move to…” from their menu.",
       "count_one": "{{count}} collection",
       "count_other": "{{count}} collections"
-    }
+    },
+    "addSelection": "Add selection to library",
+    "addToLibrary": "Add to library",
+    "added": "“{{name}}” added to the library",
+    "addError": "Couldn't add to the library.",
+    "readError": "Couldn't read “{{name}}” from the library.",
+    "copyOf": "{{name}} (copy)",
+    "duplicated": "“{{name}}” duplicated",
+    "deleteTitle": "Delete “{{name}}” from the library?",
+    "deleteDescription": "The model file will be deleted. This can't be undone."
   },
   "options": {
     "activeObject": "Active object",
@@ -584,7 +605,8 @@
     "show": "Show",
     "hide": "Hide",
     "material": "Edit material",
-    "reparent": "Move in hierarchy"
+    "reparent": "Move in hierarchy",
+    "import": "Import {{name}}"
   },
   "outliner": {
     "title": "Scene",
@@ -597,5 +619,27 @@
     "show": "Show",
     "hide": "Hide",
     "empty": "The scene is empty. Add a primitive or import a model."
+  },
+  "io": {
+    "models": "3D models",
+    "importing": "Importing “{{name}}”…",
+    "imported": "“{{name}}” imported",
+    "importError": "Couldn't import “{{name}}”.",
+    "exporting": "Exporting “{{name}}”…",
+    "exported": "Scene exported to “{{name}}”",
+    "exportedSelection": "Selection exported to “{{name}}”",
+    "exportError": "Couldn't export.",
+    "formatNotSupported": "Exporting to {{format}} isn't available yet. Use GLB, GLTF, OBJ, STL or PLY."
+  },
+  "versions": {
+    "title": "Project versions",
+    "description": "A copy is kept every time you save (up to 20). Restoring a version loads it as unsaved changes.",
+    "empty": "No versions yet. Save the project to create the first one.",
+    "latest": "Latest",
+    "triangles_one": "{{formatted}} triangle",
+    "triangles_other": "{{formatted}} triangles",
+    "restore": "Restore",
+    "restored": "Version from {{date}} restored (unsaved)",
+    "restoreError": "Couldn't restore the version."
   }
 }

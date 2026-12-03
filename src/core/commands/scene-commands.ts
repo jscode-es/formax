@@ -106,3 +106,65 @@ export function addGroup(name: string, childIds: readonly string[] = []): Comman
     },
   }
 }
+
+/** Payload produced by importers: nodes (with hierarchy), meshes and materials. */
+export interface ImportedContent {
+  nodes: SceneNode[]
+  meshes: Record<string, import('@/geometry/mesh/mesh-data').MeshData>
+  materials: PbrMaterial[]
+  /** Top-level imported node ids (selected after import). */
+  rootIds: string[]
+}
+
+/** Adds imported content as a single undo step. Nodes must be ordered parents-first. */
+export function importContent(content: ImportedContent, fileName: string): Command {
+  return {
+    labelKey: 'history.import',
+    labelParams: { name: fileName },
+    selectAfter: content.rootIds,
+    apply: (scene) => {
+      let next = scene
+      for (const [id, mesh] of Object.entries(content.meshes)) next = putMesh(next, id, mesh)
+      for (const m of content.materials) next = putMaterial(next, m)
+      for (const node of content.nodes) {
+        next = addNode(next, { ...node, children: [], name: node.parentId ? node.name : uniqueName(next, node.name) }, node.parentId)
+      }
+      return next
+    },
+  }
+}
+
+/**
+ * Turns a whole scene into importable content with fresh ids for nodes, meshes and
+ * materials, so the same asset can be inserted many times without collisions.
+ */
+export function sceneToContent(scene: Scene): ImportedContent {
+  const nodeIds = new Map(Object.keys(scene.nodes).map((id) => [id, newId('node')]))
+  const meshIds = new Map(Object.keys(scene.meshes).map((id) => [id, newId('mesh')]))
+  const materialIds = new Map(Object.keys(scene.materials).map((id) => [id, newId('mat')]))
+
+  const nodes: SceneNode[] = []
+  const walk = (ids: readonly string[]) => {
+    for (const id of ids) {
+      const n = scene.nodes[id]
+      if (!n) continue
+      const copy = {
+        ...n,
+        id: nodeIds.get(id)!,
+        parentId: n.parentId ? (nodeIds.get(n.parentId) ?? null) : null,
+        children: [],
+        ...(n.kind === 'mesh' ? { meshId: meshIds.get(n.meshId)!, materialId: materialIds.get(n.materialId)! } : {}),
+      } as SceneNode
+      nodes.push(copy)
+      walk(n.children)
+    }
+  }
+  walk(scene.rootIds)
+
+  return {
+    nodes,
+    meshes: Object.fromEntries(Object.entries(scene.meshes).map(([id, m]) => [meshIds.get(id)!, m])),
+    materials: Object.values(scene.materials).map((m) => ({ ...m, id: materialIds.get(m.id)! })),
+    rootIds: scene.rootIds.map((id) => nodeIds.get(id)!).filter(Boolean),
+  }
+}

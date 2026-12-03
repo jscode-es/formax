@@ -7,7 +7,8 @@
     "desktop": "Conectando con el escritorio…",
     "interface": "Preparando la interfaz…",
     "done": "Listo",
-    "error": "Error al iniciar"
+    "error": "Error al iniciar",
+    "library": "Cargando la biblioteca…"
   },
   "workspaces": {
     "ai": "Generación IA",
@@ -94,10 +95,21 @@
     "docs": "Documentación",
     "shortcuts": "Atajos de teclado",
     "checkUpdates": "Buscar actualizaciones",
-    "about": "Acerca de ForMax"
+    "about": "Acerca de ForMax",
+    "versions": "Versiones…"
   },
   "project": {
-    "untitled": "Sin título"
+    "untitled": "Sin título",
+    "unsavedTitle": "¿Guardar los cambios de «{{name}}»?",
+    "unsavedDescription": "Si no los guardas, se perderán.",
+    "dontSave": "No guardar",
+    "desktopOnly": "Esta acción solo está disponible en la aplicación de escritorio.",
+    "opened": "Proyecto «{{name}}» abierto",
+    "openError": "No se pudo abrir «{{name}}». ¿Es un archivo .formax válido?",
+    "saved": "Proyecto «{{name}}» guardado",
+    "saveError": "No se pudo guardar el proyecto.",
+    "noRecent": "No hay proyectos recientes",
+    "clearRecent": "Borrar lista de recientes"
   },
   "status": {
     "workspace": "Espacio de trabajo",
@@ -366,7 +378,16 @@
       "emptyHint": "Arrastra modelos aquí o usa «Mover a…» desde su menú.",
       "count_one": "{{count}} colección",
       "count_other": "{{count}} colecciones"
-    }
+    },
+    "addSelection": "Añadir la selección a la biblioteca",
+    "addToLibrary": "Añadir a la biblioteca",
+    "added": "«{{name}}» añadido a la biblioteca",
+    "addError": "No se pudo añadir a la biblioteca.",
+    "readError": "No se pudo leer «{{name}}» de la biblioteca.",
+    "copyOf": "{{name}} (copia)",
+    "duplicated": "«{{name}}» duplicado",
+    "deleteTitle": "¿Eliminar «{{name}}» de la biblioteca?",
+    "deleteDescription": "Se borrará el archivo del modelo. Esta acción no se puede deshacer."
   },
   "options": {
     "activeObject": "Objeto activo",
@@ -584,7 +605,8 @@
     "show": "Mostrar",
     "hide": "Ocultar",
     "material": "Editar material",
-    "reparent": "Mover en la jerarquía"
+    "reparent": "Mover en la jerarquía",
+    "import": "Importar {{name}}"
   },
   "outliner": {
     "title": "Escena",
@@ -597,5 +619,27 @@
     "show": "Mostrar",
     "hide": "Ocultar",
     "empty": "La escena está vacía. Añade una primitiva o importa un modelo."
+  },
+  "io": {
+    "models": "Modelos 3D",
+    "importing": "Importando «{{name}}»…",
+    "imported": "«{{name}}» importado",
+    "importError": "No se pudo importar «{{name}}».",
+    "exporting": "Exportando «{{name}}»…",
+    "exported": "Escena exportada a «{{name}}»",
+    "exportedSelection": "Selección exportada a «{{name}}»",
+    "exportError": "No se pudo exportar.",
+    "formatNotSupported": "La exportación a {{format}} aún no está disponible. Usa GLB, GLTF, OBJ, STL o PLY."
+  },
+  "versions": {
+    "title": "Versiones del proyecto",
+    "description": "Cada vez que guardas se conserva una copia (hasta 20). Restaurar una versión la carga como cambios sin guardar.",
+    "empty": "Aún no hay versiones. Guarda el proyecto para crear la primera.",
+    "latest": "Última",
+    "triangles_one": "{{formatted}} triángulo",
+    "triangles_other": "{{formatted}} triángulos",
+    "restore": "Restaurar",
+    "restored": "Versión del {{date}} restaurada (sin guardar)",
+    "restoreError": "No se pudo restaurar la versión."
   }
 }

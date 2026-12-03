@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import { addPrimitive } from '@/core/commands/scene-commands'
+import { createProject } from '@/core/project/factory'
+import { ExportError, exportModel } from '@/io/exporters/export-model'
+import { importModel } from '@/io/importers/import-model'
+
+const sceneWith = (...kinds: Parameters<typeof addPrimitive>[0][]) =>
+  kinds.reduce((s, k) => addPrimitive(k, k).apply(s), createProject().scene)
+
+describe('exportModel', () => {
+  it('exports OBJ text', async () => {
+    const text = new TextDecoder().decode(await exportModel(sceneWith('cube'), { format: 'obj', upAxis: 'y', scale: 1 }))
+    expect(text.match(/^v /gm)).toHaveLength(24)
+    expect(text).toContain('f ')
+  })
+
+  it('exports binary STL sized by triangle count', async () => {
+    const bytes = await exportModel(sceneWith('cube'), { format: 'stl', upAxis: 'y', scale: 1 })
+    expect(bytes.byteLength).toBe(84 + 50 * 12)
+  })
+
+  it('applies scale and Z-up (round trip through OBJ)', async () => {
+    // A cube sits on the grid (y from 0 to 1). With Z-up ×1000 it spans z 0..1000.
+    const bytes = await exportModel(sceneWith('cube'), { format: 'obj', upAxis: 'z', scale: 1000 })
+    const content = await importModel(bytes, 'out.obj')
+    const pos = Object.values(content.meshes)[0]!.positions
+    let minZ = Infinity, maxZ = -Infinity
+    for (let i = 2; i < pos.length; i += 3) {
+      minZ = Math.min(minZ, pos[i]!)
+      maxZ = Math.max(maxZ, pos[i]!)
+    }
+    expect(minZ).toBeCloseTo(0, 3)
+    expect(maxZ).toBeCloseTo(1000, 3)
+  })
+
+  it('exports only the selection when nodeIds is given', async () => {
+    const add = addPrimitive('sphere', 'S')
+    const scene = add.apply(sceneWith('cube'))
+    const text = new TextDecoder().decode(await exportModel(scene, { format: 'obj', upAxis: 'y', scale: 1, nodeIds: add.selectAfter }))
+    expect(text).not.toContain('o cube')
+    expect(text.match(/^v /gm)!.length).toBeGreaterThan(24)
+  })
+
+  it('reports unsupported formats', async () => {
+    await expect(exportModel(sceneWith('cube'), { format: 'fbx', upAxis: 'y', scale: 1 })).rejects.toBeInstanceOf(ExportError)
+  })
+})

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import path from 'node:path'
 
@@ -37,6 +37,21 @@ export function createMainWindow(isDev: boolean): BrowserWindow {
     win.maximize()
     win.show()
   })
+
+  // Closing asks the renderer first (unsaved changes); it answers with window:confirm-close.
+  let closeConfirmed = false
+  win.on('close', (event) => {
+    if (closeConfirmed || win.webContents.isCrashed()) return
+    event.preventDefault()
+    win.webContents.send(IpcChannels.windowCloseRequested)
+  })
+  const onConfirm = (e: Electron.IpcMainEvent) => {
+    if (e.sender !== win.webContents) return
+    closeConfirmed = true
+    win.close()
+  }
+  ipcMain.on(IpcChannels.windowConfirmClose, onConfirm)
+  win.on('closed', () => ipcMain.removeListener(IpcChannels.windowConfirmClose, onConfirm))
 
   const sendMaximized = () => win.webContents.send(IpcChannels.windowMaximizedChanged, win.isMaximized())
   win.on('maximize', sendMaximized)

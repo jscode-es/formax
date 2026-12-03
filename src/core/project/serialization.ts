@@ -1,0 +1,109 @@
+import type { MeshData } from '@/geometry/mesh/mesh-data'
+import type { Project, Scene } from './types'
+
+/**
+ * .formax file format (v1) — little-endian binary container:
+ *
+ *   magic   "FMX1"            4 bytes
+ *   jsonLen uint32            4 bytes
+ *   json    UTF-8 (padded to 4 bytes)
+ *   binary  typed-array data (each view aligned to 4 bytes)
+ *
+ * The JSON is the Project with every MeshData replaced by buffer views
+ * ({ b: offset, n: length, t: "f32" | "u32" }), so large meshes stay binary.
+ */
+const MAGIC = 'FMX1'
+export const FORMAX_EXTENSION = 'formax'
+
+type ViewType = 'f32' | 'u32'
+interface BufferView {
+  b: number
+  n: number
+  t: ViewType
+}
+interface SerializedMesh {
+  positions: BufferView
+  normals?: BufferView
+  uvs?: BufferView
+  indices: BufferView
+}
+
+const pad4 = (n: number) => (n + 3) & ~3
+
+export function serializeProject(project: Project): Uint8Array {
+  const chunks: Uint8Array[] = []
+  let offset = 0
+  const view = (arr: Float32Array | Uint32Array): BufferView => {
+    const bytes = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength)
+    const v: BufferView = { b: offset, n: arr.length, t: arr instanceof Float32Array ? 'f32' : 'u32' }
+    chunks.push(bytes)
+    offset += bytes.byteLength
+    const padding = pad4(offset) - offset
+    if (padding) {
+      chunks.push(new Uint8Array(padding))
+      offset += padding
+    }
+    return v
+  }
+
+  const meshes: Record<string, SerializedMesh> = {}
+  for (const [id, m] of Object.entries(project.scene.meshes)) {
+    meshes[id] = {
+      positions: view(m.positions),
+      ...(m.normals ? { normals: view(m.normals) } : {}),
+      ...(m.uvs ? { uvs: view(m.uvs) } : {}),
+      indices: view(m.indices),
+    }
+  }
+
+  const json = JSON.stringify({ ...project, scene: { ...project.scene, meshes } })
+  const jsonBytes = new TextEncoder().encode(json)
+  const jsonLen = pad4(jsonBytes.byteLength)
+
+  const out = new Uint8Array(8 + jsonLen + offset)
+  out.set(new TextEncoder().encode(MAGIC), 0)
+  new DataView(out.buffer).setUint32(4, jsonLen, true)
+  out.set(jsonBytes, 8)
+  out.fill(0x20, 8 + jsonBytes.byteLength, 8 + jsonLen) // pad JSON with spaces
+  let p = 8 + jsonLen
+  for (const c of chunks) {
+    out.set(c, p)
+    p += c.byteLength
+  }
+  return out
+}
+
+export class FormaxFormatError extends Error {}
+
+export function parseProject(bytes: Uint8Array): Project {
+  if (bytes.byteLength < 8 || new TextDecoder().decode(bytes.subarray(0, 4)) !== MAGIC) {
+    throw new FormaxFormatError('Not a .formax file')
+  }
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const jsonLen = dv.getUint32(4, true)
+  if (8 + jsonLen > bytes.byteLength) throw new FormaxFormatError('Truncated file')
+  const parsed = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + jsonLen))) as Project & {
+    scene: Scene & { meshes: Record<string, SerializedMesh> }
+  }
+  if (parsed.version !== 1) throw new FormaxFormatError(`Unsupported version ${String(parsed.version)}`)
+
+  const binStart = 8 + jsonLen
+  // Copy the binary section so typed arrays are aligned and independent of the input buffer.
+  const bin = bytes.slice(binStart)
+  const read = (v: BufferView): Float32Array | Uint32Array => {
+    const end = v.b + v.n * 4
+    if (end > bin.byteLength) throw new FormaxFormatError('Buffer view out of range')
+    return v.t === 'f32' ? new Float32Array(bin.buffer, v.b, v.n) : new Uint32Array(bin.buffer, v.b, v.n)
+  }
+
+  const meshes: Record<string, MeshData> = {}
+  for (const [id, m] of Object.entries(parsed.scene.meshes)) {
+    meshes[id] = {
+      positions: read(m.positions) as Float32Array,
+      ...(m.normals ? { normals: read(m.normals) as Float32Array } : {}),
+      ...(m.uvs ? { uvs: read(m.uvs) as Float32Array } : {}),
+      indices: read(m.indices) as Uint32Array,
+    }
+  }
+  return { ...parsed, scene: { ...parsed.scene, meshes } }
+}

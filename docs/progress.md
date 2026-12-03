@@ -11,13 +11,16 @@
 
 ## ▶ Punto de reanudación
 
-- **Bloque en curso:** B3 — Proyecto, archivos y biblioteca
-- **Siguiente tarea:** B3.1 IPC de sistema de archivos seguro: canales en `shared/ipc/channels.ts`, handlers en `electron/main/ipc/` (diálogos abrir/guardar con `dialog`, leer/escribir solo en rutas elegidas por el usuario o en `app.getPath('userData')`), API en el preload (`window.formax.fs`) y tipos en `shared/types/formax-api.ts`. Recuerda: el preload está en sandbox y no puede importar módulos locales (canales escritos a mano).
+- **Bloque en curso:** B4 — Cola de trabajos y workers
+- **Siguiente tarea:** B4.1 Cola de trabajos (`src/core/jobs`): modelo puro de trabajo (id, etiqueta, estado, progreso 0..1|null, cancelable, error), cola con concurrencia limitada y `AbortSignal`; conectar `jobs-store` (ya lo lee la barra de estado) y un panel "Cola de trabajos" (menú Ventana › Cola de procesos → comando `jobs.open`). Después B4.2: ejecutar trabajos pesados en Web Workers (empezar por un worker genérico que reciba `MeshData` transferibles).
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
   - Visor: toda la lógica Three.js está en `ViewportEngine` (`src/engine/viewport/viewport-engine.ts`, sin React); `Viewport.tsx` solo lo conecta a los stores. Eventos del visor por `coreEvents` (`viewport:frame|view|projection`).
   - Atajos: keymap central en `src/lib/keymap/keymap.ts` (despachado por `use-global-shortcuts`).
+  - Archivos: puente seguro `window.formax.fs` / `recent` / `app.getPaths` (main: `electron/main/ipc/fs.ts`). Flujo de proyecto en `src/lib/project/` (archivos, importar/exportar, versiones). Biblioteca en disco: `src/library/storage.ts` + `src/lib/library/library-service.ts`.
+  - Diálogos modales globales por `useDialogStore` (confirmar, pedir nombre, cambios sin guardar, versiones) montados en `AppDialogs`. Avisos con `toast` de Kivora.
+  - Comandos con argumento: `registerArgCommand('prefix', (arg) => …)` → `executeCommand('prefix:arg')`.
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
 - **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
 
@@ -60,12 +63,12 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B2.7 Atajos de teclado globales (sistema central de keymaps) — `src/lib/keymap/keymap.ts` con ámbito por espacio de trabajo. Personalización por el usuario: B16.2
 
 ### B3 — Proyecto, archivos y biblioteca
-- [ ] B3.1 IPC de sistema de archivos seguro (abrir/guardar diálogos, leer/escribir en carpeta de datos)
-- [ ] B3.2 Formato de proyecto `.formax` (documento + recursos) — nuevo/abrir/guardar/guardar como/recientes
-- [ ] B3.3 Importar GLB/GLTF, OBJ, STL, PLY, FBX
-- [ ] B3.4 Exportar GLB/GLTF, OBJ, STL, PLY (+ 3MF, USD, FBX más adelante) con perfiles (Unity/Unreal/Godot/Web/Impresión)
-- [ ] B3.5 Biblioteca persistente en disco (assets + colecciones + miniaturas renderizadas); quitar datos demo
-- [ ] B3.6 Historial de versiones del proyecto
+- [x] B3.1 IPC de sistema de archivos seguro — `electron/main/ipc/fs.ts`: solo rutas elegidas en diálogos, recientes o `userData`; validación con Zod; escritura atómica (tmp + rename); recientes en `userData/recent.json`
+- [x] B3.2 Formato de proyecto `.formax` — contenedor binario (`src/core/project/serialization.ts`); nuevo/abrir/guardar/guardar como (Ctrl+N/O/S/Shift+S); submenú Recientes; diálogo de cambios sin guardar (también al cerrar la ventana); avisos con `toast` de Kivora. Los recursos (texturas) se añadirán al bloque binario cuando existan (B8)
+- [x] B3.3 Importar GLB/GLTF, OBJ, STL, PLY, FBX — `src/io/importers/import-model.ts` (Ctrl+I), un paso de deshacer. Pendiente: texturas, varios materiales por malla, luces/cámaras/huesos del archivo (→ B8.1/B11)
+- [x] B3.4 Exportar GLB/GLTF, OBJ, STL, PLY con perfiles (`src/io/exporters`, `src/io/profiles`; Ctrl+E y botón del espacio Exportación; exporta la selección o toda la escena). Pendiente: FBX, USD, 3MF (→ B14.2 para 3MF), Draco, incluir animaciones
+- [x] B3.5 Biblioteca persistente en disco — `userData/library/index.json` + un `.formax` por asset; miniaturas renderizadas offscreen (`src/engine/thumbnails`); se carga al arrancar; añadir selección (cabecera y outliner), importar añade automáticamente; abrir/duplicar/renombrar/exportar/eliminar (con confirmación). Datos demo solo en navegador sin Electron
+- [x] B3.6 Historial de versiones del proyecto — instantánea en cada guardado (`userData/versions/<projectId>/`, máx. 20); Archivo › Versiones… para restaurar (como cambios sin guardar)
 
 ### B4 — Cola de trabajos y workers
 - [ ] B4.1 Cola de trabajos con progreso/cancelación (`src/core/jobs`) + UI (barra de estado, panel)
@@ -147,8 +150,9 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - Kivora no está en `node_modules` hasta que se instala en Windows; para typecheck en la VM existe una copia en `$HOME/kv` y `$HOME/kv/tsconfig.check.json` (se pierde entre sesiones; recrear con `npm install @kivora/nextjs` en una carpeta temporal si hace falta).
 - **Tests en la VM:** las dependencias del proyecto son de Windows; Vitest se ejecuta desde una copia en `$HOME/vt` con `node node_modules/vitest/vitest.mjs run --config vitest.config.mjs` (config que apunta a `~/mnt/formax`, alias `@`, `@shared` y `vitest`). Si no existe, recrear: `npm install vitest` en `$HOME/vt` y copiar el alias de `vitest.config.ts`.
 - **Reglas de arquitectura comprobables** (deben salir vacías):
-  - `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n)" src/core src/geometry`
-  - `grep -rnE "from '(react|@kivora|zustand)|from '@/(components|stores|hooks|i18n)" src/engine`
+  - `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n|lib|io|engine)" src/core src/geometry`
+  - `grep -rnE "from '(react|@kivora|zustand)|from '@/(components|stores|hooks|i18n|lib)" src/engine src/io`
+- La verificación completa tarda: en la VM lanzar typecheck, lint y tests en comandos separados (límite de 180 s por comando).
 - Next 16 tiene cambios incompatibles: leer `node_modules/next/dist/docs/` antes de usar APIs nuevas.
 
 ## Decisiones
@@ -161,4 +165,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 |---|---|---|
 | 2026-12-03 | Shell completo de la UI (ver *Estado actual*) y creación de este plan | `71ffacf` |
 | 2026-12-03 | B1 completo (documento, comandos, historial con agrupación, selección, store, primitivas, 33 tests) + B2.1 (visor dibuja el documento) + parte de B2.2/B2.4/B2.7 | `71ffacf` |
-| 2026-12-03 | B2 completo: `ViewportEngine`, gizmos, vistas y proyección, transformación enlazada al panel, outliner, keymap central (36 tests) | ver `git log` |
+| 2026-12-03 | B2 completo: `ViewportEngine`, gizmos, vistas y proyección, transformación enlazada al panel, outliner, keymap central (36 tests) | `7e7d05a` |
+| 2026-12-03 | B3 completo: IPC de archivos seguro, formato `.formax`, abrir/guardar/recientes, aviso de cambios sin guardar, importar/exportar con perfiles, biblioteca en disco con miniaturas, versiones (51 tests) | ver `git log` |

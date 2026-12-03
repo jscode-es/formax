@@ -1,0 +1,79 @@
+import * as THREE from 'three'
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
+import { OBJExporter } from 'three/addons/exporters/OBJExporter.js'
+import { PLYExporter } from 'three/addons/exporters/PLYExporter.js'
+import { STLExporter } from 'three/addons/exporters/STLExporter.js'
+import { descendants } from '@/core/project/scene-ops'
+import type { Scene } from '@/core/project/types'
+import { SceneSync } from '@/engine/scene/scene-sync'
+import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-profiles'
+
+export interface ExportSettings {
+  format: ExportFormat
+  upAxis: 'y' | 'z'
+  scale: number
+  /** Export only these nodes (and their children). Empty = whole scene. */
+  nodeIds?: readonly string[]
+}
+
+export class ExportError extends Error {}
+
+/** Builds a Three.js tree for the document, with the profile's axis and scale applied. */
+function buildRoot(scene: Scene, settings: ExportSettings): { root: THREE.Group; dispose: () => void } {
+  let source = scene
+  if (settings.nodeIds?.length) {
+    const keep = new Set(settings.nodeIds.flatMap((id) => [id, ...descendants(scene, id)]))
+    const nodes = Object.fromEntries(Object.entries(scene.nodes).filter(([id]) => keep.has(id)))
+    // Selected nodes become roots of the exported scene.
+    const rootIds = settings.nodeIds.filter((id) => !scene.nodes[id]?.parentId || !keep.has(scene.nodes[id]!.parentId!))
+    for (const id of rootIds) nodes[id] = { ...nodes[id]!, parentId: null }
+    source = { ...scene, nodes, rootIds }
+  }
+  const content = new THREE.Group()
+  const sync = new SceneSync(content)
+  sync.update(source)
+
+  const root = new THREE.Group()
+  root.name = 'ForMax'
+  root.add(content)
+  content.scale.setScalar(settings.scale)
+  if (settings.upAxis === 'z') content.rotation.x = Math.PI / 2 // Y-up → Z-up
+  root.updateMatrixWorld(true)
+  return { root, dispose: () => sync.dispose() }
+}
+
+/** Serialises the document (or a selection) to the requested format. */
+export async function exportModel(scene: Scene, settings: ExportSettings): Promise<Uint8Array> {
+  if (!SUPPORTED_EXPORT_FORMATS.includes(settings.format)) {
+    throw new ExportError(`Format not supported yet: ${settings.format}`)
+  }
+  const { root, dispose } = buildRoot(scene, settings)
+  try {
+    switch (settings.format) {
+      case 'glb':
+      case 'gltf': {
+        const binary = settings.format === 'glb'
+        const result = await new GLTFExporter().parseAsync(root, { binary, onlyVisible: true })
+        return binary ? new Uint8Array(result as ArrayBuffer) : new TextEncoder().encode(JSON.stringify(result, null, 2))
+      }
+      case 'obj':
+        return new TextEncoder().encode(new OBJExporter().parse(root))
+      case 'stl': {
+        const view = new STLExporter().parse(root, { binary: true }) as DataView
+        return new Uint8Array(view.buffer, view.byteOffset, view.byteLength)
+      }
+      case 'ply':
+        return await new Promise<Uint8Array>((resolve) => {
+          new PLYExporter().parse(
+            root,
+            (data) => resolve(data instanceof ArrayBuffer ? new Uint8Array(data) : new TextEncoder().encode(String(data))),
+            { binary: true },
+          )
+        })
+      default:
+        throw new ExportError(`Format not supported yet: ${settings.format}`)
+    }
+  } finally {
+    dispose()
+  }
+}

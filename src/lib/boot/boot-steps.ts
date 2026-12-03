@@ -1,4 +1,5 @@
 import i18n from '@/i18n'
+import { useLibraryStore } from '@/stores/library-store'
 
 export interface BootStep {
   id: string
@@ -28,6 +29,11 @@ export const BOOT_STEPS: BootStep[] = [
       // In a plain browser (next dev without Electron) the bridge is not available.
       await window.formax?.app.getInfo()
     },
+  },
+  {
+    id: 'library',
+    labelKey: 'boot.library',
+    run: () => useLibraryStore.getState().load(),
   },
   {
     id: 'interface',

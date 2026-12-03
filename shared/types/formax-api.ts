@@ -5,11 +5,40 @@ export interface AppInfo {
   versions: { electron: string; chrome: string; node: string }
 }
 
+export interface FileFilter {
+  name: string
+  extensions: string[]
+}
+
+export interface OpenDialogOptions {
+  title?: string
+  filters?: FileFilter[]
+  multiple?: boolean
+}
+
+export interface SaveDialogOptions {
+  title?: string
+  defaultPath?: string
+  filters?: FileFilter[]
+}
+
+export interface AppPaths {
+  /** App data folder (library, settings…). */
+  userData: string
+}
+
+export interface RecentProject {
+  path: string
+  name: string
+  openedAt: string
+}
+
 /** API exposed to the renderer through the preload script as `window.formax`. */
 export interface FormaxApi {
   platform: NodeJS.Platform | string
   app: {
     getInfo: () => Promise<AppInfo>
+    getPaths: () => Promise<AppPaths>
   }
   window: {
     minimize: () => void
@@ -18,5 +47,25 @@ export interface FormaxApi {
     isMaximized: () => Promise<boolean>
     /** Returns an unsubscribe function. */
     onMaximizedChange: (callback: (maximized: boolean) => void) => () => void
+    /** The user tried to close the window; the renderer decides (unsaved changes) and calls confirmClose. */
+    onCloseRequested: (callback: () => void) => () => void
+    confirmClose: () => void
+  }
+  /**
+   * File access. Only paths the user picked in a dialog (or recent projects) and the
+   * app data folder can be read or written — enforced in the main process.
+   */
+  fs: {
+    showOpenDialog: (options: OpenDialogOptions) => Promise<string[]>
+    showSaveDialog: (options: SaveDialogOptions) => Promise<string | null>
+    readFile: (path: string) => Promise<Uint8Array>
+    writeFile: (path: string, data: Uint8Array) => Promise<void>
+    /** Deletes a file inside the app data folder only. */
+    deleteFile: (path: string) => Promise<void>
+  }
+  recent: {
+    list: () => Promise<RecentProject[]>
+    add: (path: string) => Promise<void>
+    clear: () => Promise<void>
   }
 }

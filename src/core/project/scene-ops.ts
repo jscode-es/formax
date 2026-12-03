@@ -148,3 +148,23 @@ export function sceneStats(scene: Scene): SceneStats {
   }
   return { objects, vertices, triangles }
 }
+
+/**
+ * Sub-scene with the given nodes (and their subtrees) as roots, keeping only the
+ * meshes/materials they use. Used to store library assets.
+ */
+export function extractSubscene(scene: Scene, ids: readonly string[]): Scene {
+  const keep = new Set<string>()
+  for (const id of ids) {
+    if (!scene.nodes[id]) continue
+    keep.add(id)
+    for (const d of descendants(scene, id)) keep.add(d)
+  }
+  const roots = ids.filter((id) => keep.has(id) && !(scene.nodes[id]!.parentId && keep.has(scene.nodes[id]!.parentId!)))
+  const nodes: Record<string, SceneNode> = {}
+  for (const id of keep) {
+    const n = scene.nodes[id]!
+    nodes[id] = roots.includes(id) ? { ...n, parentId: null } : n
+  }
+  return gc({ ...scene, nodes, rootIds: roots })
+}

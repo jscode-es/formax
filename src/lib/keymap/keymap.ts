@@ -17,6 +17,11 @@ export const KEYMAP: KeyBinding[] = [
   { keys: 'Ctrl+Y', command: 'edit.redo' },
   { keys: 'Ctrl+Shift+Z', command: 'edit.redo' },
   { keys: 'Ctrl+N', command: 'project.new' },
+  { keys: 'Ctrl+O', command: 'project.open' },
+  { keys: 'Ctrl+S', command: 'project.save' },
+  { keys: 'Ctrl+Shift+S', command: 'project.saveAs' },
+  { keys: 'Ctrl+I', command: 'io.import' },
+  { keys: 'Ctrl+E', command: 'io.export' },
 
   // Objects / selection
   { keys: 'Delete', command: 'edit.delete' },

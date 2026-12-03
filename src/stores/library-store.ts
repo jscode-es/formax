@@ -1,11 +1,12 @@
 import { create } from 'zustand'
 import { DEMO_ASSETS, DEMO_COLLECTIONS } from '@/library/demo-assets'
+import { hasLibraryStorage, loadIndex, saveIndex } from '@/library/storage'
 import { COLLECTION_COLORS, type LibraryAsset, type LibraryCollection, type LibraryOriginFilter, type LibrarySort } from '@/library/types'
-
-const isDev = process.env.NODE_ENV === 'development'
 const newId = () => `col-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 
 interface LibraryState {
+  /** True once the on-disk library has been read (persistence starts after that). */
+  loaded: boolean
   assets: LibraryAsset[]
   collections: LibraryCollection[]
   /** Open collection; null = library root. */
@@ -30,11 +31,17 @@ interface LibraryState {
   deleteCollection: (id: string) => void
   moveAsset: (assetId: string, collectionId: string | null) => void
   moveCollection: (id: string, parentId: string | null) => void
+
+  load: () => Promise<void>
+  addAsset: (asset: LibraryAsset) => void
+  updateAsset: (id: string, patch: Partial<Omit<LibraryAsset, 'id'>>) => void
+  removeAsset: (id: string) => void
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
-  assets: isDev ? DEMO_ASSETS : [],
-  collections: isDev ? DEMO_COLLECTIONS : [],
+  loaded: false,
+  assets: [],
+  collections: [],
   currentId: null,
   query: '',
   origin: 'all',
@@ -70,6 +77,18 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     }),
   moveAsset: (assetId, collectionId) =>
     set((s) => ({ assets: s.assets.map((a) => (a.id === assetId ? { ...a, collectionId } : a)) })),
+  load: async () => {
+    if (!hasLibraryStorage()) {
+      // Plain browser (UI preview): show demo content, nothing is persisted.
+      set({ assets: DEMO_ASSETS, collections: DEMO_COLLECTIONS, loaded: true })
+      return
+    }
+    const index = await loadIndex()
+    set({ assets: index.assets, collections: index.collections, loaded: true })
+  },
+  addAsset: (asset) => set((s) => ({ assets: [asset, ...s.assets], selectedId: asset.id })),
+  updateAsset: (id, patch) => set((s) => ({ assets: s.assets.map((a) => (a.id === id ? { ...a, ...patch } : a)) })),
+  removeAsset: (id) => set((s) => ({ assets: s.assets.filter((a) => a.id !== id), selectedId: s.selectedId === id ? null : s.selectedId })),
   moveCollection: (id, parentId) => {
     // Never move a folder into itself or one of its descendants.
     if (parentId && (parentId === id || isDescendant(get().collections, parentId, id))) return
@@ -123,3 +142,14 @@ export function filterAssets(assets: LibraryAsset[], query: string, origin: Libr
     sort === 'name' ? a.name.localeCompare(b.name) : sort === 'triangles' ? b.triangles - a.triangles : b.createdAt.localeCompare(a.createdAt),
   )
 }
+
+// Persist the index (debounced) whenever assets or collections change.
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+useLibraryStore.subscribe((s, prev) => {
+  if (!s.loaded || !hasLibraryStorage() || (s.assets === prev.assets && s.collections === prev.collections)) return
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    const { assets, collections } = useLibraryStore.getState()
+    void saveIndex({ version: 1, assets, collections }).catch((err) => console.error('[library] save failed', err))
+  }, 300)
+})

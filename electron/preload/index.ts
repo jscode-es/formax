@@ -7,6 +7,7 @@ const api: FormaxApi = {
   platform: process.platform,
   app: {
     getInfo: () => ipcRenderer.invoke('app:get-info'),
+    getPaths: () => ipcRenderer.invoke('app:get-paths'),
   },
   window: {
     minimize: () => ipcRenderer.send('window:minimize'),
@@ -18,6 +19,24 @@ const api: FormaxApi = {
       ipcRenderer.on('window:maximized-changed', listener)
       return () => ipcRenderer.removeListener('window:maximized-changed', listener)
     },
+    onCloseRequested: (callback) => {
+      const listener = () => callback()
+      ipcRenderer.on('window:close-requested', listener)
+      return () => ipcRenderer.removeListener('window:close-requested', listener)
+    },
+    confirmClose: () => ipcRenderer.send('window:confirm-close'),
+  },
+  fs: {
+    showOpenDialog: (options) => ipcRenderer.invoke('fs:open-dialog', options),
+    showSaveDialog: (options) => ipcRenderer.invoke('fs:save-dialog', options),
+    readFile: (path) => ipcRenderer.invoke('fs:read-file', path),
+    writeFile: (path, data) => ipcRenderer.invoke('fs:write-file', path, data),
+    deleteFile: (path) => ipcRenderer.invoke('fs:delete', path),
+  },
+  recent: {
+    list: () => ipcRenderer.invoke('recent:list'),
+    add: (path) => ipcRenderer.invoke('recent:add', path),
+    clear: () => ipcRenderer.invoke('recent:clear'),
   },
 }
 

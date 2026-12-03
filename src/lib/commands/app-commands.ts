@@ -2,7 +2,11 @@ import { addPrimitive, deleteNodes, duplicateNodes } from '@/core/commands/scene
 import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
+import { addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
+import { exportModels, importModels } from '@/lib/project/import-export'
+import { newProject, openProject, saveProject, saveProjectAs } from '@/lib/project/project-files'
 import { getScene, useDocumentStore } from '@/stores/document-store'
+import { useDialogStore } from '@/stores/dialog-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
 
@@ -22,10 +26,23 @@ export function hasCommand(id: string): boolean {
   return handlers.has(id)
 }
 
+type ArgHandler = (arg: string) => void
+const argHandlers = new Map<string, ArgHandler>()
+
+/** Commands that take one argument, invoked as "prefix:arg" (e.g. "library.open:<assetId>"). */
+export function registerArgCommand(prefix: string, handler: ArgHandler): void {
+  argHandlers.set(prefix, handler)
+}
+
 export function executeCommand(id: string): void {
   const handler = handlers.get(id)
-  if (handler) handler()
-  else console.info(`[commands] "${id}" not implemented yet`)
+  if (handler) return handler()
+  const sep = id.indexOf(':')
+  if (sep > 0) {
+    const argHandler = argHandlers.get(id.slice(0, sep))
+    if (argHandler) return argHandler(id.slice(sep + 1))
+  }
+  console.info(`[commands] "${id}" not implemented yet`)
 }
 
 const doc = () => useDocumentStore.getState()
@@ -58,7 +75,22 @@ for (const tool of ['select', 'move', 'rotate', 'scale']) {
 }
 
 // ── Project / history ──────────────────────────────────────────────────────
-registerCommand('project.new', () => doc().newProject())
+registerCommand('project.new', () => void newProject())
+registerCommand('project.open', () => void openProject())
+registerCommand('project.save', () => void saveProject())
+registerCommand('project.saveAs', () => void saveProjectAs())
+registerCommand('project.versions', () => useDialogStore.getState().setVersionsOpen(true))
+registerCommand('io.import', () => void importModels())
+registerCommand('io.export', () => void exportModels())
+registerCommand('export.run', () => void exportModels())
+
+// ── Library ────────────────────────────────────────────────────────────────
+registerCommand('library.addSelection', () => void addSelectionToLibrary())
+registerArgCommand('library.open', (id) => void openAsset(id))
+registerArgCommand('library.duplicate', (id) => void duplicateAsset(id))
+registerArgCommand('library.rename', (id) => void renameAsset(id))
+registerArgCommand('library.delete', (id) => void deleteAsset(id))
+registerArgCommand('library.export', (id) => void assetScene(id).then((src) => src && exportModels(src)))
 registerCommand('edit.undo', () => doc().undo())
 registerCommand('edit.redo', () => doc().redo())
 

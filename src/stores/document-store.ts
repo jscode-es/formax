@@ -18,14 +18,17 @@ interface DocumentState {
   selection: Selection
   /** Project as last saved/opened; `present !== saved` means unsaved changes. */
   saved: Project
+  /** File on disk for the current project (null = never saved). */
+  filePath: string | null
 
   execute: (command: Command) => void
   undo: () => void
   redo: () => void
   newProject: () => void
   /** Replace the document (open file). */
-  load: (project: Project) => void
-  markSaved: () => void
+  load: (project: Project, filePath: string | null) => void
+  /** After a successful save: remember the file and clear the dirty flag. */
+  markSaved: (filePath: string, name: string) => void
 
   select: (id: string | null, mode?: SelectMode) => void
   selectAll: () => void
@@ -45,6 +48,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   history: createHistory(initial),
   selection: emptySelection,
   saved: initial,
+  filePath: null,
 
   execute: (command) => {
     const { history, selection } = get()
@@ -72,10 +76,15 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   },
   newProject: () => {
     const project = createStarterProject()
-    set({ history: createHistory(project), selection: emptySelection, saved: project })
+    set({ history: createHistory(project), selection: emptySelection, saved: project, filePath: null })
   },
-  load: (project) => set({ history: createHistory(project), selection: emptySelection, saved: project }),
-  markSaved: () => set((s) => ({ saved: s.history.present })),
+  load: (project, filePath) => set({ history: createHistory(project), selection: emptySelection, saved: project, filePath }),
+  markSaved: (filePath, name) =>
+    set((s) => {
+      // Renaming keeps undo history: the name is project metadata, not a scene edit.
+      const present = { ...s.history.present, name }
+      return { history: { ...s.history, present }, saved: present, filePath }
+    }),
 
   select: (id, mode) => set((s) => ({ selection: selectOp(s.selection, id, mode) })),
   selectAll: () => set((s) => ({ selection: selectAllOp(s.history.present.scene) })),

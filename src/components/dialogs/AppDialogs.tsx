@@ -1,0 +1,84 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from '@kivora/nextjs'
+import { useDialogStore } from '@/stores/dialog-store'
+import { UnsavedChangesDialog } from './UnsavedChangesDialog'
+import { VersionsDialog } from './VersionsDialog'
+
+function ConfirmDialog() {
+  const { t } = useTranslation()
+  const req = useDialogStore((s) => s.confirm)
+  const answer = useDialogStore((s) => s.answerConfirm)
+  return (
+    <Dialog open={!!req} onOpenChange={(open) => !open && answer(false)}>
+      <DialogContent className="confirm-dialog">
+        <DialogHeader>
+          <DialogTitle>{req?.title}</DialogTitle>
+          {req?.description && <DialogDescription>{req.description}</DialogDescription>}
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={() => answer(false)}>
+            {t('common.cancel')}
+          </Button>
+          <Button size="sm" variant={req?.danger ? 'destructive' : 'default'} autoFocus onClick={() => answer(true)}>
+            {req?.confirmLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function PromptDialog() {
+  const { t } = useTranslation()
+  const req = useDialogStore((s) => s.prompt)
+  const answer = useDialogStore((s) => s.answerPrompt)
+  return (
+    <Dialog open={!!req} onOpenChange={(open) => !open && answer(null)}>
+      <DialogContent className="collection-dialog">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const value = String(new FormData(e.currentTarget).get('value') ?? '').trim()
+            if (value) answer(value)
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{req?.title}</DialogTitle>
+          </DialogHeader>
+          <Input
+            key={req?.initialValue}
+            name="value"
+            defaultValue={req?.initialValue}
+            placeholder={req?.placeholder}
+            aria-label={req?.title}
+            autoFocus
+            maxLength={120}
+            className="collection-dialog-input"
+          />
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" onClick={() => answer(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" size="sm">
+              {req?.confirmLabel}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** All app-level modal dialogs, driven by useDialogStore. */
+export function AppDialogs() {
+  return (
+    <>
+      <UnsavedChangesDialog />
+      <ConfirmDialog />
+      <PromptDialog />
+      <VersionsDialog />
+    </>
+  )
+}

@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDownUp, FolderPlus, Grid2x2, Grid3x3, Search, Upload, X } from 'lucide-react'
+import { ArrowDownUp, FolderPlus, Grid2x2, Grid3x3, PackagePlus, Search, Upload, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -44,6 +44,7 @@ export function LibraryPanel() {
         title={t('library.title')}
         actions={
           <>
+            <IconButton icon={PackagePlus} label={t('library.addSelection')} onClick={() => executeCommand('library.addSelection')} />
             <IconButton icon={FolderPlus} label={t('library.collections.new')} onClick={() => setCreating(true)} />
             <IconButton icon={Upload} label={t('library.import')} onClick={() => executeCommand('io.import')} />
             <IconButton

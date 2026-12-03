@@ -1,6 +1,8 @@
 export type MenuEntry =
   | { type: 'item'; labelKey: string; command: string; shortcut?: string }
   | { type: 'separator' }
+  /** Submenu filled at runtime with recent projects. */
+  | { type: 'recent'; labelKey: string }
 
 export interface MenuDefinition {
   id: string
@@ -18,10 +20,11 @@ export const MENUS: MenuDefinition[] = [
     entries: [
       item('menu.newProject', 'project.new', 'Ctrl+N'),
       item('menu.openProject', 'project.open', 'Ctrl+O'),
-      item('menu.openRecent', 'project.openRecent'),
+      { type: 'recent', labelKey: 'menu.openRecent' },
       sep,
       item('menu.save', 'project.save', 'Ctrl+S'),
       item('menu.saveAs', 'project.saveAs', 'Ctrl+Shift+S'),
+      item('menu.versions', 'project.versions'),
       sep,
       item('menu.import', 'io.import', 'Ctrl+I'),
       item('menu.export', 'io.export', 'Ctrl+E'),

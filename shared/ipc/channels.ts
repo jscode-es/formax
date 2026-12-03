@@ -6,6 +6,17 @@ export const IpcChannels = {
   windowClose: 'window:close',
   windowIsMaximized: 'window:is-maximized',
   windowMaximizedChanged: 'window:maximized-changed',
+  fsOpenDialog: 'fs:open-dialog',
+  fsSaveDialog: 'fs:save-dialog',
+  fsReadFile: 'fs:read-file',
+  fsWriteFile: 'fs:write-file',
+  fsDelete: 'fs:delete',
+  appGetPaths: 'app:get-paths',
+  recentList: 'recent:list',
+  recentAdd: 'recent:add',
+  recentClear: 'recent:clear',
+  windowCloseRequested: 'window:close-requested',
+  windowConfirmClose: 'window:confirm-close',
 } as const
 
 export type IpcChannel = (typeof IpcChannels)[keyof typeof IpcChannels]

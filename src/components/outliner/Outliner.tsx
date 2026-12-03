@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Camera, ChevronRight, Copy, Eye, EyeOff, Folder, FolderPlus, Lightbulb, Pencil, Trash2, type LucideIcon } from 'lucide-react'
+import { Box, Camera, ChevronRight, Copy, Eye, EyeOff, Folder, FolderPlus, Lightbulb, PackagePlus, Pencil, Trash2, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,6 +9,7 @@ import {
 import { IconButton } from '@/components/ui/IconButton'
 import { addGroup, deleteNodes, duplicateNodes, moveNode, renameNode, setVisibility } from '@/core/commands/scene-commands'
 import { isWithin } from '@/core/project/scene-ops'
+import { executeCommand } from '@/lib/commands/app-commands'
 import type { NodeKind, SceneNode } from '@/core/project/types'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 
@@ -115,6 +116,15 @@ function OutlinerRow({ node, depth, collapsed, onToggle }: { node: SceneNode; de
           <Icon icon={Copy} size={14} />
           {t('menu.duplicate')}
           <ContextMenuShortcut>Shift+D</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuItem
+          onSelect={() => {
+            select(node.id, 'replace')
+            executeCommand('library.addSelection')
+          }}
+        >
+          <Icon icon={PackagePlus} size={14} />
+          {t('library.addToLibrary')}
         </ContextMenuItem>
         <ContextMenuItem onSelect={() => execute(moveNode(node.id, null))} disabled={!node.parentId}>
           <Icon icon={Folder} size={14} />

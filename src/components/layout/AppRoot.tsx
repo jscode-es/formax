@@ -2,9 +2,11 @@
 
 import '@/i18n'
 import { useEffect } from 'react'
+import { AppDialogs } from '@/components/dialogs/AppDialogs'
 import { SplashScreen } from '@/components/splash/SplashScreen'
 import { useGlobalShortcuts } from '@/hooks/use-global-shortcuts'
 import { runBoot } from '@/lib/boot/run-boot'
+import { handleCloseRequest } from '@/lib/project/project-files'
 import { useAppStore } from '@/stores/app-store'
 import { MainInterface } from './MainInterface'
 import { StatusBar } from './status-bar/StatusBar'
@@ -18,11 +20,15 @@ export function AppRoot() {
     void runBoot()
   }, [])
 
+  // Closing the window (title bar, Alt+F4, OS) goes through the unsaved-changes check.
+  useEffect(() => window.formax?.window.onCloseRequested(() => void handleCloseRequest()), [])
+
   return (
     <div className="app-root">
       <TitleBar />
       <div className="app-content">{phase === 'ready' ? <MainInterface /> : <SplashScreen />}</div>
       {phase === 'ready' && <StatusBar />}
+      <AppDialogs />
     </div>
   )
 }
