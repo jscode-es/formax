@@ -13,11 +13,15 @@ export const identityTransform = (position: Vec3 = [0, 0, 0]): Transform => ({
   scale: [1, 1, 1],
 })
 
-export const emptyScene = (): Scene => ({ nodes: {}, rootIds: [], meshes: {}, pointClouds: {}, materials: {} })
+export const emptyScene = (): Scene => ({ nodes: {}, rootIds: [], meshes: {}, pointClouds: {}, materials: {}, textures: {} })
 
 export function createProject(name: string | null = null): Project {
   const now = new Date().toISOString()
   return { id: newId('prj'), name: name ?? '', version: 1, scene: emptyScene(), createdAt: now, updatedAt: now }
+}
+
+export function createTexture(name: string, mime: string, data: Uint8Array): import('./types').TextureAsset {
+  return { id: newId('tex'), name, mime, data }
 }
 
 export function createMaterial(partial: Partial<PbrMaterial> = {}): PbrMaterial {

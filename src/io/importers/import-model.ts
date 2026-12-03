@@ -5,8 +5,8 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import type { ImportedContent } from '@/core/commands/scene-commands'
-import { createGroupNode, createMaterial, createMeshNode, createPointsNode, newId } from '@/core/project/factory'
-import type { PbrMaterial, SceneNode, Vec3 } from '@/core/project/types'
+import { createGroupNode, createMaterial, createMeshNode, createPointsNode, createTexture, newId } from '@/core/project/factory'
+import type { PbrMaterial, SceneNode, TextureAsset, TextureSlot, Vec3 } from '@/core/project/types'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { assertPointCloud, parseTextPoints, type PointCloudData } from '@/geometry/points/point-cloud'
 
@@ -20,25 +20,66 @@ export class ImportError extends Error {}
 const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer =>
   bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
 
+type TextureSource = (texture: THREE.Texture) => Promise<{ data: Uint8Array; mime: string } | null>
+
+interface GltfParserLike {
+  json: { textures?: { source?: number; extensions?: Record<string, { source?: number }> }[]; images?: { bufferView?: number; mimeType?: string; uri?: string }[] }
+  associations: Map<unknown, { textures?: number }>
+  getDependency: (type: 'bufferView', index: number) => Promise<ArrayBuffer>
+}
+
+/** Original image bytes of a glTF texture (no re-encoding), via the loader's parser. */
+export function gltfTextureSource(parser: GltfParserLike): TextureSource {
+  return async (texture) => {
+    const index = parser.associations.get(texture)?.textures
+    if (index === undefined) return null
+    const def = parser.json.textures?.[index]
+    const source = def?.source ?? Object.values(def?.extensions ?? {}).find((e) => e.source !== undefined)?.source
+    const image = source !== undefined ? parser.json.images?.[source] : undefined
+    if (!image) return null
+    if (image.bufferView !== undefined) {
+      const buffer = await parser.getDependency('bufferView', image.bufferView)
+      return { data: new Uint8Array(buffer.slice(0)), mime: image.mimeType ?? 'image/png' }
+    }
+    const m = image.uri && /^data:([^;]+);base64,(.*)$/.exec(image.uri)
+    if (m) return { data: Uint8Array.from(atob(m[2]!), (c) => c.charCodeAt(0)), mime: m[1]! }
+    return null
+  }
+}
+
+/** Fallback: encodes the decoded image as PNG (browser only). */
+async function encodeTexture(texture: THREE.Texture): Promise<{ data: Uint8Array; mime: string } | null> {
+  const image = texture.image as (CanvasImageSource & { width?: number; height?: number }) | undefined
+  if (!image || !image.width || !image.height || typeof OffscreenCanvas === 'undefined') return null
+  try {
+    const canvas = new OffscreenCanvas(image.width, image.height)
+    canvas.getContext('2d')!.drawImage(image, 0, 0)
+    const blob = await canvas.convertToBlob({ type: 'image/png' })
+    return { data: new Uint8Array(await blob.arrayBuffer()), mime: 'image/png' }
+  } catch {
+    return null
+  }
+}
+
 /** Parses a model file into a Three.js object (geometry-only formats become a single mesh). */
-async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<THREE.Object3D> {
+async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{ root: THREE.Object3D; textureSource?: TextureSource }> {
   switch (ext) {
     case 'glb':
     case 'gltf': {
       const gltf = await new GLTFLoader().parseAsync(ext === 'gltf' ? new TextDecoder().decode(bytes) : toArrayBuffer(bytes), '')
-      return gltf.scene
+      return { root: gltf.scene, textureSource: gltfTextureSource(gltf.parser as unknown as GltfParserLike) }
     }
     case 'obj':
-      return new OBJLoader().parse(new TextDecoder().decode(bytes))
+      return { root: new OBJLoader().parse(new TextDecoder().decode(bytes)) }
     case 'fbx':
-      return new FBXLoader().parse(toArrayBuffer(bytes), '')
+      return { root: new FBXLoader().parse(toArrayBuffer(bytes), '') }
     case 'stl':
-      return new THREE.Mesh(new STLLoader().parse(toArrayBuffer(bytes)), new THREE.MeshStandardMaterial())
+      return { root: new THREE.Mesh(new STLLoader().parse(toArrayBuffer(bytes)), new THREE.MeshStandardMaterial()) }
     case 'ply': {
       const geo = new PLYLoader().parse(toArrayBuffer(bytes))
       // Scans / photogrammetry: a PLY without faces is a point cloud, not a mesh.
-      if (plyFaceCount(bytes) === 0) return new THREE.Points(geo, new THREE.PointsMaterial({ vertexColors: geo.hasAttribute('color') }))
-      return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: geo.hasAttribute('color') }))
+      if (plyFaceCount(bytes) === 0) return { root: new THREE.Points(geo, new THREE.PointsMaterial({ vertexColors: geo.hasAttribute('color') })) }
+      return { root: new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: geo.hasAttribute('color') })) }
     }
     case 'xyz':
     case 'pts':
@@ -97,7 +138,19 @@ function toMeshData(geometry: THREE.BufferGeometry): MeshData | null {
   }
 }
 
-function toPbr(material: THREE.Material | THREE.Material[], cache: Map<THREE.Material, PbrMaterial>): PbrMaterial {
+const MAP_SLOTS: [TextureSlot, string][] = [
+  ['albedo', 'map'],
+  ['normal', 'normalMap'],
+  ['roughness', 'roughnessMap'],
+  ['metallic', 'metalnessMap'],
+  ['ao', 'aoMap'],
+  ['emission', 'emissiveMap'],
+]
+
+/** Maps found on imported materials, resolved to texture assets after the scene walk. */
+type MapRequest = { material: PbrMaterial; slot: TextureSlot; texture: THREE.Texture }
+
+function toPbr(material: THREE.Material | THREE.Material[], cache: Map<THREE.Material, PbrMaterial>, maps: MapRequest[]): PbrMaterial {
   // Multi-material meshes: only the first material is kept for now (TODO B8.1: material slots).
   const m = Array.isArray(material) ? material[0]! : material
   const cached = cache.get(m)
@@ -120,14 +173,44 @@ function toPbr(material: THREE.Material | THREE.Material[], cache: Map<THREE.Mat
     emissiveIntensity: anyM.emissive && anyM.emissive.getHex() !== 0 ? (anyM.emissiveIntensity ?? 1) : 0,
   })
   cache.set(m, pbr)
+  const props = m as unknown as Record<string, unknown>
+  for (const [slot, prop] of MAP_SLOTS) {
+    const texture = props[prop]
+    if (texture instanceof THREE.Texture) maps.push({ material: pbr, slot, texture })
+  }
   return pbr
+}
+
+/** Turns the collected maps into texture assets (one asset per source image). */
+async function resolveMaps(requests: MapRequest[], source: TextureSource | undefined, baseName: string): Promise<TextureAsset[]> {
+  const byTexture = new Map<THREE.Texture, Promise<TextureAsset | null>>()
+  const byImage = new Map<unknown, Promise<TextureAsset | null>>()
+  const assets: TextureAsset[] = []
+  for (const req of requests) {
+    let job = byTexture.get(req.texture)
+    if (!job) {
+      // Clones of the same image (glTF texture transforms) share one asset.
+      job = byImage.get(req.texture.image) ?? (async () => {
+        const encoded = (await source?.(req.texture).catch(() => null)) ?? (await encodeTexture(req.texture))
+        if (!encoded) return null
+        const asset = createTexture(req.texture.name || `${baseName} ${req.slot}`, encoded.mime, encoded.data)
+        assets.push(asset)
+        return asset
+      })()
+      byTexture.set(req.texture, job)
+      if (req.texture.image) byImage.set(req.texture.image, job)
+    }
+    const asset = await job
+    if (asset) req.material.maps = { ...req.material.maps, [req.slot]: asset.id }
+  }
+  return assets
 }
 
 const vec = (v: THREE.Vector3 | THREE.Euler): Vec3 => [v.x, v.y, v.z]
 
 /**
- * Converts a model file into document content (meshes, materials, hierarchy).
- * Textures are not imported yet (TODO B8.1).
+ * Converts a model file into document content (meshes, point clouds, materials with
+ * their textures, hierarchy).
  */
 export async function importModel(bytes: Uint8Array, fileName: string): Promise<ImportedContent> {
   const ext = fileName.split('.').pop()?.toLowerCase() as ImportExtension | undefined
@@ -146,7 +229,8 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
     return { nodes: [node], meshes: {}, pointClouds: { [pointsId]: cloud }, materials: [], rootIds: [node.id] }
   }
 
-  const root = await parseToObject(bytes, ext)
+  const { root, textureSource } = await parseToObject(bytes, ext)
+  const mapRequests: MapRequest[] = []
   const nodes: SceneNode[] = []
   const meshes: Record<string, MeshData> = {}
   const pointClouds: Record<string, PointCloudData> = {}
@@ -170,7 +254,7 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
       if (data) {
         const meshId = newId('mesh')
         meshes[meshId] = data
-        node = createMeshNode(name, meshId, toPbr(object.material, materialCache).id, transform)
+        node = createMeshNode(name, meshId, toPbr(object.material, materialCache, mapRequests).id, transform)
       }
     } else if (object.children.length > 0 || isRoot) {
       // Lights / cameras / bones are skipped for now; groups keep the hierarchy.
@@ -197,5 +281,6 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
     rootIds = [only.id]
   }
 
-  return { nodes, meshes, pointClouds, materials: [...materialCache.values()], rootIds }
+  const textures = await resolveMaps(mapRequests, textureSource, baseName)
+  return { nodes, meshes, pointClouds, materials: [...materialCache.values()], textures, rootIds }
 }

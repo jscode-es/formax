@@ -1,11 +1,22 @@
 import * as THREE from 'three'
-import type { PbrMaterial, Scene, SceneNode } from '@/core/project/types'
+import type { PbrMaterial, Scene, SceneNode, TextureAsset, TextureSlot } from '@/core/project/types'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import type { PointCloudData } from '@/geometry/points/point-cloud'
 import { evaluateModifiers, type Modifier } from '@/geometry/modifiers'
 
 /** userData key holding the document node id on every synced Object3D. */
 export const NODE_ID = 'formaxNodeId'
+/** Material property per PBR texture slot (height is not displayed yet). */
+const SLOT_PROPERTY: Partial<Record<TextureSlot, 'map' | 'normalMap' | 'roughnessMap' | 'metalnessMap' | 'aoMap' | 'emissiveMap'>> = {
+  albedo: 'map',
+  normal: 'normalMap',
+  roughness: 'roughnessMap',
+  metallic: 'metalnessMap',
+  ao: 'aoMap',
+  emission: 'emissiveMap',
+}
+const COLOR_SLOTS = new Set<TextureSlot>(['albedo', 'emission'])
+
 /** userData key with the real material (shading modes swap the displayed one). */
 export const ORIGINAL_MATERIAL = 'formaxOriginalMaterial'
 
@@ -19,6 +30,9 @@ export class SceneSync {
   private geometries = new Map<MeshData, THREE.BufferGeometry>()
   private cloudGeometries = new Map<PointCloudData, THREE.BufferGeometry>()
   private materials = new Map<string, { source: PbrMaterial; material: THREE.MeshStandardMaterial }>()
+  /** Decoded textures per asset and colour space (colour maps are sRGB, data maps linear). */
+  private textures = new Map<TextureAsset, { srgb?: THREE.Texture; linear?: THREE.Texture }>()
+  private pending = new Set<Promise<void>>()
   private scene: Scene | null = null
   /** Evaluated (modified) meshes per base mesh, for the last modifier stack seen. */
   private evaluated = new WeakMap<MeshData, { modifiers: readonly Modifier[]; result: MeshData }>()
@@ -124,6 +138,11 @@ export class SceneSync {
     this.objects.clear()
     for (const { material } of this.materials.values()) material.dispose()
     this.materials.clear()
+    for (const t of this.textures.values()) {
+      t.srgb?.dispose()
+      t.linear?.dispose()
+    }
+    this.textures.clear()
     for (const geo of this.geometries.values()) geo.dispose()
     this.geometries.clear()
     for (const geo of this.cloudGeometries.values()) geo.dispose()
@@ -228,9 +247,57 @@ export class SceneSync {
       material.roughness = source.roughness
       material.emissive.set(source.emissive)
       material.emissiveIntensity = source.emissiveIntensity
+      for (const [slot, prop] of Object.entries(SLOT_PROPERTY) as [TextureSlot, NonNullable<(typeof SLOT_PROPERTY)[TextureSlot]>][]) {
+        const asset = source.maps[slot] ? scene.textures[source.maps[slot]] : undefined
+        material[prop] = asset ? this.textureFor(asset, COLOR_SLOTS.has(slot)) : null
+      }
+      // An emissive map only shows with a non-black emissive colour.
+      if (material.emissiveMap && material.emissive.getHex() === 0) {
+        material.emissive.set(0xffffff)
+        if (!source.emissiveIntensity) material.emissiveIntensity = 1
+      }
       material.needsUpdate = true
       this.materials.set(source.id, { source, material })
     }
+    // Free textures no material uses any more.
+    const live = new Set(Object.values(scene.textures))
+    for (const [asset, t] of this.textures) {
+      if (live.has(asset)) continue
+      t.srgb?.dispose()
+      t.linear?.dispose()
+      this.textures.delete(asset)
+    }
+  }
+
+  /** Resolves once every texture requested so far is decoded (exporters wait for it). */
+  async texturesReady(): Promise<void> {
+    while (this.pending.size) await Promise.all([...this.pending])
+  }
+
+  private textureFor(asset: TextureAsset, srgb: boolean): THREE.Texture {
+    const entry = this.textures.get(asset) ?? {}
+    const key = srgb ? 'srgb' : 'linear'
+    const cached = entry[key]
+    if (cached) return cached
+    const texture = new THREE.Texture()
+    texture.name = asset.name
+    texture.flipY = false // glTF UV convention (all imported / generated assets)
+    texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+    entry[key] = texture
+    this.textures.set(asset, entry)
+    // Decode off the main thread; without createImageBitmap (tests / Node) the map stays empty.
+    if (typeof createImageBitmap === 'function') {
+      const job = createImageBitmap(new Blob([asset.data.slice()], { type: asset.mime }), { imageOrientation: 'none' })
+        .then((bitmap) => {
+          texture.image = bitmap
+          texture.needsUpdate = true
+        })
+        .catch(() => undefined)
+        .finally(() => this.pending.delete(job))
+      this.pending.add(job)
+    }
+    return texture
   }
 
   private disposeObject(object: THREE.Object3D): void {

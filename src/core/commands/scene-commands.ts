@@ -2,7 +2,7 @@ import { evaluateModifiers } from '@/geometry/modifiers'
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
 import { createGroupNode, createMaterial, createMeshNode, newId } from '../project/factory'
 import {
-  addNode, descendants, gc, putMaterial, putMesh, putPointCloud, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
+  addNode, descendants, gc, putMaterial, putMesh, putPointCloud, putTexture, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
 } from '../project/scene-ops'
 import type { PbrMaterial, PointsNode, Scene, SceneNode, Transform, Vec3 } from '../project/types'
@@ -128,6 +128,8 @@ export interface ImportedContent {
   /** Point clouds referenced by `points` nodes. */
   pointClouds?: Record<string, import('@/geometry/points/point-cloud').PointCloudData>
   materials: PbrMaterial[]
+  /** Textures referenced by the materials' maps. */
+  textures?: import('../project/types').TextureAsset[]
   /** Top-level imported node ids (selected after import). */
   rootIds: string[]
 }
@@ -142,6 +144,7 @@ export function importContent(content: ImportedContent, fileName: string): Comma
       let next = scene
       for (const [id, mesh] of Object.entries(content.meshes)) next = putMesh(next, id, mesh)
       for (const [id, cloud] of Object.entries(content.pointClouds ?? {})) next = putPointCloud(next, id, cloud)
+      for (const tex of content.textures ?? []) next = putTexture(next, tex)
       for (const m of content.materials) next = putMaterial(next, m)
       for (const node of content.nodes) {
         next = addNode(next, { ...node, children: [], name: node.parentId ? node.name : uniqueName(next, node.name) }, node.parentId)
@@ -160,6 +163,7 @@ export function sceneToContent(scene: Scene): ImportedContent {
   const meshIds = new Map(Object.keys(scene.meshes).map((id) => [id, newId('mesh')]))
   const cloudIds = new Map(Object.keys(scene.pointClouds).map((id) => [id, newId('pts')]))
   const materialIds = new Map(Object.keys(scene.materials).map((id) => [id, newId('mat')]))
+  const textureIds = new Map(Object.keys(scene.textures).map((id) => [id, newId('tex')]))
 
   const nodes: SceneNode[] = []
   const walk = (ids: readonly string[]) => {
@@ -184,7 +188,12 @@ export function sceneToContent(scene: Scene): ImportedContent {
     nodes,
     meshes: Object.fromEntries(Object.entries(scene.meshes).map(([id, m]) => [meshIds.get(id)!, m])),
     pointClouds: Object.fromEntries(Object.entries(scene.pointClouds).map(([id, c]) => [cloudIds.get(id)!, c])),
-    materials: Object.values(scene.materials).map((m) => ({ ...m, id: materialIds.get(m.id)! })),
+    materials: Object.values(scene.materials).map((m) => ({
+      ...m,
+      id: materialIds.get(m.id)!,
+      maps: Object.fromEntries(Object.entries(m.maps).flatMap(([slot, tid]) => (textureIds.has(tid) ? [[slot, textureIds.get(tid)!]] : []))),
+    })),
+    textures: Object.values(scene.textures).map((tx) => ({ ...tx, id: textureIds.get(tx.id)! })),
     rootIds: scene.rootIds.map((id) => nodeIds.get(id)!).filter(Boolean),
   }
 }

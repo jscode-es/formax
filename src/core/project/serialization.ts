@@ -16,7 +16,7 @@ import type { Project, Scene } from './types'
 const MAGIC = 'FMX1'
 export const FORMAX_EXTENSION = 'formax'
 
-type ViewType = 'f32' | 'u32'
+type ViewType = 'f32' | 'u32' | 'u8'
 interface BufferView {
   b: number
   n: number
@@ -40,9 +40,9 @@ const pad4 = (n: number) => (n + 3) & ~3
 export function serializeProject(project: Project): Uint8Array {
   const chunks: Uint8Array[] = []
   let offset = 0
-  const view = (arr: Float32Array | Uint32Array): BufferView => {
+  const view = (arr: Float32Array | Uint32Array | Uint8Array): BufferView => {
     const bytes = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength)
-    const v: BufferView = { b: offset, n: arr.length, t: arr instanceof Float32Array ? 'f32' : 'u32' }
+    const v: BufferView = { b: offset, n: arr.length, t: arr instanceof Float32Array ? 'f32' : arr instanceof Uint32Array ? 'u32' : 'u8' }
     chunks.push(bytes)
     offset += bytes.byteLength
     const padding = pad4(offset) - offset
@@ -72,7 +72,10 @@ export function serializeProject(project: Project): Uint8Array {
     }
   }
 
-  const json = JSON.stringify({ ...project, scene: { ...project.scene, meshes, pointClouds } })
+  const textures: Record<string, Omit<import('./types').TextureAsset, 'data'> & { data: BufferView }> = {}
+  for (const [id, tx] of Object.entries(project.scene.textures ?? {})) textures[id] = { ...tx, data: view(tx.data) }
+
+  const json = JSON.stringify({ ...project, scene: { ...project.scene, meshes, pointClouds, textures } })
   const jsonBytes = new TextEncoder().encode(json)
   const jsonLen = pad4(jsonBytes.byteLength)
 
@@ -99,16 +102,21 @@ export function parseProject(bytes: Uint8Array): Project {
   const jsonLen = dv.getUint32(4, true)
   if (8 + jsonLen > bytes.byteLength) throw new FormaxFormatError('Truncated file')
   const parsed = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + jsonLen))) as Project & {
-    scene: Omit<Scene, 'meshes' | 'pointClouds'> & { meshes: Record<string, SerializedMesh>; pointClouds?: Record<string, SerializedPoints> }
+    scene: Omit<Scene, 'meshes' | 'pointClouds' | 'textures'> & {
+      meshes: Record<string, SerializedMesh>
+      pointClouds?: Record<string, SerializedPoints>
+      textures?: Record<string, Omit<import('./types').TextureAsset, 'data'> & { data: BufferView }>
+    }
   }
   if (parsed.version !== 1) throw new FormaxFormatError(`Unsupported version ${String(parsed.version)}`)
 
   const binStart = 8 + jsonLen
   // Copy the binary section so typed arrays are aligned and independent of the input buffer.
   const bin = bytes.slice(binStart)
-  const read = (v: BufferView): Float32Array | Uint32Array => {
-    const end = v.b + v.n * 4
+  const read = (v: BufferView): Float32Array | Uint32Array | Uint8Array => {
+    const end = v.b + v.n * (v.t === 'u8' ? 1 : 4)
     if (end > bin.byteLength) throw new FormaxFormatError('Buffer view out of range')
+    if (v.t === 'u8') return new Uint8Array(bin.buffer, v.b, v.n)
     return v.t === 'f32' ? new Float32Array(bin.buffer, v.b, v.n) : new Uint32Array(bin.buffer, v.b, v.n)
   }
 
@@ -130,5 +138,7 @@ export function parseProject(bytes: Uint8Array): Project {
       ...(c.normals ? { normals: read(c.normals) as Float32Array } : {}),
     }
   }
-  return { ...parsed, scene: { ...parsed.scene, meshes, pointClouds } }
+  const textures: Record<string, import('./types').TextureAsset> = {}
+  for (const [id, tx] of Object.entries(parsed.scene.textures ?? {})) textures[id] = { ...tx, data: read(tx.data) as Uint8Array }
+  return { ...parsed, scene: { ...parsed.scene, meshes, pointClouds, textures } }
 }

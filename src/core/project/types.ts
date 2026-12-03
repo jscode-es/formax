@@ -11,6 +11,16 @@ export interface Transform {
   scale: Vec3
 }
 
+export type TextureSlot = 'albedo' | 'normal' | 'roughness' | 'metallic' | 'ao' | 'height' | 'emission'
+
+/** Encoded image (PNG/JPEG/WebP bytes) used by materials. Pure data: decoded by the engine. */
+export interface TextureAsset {
+  id: string
+  name: string
+  mime: string
+  data: Uint8Array
+}
+
 export interface PbrMaterial {
   id: string
   name: string
@@ -21,7 +31,7 @@ export interface PbrMaterial {
   emissive: string
   emissiveIntensity: number
   /** Texture asset ids per channel (filled by import / AI texturing / painting). */
-  maps: Partial<Record<'albedo' | 'normal' | 'roughness' | 'metallic' | 'ao' | 'height' | 'emission', string>>
+  maps: Partial<Record<TextureSlot, string>>
 }
 
 interface NodeBase {
@@ -80,6 +90,8 @@ export interface Scene {
   meshes: Readonly<Record<string, MeshData>>
   pointClouds: Readonly<Record<string, PointCloudData>>
   materials: Readonly<Record<string, PbrMaterial>>
+  /** Texture assets referenced by material maps. */
+  textures: Readonly<Record<string, TextureAsset>>
 }
 
 export interface Project {

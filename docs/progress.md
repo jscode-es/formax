@@ -70,7 +70,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 ### B3 — Proyecto, archivos y biblioteca
 - [x] B3.1 IPC de sistema de archivos seguro — `electron/main/ipc/fs.ts`: solo rutas elegidas en diálogos, recientes o `userData`; validación con Zod; escritura atómica (tmp + rename); recientes en `userData/recent.json`
 - [x] B3.2 Formato de proyecto `.formax` — contenedor binario (`src/core/project/serialization.ts`); nuevo/abrir/guardar/guardar como (Ctrl+N/O/S/Shift+S); submenú Recientes; diálogo de cambios sin guardar (también al cerrar la ventana); avisos con `toast` de Kivora. Los recursos (texturas) se añadirán al bloque binario cuando existan (B8)
-- [x] B3.3 Importar GLB/GLTF, OBJ, STL, PLY, FBX — `src/io/importers/import-model.ts` (Ctrl+I), un paso de deshacer. Pendiente: texturas, varios materiales por malla, luces/cámaras/huesos del archivo (→ B8.1/B11)
+- [x] B3.3 Importar GLB/GLTF, OBJ, STL, PLY, FBX — `src/io/importers/import-model.ts` (Ctrl+I), un paso de deshacer. Texturas PBR importadas (bytes originales de glTF; resto vía canvas). Pendiente: varios materiales por malla, luces/cámaras/huesos del archivo (→ B8.1/B11)
 - [x] B3.4 Exportar GLB/GLTF, OBJ, STL, PLY con perfiles (`src/io/exporters`, `src/io/profiles`; Ctrl+E y botón del espacio Exportación; exporta la selección o toda la escena). Pendiente: FBX, USD, 3MF (→ B14.2 para 3MF), Draco, incluir animaciones
 - [x] B3.5 Biblioteca persistente en disco — `userData/library/index.json` + un `.formax` por asset; miniaturas renderizadas offscreen (`src/engine/thumbnails`); se carga al arrancar; añadir selección (cabecera y outliner), importar añade automáticamente; abrir/duplicar/renombrar/exportar/eliminar (con confirmación). Datos demo solo en navegador sin Electron
 - [x] B3.6 Historial de versiones del proyecto — instantánea en cada guardado (`userData/versions/<projectId>/`, máx. 20); Archivo › Versiones… para restaurar (como cambios sin guardar)
@@ -104,7 +104,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B7.3 Baking (normales, AO, curvatura)
 
 ### B8 — Pintado y materiales
-- [ ] B8.1 Editor de material PBR enlazado al objeto
+- [~] B8.1 Editor de material PBR enlazado al objeto — hecho: texturas en el documento (`scene.textures`, `TextureAsset` con los bytes de la imagen; mapas albedo/normal/roughness/metallic/AO/emisión en `PbrMaterial.maps`), decodificadas en segundo plano por `SceneSync`, guardadas en `.formax`, exportadas en GLB. Falta: editor de material en la UI y asignar/cambiar mapas
 - [ ] B8.2 Pintado 3D sobre el modelo con capas y máscaras
 
 ### B9 — Escultura
@@ -190,6 +190,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | `15ddfad` |
 | 2026-12-03 | Modelos de IA descargados y ejecutados por la app (gestor de modelos, instalador con uv, motor en proceso oculto) en lugar de servidores manuales | ver `git log` |
 | 2026-12-03 | Primera prueba real (RTX 5070): PyTorch cu128 (Blackwell sm_120), `transformers<5` (DINOv2 de Hunyuan), revisión de receta → estado «necesita actualizarse» con reparación in situ, causa real del fallo del motor en el error; `THREE.Timer` en lugar de `Clock` | ver `git log` |
+| 2026-12-03 | Texturas en el documento (importar sin recomprimir, mostrar, guardar, exportar) — requisito de B6.3 (112 tests) | ver `git log` |
 | 2026-12-03 | B3.7 nubes de puntos (importar PLY/XYZ/PTS/CSV/glTF, guardar, exportar, tamaño) + B16.6 modo de visualización nube de puntos (107 tests) | ver `git log` |
 | 2026-12-03 | Cualquier equipo (ADR 0005): detección de hardware, compatibilidad por modelo (ok/limitado/no compatible con motivos), PyTorch según GPU (CUDA 12.8/12.6, ROCm, MPS, CPU), «Tu equipo» en el gestor de modelos, instalador que no instala lo incompatible | ver `git log` |
 | 2026-12-03 | B6.5.3: visualización progresiva de la generación (capa de puntos en el visor, motores stdio propios con progreso/geometría reales, overlay de estado) (84 tests) | ver `git log` |

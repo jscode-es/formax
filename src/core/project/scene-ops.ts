@@ -68,7 +68,9 @@ export function gc(scene: Scene): Scene {
   const meshes = Object.fromEntries(Object.entries(scene.meshes).filter(([id]) => usedMeshes.has(id)))
   const pointClouds = Object.fromEntries(Object.entries(scene.pointClouds).filter(([id]) => usedClouds.has(id)))
   const materials = Object.fromEntries(Object.entries(scene.materials).filter(([id]) => usedMaterials.has(id)))
-  return { ...scene, meshes, pointClouds, materials }
+  const usedTextures = new Set(Object.values(materials).flatMap((m) => Object.values(m.maps)))
+  const textures = Object.fromEntries(Object.entries(scene.textures).filter(([id]) => usedTextures.has(id)))
+  return { ...scene, meshes, pointClouds, materials, textures }
 }
 
 export function updateNode<T extends SceneNode>(scene: Scene, id: string, patch: Partial<Omit<T, 'id' | 'kind' | 'children' | 'parentId'>>): Scene {
@@ -89,6 +91,10 @@ export function putMesh(scene: Scene, id: string, mesh: MeshData): Scene {
 
 export function putPointCloud(scene: Scene, id: string, cloud: PointCloudData): Scene {
   return { ...scene, pointClouds: { ...scene.pointClouds, [id]: cloud } }
+}
+
+export function putTexture(scene: Scene, texture: import('./types').TextureAsset): Scene {
+  return { ...scene, textures: { ...scene.textures, [texture.id]: texture } }
 }
 
 export function putMaterial(scene: Scene, material: PbrMaterial): Scene {

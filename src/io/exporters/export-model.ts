@@ -19,7 +19,7 @@ export interface ExportSettings {
 export class ExportError extends Error {}
 
 /** Builds a Three.js tree for the document, with the profile's axis and scale applied. */
-function buildRoot(scene: Scene, settings: ExportSettings): { root: THREE.Group; dispose: () => void } {
+async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root: THREE.Group; dispose: () => void }> {
   let source = scene
   if (settings.nodeIds?.length) {
     const keep = new Set(settings.nodeIds.flatMap((id) => [id, ...descendants(scene, id)]))
@@ -32,7 +32,7 @@ function buildRoot(scene: Scene, settings: ExportSettings): { root: THREE.Group;
   const content = new THREE.Group()
   const sync = new SceneSync(content)
   sync.update(source)
-
+  await sync.texturesReady() // textures are decoded asynchronously
   const root = new THREE.Group()
   root.name = 'ForMax'
   root.add(content)
@@ -47,7 +47,7 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
   if (!SUPPORTED_EXPORT_FORMATS.includes(settings.format)) {
     throw new ExportError(`Format not supported yet: ${settings.format}`)
   }
-  const { root, dispose } = buildRoot(scene, settings)
+  const { root, dispose } = await buildRoot(scene, settings)
   try {
     switch (settings.format) {
       case 'glb':
