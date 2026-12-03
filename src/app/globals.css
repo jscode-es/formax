@@ -429,6 +429,13 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 /* Side bar content */
 .sidebar-content { display: flex; flex-direction: column; gap: 12px; }
+/*
+ * The scroll viewport clips at its edges, cutting the focus ring of full-width fields
+ * (e.g. the AI prompt). Move 3px of the panel inset inside the scroll area so the ring fits;
+ * the visual position of the content stays the same.
+ */
+.side-bar .panel-body { padding-left: 9px; padding-right: 9px; }
+.side-bar .sidebar-content { padding: 3px 3px 0; }
 .sidebar-section { border-bottom: 1px solid var(--panel-border); }
 .sidebar-section-title { padding: 8px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .sidebar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; padding-bottom: 10px; }
