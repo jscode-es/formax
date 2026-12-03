@@ -1,4 +1,5 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
+import type { PointCloudData } from '@/geometry/points/point-cloud'
 import type { PbrMaterial, Scene, SceneNode, Transform } from './types'
 
 /**
@@ -53,19 +54,21 @@ export function removeNodes(scene: Scene, ids: readonly string[]): Scene {
   return gc({ ...scene, nodes, rootIds: scene.rootIds.filter((id) => !doomed.has(id)) })
 }
 
-/** Drops meshes and materials that no mesh node references. */
+/** Drops meshes, point clouds and materials that no node references. */
 export function gc(scene: Scene): Scene {
   const usedMeshes = new Set<string>()
+  const usedClouds = new Set<string>()
   const usedMaterials = new Set<string>()
   for (const n of Object.values(scene.nodes)) {
     if (n.kind === 'mesh') {
       usedMeshes.add(n.meshId)
       usedMaterials.add(n.materialId)
-    }
+    } else if (n.kind === 'points') usedClouds.add(n.pointsId)
   }
   const meshes = Object.fromEntries(Object.entries(scene.meshes).filter(([id]) => usedMeshes.has(id)))
+  const pointClouds = Object.fromEntries(Object.entries(scene.pointClouds).filter(([id]) => usedClouds.has(id)))
   const materials = Object.fromEntries(Object.entries(scene.materials).filter(([id]) => usedMaterials.has(id)))
-  return { ...scene, meshes, materials }
+  return { ...scene, meshes, pointClouds, materials }
 }
 
 export function updateNode<T extends SceneNode>(scene: Scene, id: string, patch: Partial<Omit<T, 'id' | 'kind' | 'children' | 'parentId'>>): Scene {
@@ -82,6 +85,10 @@ export function setTransform(scene: Scene, id: string, transform: Partial<Transf
 
 export function putMesh(scene: Scene, id: string, mesh: MeshData): Scene {
   return { ...scene, meshes: { ...scene.meshes, [id]: mesh } }
+}
+
+export function putPointCloud(scene: Scene, id: string, cloud: PointCloudData): Scene {
+  return { ...scene, pointClouds: { ...scene.pointClouds, [id]: cloud } }
 }
 
 export function putMaterial(scene: Scene, material: PbrMaterial): Scene {
@@ -132,10 +139,11 @@ export interface SceneStats {
   objects: number
   vertices: number
   triangles: number
+  points: number
 }
 
 export function sceneStats(scene: Scene): SceneStats {
-  let vertices = 0, triangles = 0, objects = 0
+  let vertices = 0, triangles = 0, objects = 0, points = 0
   for (const n of Object.values(scene.nodes)) {
     objects++
     if (n.kind === 'mesh') {
@@ -144,9 +152,11 @@ export function sceneStats(scene: Scene): SceneStats {
         vertices += m.positions.length / 3
         triangles += m.indices.length / 3
       }
+    } else if (n.kind === 'points') {
+      points += (scene.pointClouds[n.pointsId]?.positions.length ?? 0) / 3
     }
   }
-  return { objects, vertices, triangles }
+  return { objects, vertices, triangles, points }
 }
 
 /**

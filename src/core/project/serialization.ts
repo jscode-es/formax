@@ -1,4 +1,5 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
+import type { PointCloudData } from '@/geometry/points/point-cloud'
 import type { Project, Scene } from './types'
 
 /**
@@ -26,6 +27,12 @@ interface SerializedMesh {
   normals?: BufferView
   uvs?: BufferView
   indices: BufferView
+}
+
+interface SerializedPoints {
+  positions: BufferView
+  colors?: BufferView
+  normals?: BufferView
 }
 
 const pad4 = (n: number) => (n + 3) & ~3
@@ -56,7 +63,16 @@ export function serializeProject(project: Project): Uint8Array {
     }
   }
 
-  const json = JSON.stringify({ ...project, scene: { ...project.scene, meshes } })
+  const pointClouds: Record<string, SerializedPoints> = {}
+  for (const [id, c] of Object.entries(project.scene.pointClouds ?? {})) {
+    pointClouds[id] = {
+      positions: view(c.positions),
+      ...(c.colors ? { colors: view(c.colors) } : {}),
+      ...(c.normals ? { normals: view(c.normals) } : {}),
+    }
+  }
+
+  const json = JSON.stringify({ ...project, scene: { ...project.scene, meshes, pointClouds } })
   const jsonBytes = new TextEncoder().encode(json)
   const jsonLen = pad4(jsonBytes.byteLength)
 
@@ -83,7 +99,7 @@ export function parseProject(bytes: Uint8Array): Project {
   const jsonLen = dv.getUint32(4, true)
   if (8 + jsonLen > bytes.byteLength) throw new FormaxFormatError('Truncated file')
   const parsed = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + jsonLen))) as Project & {
-    scene: Scene & { meshes: Record<string, SerializedMesh> }
+    scene: Omit<Scene, 'meshes' | 'pointClouds'> & { meshes: Record<string, SerializedMesh>; pointClouds?: Record<string, SerializedPoints> }
   }
   if (parsed.version !== 1) throw new FormaxFormatError(`Unsupported version ${String(parsed.version)}`)
 
@@ -105,5 +121,14 @@ export function parseProject(bytes: Uint8Array): Project {
       indices: read(m.indices) as Uint32Array,
     }
   }
-  return { ...parsed, scene: { ...parsed.scene, meshes } }
+  // Files saved before point clouds existed have no pointClouds section.
+  const pointClouds: Record<string, PointCloudData> = {}
+  for (const [id, c] of Object.entries(parsed.scene.pointClouds ?? {})) {
+    pointClouds[id] = {
+      positions: read(c.positions) as Float32Array,
+      ...(c.colors ? { colors: read(c.colors) as Float32Array } : {}),
+      ...(c.normals ? { normals: read(c.normals) as Float32Array } : {}),
+    }
+  }
+  return { ...parsed, scene: { ...parsed.scene, meshes, pointClouds } }
 }

@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B6 — IA
-- **Siguiente tarea:** B3.7 + B16.6 (importar nubes de puntos y modo de visualización «nube de puntos», reutilizando `GenerationPreview`/`THREE.Points`), después B6.3 (textura con IA sobre un modelo existente). B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
+- **Siguiente tarea:** B6.3 (textura con IA sobre un modelo existente), después B6.4 (asistente de IA) y B5.5 (bisel y cuchillo). B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -74,7 +74,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B3.4 Exportar GLB/GLTF, OBJ, STL, PLY con perfiles (`src/io/exporters`, `src/io/profiles`; Ctrl+E y botón del espacio Exportación; exporta la selección o toda la escena). Pendiente: FBX, USD, 3MF (→ B14.2 para 3MF), Draco, incluir animaciones
 - [x] B3.5 Biblioteca persistente en disco — `userData/library/index.json` + un `.formax` por asset; miniaturas renderizadas offscreen (`src/engine/thumbnails`); se carga al arrancar; añadir selección (cabecera y outliner), importar añade automáticamente; abrir/duplicar/renombrar/exportar/eliminar (con confirmación). Datos demo solo en navegador sin Electron
 - [x] B3.6 Historial de versiones del proyecto — instantánea en cada guardado (`userData/versions/<projectId>/`, máx. 20); Archivo › Versiones… para restaurar (como cambios sin guardar)
-- [ ] B3.7 Importar nubes de puntos (PLY/XYZ de solo puntos) como objeto de puntos — relacionado con B6.5
+- [x] B3.7 Importar nubes de puntos como objeto `points` (nodo propio + `scene.pointClouds`, datos en `src/geometry/points/point-cloud.ts`): PLY sin caras, `.xyz`/`.pts`/`.csv` (colores 0–255 normalizados) y primitivas de puntos glTF; se guardan en `.formax` (los archivos antiguos siguen abriéndose), se exportan a GLB/OBJ/PLY, tamaño del punto en Modelado › Nube de puntos, contador en el visor. Las herramientas de mallas las ignoran. Reconstrucción de superficie → B10.4
 
 ### B4 — Cola de trabajos y workers
 - [x] B4.1 Cola de trabajos con progreso/cancelación (`src/core/jobs`) + UI (barra de estado con progreso medio, panel emergente con cancelar/limpiar, avisos)
@@ -145,7 +145,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B16.3 Notificaciones y toasts
 - [ ] B16.4 Persistencia de la distribución de paneles y estado de UI
 - [ ] B16.5 Mejoras del visor: contorno de selección real (outline pass), selección por recuadro, gizmo que mueva toda la selección múltiple, gizmo de orientación de vista (ejes)
-- [ ] B16.6 Modos de visualización adicionales: nube de puntos, UV y rayos X (relacionado con B6.5; reutilizar el sistema de sombreado de `src/engine/scene/shading.ts`)
+- [~] B16.6 Modos de visualización adicionales: **nube de puntos hecho** (los vértices de las mallas como puntos, compartiendo su geometría en la GPU); pendientes UV y rayos X (relacionado con B6.5; reutilizar el sistema de sombreado de `src/engine/scene/shading.ts`)
 
 ### B17 — Plugins
 - [ ] B17.1 API de plugins y cargador; mover herramientas internas a plugins integrados
@@ -190,5 +190,6 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | `15ddfad` |
 | 2026-12-03 | Modelos de IA descargados y ejecutados por la app (gestor de modelos, instalador con uv, motor en proceso oculto) en lugar de servidores manuales | ver `git log` |
 | 2026-12-03 | Primera prueba real (RTX 5070): PyTorch cu128 (Blackwell sm_120), `transformers<5` (DINOv2 de Hunyuan), revisión de receta → estado «necesita actualizarse» con reparación in situ, causa real del fallo del motor en el error; `THREE.Timer` en lugar de `Clock` | ver `git log` |
+| 2026-12-03 | B3.7 nubes de puntos (importar PLY/XYZ/PTS/CSV/glTF, guardar, exportar, tamaño) + B16.6 modo de visualización nube de puntos (107 tests) | ver `git log` |
 | 2026-12-03 | Cualquier equipo (ADR 0005): detección de hardware, compatibilidad por modelo (ok/limitado/no compatible con motivos), PyTorch según GPU (CUDA 12.8/12.6, ROCm, MPS, CPU), «Tu equipo» en el gestor de modelos, instalador que no instala lo incompatible | ver `git log` |
 | 2026-12-03 | B6.5.3: visualización progresiva de la generación (capa de puntos en el visor, motores stdio propios con progreso/geometría reales, overlay de estado) (84 tests) | ver `git log` |

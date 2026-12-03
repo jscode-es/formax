@@ -1,5 +1,6 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import type { Modifier } from '@/geometry/modifiers'
+import type { PointCloudData } from '@/geometry/points/point-cloud'
 
 export type Vec3 = [number, number, number]
 
@@ -40,6 +41,14 @@ export interface MeshNode extends NodeBase {
   modifiers?: Modifier[]
 }
 
+/** Point cloud object (imported scans, photogrammetry…). Not editable as a mesh. */
+export interface PointsNode extends NodeBase {
+  kind: 'points'
+  pointsId: string
+  /** Point size in screen pixels. */
+  pointSize: number
+}
+
 export interface GroupNode extends NodeBase {
   kind: 'group'
 }
@@ -57,7 +66,7 @@ export interface CameraNode extends NodeBase {
   fov: number
 }
 
-export type SceneNode = MeshNode | GroupNode | LightNode | CameraNode
+export type SceneNode = MeshNode | PointsNode | GroupNode | LightNode | CameraNode
 export type NodeKind = SceneNode['kind']
 
 /**
@@ -69,6 +78,7 @@ export interface Scene {
   /** Top-level node ids, in order. */
   rootIds: readonly string[]
   meshes: Readonly<Record<string, MeshData>>
+  pointClouds: Readonly<Record<string, PointCloudData>>
   materials: Readonly<Record<string, PbrMaterial>>
 }
 

@@ -2,10 +2,10 @@ import { evaluateModifiers } from '@/geometry/modifiers'
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
 import { createGroupNode, createMaterial, createMeshNode, newId } from '../project/factory'
 import {
-  addNode, descendants, gc, putMaterial, putMesh, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
+  addNode, descendants, gc, putMaterial, putMesh, putPointCloud, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
 } from '../project/scene-ops'
-import type { PbrMaterial, Scene, SceneNode, Transform, Vec3 } from '../project/types'
+import type { PbrMaterial, PointsNode, Scene, SceneNode, Transform, Vec3 } from '../project/types'
 import type { Command } from './command'
 
 /** Default display names per primitive (localised by the caller). */
@@ -70,6 +70,19 @@ export function setTransform(id: string, transform: Partial<Transform>, mergeKey
   return { labelKey: 'history.transform', mergeKey, apply: (scene) => setTransformOp(scene, id, transform) }
 }
 
+/** Point size (screen pixels) of a point cloud object. */
+export function setPointSize(id: string, size: number, mergeKey?: string): Command {
+  const value = Math.min(20, Math.max(1, size))
+  return {
+    labelKey: 'history.pointSize',
+    ...(mergeKey ? { mergeKey } : {}),
+    apply: (scene) => {
+      const node = scene.nodes[id]
+      return node?.kind === 'points' && node.pointSize !== value ? updateNode<PointsNode>(scene, id, { pointSize: value }) : scene
+    },
+  }
+}
+
 export function renameNode(id: string, name: string): Command {
   return {
     labelKey: 'history.rename',
@@ -112,6 +125,8 @@ export function addGroup(name: string, childIds: readonly string[] = []): Comman
 export interface ImportedContent {
   nodes: SceneNode[]
   meshes: Record<string, import('@/geometry/mesh/mesh-data').MeshData>
+  /** Point clouds referenced by `points` nodes. */
+  pointClouds?: Record<string, import('@/geometry/points/point-cloud').PointCloudData>
   materials: PbrMaterial[]
   /** Top-level imported node ids (selected after import). */
   rootIds: string[]
@@ -126,6 +141,7 @@ export function importContent(content: ImportedContent, fileName: string): Comma
     apply: (scene) => {
       let next = scene
       for (const [id, mesh] of Object.entries(content.meshes)) next = putMesh(next, id, mesh)
+      for (const [id, cloud] of Object.entries(content.pointClouds ?? {})) next = putPointCloud(next, id, cloud)
       for (const m of content.materials) next = putMaterial(next, m)
       for (const node of content.nodes) {
         next = addNode(next, { ...node, children: [], name: node.parentId ? node.name : uniqueName(next, node.name) }, node.parentId)
@@ -142,6 +158,7 @@ export function importContent(content: ImportedContent, fileName: string): Comma
 export function sceneToContent(scene: Scene): ImportedContent {
   const nodeIds = new Map(Object.keys(scene.nodes).map((id) => [id, newId('node')]))
   const meshIds = new Map(Object.keys(scene.meshes).map((id) => [id, newId('mesh')]))
+  const cloudIds = new Map(Object.keys(scene.pointClouds).map((id) => [id, newId('pts')]))
   const materialIds = new Map(Object.keys(scene.materials).map((id) => [id, newId('mat')]))
 
   const nodes: SceneNode[] = []
@@ -155,6 +172,7 @@ export function sceneToContent(scene: Scene): ImportedContent {
         parentId: n.parentId ? (nodeIds.get(n.parentId) ?? null) : null,
         children: [],
         ...(n.kind === 'mesh' ? { meshId: meshIds.get(n.meshId)!, materialId: materialIds.get(n.materialId)! } : {}),
+        ...(n.kind === 'points' ? { pointsId: cloudIds.get(n.pointsId)! } : {}),
       } as SceneNode
       nodes.push(copy)
       walk(n.children)
@@ -165,6 +183,7 @@ export function sceneToContent(scene: Scene): ImportedContent {
   return {
     nodes,
     meshes: Object.fromEntries(Object.entries(scene.meshes).map(([id, m]) => [meshIds.get(id)!, m])),
+    pointClouds: Object.fromEntries(Object.entries(scene.pointClouds).map(([id, c]) => [cloudIds.get(id)!, c])),
     materials: Object.values(scene.materials).map((m) => ({ ...m, id: materialIds.get(m.id)! })),
     rootIds: scene.rootIds.map((id) => nodeIds.get(id)!).filter(Boolean),
   }

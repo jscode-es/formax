@@ -10,7 +10,7 @@ import type { ShadingMode } from '@/engine/scene/shading'
  */
 export type { ShadingMode }
 
-export const SHADING_MODES: ShadingMode[] = ['wireframe', 'solid', 'normals', 'texture', 'lit']
+export const SHADING_MODES: ShadingMode[] = ['points', 'wireframe', 'solid', 'normals', 'texture', 'lit']
 
 interface ViewportState {
   shading: ShadingMode

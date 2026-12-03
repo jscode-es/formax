@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Camera, Circle, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, Square, type LucideIcon } from 'lucide-react'
+import { Box, Camera, ChartScatter, Circle, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
@@ -19,6 +19,7 @@ import { SHADING_MODES, useViewportStore, type ShadingMode } from '@/stores/view
 import { useWorkspaceStore } from '@/stores/workspace-store'
 
 const SHADING_ICONS: Record<ShadingMode, LucideIcon> = {
+  points: ChartScatter,
   wireframe: Globe,
   solid: Circle,
   normals: Rainbow,
@@ -146,6 +147,7 @@ export function Viewport() {
       <div className="viewport-info">
         <span>{t('viewport.vertices', { count: stats.vertices })}</span>
         <span>{t('viewport.triangles', { count: stats.faces })}</span>
+        {stats.points > 0 && <span>{t('viewport.points', { count: stats.points })}</span>}
         <span>{t(orthographic ? 'viewport.orthographic' : 'viewport.perspective')}</span>
         {editActive && (
           <span className="viewport-edit-badge">

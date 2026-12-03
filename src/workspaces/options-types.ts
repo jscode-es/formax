@@ -37,7 +37,7 @@ export type OptionField =
   | (FieldBase & { type: 'button'; command: string; variant?: 'primary' | 'outline' })
   | (FieldBase & { type: 'note' })
   /** Field rendered by a dedicated component (see CUSTOM_FIELDS in OptionControl). */
-  | (FieldBase & { type: 'custom'; component: 'modifiers' })
+  | (FieldBase & { type: 'custom'; component: 'modifiers' | 'pointCloud' })
 
 /** Transform property of the active document node a vector field can edit. */
 export type TransformBinding = 'position' | 'rotation' | 'scale' | 'dimensions'

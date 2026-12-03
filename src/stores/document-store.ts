@@ -110,6 +110,7 @@ useDocumentStore.subscribe((state, prev) => {
     objects: stats.objects,
     vertices: stats.vertices,
     faces: stats.triangles,
+    points: stats.points,
     selected: state.selection.ids.length,
   })
 })

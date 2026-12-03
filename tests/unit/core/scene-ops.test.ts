@@ -62,6 +62,6 @@ describe('scene-ops', () => {
   })
 
   it('computes stats', () => {
-    expect(sceneStats(cubeScene().scene)).toEqual({ objects: 1, vertices: 24, triangles: 12 })
+    expect(sceneStats(cubeScene().scene)).toEqual({ objects: 1, vertices: 24, triangles: 12, points: 0 })
   })
 })

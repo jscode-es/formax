@@ -9,6 +9,8 @@ export function pickNode(event: { clientX: number; clientY: number }, canvas: HT
   const rect = canvas.getBoundingClientRect()
   ndc.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
   raycaster.setFromCamera(ndc, camera)
+  // Point clouds: hit radius scales with the view distance (points have a constant screen size).
+  raycaster.params.Points = { threshold: Math.max(0.005, camera.position.length() * 0.01) }
   for (const hit of raycaster.intersectObject(root, true)) {
     let o: THREE.Object3D | null = hit.object
     if (!o.visible) continue

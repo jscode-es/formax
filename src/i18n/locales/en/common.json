@@ -147,6 +147,7 @@
     "hint": "Drag to orbit · Wheel to zoom · Right button or Shift + middle to pan",
     "shading": {
       "label": "Shading mode",
+      "points": "Point cloud",
       "wireframe": "Wireframe",
       "solid": "Solid",
       "normals": "Normals",
@@ -155,7 +156,9 @@
     },
     "toolbar": "Viewport tools",
     "orthographic": "Orthographic",
-    "perspective": "Perspective"
+    "perspective": "Perspective",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points"
   },
   "sidebar": {
     "aiRecent": "Generations",
@@ -467,7 +470,8 @@
       "printChecks": "Checks",
       "exportSettings": "Export",
       "include": "Include",
-      "meshEditSettings": "Mesh editing"
+      "meshEditSettings": "Mesh editing",
+      "pointCloud": "Point cloud"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -669,7 +673,8 @@
     "deleteElements": "Delete elements",
     "boolean": "Boolean operation",
     "modifiers": "Edit modifiers",
-    "applyModifiers": "Apply modifiers"
+    "applyModifiers": "Apply modifiers",
+    "pointSize": "Point size"
   },
   "outliner": {
     "title": "Scene",
@@ -838,5 +843,13 @@
       },
       "backendUnsupported": "Needs {{needs}}; your computer would use {{backend}}."
     }
+  },
+  "pointCloud": {
+    "selectCloud": "Select a point cloud to see its settings.",
+    "count_one": "{{count}} point",
+    "count_other": "{{count}} points",
+    "withColors": "with colours",
+    "withNormals": "with normals",
+    "size": "Point size"
   }
 }

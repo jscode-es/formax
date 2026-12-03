@@ -12,6 +12,11 @@ export const modelingOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'pointCloud',
+      collapsed: true,
+      fields: [{ id: 'pointCloudSettings', type: 'custom', component: 'pointCloud' }],
+    },
+    {
       id: 'meshEditSettings',
       fields: [
         { id: 'extrudeDistance', type: 'number', default: 0.25, step: 0.05, unit: 'm' },

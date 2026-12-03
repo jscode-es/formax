@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { PbrMaterial, Scene, SceneNode } from '@/core/project/types'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
+import type { PointCloudData } from '@/geometry/points/point-cloud'
 import { evaluateModifiers, type Modifier } from '@/geometry/modifiers'
 
 /** userData key holding the document node id on every synced Object3D. */
@@ -16,6 +17,7 @@ export const ORIGINAL_MATERIAL = 'formaxOriginalMaterial'
 export class SceneSync {
   private objects = new Map<string, { node: SceneNode; object: THREE.Object3D }>()
   private geometries = new Map<MeshData, THREE.BufferGeometry>()
+  private cloudGeometries = new Map<PointCloudData, THREE.BufferGeometry>()
   private materials = new Map<string, { source: PbrMaterial; material: THREE.MeshStandardMaterial }>()
   private scene: Scene | null = null
   /** Evaluated (modified) meshes per base mesh, for the last modifier stack seen. */
@@ -105,6 +107,13 @@ export class SceneSync {
         this.geometries.delete(data)
       }
     }
+    const liveClouds = new Set(Object.values(scene.pointClouds))
+    for (const [data, geo] of this.cloudGeometries) {
+      if (!liveClouds.has(data)) {
+        geo.dispose()
+        this.cloudGeometries.delete(data)
+      }
+    }
   }
 
   dispose(): void {
@@ -117,6 +126,8 @@ export class SceneSync {
     this.materials.clear()
     for (const geo of this.geometries.values()) geo.dispose()
     this.geometries.clear()
+    for (const geo of this.cloudGeometries.values()) geo.dispose()
+    this.cloudGeometries.clear()
     this.scene = null
   }
 
@@ -124,6 +135,9 @@ export class SceneSync {
     switch (node.kind) {
       case 'mesh':
         return new THREE.Mesh()
+      case 'points':
+        // Own material per object (size / colours); screen-space size so scans of any scale stay readable.
+        return new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ sizeAttenuation: false, color: 0xffffff }))
       case 'light': {
         const light = node.lightType === 'directional' ? new THREE.DirectionalLight() : node.lightType === 'spot' ? new THREE.SpotLight() : new THREE.PointLight()
         return light
@@ -151,6 +165,15 @@ export class SceneSync {
         object.userData[ORIGINAL_MATERIAL] = material
         object.material = material
       }
+    } else if (node.kind === 'points' && object instanceof THREE.Points) {
+      const cloud = scene.pointClouds[node.pointsId]
+      if (cloud) object.geometry = this.cloudGeometryFor(cloud)
+      const material = object.userData[ORIGINAL_MATERIAL] as THREE.PointsMaterial | undefined ?? (object.material as THREE.PointsMaterial)
+      object.userData[ORIGINAL_MATERIAL] = material
+      material.size = node.pointSize * (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1)
+      material.vertexColors = !!cloud?.colors
+      material.color.set(cloud?.colors ? 0xffffff : 0xc9cbd6)
+      material.needsUpdate = true
     } else if (node.kind === 'light' && object instanceof THREE.Light) {
       object.color.set(node.color)
       object.intensity = node.intensity
@@ -171,6 +194,20 @@ export class SceneSync {
       if (!data.normals) geo.computeVertexNormals()
       geo.computeBoundingSphere()
       this.geometries.set(data, geo)
+    }
+    return geo
+  }
+
+  private cloudGeometryFor(data: PointCloudData): THREE.BufferGeometry {
+    let geo = this.cloudGeometries.get(data)
+    if (!geo) {
+      geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.BufferAttribute(data.positions, 3))
+      if (data.colors) geo.setAttribute('color', new THREE.BufferAttribute(data.colors, 3))
+      if (data.normals) geo.setAttribute('normal', new THREE.BufferAttribute(data.normals, 3))
+      geo.computeBoundingSphere()
+      geo.computeBoundingBox()
+      this.cloudGeometries.set(data, geo)
     }
     return geo
   }
@@ -197,7 +234,9 @@ export class SceneSync {
   }
 
   private disposeObject(object: THREE.Object3D): void {
-    // Geometries and materials are cached and freed in update()/dispose().
+    // Shared geometries and materials are cached and freed in update()/dispose().
     if (object instanceof THREE.Light) object.dispose()
+    // Point objects own their material.
+    if (object instanceof THREE.Points) (object.userData[ORIGINAL_MATERIAL] as THREE.Material | undefined ?? (object.material as THREE.Material)).dispose()
   }
 }

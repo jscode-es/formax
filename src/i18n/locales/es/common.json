@@ -147,6 +147,7 @@
     "hint": "Arrastra para orbitar · Rueda para acercar · Botón derecho o Mayús + central para desplazar",
     "shading": {
       "label": "Modo de visualización",
+      "points": "Nube de puntos",
       "wireframe": "Solo alambre",
       "solid": "Sólido",
       "normals": "Normales",
@@ -155,7 +156,9 @@
     },
     "toolbar": "Herramientas del visor",
     "orthographic": "Ortográfica",
-    "perspective": "Perspectiva"
+    "perspective": "Perspectiva",
+    "points_one": "{{count}} punto",
+    "points_other": "{{count}} puntos"
   },
   "sidebar": {
     "aiRecent": "Generaciones",
@@ -467,7 +470,8 @@
       "printChecks": "Comprobaciones",
       "exportSettings": "Exportación",
       "include": "Incluir",
-      "meshEditSettings": "Edición de malla"
+      "meshEditSettings": "Edición de malla",
+      "pointCloud": "Nube de puntos"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -669,7 +673,8 @@
     "deleteElements": "Eliminar elementos",
     "boolean": "Operación booleana",
     "modifiers": "Editar modificadores",
-    "applyModifiers": "Aplicar modificadores"
+    "applyModifiers": "Aplicar modificadores",
+    "pointSize": "Tamaño del punto"
   },
   "outliner": {
     "title": "Escena",
@@ -838,5 +843,13 @@
       },
       "backendUnsupported": "Necesita {{needs}}; tu equipo usaría {{backend}}."
     }
+  },
+  "pointCloud": {
+    "selectCloud": "Selecciona una nube de puntos para ver sus ajustes.",
+    "count_one": "{{count}} punto",
+    "count_other": "{{count}} puntos",
+    "withColors": "con color",
+    "withNormals": "con normales",
+    "size": "Tamaño del punto"
   }
 }

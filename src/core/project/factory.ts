@@ -1,4 +1,4 @@
-import type { CameraNode, GroupNode, LightNode, MeshNode, PbrMaterial, Project, Scene, Transform, Vec3 } from './types'
+import type { CameraNode, GroupNode, LightNode, MeshNode, PbrMaterial, PointsNode, Project, Scene, Transform, Vec3 } from './types'
 
 let counter = 0
 /** Short, unique, sortable-ish id. */
@@ -13,7 +13,7 @@ export const identityTransform = (position: Vec3 = [0, 0, 0]): Transform => ({
   scale: [1, 1, 1],
 })
 
-export const emptyScene = (): Scene => ({ nodes: {}, rootIds: [], meshes: {}, materials: {} })
+export const emptyScene = (): Scene => ({ nodes: {}, rootIds: [], meshes: {}, pointClouds: {}, materials: {} })
 
 export function createProject(name: string | null = null): Project {
   const now = new Date().toISOString()
@@ -48,6 +48,16 @@ export const createMeshNode = (name: string, meshId: string, materialId: string,
   kind: 'mesh',
   meshId,
   materialId,
+})
+
+/** Default point size (screen pixels). */
+export const DEFAULT_POINT_SIZE = 2
+
+export const createPointsNode = (name: string, pointsId: string, transform?: Partial<Transform>): PointsNode => ({
+  ...base(name, transform),
+  kind: 'points',
+  pointsId,
+  pointSize: DEFAULT_POINT_SIZE,
 })
 
 export const createGroupNode = (name: string, transform?: Partial<Transform>): GroupNode => ({ ...base(name, transform), kind: 'group' })
