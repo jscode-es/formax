@@ -544,7 +544,8 @@
       "compressDraco": "Draco compression",
       "exportNow": "Export",
       "extrudeDistance": "Extrude distance",
-      "insetAmount": "Inset amount"
+      "insetAmount": "Inset amount",
+      "modifierStack": "Modifier stack"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -626,7 +627,10 @@
     "extrude": "Extrude",
     "inset": "Inset faces",
     "loopCut": "Loop cut",
-    "deleteElements": "Delete elements"
+    "deleteElements": "Delete elements",
+    "boolean": "Boolean operation",
+    "modifiers": "Edit modifiers",
+    "applyModifiers": "Apply modifiers"
   },
   "outliner": {
     "title": "Scene",
@@ -679,7 +683,12 @@
     "tasks": {
       "smoothNormals": "Shade smooth · {{name}}",
       "flatNormals": "Shade flat · {{name}}",
-      "mergeByDistance": "Merge vertices · {{name}}"
+      "mergeByDistance": "Merge vertices · {{name}}",
+      "boolean": {
+        "union": "Union · {{name}}",
+        "difference": "Difference · {{name}}",
+        "intersect": "Intersect · {{name}}"
+      }
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -698,5 +707,23 @@
     "selectEdge": "Select an edge (mode 2) for the loop cut.",
     "loopCutNotQuads": "Loop cut needs 4-sided faces around the edge.",
     "cantDeleteAll": "Can't delete the whole mesh in edit mode; delete the object instead."
+  },
+  "modeling": {
+    "booleanSelect": "Select two or more meshes: the active one (last selected) is combined with the others.",
+    "booleanEmpty": "The boolean operation leaves no geometry."
+  },
+  "modifiers": {
+    "selectMesh": "Select a mesh object to see its modifiers.",
+    "empty": "No modifiers. They apply without changing the original mesh.",
+    "types": {
+      "mirror": "Mirror",
+      "subdivision": "Subdivision"
+    },
+    "enabled": "Enabled",
+    "remove": "Remove",
+    "axis": "Axis",
+    "levels": "Levels",
+    "add": "Add modifier",
+    "apply": "Apply to mesh"
   }
 }

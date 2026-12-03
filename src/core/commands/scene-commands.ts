@@ -1,3 +1,4 @@
+import { evaluateModifiers } from '@/geometry/modifiers'
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
 import { createGroupNode, createMaterial, createMeshNode, newId } from '../project/factory'
 import {
@@ -181,6 +182,35 @@ export function replaceNodeMesh(nodeId: string, mesh: import('@/geometry/mesh/me
       const node = scene.nodes[nodeId]
       if (!node || node.kind !== 'mesh') return scene
       return gc(updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, mesh), nodeId, { meshId }))
+    },
+  }
+}
+
+/** Replaces a mesh node's modifier stack (merge key lets slider drags be one undo step). */
+export function setModifiers(nodeId: string, modifiers: import('@/geometry/modifiers').Modifier[], mergeKey?: string): Command {
+  return {
+    labelKey: 'history.modifiers',
+    mergeKey,
+    apply: (scene) => {
+      const node = scene.nodes[nodeId]
+      if (!node || node.kind !== 'mesh') return scene
+      return updateNode<import('../project/types').MeshNode>(scene, nodeId, { modifiers })
+    },
+  }
+}
+
+/** Bakes the modifier stack into the mesh and clears it. */
+export function applyModifiers(nodeId: string): Command {
+  return {
+    labelKey: 'history.applyModifiers',
+    apply: (scene) => {
+      const node = scene.nodes[nodeId]
+      if (!node || node.kind !== 'mesh' || !node.modifiers?.length) return scene
+      const mesh = scene.meshes[node.meshId]
+      if (!mesh) return scene
+      const baked = evaluateModifiers(mesh, node.modifiers)
+      const meshId = newId('mesh')
+      return gc(updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, baked), nodeId, { meshId, modifiers: [] }))
     },
   }
 }

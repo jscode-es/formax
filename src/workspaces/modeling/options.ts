@@ -30,11 +30,7 @@ export const modelingOptions: OptionsDefinition = {
     {
       id: 'modifiers',
       collapsed: true,
-      fields: [
-        { id: 'mirrorModifier', type: 'switch', default: false },
-        { id: 'subdivision', type: 'slider', default: 0, min: 0, max: 4, step: 1 },
-        { id: 'addModifier', type: 'button', command: 'modeling.addModifier', variant: 'outline' },
-      ],
+      fields: [{ id: 'modifierStack', type: 'custom', component: 'modifiers' }],
     },
   ],
 }

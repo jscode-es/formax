@@ -1,4 +1,5 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
+import type { Modifier } from '@/geometry/modifiers'
 
 export type Vec3 = [number, number, number]
 
@@ -35,6 +36,8 @@ export interface MeshNode extends NodeBase {
   kind: 'mesh'
   meshId: string
   materialId: string
+  /** Non-destructive modifier stack, evaluated for display and export. */
+  modifiers?: Modifier[]
 }
 
 export interface GroupNode extends NodeBase {

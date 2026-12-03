@@ -167,6 +167,7 @@ export class ViewportEngine {
   /** Enters/updates/leaves mesh edit mode (null = object mode). */
   setEdit(state: EditState | null): void {
     this.edit = state
+    this.sync.setModifierBypass(state?.nodeId ?? null)
     const target = state ? this.sync.objectFor(state.nodeId) ?? null : null
     this.editOverlay.update(target, state)
     if (!this.editDragStart) this.placeEditProxy()

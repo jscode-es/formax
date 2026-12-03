@@ -7,6 +7,7 @@ import {
   deleteSelection as deleteEditSelection, extrude, inset, loopCutSelected, selectAllElements, selectElement, setSelectMode,
   toggleEditMode,
 } from '@/lib/edit/edit-mode'
+import { runBoolean } from '@/lib/jobs/boolean-jobs'
 import { mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
 import { exportModels, importModels } from '@/lib/project/import-export'
@@ -110,6 +111,7 @@ registerCommand('jobs.open', () => useJobsStore.getState().setPanelOpen(true))
 registerCommand('modeling.smoothNormals', () => void runMeshTask('mesh.smoothNormals', 'jobs.tasks.smoothNormals'))
 registerCommand('modeling.flatNormals', () => void runMeshTask('mesh.flatNormals', 'jobs.tasks.flatNormals'))
 registerCommand('modeling.mergeByDistance', () => void mergeSelectedByDistance())
+for (const op of ['union', 'difference', 'intersect'] as const) registerCommand(`modeling.${op}`, () => void runBoolean(op))
 registerCommand('library.addSelection', () => void addSelectionToLibrary())
 registerArgCommand('library.open', (id) => void openAsset(id))
 registerArgCommand('library.duplicate', (id) => void duplicateAsset(id))

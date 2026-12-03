@@ -396,6 +396,18 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .outliner-eye:hover { color: var(--text); }
 .outliner-empty { padding: 8px 4px; }
 
+/* Modifiers */
+.modifiers { display: flex; flex-direction: column; gap: 8px; }
+.modifier { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--panel-border); border-radius: 8px; background: var(--input-bg); }
+.modifier.disabled { opacity: 0.6; }
+.modifier-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text); }
+.modifier-head > span { flex: 1; }
+.modifier-actions { display: flex; flex-direction: column; gap: 6px; }
+.axis-toggle { width: 30px; font-weight: 700; font-size: 11px; }
+.axis-toggle.axis-x[data-state='on'] { color: #ef7b7b; }
+.axis-toggle.axis-y[data-state='on'] { color: #8fd47e; }
+.axis-toggle.axis-z[data-state='on'] { color: #7ea6ef; }
+
 /* Side bar content */
 .sidebar-content { display: flex; flex-direction: column; gap: 12px; }
 .sidebar-section { border-bottom: 1px solid var(--panel-border); }

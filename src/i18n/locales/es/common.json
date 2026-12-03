@@ -544,7 +544,8 @@
       "compressDraco": "Compresión Draco",
       "exportNow": "Exportar",
       "extrudeDistance": "Distancia de extrusión",
-      "insetAmount": "Cantidad de inserción"
+      "insetAmount": "Cantidad de inserción",
+      "modifierStack": "Pila de modificadores"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -626,7 +627,10 @@
     "extrude": "Extruir",
     "inset": "Insertar caras",
     "loopCut": "Corte en bucle",
-    "deleteElements": "Eliminar elementos"
+    "deleteElements": "Eliminar elementos",
+    "boolean": "Operación booleana",
+    "modifiers": "Editar modificadores",
+    "applyModifiers": "Aplicar modificadores"
   },
   "outliner": {
     "title": "Escena",
@@ -679,7 +683,12 @@
     "tasks": {
       "smoothNormals": "Sombreado suave · {{name}}",
       "flatNormals": "Sombreado plano · {{name}}",
-      "mergeByDistance": "Fusionar vértices · {{name}}"
+      "mergeByDistance": "Fusionar vértices · {{name}}",
+      "boolean": {
+        "union": "Unión · {{name}}",
+        "difference": "Diferencia · {{name}}",
+        "intersect": "Intersección · {{name}}"
+      }
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -698,5 +707,23 @@
     "selectEdge": "Selecciona una arista (modo 2) para el corte en bucle.",
     "loopCutNotQuads": "El corte en bucle necesita caras de 4 lados alrededor de la arista.",
     "cantDeleteAll": "No se puede eliminar toda la malla en modo edición; elimina el objeto."
+  },
+  "modeling": {
+    "booleanSelect": "Selecciona dos o más mallas: la activa (la última que seleccionaste) se combina con las demás.",
+    "booleanEmpty": "La operación booleana no deja ninguna geometría."
+  },
+  "modifiers": {
+    "selectMesh": "Selecciona un objeto de malla para ver sus modificadores.",
+    "empty": "Sin modificadores. Se aplican sin cambiar la malla original.",
+    "types": {
+      "mirror": "Espejo",
+      "subdivision": "Subdivisión"
+    },
+    "enabled": "Activado",
+    "remove": "Quitar",
+    "axis": "Eje",
+    "levels": "Niveles",
+    "add": "Añadir modificador",
+    "apply": "Aplicar a la malla"
   }
 }

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { PbrMaterial, Scene, SceneNode } from '@/core/project/types'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
+import { evaluateModifiers, type Modifier } from '@/geometry/modifiers'
 
 /** userData key holding the document node id on every synced Object3D. */
 export const NODE_ID = 'formaxNodeId'
@@ -17,8 +18,34 @@ export class SceneSync {
   private geometries = new Map<MeshData, THREE.BufferGeometry>()
   private materials = new Map<string, { source: PbrMaterial; material: THREE.MeshStandardMaterial }>()
   private scene: Scene | null = null
+  /** Evaluated (modified) meshes per base mesh, for the last modifier stack seen. */
+  private evaluated = new WeakMap<MeshData, { modifiers: readonly Modifier[]; result: MeshData }>()
+  /** Node shown without modifiers (mesh edit mode "cage"). */
+  private bypassId: string | null = null
 
   constructor(private readonly root: THREE.Object3D) {}
+
+  /** Shows a node without its modifiers (edit mode) — null restores them. */
+  setModifierBypass(id: string | null): void {
+    if (id === this.bypassId) return
+    const previous = this.bypassId
+    this.bypassId = id
+    const scene = this.scene
+    if (!scene) return
+    for (const nid of [previous, id]) {
+      const entry = nid ? this.objects.get(nid) : undefined
+      if (entry) this.apply(entry.node, entry.object, scene)
+    }
+  }
+
+  private displayMesh(base: MeshData, nodeId: string, modifiers: readonly Modifier[] | undefined): MeshData {
+    if (!modifiers?.length || nodeId === this.bypassId || !modifiers.some((m) => m.enabled)) return base
+    const cached = this.evaluated.get(base)
+    if (cached && cached.modifiers === modifiers) return cached.result
+    const result = evaluateModifiers(base, modifiers)
+    this.evaluated.set(base, { modifiers, result })
+    return result
+  }
 
   /** Object for a node id (for selection helpers, framing…). */
   objectFor(id: string): THREE.Object3D | undefined {
@@ -65,8 +92,13 @@ export class SceneSync {
       if (obj && node.children.length) attach(node.children, obj)
     }
 
-    // Free GPU buffers of meshes no longer in the document.
-    const live = new Set(Object.values(scene.meshes))
+    // Free GPU buffers of meshes (base or evaluated) no longer displayed.
+    const live = new Set<MeshData>()
+    for (const node of Object.values(scene.nodes)) {
+      if (node.kind !== 'mesh') continue
+      const base = scene.meshes[node.meshId]
+      if (base) live.add(this.displayMesh(base, node.id, node.modifiers))
+    }
     for (const [data, geo] of this.geometries) {
       if (!live.has(data)) {
         geo.dispose()
@@ -112,8 +144,8 @@ export class SceneSync {
     object.scale.fromArray(node.transform.scale)
 
     if (node.kind === 'mesh' && object instanceof THREE.Mesh) {
-      const data = scene.meshes[node.meshId]
-      if (data) object.geometry = this.geometryFor(data)
+      const base = scene.meshes[node.meshId]
+      if (base) object.geometry = this.geometryFor(this.displayMesh(base, node.id, node.modifiers))
       const material = this.materials.get(node.materialId)?.material
       if (material) {
         object.userData[ORIGINAL_MATERIAL] = material

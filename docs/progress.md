@@ -11,8 +11,8 @@
 
 ## ▶ Punto de reanudación
 
-- **Bloque en curso:** B5 — Modelado avanzado
-- **Siguiente tarea:** B5.3 Booleanas (unión/diferencia/intersección) con `three-bvh-csg` (añadir dependencia con `npm install three-bvh-csg --package-lock-only` en la VM; el usuario instala en Windows). Operar sobre los objetos seleccionados: el activo es A, el resto B; resultado = malla nueva en A (`replaceNodeMesh`) y se ocultan/eliminan los B; ejecutar como trabajo (`runJob`), idealmente en worker. Después B5.4 modificadores no destructivos (espejo, subdivisión) y los pendientes de B5.2 (biselar, cuchillo).
+- **Bloque en curso:** B6 — IA
+- **Siguiente tarea:** B6.1 Arquitectura de proveedores de IA. **Requiere decisión del usuario antes de programar adaptadores reales:** qué servicios usar (p. ej. remotos con API: Tripo, Meshy, Rodin…; local: Hunyuan3D-2 / TRELLIS con su servidor HTTP, ComfyUI) y dónde guardar las claves (almacén seguro de Electron `safeStorage`). Mientras tanto se puede hacer la parte independiente: interfaz `AiProvider` (`generateFromText/Image/Multiview`, `textureMesh`, progreso, cancelación) en `src/ai/providers`, registro de proveedores, ajustes (Preferencias › IA), proceso en `utilityProcess` para llamadas de red/locales, y el flujo del panel de IA (`AiReferences`) → `runJob` → importar el GLB resultante con `importModel` + añadir a la biblioteca (origen `ai`, guardar prompt).
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -22,6 +22,7 @@
   - Diálogos modales globales por `useDialogStore` (confirmar, pedir nombre, cambios sin guardar, versiones) montados en `AppDialogs`. Avisos con `toast` de Kivora.
   - Comandos con argumento: `registerArgCommand('prefix', (arg) => …)` → `executeCommand('prefix:arg')`.
   - Modo edición: estado en `src/stores/edit-store.ts`, controlador en `src/lib/edit/edit-mode.ts` (cada edición = `replaceNodeMesh`, así deshacer funciona; si el documento cambia por deshacer, la malla editable se reconstruye). Motor: `EditOverlay` + picking + gizmo sobre la selección (`setEdit` en `ViewportEngine`).
+  - Booleanas: `src/engine/csg/boolean.ts` (three-bvh-csg) + `src/lib/jobs/boolean-jobs.ts`. Modificadores no destructivos: `src/geometry/modifiers.ts` (espejo, subdivisión Loop), pila en `MeshNode.modifiers`, evaluados y cacheados en `SceneSync` (desactivados para el objeto en modo edición).
   - Trabajos en segundo plano: `runJob(spec)` (`src/lib/jobs/queue.ts`, cola pura en `src/core/jobs`); cálculo pesado en workers con `runInWorker(task, payload, { signal, onProgress, transfer })` (`src/lib/jobs/worker-pool.ts`; tareas puras registradas en `src/workers/tasks.ts`). **Enviar siempre copias de mallas del documento** (`cloneMesh`) antes de transferir buffers.
 - **Verificación:** `npm run typecheck` · `npm run lint` · `npm test`. En la VM de Claude ver *Entorno*.
 - **Commits:** uno al cerrar cada bloque (o antes de cambios grandes). En la VM de Claude el hook de Husky no puede ejecutarse (binarios de Windows): validar con `node node_modules/@commitlint/cli/cli.js --edit <msg>` y hacer commit con `--no-verify`.
@@ -78,9 +79,10 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B5 — Modelado avanzado
 - [x] B5.1 Estructura de malla editable y modo edición — polígonos con vértices soldados (`src/geometry/edit`), Tab, modos 1/2/3, overlay, picking, gizmo (G) sobre la selección
-- [~] B5.2 Extruir, insertar cara, biselar, corte en bucle, cuchillo — hecho: extruir (E), insertar (I), corte en bucle (Ctrl+R), eliminar (Supr). Falta: biselar y cuchillo
-- [ ] B5.3 Booleanas (unión/diferencia/intersección)
-- [ ] B5.4 Modificadores no destructivos (espejo, subdivisión)
+- [x] B5.2 Extruir (E), insertar cara (I), corte en bucle (Ctrl+R), eliminar (Supr). Biselar y cuchillo → B5.5
+- [x] B5.3 Booleanas (unión/diferencia/intersección) — activo = A, resto = B; volumen verificado en tests
+- [x] B5.4 Modificadores no destructivos (espejo, subdivisión) — pila por objeto en Opciones › Modificadores, aplicar a la malla
+- [ ] B5.5 Biselar y cuchillo (herramientas interactivas en modo edición)
 
 ### B6 — IA
 - [ ] B6.1 Arquitectura de proveedores (local/remoto) y configuración de modelos
@@ -150,6 +152,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - **Instalar dependencias en Windows** (`npm install` en `F:\personal\formax`), no en la VM Linux de Claude: Electron y binarios nativos deben ser de Windows. Desde la VM solo `npm install --package-lock-only` para actualizar `package.json`/lock.
 - En la VM: `node_modules/.bin/*` no funcionan (shims de Windows); usar `node node_modules/<pkg>/bin/<cli>.js`.
 - Kivora no está en `node_modules` hasta que se instala en Windows; para typecheck en la VM existe una copia en `$HOME/kv` y `$HOME/kv/tsconfig.check.json` (se pierde entre sesiones; recrear con `npm install @kivora/nextjs` en una carpeta temporal si hace falta).
+- **Dependencias nuevas sin instalar en Windows:** tras `git pull`/al retomar, el usuario debe ejecutar `npm install` (última: `three-bvh-csg`, `three-mesh-bvh`). En la VM, las copias auxiliares `$HOME/kv` (typecheck, alias `three-bvh-csg` en `tsconfig.check.json`) y `$HOME/vt` (tests: `three`, `@types/three`, `three-bvh-csg`, `three-mesh-bvh`, `vitest`) deben tenerlas.
 - **Tests en la VM:** las dependencias del proyecto son de Windows; Vitest se ejecuta desde una copia en `$HOME/vt` con `node node_modules/vitest/vitest.mjs run --config vitest.config.mjs` (config que apunta a `~/mnt/formax`, alias `@`, `@shared` y `vitest`). Si no existe, recrear: `npm install vitest` en `$HOME/vt` y copiar el alias de `vitest.config.ts`.
 - **Reglas de arquitectura comprobables** (deben salir vacías):
   - `grep -rnE "from '(react|three|@kivora|zustand)|from '@/(components|stores|hooks|i18n|lib|io|engine)" src/core src/geometry src/workers`
@@ -171,4 +174,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B3 completo: IPC de archivos seguro, formato `.formax`, abrir/guardar/recientes, aviso de cambios sin guardar, importar/exportar con perfiles, biblioteca en disco con miniaturas, versiones (51 tests) | `713db84` |
 | 2026-12-03 | Colecciones de la biblioteca con icono y color personalizables (diálogo crear/editar) | `fc7269d` |
 | 2026-12-03 | B4 completo: cola de trabajos + panel, pool de workers, limpieza de malla en segundo plano (61 tests) | `25b1ebb` |
-| 2026-12-03 | B5 (parcial): malla editable + modo edición (vértices/aristas/caras), extruir, insertar, corte en bucle, eliminar (68 tests) | ver `git log` |
+| 2026-12-03 | B5 (parcial): malla editable + modo edición (vértices/aristas/caras), extruir, insertar, corte en bucle, eliminar (68 tests) | `db49abf` |
+| 2026-12-03 | B5 completo: booleanas (three-bvh-csg), modificadores espejo/subdivisión no destructivos (75 tests) | ver `git log` |
