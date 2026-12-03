@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B6 — IA
-- **Siguiente tarea:** B6.3 Textura con IA sobre un modelo existente. El `api_server.py` de Hunyuan3D-2 acepta `mesh` (GLB en base64) + `image` + `texture: true` y devuelve el modelo texturizado (requiere arrancar el servidor con `--enable_tex`): exportar la selección a GLB (`exportModel`), enviarla con la imagen de referencia y sustituir la malla/material (cuando existan texturas en el documento, B8.1). Después B6.4 asistente IA. Los proveedores remotos (Tripo, Meshy, Rodin) están en el registro como «pendiente de implementación» (`available: false`).
+- **Siguiente tarea:** esperar la aprobación del usuario de la propuesta B6.5 ([docs/specs/point-cloud-proposal.md](specs/point-cloud-proposal.md)). Si la aprueba: implementar su plan (contrato de eventos → capa `GenerationPreview` → scripts de motor propios). Si no: B6.3 (textura con IA sobre un modelo existente).
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -92,8 +92,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [~] B6.3 Textura con IA (PBR) — hecho: opción «Generar textura» al generar (Hunyuan3D-2 con `--enable_tex`). Falta: texturizar un modelo ya existente
 - [ ] B6.4 Asistente IA (panel)
 - [ ] B6.5 Nube de puntos y visualización progresiva de la generación — especificación completa en [docs/specs/point-cloud-progressive.md](specs/point-cloud-progressive.md). **Empieza obligatoriamente por la auditoría y la propuesta técnica (fases 1–3) y espera la aprobación del usuario antes de escribir código.**
-  - [ ] B6.5.1 Auditoría del proyecto (motor `ViewportEngine`/`SceneSync`, modos de sombreado, flujo `src/lib/ai/generate.ts`, IPC de progreso `ai:progress`, motores gestionados en `electron/main/ai/runtime`) y capacidades reales de Hunyuan3D-2 y TRELLIS (¿exponen geometría intermedia: latentes, vóxeles dispersos, gaussianas?)
-  - [ ] B6.5.2 Propuesta técnica: estrategia (real / derivada / partículas visuales / híbrida), contrato tipado proveedor → visualización, dependencias, riesgos (GPU/VRAM compartida con la IA), plan y criterios de aceptación → **aprobación del usuario**
+  - [x] B6.5.1 Auditoría del proyecto — ver [point-cloud-proposal.md](specs/point-cloud-proposal.md) (motor `ViewportEngine`/`SceneSync`, modos de sombreado, flujo `src/lib/ai/generate.ts`, IPC de progreso `ai:progress`, motores gestionados en `electron/main/ai/runtime`) y capacidades reales de Hunyuan3D-2 y TRELLIS (¿exponen geometría intermedia: latentes, vóxeles dispersos, gaussianas?)
+  - [~] B6.5.2 Propuesta técnica (entregada, **pendiente de aprobación**): estrategia (real / derivada / partículas visuales / híbrida), contrato tipado proveedor → visualización, dependencias, riesgos (GPU/VRAM compartida con la IA), plan y criterios de aceptación → **aprobación del usuario**
   - [ ] B6.5.3 Implementación incremental (tras aprobación): capa de puntos en el motor existente (sin segundo motor), estados del pipeline según lo que comunique cada proveedor (sin progreso inventado), transiciones partículas → malla → sólido → textura, cancelación/error, liberación de recursos
   - [ ] B6.5.4 Verificación: fluidez, consumo de CPU/GPU/RAM/VRAM, liberación de recursos, regresiones, tests
 
