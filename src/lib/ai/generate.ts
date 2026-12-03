@@ -78,8 +78,9 @@ export async function generateModel(): Promise<void> {
   if (!provider.available) return void toast.info(t('ai.providerPending', { name: provider.name }))
   const models = await api.ai.models.list()
   const modelId = PROVIDER_MODEL[provider.id as LocalAiProviderId]
-  if (models.find((m) => m.info.id === modelId)?.status.state !== 'installed') {
-    toast.info(t('aiModels.installFirst', { name: provider.name }))
+  const state = models.find((m) => m.info.id === modelId)?.status.state
+  if (state !== 'installed') {
+    toast.info(t(state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', { name: provider.name }))
     useDialogStore.getState().setModelsOpen(true)
     return
   }

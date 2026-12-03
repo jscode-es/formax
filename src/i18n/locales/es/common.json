@@ -796,6 +796,9 @@
       "requirements": "Instalando dependencias",
       "packages": "Instalando paquetes adicionales",
       "weights": "Descargando los pesos del modelo"
-    }
+    },
+    "outdated": "Necesita actualizarse (cambió su instalación). Se reaprovechan las descargas y los pesos.",
+    "update": "Actualizar",
+    "needsUpdate": "{{name}} necesita actualizarse: ábrelo en el gestor de modelos."
   }
 }

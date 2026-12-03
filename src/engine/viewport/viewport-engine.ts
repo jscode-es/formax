@@ -73,7 +73,7 @@ export class ViewportEngine {
   private edit: EditState | null = null
   private editDragStart: THREE.Vector3 | null = null
   private readonly preview: GenerationPreview
-  private readonly clock = new THREE.Clock()
+  private readonly timer = new THREE.Timer()
 
   constructor(
     private readonly container: HTMLElement,
@@ -157,7 +157,8 @@ export class ViewportEngine {
     this.renderer.setAnimationLoop(() => {
       this.controls.update()
       this.helpers.refresh()
-      this.preview.update(Math.min(0.1, this.clock.getDelta()))
+      this.timer.update()
+      this.preview.update(Math.min(0.1, this.timer.getDelta()))
       this.renderer.render(this.scene, this.camera)
     })
   }
@@ -320,6 +321,7 @@ export class ViewportEngine {
     applyShading(this.content, 'lit') // restore real materials before disposing
     this.editOverlay.dispose()
     this.preview.dispose()
+    this.timer.dispose()
     this.helpers.dispose()
     this.sync.dispose()
     this.renderer.dispose()

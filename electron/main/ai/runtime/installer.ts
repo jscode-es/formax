@@ -126,14 +126,27 @@ async function ensureUv(signal: AbortSignal, onProgress: (p: number | null) => v
   return bin
 }
 
+/** Recipe revision of the current install (0 = installed before revisions existed), or null if not installed. */
+async function installedRevision(id: ManagedModelId): Promise<number | null> {
+  try {
+    const marker = JSON.parse(await fsp.readFile(markerFile(id), 'utf8')) as { revision?: number }
+    return typeof marker.revision === 'number' ? marker.revision : 0
+  } catch {
+    return null
+  }
+}
+
 export async function modelStatus(id: ManagedModelId, running: boolean): Promise<ModelStatus> {
   if (installs.has(id)) return { id, state: 'installing', running }
   const error = errors.get(id)
   if (error) return { id, state: 'error', running, error }
-  return { id, state: (await exists(markerFile(id))) ? 'installed' : 'not-installed', running }
+  const revision = await installedRevision(id)
+  const state = revision === null ? 'not-installed' : revision < RECIPES[id].revision ? 'outdated' : 'installed'
+  return { id, state, running }
 }
 
-export const isInstalled = (id: ManagedModelId) => exists(markerFile(id))
+/** Installed with the current recipe (an outdated install must be updated before running). */
+export const isInstalled = async (id: ManagedModelId) => ((await installedRevision(id)) ?? -1) >= RECIPES[id].revision
 
 const STEPS = ['uv', 'python', 'venv', 'source', 'torch', 'requirements', 'packages', 'weights'] as const
 
@@ -160,7 +173,8 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     await run(id, uv, ['python', 'install', recipe.python], { env: uvEnv }, log)
 
     begin('venv')
-    await run(id, uv, ['venv', '--python', recipe.python, envDir(id)], { env: uvEnv }, log)
+    // --allow-existing: updating an install keeps the venv and only changes what the recipe changed.
+    await run(id, uv, ['venv', '--allow-existing', '--python', recipe.python, envDir(id)], { env: uvEnv }, log)
     const py = pythonOf(id)
 
     begin('source')
@@ -170,7 +184,8 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     await extract(zip, path.join(aiRoot(), 'src', id))
 
     begin('torch')
-    await run(id, uv, ['pip', 'install', '--python', py, 'torch', 'torchvision', '--index-url', recipe.torchIndex], { env: uvEnv }, log)
+    // --upgrade replaces a torch build for another CUDA version (e.g. cu124 → cu128).
+    await run(id, uv, ['pip', 'install', '--upgrade', '--python', py, ...recipe.torchPackages, '--index-url', recipe.torchIndex], { env: uvEnv }, log)
 
     begin('requirements')
     const req = path.join(srcDir(id), 'requirements.txt')
@@ -191,7 +206,7 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
       await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1' } }, log)
     }
 
-    await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id }), 'utf8')
+    await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id, revision: recipe.revision }), 'utf8')
   } catch (err) {
     if (!(err instanceof Cancelled)) errors.set(id, err instanceof Error ? err.message : String(err))
     throw err

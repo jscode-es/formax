@@ -62,6 +62,15 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
     stdio: ['pipe', 'pipe', 'pipe'],
   })
   child.stderr?.pipe(log, { end: false })
+  // Keep the tail of stderr to report the real cause if the engine dies.
+  const tail: string[] = []
+  child.stderr?.on('data', (chunk: Buffer) => {
+    for (const line of chunk.toString('utf8').split(/\r?\n/)) {
+      if (!line.trim()) continue
+      tail.push(line.length > 400 ? `${line.slice(0, 400)}…` : line)
+      if (tail.length > 40) tail.shift()
+    }
+  })
 
   const pending = new Map<string, Pending>()
   let markReady!: () => void
@@ -128,7 +137,9 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
   })
 
   child.on('exit', (code) => {
-    const err = new Error(`AI engine exited (code ${code}). See ${logPath(id)}`)
+    // Last Python exception line (e.g. "RuntimeError: …"), if any.
+    const cause = [...tail].reverse().find((l) => /^[A-Za-z_.]*(Error|Exception)\b/.test(l.trim()))?.trim()
+    const err = new Error(`AI engine exited (code ${code})${cause ? `: ${cause}` : ''}. See ${logPath(id)}`)
     failReady(err)
     for (const job of pending.values()) job.reject(err)
     pending.clear()

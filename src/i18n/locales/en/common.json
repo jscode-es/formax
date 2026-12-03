@@ -796,6 +796,9 @@
       "requirements": "Installing dependencies",
       "packages": "Installing extra packages",
       "weights": "Downloading the model weights"
-    }
+    },
+    "outdated": "Needs an update (its setup changed). Downloads and weights are reused.",
+    "update": "Update",
+    "needsUpdate": "{{name}} needs an update: open it in the model manager."
   }
 }

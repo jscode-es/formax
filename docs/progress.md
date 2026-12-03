@@ -188,4 +188,5 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B5 completo: booleanas (three-bvh-csg), modificadores espejo/subdivisión no destructivos (75 tests) | `0ac6afb` |
 | 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | `15ddfad` |
 | 2026-12-03 | Modelos de IA descargados y ejecutados por la app (gestor de modelos, instalador con uv, motor en proceso oculto) en lugar de servidores manuales | ver `git log` |
+| 2026-12-03 | Primera prueba real (RTX 5070): PyTorch cu128 (Blackwell sm_120), `transformers<5` (DINOv2 de Hunyuan), revisión de receta → estado «necesita actualizarse» con reparación in situ, causa real del fallo del motor en el error; `THREE.Timer` en lugar de `Clock` | ver `git log` |
 | 2026-12-03 | B6.5.3: visualización progresiva de la generación (capa de puntos en el visor, motores stdio propios con progreso/geometría reales, overlay de estado) (84 tests) | ver `git log` |

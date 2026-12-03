@@ -77,6 +77,11 @@ export function ModelsDialog() {
                       <Progress size="sm" value={p ? ((p.step - 1 + (p.progress ?? 0)) / p.steps) * 100 : undefined} />
                     </div>
                   )}
+                  {status.state === 'outdated' && (
+                    <p className="model-error">
+                      <Icon icon={TriangleAlert} size={12} /> {t('aiModels.outdated')}
+                    </p>
+                  )}
                   {status.state === 'error' && (
                     <p className="model-error">
                       <Icon icon={TriangleAlert} size={12} /> {t('aiModels.error')}: {status.error?.split('\n')[0]}
@@ -101,7 +106,7 @@ export function ModelsDialog() {
                     </>
                   ) : (
                     <Button size="sm" onClick={() => void installAiModel(info.id, info.name)}>
-                      <Icon icon={Download} size={13} /> {status.state === 'error' ? t('aiModels.retry') : t('aiModels.download')}
+                      <Icon icon={Download} size={13} /> {status.state === 'error' ? t('aiModels.retry') : status.state === 'outdated' ? t('aiModels.update') : t('aiModels.download')}
                     </Button>
                   )}
                 </div>

@@ -13,7 +13,8 @@ export interface ManagedModelInfo {
   experimental: boolean
 }
 
-export type ModelState = 'not-installed' | 'installing' | 'installed' | 'error'
+/** outdated = installed with an older recipe: needs an update (reuses downloads) before running. */
+export type ModelState = 'not-installed' | 'installing' | 'installed' | 'outdated' | 'error'
 
 export interface ModelStatus {
   id: ManagedModelId

@@ -10,11 +10,19 @@ import type { ManagedModelId, ManagedModelInfo } from '../../../../shared/types/
  */
 export interface Recipe {
   info: ManagedModelInfo
+  /**
+   * Bump whenever the recipe changes in a way an existing install must pick up
+   * (packages, versions). Installs with an older revision show as "outdated"
+   * and are repaired in place (downloads and weights are reused).
+   */
+  revision: number
   python: string
   sourceZip: string
   /** Folder name inside the archive. */
   sourceDir: string
   torchIndex: string
+  /** Packages installed from the PyTorch index (so their CUDA build matches torch). */
+  torchPackages: string[]
   /** Extra pip packages after requirements.txt. */
   extraPackages: string[]
   /** Install the source as a package (pip install -e). */
@@ -31,8 +39,12 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     python: '3.10',
     sourceZip: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2/archive/refs/heads/main.zip',
     sourceDir: 'Hunyuan3D-2-main',
-    torchIndex: 'https://download.pytorch.org/whl/cu124',
-    extraPackages: ['huggingface_hub'],
+    revision: 2,
+    // CUDA 12.8 builds: required for RTX 50 series (Blackwell, sm_120) and still run on older NVIDIA GPUs.
+    torchIndex: 'https://download.pytorch.org/whl/cu128',
+    torchPackages: ['torch', 'torchvision'],
+    // transformers 5 renamed the DINOv2 layers: the published Hunyuan3D-2 checkpoints need 4.x.
+    extraPackages: ['huggingface_hub', 'transformers>=4.46,<5'],
     editable: true,
     weights: [{ repo: 'tencent/Hunyuan3D-2mini', subfolders: ['hunyuan3d-dit-v2-mini', 'hunyuan3d-vae-v2-mini'] }],
     start: (weightsDir) => ({
@@ -47,8 +59,10 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     python: '3.10',
     sourceZip: 'https://github.com/microsoft/TRELLIS/archive/refs/heads/main.zip',
     sourceDir: 'TRELLIS-main',
-    torchIndex: 'https://download.pytorch.org/whl/cu124',
-    extraPackages: ['huggingface_hub', 'xformers'],
+    revision: 2,
+    torchIndex: 'https://download.pytorch.org/whl/cu128',
+    torchPackages: ['torch', 'torchvision', 'xformers'],
+    extraPackages: ['huggingface_hub', 'transformers>=4.46,<5'],
     editable: false,
     weights: [{ repo: 'microsoft/TRELLIS-image-large', subfolders: [] }],
     start: (weightsDir) => ({
