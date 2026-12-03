@@ -125,6 +125,12 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .status-item.ai-remote { color: var(--accent); }
 .menu-item-active { color: var(--accent); }
 
+/*
+ * Progress bars (Kivora / Radix): the track uses --color-muted, almost the same as the panels,
+ * so the remaining part was invisible. Give every track a visible background.
+ */
+:where([role='progressbar']) { background-color: var(--surface-hover); }
+
 /* Jobs */
 .status-progress { color: var(--text-soft); font-variant-numeric: tabular-nums; }
 .jobs-popover { width: 360px; padding: 0; }
@@ -341,7 +347,6 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .model-state.ok { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #6ee7a8; }
 .model-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
 .model-progress { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 11px; color: var(--text-soft); }
-.model-log { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; color: var(--muted); }
 .model-error { display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font-size: 11px; color: #ef7b7b; }
 .model-actions { display: flex; gap: 4px; flex: 0 0 auto; }
 .versions-list { max-height: 360px; }

@@ -75,7 +75,6 @@ export function ModelsDialog() {
                         {p ? `${t('aiModels.step', { step: p.step, steps: p.steps })} · ${t(p.stepKey)}` : t('aiModels.preparing')}
                       </span>
                       <Progress size="sm" value={p ? ((p.step - 1 + (p.progress ?? 0)) / p.steps) * 100 : undefined} />
-                      {p?.log && <code className="model-log">{p.log}</code>}
                     </div>
                   )}
                   {status.state === 'error' && (
