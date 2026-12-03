@@ -172,6 +172,20 @@ export async function generateModel(): Promise<void> {
 export async function installAiModel(id: ManagedModelId, name: string): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
+  // Licenses with restrictions are accepted explicitly before downloading anything.
+  const license = useAiStore.getState().models.find((m) => m.info.id === id)?.info.license
+  if (license?.restrictions.length) {
+    const ok = await useDialogStore.getState().askConfirm({
+      title: t('aiModels.license.confirmTitle', { name }),
+      description: [
+        t('aiModels.license.confirmIntro', { license: license.name }),
+        ...license.restrictions.map((r) => `• ${t(`aiModels.license.restriction.${r}`)}`),
+        t('aiModels.license.confirmOutro'),
+      ].join('\n'),
+      confirmLabel: t('aiModels.license.accept'),
+    })
+    if (!ok) return
+  }
   const ok = await runJob(
     {
       labelKey: 'aiModels.jobLabel',

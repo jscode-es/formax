@@ -568,3 +568,6 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .assistant-status { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 11px; color: var(--muted); }
 .assistant-status.ok { color: #6ee7a8; }
 .assistant-status.error { color: #ef7b7b; }
+
+/* Multi-line descriptions (e.g. license restrictions in confirmations). */
+.pre-line { white-space: pre-line; }

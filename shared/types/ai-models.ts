@@ -17,6 +17,22 @@ export interface ManagedModelInfo {
   experimental: boolean
   /** Hardware requirements, evaluated against the user's machine. */
   requirements: ModelRequirements
+  /** License and the restrictions the user must accept before installing. */
+  license: ModelLicense
+}
+
+/**
+ * License restrictions that matter for the user (docs/legal/licensing.md):
+ * territorial = the license excludes some territories (Tencent Hunyuan: EU, UK and South Korea);
+ * nonCommercialDependency = a dependency the recipe installs is non-commercial only.
+ */
+export type LicenseRestriction = 'territorial' | 'nonCommercialDependency'
+
+export interface ModelLicense {
+  /** License of the model weights and code, as published. */
+  name: string
+  url: string
+  restrictions: LicenseRestriction[]
 }
 
 /** A managed model as listed for the UI. */

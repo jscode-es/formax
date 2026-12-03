@@ -1,6 +1,6 @@
 'use client'
 
-import { Ban, CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Info, Trash2, TriangleAlert, X } from 'lucide-react'
+import { Ban, CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Info, Scale, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -64,6 +64,11 @@ export function ModelsDialog() {
                         <Icon icon={FlaskConical} size={11} /> {t('aiModels.experimental')}
                       </Badge>
                     )}
+                    {info.license.restrictions.length > 0 && (
+                      <Badge variant="outline" className="compat-badge limited">
+                        <Icon icon={Scale} size={11} /> {t('aiModels.license.restricted')}
+                      </Badge>
+                    )}
                     {compat.level !== 'ok' && (
                       <Badge variant="outline" className={`compat-badge ${compat.level}`}>
                         <Icon icon={unsupported ? Ban : Info} size={11} /> {t(`aiModels.compat.level.${compat.level}`)}
@@ -79,6 +84,20 @@ export function ModelsDialog() {
                     <Icon icon={HardDrive} size={11} /> ~{info.diskGb} GB · {t('aiModels.vram', { gb: info.vramGb })}
                     {compat.variant && ` · ${t(`aiModels.compat.backends.${compat.variant.backend}`)}${compat.gpu ? ` (${compat.gpu.name})` : ''}`}
                   </span>
+                  <span className="model-meta">
+                    <Icon icon={Scale} size={11} /> {t('aiModels.license.label')}:{' '}
+                    <a href={info.license.url} target="_blank" rel="noreferrer">{info.license.name}</a>
+                  </span>
+                  {info.license.restrictions.length > 0 && (
+                    <ul className="compat-issues">
+                      {info.license.restrictions.map((r) => (
+                        <li key={r} className="warn">
+                          <Icon icon={Scale} size={11} />
+                          {t(`aiModels.license.restriction.${r}`)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {compat.issues.length > 0 && (
                     <ul className="compat-issues">
                       {compat.issues.map((issue) => (

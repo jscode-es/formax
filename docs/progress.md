@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B9 — Escultura (F0) y revisión de licencias
-- **Siguiente tarea:** 1) revisión de licencias de los modelos de IA y dependencias (política + avisos; decisión del usuario, 2026-12-03); 2) B9.0 PoC de escultura. Pendiente de validar por el usuario en Windows: B6.6 con los CLI reales, Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
+- **Siguiente tarea:** B9.0 PoC de escultura. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: B6.6 con los CLI reales, Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -211,3 +211,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | Cualquier equipo (ADR 0005): detección de hardware, compatibilidad por modelo (ok/limitado/no compatible con motivos), PyTorch según GPU (CUDA 12.8/12.6, ROCm, MPS, CPU), «Tu equipo» en el gestor de modelos, instalador que no instala lo incompatible | ver `git log` |
 | 2026-12-03 | B6.5.3: visualización progresiva de la generación (capa de puntos en el visor, motores stdio propios con progreso/geometría reales, overlay de estado) (84 tests) | ver `git log` |
 | 2026-12-03 | Evaluación de escultura aprobada: ADR 0007–0011, backlog B9/B10 reorganizado; arreglo del panel del asistente (efecto que devolvía la promesa de `scrollIntoView`); pestañas de entrada de IA según el modelo | ver `git log` |
+| 2026-12-03 | Revisión de licencias: política (ADR 0012, `docs/legal/licensing.md`), licencia por receta, aviso en el gestor de modelos y aceptación antes de instalar | ver `git log` |

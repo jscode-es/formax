@@ -49,6 +49,11 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       vramGb: 6,
       experimental: false,
       // NVIDIA CUDA is the reference; Apple Silicon (MPS) works but is not official; CPU works, very slowly.
+      license: {
+        name: 'Tencent Hunyuan 3D 2.0 Community License',
+        url: 'https://huggingface.co/tencent/Hunyuan3D-2mini/blob/main/LICENSE',
+        restrictions: ['territorial'],
+      },
       requirements: {
         backends: ['cuda', 'mps', 'cpu'],
         experimentalBackends: ['mps'],
@@ -86,6 +91,12 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       vramGb: 16,
       experimental: true,
       // Custom CUDA extensions (spconv, xformers…): NVIDIA only; official on Linux, experimental on Windows.
+      // Code and weights MIT; to_glb uses nvdiffrast (NVIDIA Source Code License, non-commercial).
+      license: {
+        name: 'MIT',
+        url: 'https://github.com/microsoft/TRELLIS/blob/main/LICENSE',
+        restrictions: ['nonCommercialDependency'],
+      },
       requirements: {
         backends: ['cuda'],
         platforms: ['linux', 'win32'],
@@ -120,6 +131,11 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       vramGb: 12,
       experimental: true,
       // Its rasterizer / mesh painter are compiled on install: NVIDIA + C++ compiler + CUDA Toolkit.
+      license: {
+        name: 'Tencent Hunyuan 3D 2.0 Community License',
+        url: 'https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE',
+        restrictions: ['territorial'],
+      },
       requirements: {
         backends: ['cuda'],
         platforms: ['win32', 'linux'],

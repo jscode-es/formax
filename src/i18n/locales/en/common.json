@@ -865,6 +865,18 @@
     "task": {
       "shape": "3D shape",
       "texture": "Texture"
+    },
+    "license": {
+      "label": "License",
+      "restricted": "Restricted license",
+      "restriction": {
+        "territorial": "The license excludes the European Union, the United Kingdom and South Korea: use there is not authorized.",
+        "nonCommercialDependency": "A dependency it installs (NVIDIA nvdiffrast) is for non-commercial use only."
+      },
+      "confirmTitle": "{{name}} license",
+      "confirmIntro": "This model is released under the \"{{license}}\" license, with these restrictions:",
+      "confirmOutro": "By installing it you accept its terms and confirm your use complies with them. The full text is linked in the model manager.",
+      "accept": "Accept and install"
     }
   },
   "pointCloud": {

@@ -16,7 +16,7 @@ function ConfirmDialog() {
       <DialogContent className="confirm-dialog">
         <DialogHeader>
           <DialogTitle>{req?.title}</DialogTitle>
-          {req?.description && <DialogDescription>{req.description}</DialogDescription>}
+          {req?.description && <DialogDescription className="pre-line">{req.description}</DialogDescription>}
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={() => answer(false)}>

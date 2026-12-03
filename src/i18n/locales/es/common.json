@@ -865,6 +865,18 @@
     "task": {
       "shape": "Forma 3D",
       "texture": "Textura"
+    },
+    "license": {
+      "label": "Licencia",
+      "restricted": "Licencia con restricciones",
+      "restriction": {
+        "territorial": "La licencia excluye la Unión Europea, el Reino Unido y Corea del Sur: allí su uso no está autorizado.",
+        "nonCommercialDependency": "Una dependencia que instala (nvdiffrast de NVIDIA) solo permite uso no comercial."
+      },
+      "confirmTitle": "Licencia de {{name}}",
+      "confirmIntro": "Este modelo se publica con la licencia «{{license}}», que tiene estas restricciones:",
+      "confirmOutro": "Al instalarlo aceptas sus condiciones y confirmas que tu uso las cumple. Consulta el texto completo en el gestor de modelos.",
+      "accept": "Aceptar e instalar"
     }
   },
   "pointCloud": {
