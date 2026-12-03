@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B9 — Escultura (F0) y revisión de licencias
-- **Siguiente tarea:** B9.0 PoC de escultura. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: B6.6 con los CLI reales, Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
+- **Siguiente tarea:** B9.1 S1 capa del visor in situ (y medir FPS/GPU de las PoC 1 y 3). La parte CPU de B9.0 está hecha (`src/geometry/sculpt`, [resultados](specs/sculpting-poc-results.md)); bancos con `node --import ./scripts/bench/register.mjs scripts/bench/sculpt-bench.mts <tris>`. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: B6.6 con los CLI reales, Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -110,7 +110,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B9 — Escultura
 > Plan aprobado: [evaluación de escultura](specs/sculpting-evaluation.md) · ADR 0007–0011. Cada tarea tiene sus criterios de aceptación en el informe (§11 y §13).
-- [ ] B9.0 **F0 — PoC** (código aislado en `src/geometry/sculpt` + bancos de pruebas, sin UI definitiva): PoC 1 pincel Draw/Smooth · PoC 2 selección por BVH y *refit* · PoC 3 actualización parcial de GPU y normales · PoC 4 simetría · PoC 5 deshacer por diferencias · PoC 8 decimación (meshoptimizer). Informe de resultados en `docs/specs/sculpting-poc-results.md`
+- [~] B9.0 **F0 — PoC** (parte CPU hecha: [resultados](specs/sculpting-poc-results.md); falta FPS y GPU parcial, se miden en S1) (código aislado en `src/geometry/sculpt` + bancos de pruebas, sin UI definitiva): PoC 1 pincel Draw/Smooth · PoC 2 selección por BVH y *refit* · PoC 3 actualización parcial de GPU y normales · PoC 4 simetría · PoC 5 deshacer por diferencias · PoC 8 decimación (meshoptimizer). Informe de resultados en `docs/specs/sculpting-poc-results.md`
 - [ ] B9.1 S1 `SculptSession` + capa del visor in situ + MatCap + cursor del pincel
 - [ ] B9.2 S2 historial por diferencias + consolidación en un comando
 - [ ] B9.3 S3 motor de pinceles + Draw, Clay, Smooth, Flatten, Pinch, Inflate, Grab, Mask + presión + simetría X/Y/Z
@@ -212,3 +212,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B6.5.3: visualización progresiva de la generación (capa de puntos en el visor, motores stdio propios con progreso/geometría reales, overlay de estado) (84 tests) | ver `git log` |
 | 2026-12-03 | Evaluación de escultura aprobada: ADR 0007–0011, backlog B9/B10 reorganizado; arreglo del panel del asistente (efecto que devolvía la promesa de `scrollIntoView`); pestañas de entrada de IA según el modelo | ver `git log` |
 | 2026-12-03 | Revisión de licencias: política (ADR 0012, `docs/legal/licensing.md`), licencia por receta, aviso en el gestor de modelos y aceptación antes de instalar | ver `git log` |
+| 2026-12-03 | B9.0 F0 escultura (CPU): `SculptSession` (malla soldada, rejilla hash multinivel, pinceles Draw/Inflate/Smooth, simetría exacta, undo por diferencias), bancos 100k–5M, decimación meshoptimizer; 8 tests | ver `git log` |

@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest'
+import { createSphere } from '@/geometry/primitives'
+import { drawBrush, falloff, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
+import { SculptSession } from '@/geometry/sculpt/session'
+
+/** UV sphere with single poles and diagonals mirrored across X = 0 (exactly symmetric topology). */
+function symmetricSphere(h = 24, w = 48): { positions: Float32Array; indices: Uint32Array } {
+  const positions: number[] = [0, 1, 0]
+  for (let i = 1; i < h; i++) {
+    const theta = (Math.PI * i) / h
+    for (let j = 0; j < w; j++) {
+      const phi = (2 * Math.PI * j) / w
+      positions.push(Math.sin(theta) * Math.cos(phi), Math.cos(theta), Math.sin(theta) * Math.sin(phi))
+    }
+  }
+  positions.push(0, -1, 0)
+  const south = positions.length / 3 - 1
+  const ring = (i: number, j: number) => 1 + (i - 1) * w + (j % w)
+  const tris: number[] = []
+  for (let j = 0; j < w; j++) tris.push(0, ring(1, j + 1), ring(1, j))
+  for (let i = 1; i < h - 1; i++) {
+    for (let j = 0; j < w; j++) {
+      const a = ring(i, j), b = ring(i, j + 1), c = ring(i + 1, j), d = ring(i + 1, j + 1)
+      if (j < w / 4 || j >= (3 * w) / 4) tris.push(a, b, c, b, d, c)
+      else tris.push(a, b, d, a, d, c)
+    }
+  }
+  for (let j = 0; j < w; j++) tris.push(south, ring(h - 1, j), ring(h - 1, j + 1))
+  return { positions: Float32Array.from(positions), indices: Uint32Array.from(tris) }
+}
+
+const params = (radius: number, extra: Partial<BrushParams> = {}): BrushParams => ({ radius, strength: 0.8, hardness: 0.2, invert: false, useMask: true, ...extra })
+
+function dabAt(s: SculptSession, x: number, y: number, z: number, radius: number, brush = drawBrush, extra: Partial<BrushParams> = {}) {
+  const len = Math.hypot(x, y, z)
+  const n: [number, number, number] = [x / len, y / len, z / len]
+  return s.applyDab(brush, { center: n, normal: n, pressure: 1 }, params(radius, extra))
+}
+
+describe('sculpt session', () => {
+  it('welds seam vertices and writes them back to the original layout', () => {
+    const m = createSphere(0.5, 16, 8)
+    const s = new SculptSession(m.positions, m.indices)
+    expect(s.mesh.vertexCount).toBeLessThan(m.positions.length / 3)
+    expect(Array.from(s.toSourcePositions())).toEqual(Array.from(m.positions))
+  })
+
+  it('draw moves vertices outwards and keeps the result finite', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    s.beginStroke()
+    const r = dabAt(s, 0.6, 0.3, 0.7, 0.4)
+    s.endStroke()
+    expect(r.verts.length).toBeGreaterThan(0)
+    const v = r.verts[0]!
+    expect(Math.hypot(s.mesh.positions[v * 3]!, s.mesh.positions[v * 3 + 1]!, s.mesh.positions[v * 3 + 2]!)).toBeGreaterThan(0.999)
+    expect(s.mesh.positions.every(Number.isFinite)).toBe(true)
+  })
+
+  it('mirrored dabs are exactly symmetric', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    s.symmetry.x = true
+    const initial = s.mesh.positions.slice()
+    s.beginStroke()
+    for (let i = 0; i < 10; i++) {
+      dabAt(s, 0.5 + i * 0.02, 0.2, 0.8, 0.35)
+      dabAt(s, 0.5, 0.2 - i * 0.02, 0.8, 0.35, smoothBrush)
+    }
+    s.endStroke()
+    const key = (x: number, y: number, z: number) => `${Math.round(x * 1e5)},${Math.round(y * 1e5)},${Math.round(z * 1e5)}`
+    const index = new Map<string, number>()
+    for (let v = 0; v < s.mesh.vertexCount; v++) index.set(key(initial[v * 3]!, initial[v * 3 + 1]!, initial[v * 3 + 2]!), v)
+    let max = 0
+    for (let v = 0; v < s.mesh.vertexCount; v++) {
+      const u = index.get(key(-initial[v * 3]!, initial[v * 3 + 1]!, initial[v * 3 + 2]!))!
+      const p = s.mesh.positions
+      max = Math.max(max, Math.abs(p[v * 3]! + p[u * 3]!), Math.abs(p[v * 3 + 1]! - p[u * 3 + 1]!), Math.abs(p[v * 3 + 2]! - p[u * 3 + 2]!))
+    }
+    expect(max).toBeLessThan(1e-6)
+  })
+
+  it('undo restores bit for bit and redo reapplies', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    const before = s.mesh.positions.slice()
+    s.beginStroke()
+    for (let i = 0; i < 5; i++) dabAt(s, 0.3, 0.5 + i * 0.05, 0.8, 0.3)
+    s.endStroke()
+    const after = s.mesh.positions.slice()
+    expect(s.undo()).not.toBeNull()
+    expect(Array.from(s.mesh.positions)).toEqual(Array.from(before))
+    s.redo()
+    expect(Array.from(s.mesh.positions)).toEqual(Array.from(after))
+    expect(s.undoStack.usedBytes).toBeGreaterThan(0)
+  })
+
+  it('respects the protection mask', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    s.mesh.mask.fill(1)
+    const before = s.mesh.positions.slice()
+    s.beginStroke()
+    dabAt(s, 0.6, 0.3, 0.7, 0.5)
+    s.endStroke()
+    expect(Array.from(s.mesh.positions)).toEqual(Array.from(before))
+  })
+
+  it('smooth pulls a spike back towards its neighbours', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    const v = 1 + 11 * 48 + 5
+    const p = s.mesh.positions
+    const len = () => Math.hypot(p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!)
+    for (let a = 0; a < 3; a++) p[v * 3 + a] = p[v * 3 + a]! * 1.3
+    s.grid.update(p, Uint32Array.of(v))
+    const spiked = len()
+    s.beginStroke()
+    // Centre on the spike itself (dabAt would project it back onto the sphere).
+    const c: [number, number, number] = [p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!]
+    s.applyDab(smoothBrush, { center: c, normal: [c[0] / spiked, c[1] / spiked, c[2] / spiked], pressure: 1 }, params(0.35, { strength: 1, hardness: 0.9 }))
+    s.endStroke()
+    expect(len()).toBeLessThan(spiked)
+  })
+
+  it('a brush covering the whole mesh reaches every vertex (buffers grow)', () => {
+    const { positions, indices } = symmetricSphere(60, 120)
+    const s = new SculptSession(positions, indices)
+    s.beginStroke()
+    const r = dabAt(s, 1, 0, 0, 3)
+    s.endStroke()
+    expect(r.verts.length).toBe(s.mesh.vertexCount)
+  })
+})
+
+describe('falloff', () => {
+  it('is 1 at the centre, 0 at the edge and decreasing', () => {
+    expect(falloff(0, 0.2)).toBe(1)
+    expect(falloff(1, 0.2)).toBe(0)
+    let last = 1
+    for (let t = 0; t <= 1; t += 0.05) {
+      const f = falloff(t, 0.2)
+      expect(f).toBeLessThanOrEqual(last)
+      last = f
+    }
+  })
+})
