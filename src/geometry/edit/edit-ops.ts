@@ -209,3 +209,177 @@ export function loopCut(e: EditMesh, edge: string): { mesh: EditMesh; edges: str
   }
   return { mesh: { positions, faces, faceUvs }, edges: cutEdges }
 }
+
+/**
+ * Bevel (chamfer, one segment) of the selected edges by `width`.
+ * Each face slides its corners at the bevel ends along its non-selected edges; every
+ * beveled edge becomes a strip, and the small holes left at corners / chain ends are
+ * filled. Only manifold edges (two faces) are beveled. Returns the strip faces.
+ */
+export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: number): { mesh: EditMesh; faces: number[] } {
+  const adjacency = edgeFaces(e)
+  const sel = new Set(edgeKeys.filter((k) => (adjacency.get(k)?.length ?? 0) === 2))
+  if (!sel.size || !(width > 0)) return { mesh: e, faces: [] }
+  const ends = new Set<number>()
+  for (const k of sel) for (const v of parseEdge(k)) ends.add(v)
+
+  const original = e.positions.length / 3
+  const positions = e.positions.slice()
+  const add = (p: Vec3) => {
+    positions.push(p[0], p[1], p[2])
+    return positions.length / 3 - 1
+  }
+  /** Point at `width` from v towards u (never past 45% of the edge, so slides cannot cross). */
+  const towards = (v: number, u: number) => {
+    const pv = vertex(e, v), pu = vertex(e, u)
+    const len = Math.hypot(pu[0] - pv[0], pu[1] - pv[1], pu[2] - pv[2]) || 1
+    const t = Math.min(width, len * 0.45) / len
+    return { p: [pv[0] + (pu[0] - pv[0]) * t, pv[1] + (pu[1] - pv[1]) * t, pv[2] + (pu[2] - pv[2]) * t] as Vec3, t }
+  }
+
+  // Pass 1: shared slide vertices "v moved towards u" along non-selected edges.
+  const slides = new Map<string, number>()
+  e.faces.forEach((loop) => {
+    const n = loop.length
+    loop.forEach((v, i) => {
+      if (!ends.has(v)) return
+      const u = loop[(i - 1 + n) % n]!, w = loop[(i + 1) % n]!
+      const sIn = sel.has(edgeKey(u, v)), sOut = sel.has(edgeKey(v, w))
+      const along = sOut && !sIn ? u : sIn && !sOut ? w : -1
+      if (along >= 0 && !slides.has(`${v}>${along}`)) slides.set(`${v}>${along}`, add(towards(v, along).p))
+    })
+  })
+
+  // Pass 2: rebuild every face, remembering which vertex each face uses for a bevel end.
+  const corner = new Map<string, number>()
+  const faces: number[][] = []
+  const faceUvs: number[][] = []
+  e.faces.forEach((loop, f) => {
+    const n = loop.length
+    const uvs = e.faceUvs[f] ?? []
+    const uvAt = (i: number): [number, number] => [uvs[i * 2] ?? 0, uvs[i * 2 + 1] ?? 0]
+    const uvTowards = (i: number, j: number, t: number) => {
+      const a = uvAt(i), b = uvAt(j)
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+    }
+    const out: number[] = []
+    const outUv: number[] = []
+    const push = (v: number, uv: number[]) => {
+      if (out[out.length - 1] === v) return
+      out.push(v)
+      outUv.push(...uv)
+    }
+    loop.forEach((v, i) => {
+      const iu = (i - 1 + n) % n, iw = (i + 1) % n
+      const u = loop[iu]!, w = loop[iw]!
+      if (!ends.has(v)) return push(v, uvAt(i))
+      const sIn = sel.has(edgeKey(u, v)), sOut = sel.has(edgeKey(v, w))
+      if (sIn && sOut) {
+        // Corner between two beveled edges: offset into the face.
+        const a = towards(v, u), b = towards(v, w), pv = vertex(e, v)
+        const id = add([a.p[0] + b.p[0] - pv[0], a.p[1] + b.p[1] - pv[1], a.p[2] + b.p[2] - pv[2]])
+        const base = uvAt(i), ua = uvTowards(i, iu, a.t), ub = uvTowards(i, iw, b.t)
+        corner.set(`${f}:${v}`, id)
+        return push(id, [ua[0]! + ub[0]! - base[0], ua[1]! + ub[1]! - base[1]])
+      }
+      if (sOut || sIn) {
+        const along = sOut ? u : w
+        const id = slides.get(`${v}>${along}`)!
+        corner.set(`${f}:${v}`, id)
+        return push(id, uvTowards(i, sOut ? iu : iw, towards(v, along).t))
+      }
+      // Face touching the bevel end through non-selected edges only: v becomes the slides on its two edges.
+      const sU = slides.get(`${v}>${u}`), sW = slides.get(`${v}>${w}`)
+      push(sU ?? v, sU !== undefined ? uvTowards(i, iu, towards(v, u).t) : uvAt(i))
+      push(sW ?? v, sW !== undefined ? uvTowards(i, iw, towards(v, w).t) : uvAt(i))
+    })
+    if (out.length > 1 && out[0] === out[out.length - 1]) {
+      out.pop()
+      outUv.splice(-2, 2)
+    }
+    faces.push(out)
+    faceUvs.push(outUv)
+  })
+
+  // Strips: one quad per beveled edge, wound against both neighbours.
+  const strips: number[] = []
+  for (const k of sel) {
+    const [f1, f2] = adjacency.get(k)!
+    const loop = e.faces[f1!]!
+    const i = loop.findIndex((v, idx) => edgeKey(v, loop[(idx + 1) % loop.length]!) === k)
+    const x = loop[i]!, y = loop[(i + 1) % loop.length]!
+    const x1 = corner.get(`${f1}:${x}`), y1 = corner.get(`${f1}:${y}`), x2 = corner.get(`${f2}:${x}`), y2 = corner.get(`${f2}:${y}`)
+    if ([x1, y1, x2, y2].some((v) => v === undefined)) continue
+    strips.push(faces.length)
+    faces.push([y1!, x1!, x2!, y2!])
+    faceUvs.push(WALL_UV)
+  }
+
+  // Fill the small holes the bevel opened (boundary loops that contain new vertices).
+  const directed = new Set<string>()
+  for (const loop of faces) loop.forEach((v, i) => directed.add(`${v}>${loop[(i + 1) % loop.length]}`))
+  const next = new Map<number, number>()
+  for (const loop of faces) {
+    loop.forEach((v, i) => {
+      const w = loop[(i + 1) % loop.length]!
+      if (!directed.has(`${w}>${v}`)) next.set(w, v) // hole edge, walked in the opposite direction
+    })
+  }
+  const done = new Set<number>()
+  for (const start of next.keys()) {
+    if (done.has(start)) continue
+    const ring: number[] = []
+    let cur: number | undefined = start
+    while (cur !== undefined && !done.has(cur) && ring.length <= 8) {
+      ring.push(cur)
+      done.add(cur)
+      cur = next.get(cur)
+    }
+    if (cur === start && ring.length >= 3 && ring.some((v) => v >= original)) {
+      faces.push(ring)
+      faceUvs.push(new Array(ring.length * 2).fill(0))
+    }
+  }
+
+  return { mesh: compactVertices({ positions, faces, faceUvs }), faces: strips }
+}
+
+/**
+ * Knife (connect vertices): cuts faces between consecutive selected vertices that share
+ * a face (and are not already joined by an edge). Returns the new edges.
+ */
+export function connectVertices(e: EditMesh, verts: readonly number[]): { mesh: EditMesh; edges: string[] } {
+  let faces = e.faces.slice()
+  let faceUvs = e.faceUvs.slice()
+  const cuts: string[] = []
+  for (let s = 0; s + 1 < verts.length; s++) {
+    const a = verts[s]!, b = verts[s + 1]!
+    const f = faces.findIndex((loop) => {
+      const ia = loop.indexOf(a), ib = loop.indexOf(b)
+      if (ia < 0 || ib < 0) return false
+      const d = Math.abs(ia - ib)
+      return d !== 1 && d !== loop.length - 1
+    })
+    if (f < 0) continue
+    const loop = faces[f]!
+    const uvs = faceUvs[f] ?? []
+    const ia = loop.indexOf(a), ib = loop.indexOf(b)
+    const part = (from: number, to: number) => {
+      const idx: number[] = []
+      for (let i = from; ; i = (i + 1) % loop.length) {
+        idx.push(i)
+        if (i === to) break
+      }
+      return idx
+    }
+    const p1 = part(ia, ib), p2 = part(ib, ia)
+    faces = faces.slice()
+    faceUvs = faceUvs.slice()
+    faces[f] = p1.map((i) => loop[i]!)
+    faceUvs[f] = p1.flatMap((i) => [uvs[i * 2] ?? 0, uvs[i * 2 + 1] ?? 0])
+    faces.push(p2.map((i) => loop[i]!))
+    faceUvs.push(p2.flatMap((i) => [uvs[i * 2] ?? 0, uvs[i * 2 + 1] ?? 0]))
+    cuts.push(edgeKey(a, b))
+  }
+  return { mesh: { positions: e.positions, faces, faceUvs }, edges: cuts }
+}

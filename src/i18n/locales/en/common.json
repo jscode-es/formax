@@ -207,9 +207,9 @@
     "scale": "Scale",
     "extrude": "Extrude (E)",
     "inset": "Inset faces (I)",
-    "bevel": "Bevel",
+    "bevel": "Bevel (Ctrl+B)",
     "loopCut": "Loop cut (Ctrl+R)",
-    "knife": "Knife",
+    "knife": "Knife (K)",
     "union": "Union",
     "difference": "Difference",
     "intersect": "Intersect",
@@ -585,7 +585,8 @@
       "insetAmount": "Inset amount",
       "modifierStack": "Modifier stack",
       "generateTexture": "Generate texture",
-      "manageModels": "Manage models…"
+      "manageModels": "Manage models…",
+      "bevelWidth": "Bevel width"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -675,7 +676,9 @@
     "modifiers": "Edit modifiers",
     "applyModifiers": "Apply modifiers",
     "pointSize": "Point size",
-    "aiTexture": "AI texture"
+    "aiTexture": "AI texture",
+    "bevel": "Bevel",
+    "knife": "Knife"
   },
   "outliner": {
     "title": "Scene",
@@ -751,7 +754,11 @@
     "selectFaces": "Select faces (mode 3) for this operation.",
     "selectEdge": "Select an edge (mode 2) for the loop cut.",
     "loopCutNotQuads": "Loop cut needs 4-sided faces around the edge.",
-    "cantDeleteAll": "Can't delete the whole mesh in edit mode; delete the object instead."
+    "cantDeleteAll": "Can't delete the whole mesh in edit mode; delete the object instead.",
+    "selectEdgesBevel": "Select edges (mode 2), vertices or faces to bevel.",
+    "bevelNothing": "Could not bevel: edges need two faces (closed mesh there).",
+    "selectVerticesKnife": "Knife: select two or more vertices (mode 1) in cut order.",
+    "knifeNothing": "No faces to cut between those vertices (they must share a face and not be joined already)."
   },
   "modeling": {
     "booleanSelect": "Select two or more meshes: the active one (last selected) is combined with the others.",

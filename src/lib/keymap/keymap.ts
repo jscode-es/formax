@@ -9,6 +9,14 @@ export interface KeyBinding {
   keys: string
   command: string
   workspace?: WorkspaceId
+  /** Only while mesh edit mode is active (takes precedence over other bindings of the same keys). */
+  when?: 'editMode'
+}
+
+/** State that decides which binding applies. */
+export interface KeyContext {
+  workspace: WorkspaceId
+  editMode: boolean
 }
 
 export const KEYMAP: KeyBinding[] = [
@@ -22,6 +30,12 @@ export const KEYMAP: KeyBinding[] = [
   { keys: 'Ctrl+Shift+S', command: 'project.saveAs' },
   { keys: 'Ctrl+I', command: 'io.import' },
   { keys: 'Ctrl+E', command: 'io.export' },
+
+  // Layout (VS Code style)
+  { keys: 'Ctrl+B', command: 'view.toggleLeftPanel' },
+  { keys: 'Ctrl+J', command: 'view.toggleBottomPanel' },
+  { keys: 'Ctrl+Alt+B', command: 'view.toggleRightPanel' },
+  { keys: 'Ctrl+Shift+A', command: 'ai.toggleAssistant' },
 
   // Objects / selection
   { keys: 'Delete', command: 'edit.delete' },
@@ -50,6 +64,9 @@ export const KEYMAP: KeyBinding[] = [
   { keys: 'E', command: 'modeling.extrude', workspace: 'modeling' },
   { keys: 'I', command: 'modeling.inset', workspace: 'modeling' },
   { keys: 'Ctrl+R', command: 'modeling.loopCut', workspace: 'modeling' },
+  // Blender keys inside edit mode; outside it Ctrl+B keeps toggling the side bar.
+  { keys: 'Ctrl+B', command: 'modeling.bevel', workspace: 'modeling', when: 'editMode' },
+  { keys: 'K', command: 'modeling.knife', workspace: 'modeling', when: 'editMode' },
 
   // Modeling tools (Blender-style)
   { keys: 'W', command: 'modeling.tool.select', workspace: 'modeling' },
@@ -70,8 +87,13 @@ export function comboFromEvent(e: KeyboardEvent): string {
   return [...mods, key].join('+')
 }
 
-export function findBinding(combo: string, workspace: WorkspaceId): KeyBinding | undefined {
+/** Most specific binding first: edit-mode → workspace → global. Accepts a workspace id for convenience. */
+export function findBinding(combo: string, context: KeyContext | WorkspaceId): KeyBinding | undefined {
+  const ctx: KeyContext = typeof context === 'string' ? { workspace: context, editMode: false } : context
+  const matches = KEYMAP.filter((b) => b.keys === combo && (!b.when || (b.when === 'editMode' && ctx.editMode)))
   return (
-    KEYMAP.find((b) => b.keys === combo && b.workspace === workspace) ?? KEYMAP.find((b) => b.keys === combo && !b.workspace)
+    matches.find((b) => b.when && b.workspace === ctx.workspace) ??
+    matches.find((b) => !b.when && b.workspace === ctx.workspace) ??
+    matches.find((b) => !b.workspace)
   )
 }

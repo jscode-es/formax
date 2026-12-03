@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B6 — IA
-- **Siguiente tarea:** B5.5 (bisel y cuchillo), después B7 (UV y texturas). B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
+- **Siguiente tarea:** B7 (UV y texturas): B7.1 desplegado automático. B6.5.4 (verificación de rendimiento/VRAM) requiere el equipo del usuario con GPU.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -85,7 +85,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B5.2 Extruir (E), insertar cara (I), corte en bucle (Ctrl+R), eliminar (Supr). Biselar y cuchillo → B5.5
 - [x] B5.3 Booleanas (unión/diferencia/intersección) — activo = A, resto = B; volumen verificado en tests
 - [x] B5.4 Modificadores no destructivos (espejo, subdivisión) — pila por objeto en Opciones › Modificadores, aplicar a la malla
-- [ ] B5.5 Biselar y cuchillo (herramientas interactivas en modo edición)
+- [x] B5.5 Biselar (Ctrl+B en modo edición: aristas, o las de los vértices/caras seleccionados; ancho en Opciones; esquinas y extremos cerrados, malla cerrada y bien orientada en los tests) y cuchillo (K: corta caras entre los vértices seleccionados en orden). Atajos con contexto `when: 'editMode'` (fuera de edición Ctrl+B sigue alternando el panel). Pendiente → B16.5: bisel con varios segmentos y cuchillo interactivo dibujando en pantalla
 
 ### B6 — IA
 - [x] B6.1 Arquitectura de proveedores y **gestor de modelos**: la app descarga, instala y ejecuta Hunyuan3D-2 mini y TRELLIS (experimental en Windows); remotos Tripo/Meshy/Rodin visibles como «pendiente de implementación». Pendiente de validar en un equipo con GPU NVIDIA
@@ -190,6 +190,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-03 | B6 (parcial): IA local Hunyuan3D-2 y TRELLIS (imagen y multivista → 3D), proveedores remotos como pendientes, estado de conexión | `15ddfad` |
 | 2026-12-03 | Modelos de IA descargados y ejecutados por la app (gestor de modelos, instalador con uv, motor en proceso oculto) en lugar de servidores manuales | ver `git log` |
 | 2026-12-03 | Primera prueba real (RTX 5070): PyTorch cu128 (Blackwell sm_120), `transformers<5` (DINOv2 de Hunyuan), revisión de receta → estado «necesita actualizarse» con reparación in situ, causa real del fallo del motor en el error; `THREE.Timer` en lugar de `Clock` | ver `git log` |
+| 2026-12-03 | B5.5 bisel y cuchillo + atajos de paneles (Ctrl+B/J/Alt+B, Ctrl+Shift+A) que estaban anunciados pero sin registrar (133 tests) | ver `git log` |
 | 2026-12-03 | B6.4 asistente IA local (sugerencias según la escena + órdenes en lenguaje natural es/en) (126 tests) | ver `git log` |
 | 2026-12-03 | B6.3 texturizar con IA un modelo existente (Hunyuan3D-2 Paint gestionado, comprobación de compilador/CUDA Toolkit, paso de compilación, reajuste y deshacer) (115 tests) | ver `git log` |
 | 2026-12-03 | Texturas en el documento (importar sin recomprimir, mostrar, guardar, exportar) — requisito de B6.3 (112 tests) | ver `git log` |

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { comboFromEvent, findBinding } from '@/lib/keymap/keymap'
+import { useEditStore } from '@/stores/edit-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 
 const isTyping = (target: EventTarget | null) =>
@@ -11,7 +12,7 @@ export function useGlobalShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || isTyping(e.target)) return
-      const binding = findBinding(comboFromEvent(e), useWorkspaceStore.getState().active)
+      const binding = findBinding(comboFromEvent(e), { workspace: useWorkspaceStore.getState().active, editMode: useEditStore.getState().active })
       if (!binding) return
       e.preventDefault()
       executeCommand(binding.command)

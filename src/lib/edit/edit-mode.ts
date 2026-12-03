@@ -1,7 +1,7 @@
 import { toast } from '@kivora/nextjs'
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
 import { edges, fromMeshData, parseEdge, selectionVertices, toMeshData, type EditMesh, type SelectMode, type Vec3 } from '@/geometry/edit/edit-mesh'
-import { deleteFaces, deleteVertices, extrudeFaces, insetFaces, loopCut, translateVertices } from '@/geometry/edit/edit-ops'
+import { bevelEdges, connectVertices, deleteFaces, deleteVertices, extrudeFaces, insetFaces, loopCut, translateVertices } from '@/geometry/edit/edit-ops'
 import i18n from '@/i18n'
 import { useDocumentStore } from '@/stores/document-store'
 import { useEditStore, type ElementId } from '@/stores/edit-store'
@@ -135,6 +135,54 @@ export function loopCutSelected(): void {
     return
   }
   commit(out.mesh, 'history.loopCut', out.edges)
+}
+
+/** Ctrl+B: bevels the selected edges (edge mode), the edges inside a vertex selection, or the edges of selected faces. */
+export function bevel(): void {
+  const { mesh, mode, selection } = edit()
+  if (!mesh) return
+  let keys: string[] = []
+  if (mode === 'edge') keys = selection.map(String)
+  else if (mode === 'vertex') {
+    const set = new Set(selection.map(Number))
+    keys = edges(mesh).filter((k) => parseEdge(k).every((v) => set.has(v)))
+  } else {
+    const set = new Set<string>()
+    for (const f of selection.map(Number)) {
+      const loop = mesh.faces[f]
+      loop?.forEach((v, i) => set.add([v, loop[(i + 1) % loop.length]!].sort((a, b) => a - b).join('_')))
+    }
+    keys = [...set]
+  }
+  if (!keys.length) {
+    toast.info(i18n.t('edit.selectEdgesBevel'))
+    return
+  }
+  const out = bevelEdges(mesh, keys, option('bevelWidth', 0.1))
+  if (!out.faces.length) {
+    toast.info(i18n.t('edit.bevelNothing'))
+    return
+  }
+  // Select the new strips (face mode) so they can be extruded / insetted next.
+  if (edit().mode !== 'face') setSelectMode('face')
+  commit(out.mesh, 'history.bevel', out.faces)
+}
+
+/** K: knife — cuts faces between the selected vertices, in the order they were picked. */
+export function knife(): void {
+  const { mesh, mode, selection } = edit()
+  if (!mesh) return
+  if (mode !== 'vertex' || selection.length < 2) {
+    toast.info(i18n.t('edit.selectVerticesKnife'))
+    return
+  }
+  const out = connectVertices(mesh, selection.map(Number))
+  if (!out.edges.length) {
+    toast.info(i18n.t('edit.knifeNothing'))
+    return
+  }
+  setSelectMode('edge')
+  commit(out.mesh, 'history.knife', out.edges)
 }
 
 export function deleteSelection(): void {

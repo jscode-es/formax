@@ -18,10 +18,17 @@ describe('keymap', () => {
     expect(findBinding('Ctrl+Z', 'sculpt')?.command).toBe('edit.undo')
   })
 
+  it('uses Blender keys only inside edit mode', () => {
+    expect(findBinding('Ctrl+B', { workspace: 'modeling', editMode: true })?.command).toBe('modeling.bevel')
+    expect(findBinding('Ctrl+B', { workspace: 'modeling', editMode: false })?.command).toBe('view.toggleLeftPanel')
+    expect(findBinding('Ctrl+B', 'sculpt')?.command).toBe('view.toggleLeftPanel')
+    expect(findBinding('K', { workspace: 'modeling', editMode: false })).toBeUndefined()
+  })
+
   it('has no duplicated key in the same scope', () => {
     const seen = new Set<string>()
     for (const b of KEYMAP) {
-      const k = `${b.workspace ?? '*'}:${b.keys}`
+      const k = `${b.workspace ?? '*'}:${b.when ?? ''}:${b.keys}`
       expect(seen.has(k), k).toBe(false)
       seen.add(k)
     }

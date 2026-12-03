@@ -4,7 +4,7 @@ import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
 import {
-  deleteSelection as deleteEditSelection, extrude, inset, loopCutSelected, selectAllElements, selectElement, setSelectMode,
+  deleteSelection as deleteEditSelection, bevel, extrude, inset, knife, loopCutSelected, selectAllElements, selectElement, setSelectMode,
   toggleEditMode,
 } from '@/lib/edit/edit-mode'
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
@@ -87,6 +87,11 @@ registerCommand('modeling.toggleEdit', () => toggleEditMode())
 registerCommand('modeling.extrude', () => extrude())
 registerCommand('modeling.inset', () => inset())
 registerCommand('modeling.loopCut', () => loopCutSelected())
+registerCommand('modeling.bevel', () => bevel())
+registerCommand('modeling.knife', () => knife())
+// Side bar entries of Modeling (they were placeholders as tools).
+registerCommand('modeling.tool.bevel', () => bevel())
+registerCommand('modeling.tool.knife', () => knife())
 registerCommand('modeling.deleteElements', () => deleteEditSelection())
 for (const mode of ['vertex', 'edge', 'face'] as const) {
   registerCommand(`selection.mode.${mode}`, () => {

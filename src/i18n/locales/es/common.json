@@ -207,9 +207,9 @@
     "scale": "Escalar",
     "extrude": "Extruir (E)",
     "inset": "Insertar cara (I)",
-    "bevel": "Biselar",
+    "bevel": "Biselar (Ctrl+B)",
     "loopCut": "Corte en bucle (Ctrl+R)",
-    "knife": "Cuchillo",
+    "knife": "Cuchillo (K)",
     "union": "Unión",
     "difference": "Diferencia",
     "intersect": "Intersección",
@@ -585,7 +585,8 @@
       "insetAmount": "Cantidad de inserción",
       "modifierStack": "Pila de modificadores",
       "generateTexture": "Generar textura",
-      "manageModels": "Gestionar modelos…"
+      "manageModels": "Gestionar modelos…",
+      "bevelWidth": "Ancho del bisel"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -675,7 +676,9 @@
     "modifiers": "Editar modificadores",
     "applyModifiers": "Aplicar modificadores",
     "pointSize": "Tamaño del punto",
-    "aiTexture": "Textura con IA"
+    "aiTexture": "Textura con IA",
+    "bevel": "Biselar",
+    "knife": "Cuchillo"
   },
   "outliner": {
     "title": "Escena",
@@ -751,7 +754,11 @@
     "selectFaces": "Selecciona caras (modo 3) para esta operación.",
     "selectEdge": "Selecciona una arista (modo 2) para el corte en bucle.",
     "loopCutNotQuads": "El corte en bucle necesita caras de 4 lados alrededor de la arista.",
-    "cantDeleteAll": "No se puede eliminar toda la malla en modo edición; elimina el objeto."
+    "cantDeleteAll": "No se puede eliminar toda la malla en modo edición; elimina el objeto.",
+    "selectEdgesBevel": "Selecciona aristas (modo 2), vértices o caras para biselar.",
+    "bevelNothing": "No se pudo biselar: las aristas deben tener dos caras (malla cerrada en esa zona).",
+    "selectVerticesKnife": "Cuchillo: selecciona dos o más vértices (modo 1) en el orden del corte.",
+    "knifeNothing": "No hay caras que cortar entre esos vértices (deben compartir una cara y no estar ya unidos)."
   },
   "modeling": {
     "booleanSelect": "Selecciona dos o más mallas: la activa (la última que seleccionaste) se combina con las demás.",

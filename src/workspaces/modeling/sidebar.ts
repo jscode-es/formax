@@ -26,7 +26,7 @@ export const modelingSidebar: SidebarDefinition = {
       layout: 'list',
       items: [
         action('toggleEdit', PenTool), action('extrude', ArrowUpFromLine), action('inset', SquareDashed),
-        action('loopCut', Slice), action('deleteElements', Trash2), tool('bevel', Spline), tool('knife', Scissors),
+        action('loopCut', Slice), action('bevel', Spline), action('knife', Scissors), action('deleteElements', Trash2),
       ],
     },
     {
