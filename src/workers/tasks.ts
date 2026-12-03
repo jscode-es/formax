@@ -1,16 +1,18 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
+import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
 import { packIslands, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
 
 /**
  * Tasks that can run inside the compute worker. Pure functions only (no DOM, no Three).
- * Each returns { result, transfer } so large buffers move without copying.
+ * Each returns { result, transfer } (or a Promise of it) so large buffers move without copying.
  */
 export interface TaskContext {
   progress: (p: number) => void
 }
 
-type TaskFn = (payload: never, ctx: TaskContext) => { result: unknown; transfer?: Transferable[] }
+type TaskOutput = { result: unknown; transfer?: Transferable[] }
+type TaskFn = (payload: never, ctx: TaskContext) => TaskOutput | Promise<TaskOutput>
 
 const meshTransfer = (m: MeshData): Transferable[] =>
   [m.positions.buffer, m.normals?.buffer, m.uvs?.buffer, m.indices.buffer].filter((b): b is ArrayBuffer => b instanceof ArrayBuffer)
@@ -36,11 +38,22 @@ export const TASKS = {
     const mesh = packIslands(payload.mesh, payload.options, ctx.progress)
     return { result: mesh, transfer: meshTransfer(mesh) }
   },
+  'mesh.decimate': async (payload: { mesh: MeshData; options: DecimateOptions }) => {
+    await simplifierReady()
+    const out = decimate(payload.mesh, payload.options)
+    return { result: out, transfer: meshTransfer(out.mesh) }
+  },
+  'mesh.lods': async (payload: { mesh: MeshData; levels: number; step: number; options: DecimateOptions }, ctx: TaskContext) => {
+    await simplifierReady()
+    const out = generateLods(payload.mesh, payload.levels, payload.step, payload.options)
+    ctx.progress(1)
+    return { result: out, transfer: out.flatMap((l) => meshTransfer(l.mesh)) }
+  },
 } satisfies Record<string, TaskFn>
 
 export type TaskName = keyof typeof TASKS
 export type TaskPayload<N extends TaskName> = Parameters<(typeof TASKS)[N]>[0]
-export type TaskResult<N extends TaskName> = ReturnType<(typeof TASKS)[N]>['result']
+export type TaskResult<N extends TaskName> = Awaited<ReturnType<(typeof TASKS)[N]>>['result']
 
 /** Worker ⇄ main thread protocol. */
 export type WorkerRequest = { id: number; task: TaskName; payload: unknown }

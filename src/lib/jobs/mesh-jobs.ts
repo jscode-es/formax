@@ -1,5 +1,5 @@
 import { toast } from '@kivora/nextjs'
-import { replaceNodeMesh } from '@/core/commands/scene-commands'
+import { addLodNodes, replaceNodeMesh } from '@/core/commands/scene-commands'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import i18n from '@/i18n'
 import { useDocumentStore } from '@/stores/document-store'
@@ -21,9 +21,12 @@ const buffers = (m: MeshData) => [m.positions.buffer, m.normals?.buffer, m.uvs?.
 
 /** Selected mesh nodes with their mesh data. */
 function selectedMeshes() {
-  const { history, selection } = useDocumentStore.getState()
-  const scene = history.present.scene
-  return selection.ids
+  return meshesOf(useDocumentStore.getState().selection.ids)
+}
+
+function meshesOf(ids: readonly string[]) {
+  const scene = useDocumentStore.getState().history.present.scene
+  return ids
     .map((id) => scene.nodes[id])
     .filter((n) => n?.kind === 'mesh')
     .map((n) => ({ node: n!, mesh: scene.meshes[(n as { meshId: string }).meshId]! }))
@@ -72,5 +75,61 @@ export async function mergeSelectedByDistance(distance = 1e-4): Promise<void> {
     if (!out) continue
     if (out.removed > 0) useDocumentStore.getState().execute(replaceNodeMesh(node.id, out.mesh, 'jobs.tasks.mergeByDistance'))
     toast.success(i18n.t('jobs.merged', { count: out.removed, name: node.name }))
+  }
+}
+
+export interface DecimateSettings {
+  ratio?: number
+  targetTriangles?: number
+  preserveUv: boolean
+  lockBorder: boolean
+}
+
+/** Retopology › Decimate: reduces every selected mesh in a worker (one undo step each). */
+export async function decimateSelection(settings: DecimateSettings, nodeIds?: string[]): Promise<void> {
+  const targets = nodeIds ? meshesOf(nodeIds) : selectedMeshes()
+  if (!targets.length) {
+    toast.info(i18n.t('jobs.selectMesh'))
+    return
+  }
+  await Promise.all(
+    targets.map(async ({ node, mesh }) => {
+      const before = mesh.indices.length / 3
+      const out = await runJob({
+        labelKey: 'jobs.tasks.decimate',
+        labelParams: { name: node.name },
+        run: ({ signal, setProgress }) => {
+          const copy = cloneMesh(mesh)
+          return runInWorker('mesh.decimate', { mesh: copy, options: settings }, { signal, onProgress: setProgress, transfer: buffers(copy) })
+        },
+      })
+      if (!out) return
+      const after = out.mesh.indices.length / 3
+      if (after >= before) return void toast.info(i18n.t('jobs.decimateNothing', { name: node.name }))
+      useDocumentStore.getState().execute(replaceNodeMesh(node.id, out.mesh, 'history.decimate'))
+      toast.success(i18n.t('jobs.decimated', { name: node.name, before: before.toLocaleString(), after: after.toLocaleString() }))
+    }),
+  )
+}
+
+/** Retopology › LODs: adds hidden "<name>_LOD1…n" siblings, each keeping `step` of the previous. */
+export async function lodsForSelection(levels: number, step: number, settings: Omit<DecimateSettings, 'ratio' | 'targetTriangles'>): Promise<void> {
+  const targets = selectedMeshes()
+  if (!targets.length) {
+    toast.info(i18n.t('jobs.selectMesh'))
+    return
+  }
+  for (const { node, mesh } of targets) {
+    const out = await runJob({
+      labelKey: 'jobs.tasks.lods',
+      labelParams: { name: node.name },
+      run: ({ signal, setProgress }) => {
+        const copy = cloneMesh(mesh)
+        return runInWorker('mesh.lods', { mesh: copy, levels, step, options: settings }, { signal, onProgress: setProgress, transfer: buffers(copy) })
+      },
+    })
+    if (!out?.length) continue
+    useDocumentStore.getState().execute(addLodNodes(node.id, out.map((l) => l.mesh)))
+    toast.success(i18n.t('jobs.lodsDone', { name: node.name, count: out.length }))
   }
 }

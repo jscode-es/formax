@@ -268,3 +268,27 @@ export function applyModifiers(nodeId: string): Command {
     },
   }
 }
+
+/**
+ * Adds LOD meshes next to a mesh node: "<name>_LOD1", "_LOD2"… with the same transform, material
+ * and parent, hidden (the "_LODn" suffix is what game engines such as Unity group on import).
+ */
+export function addLodNodes(sourceId: string, lods: import('@/geometry/mesh/mesh-data').MeshData[]): Command {
+  const ids = lods.map(() => ({ node: newId('node'), mesh: newId('mesh') }))
+  return {
+    labelKey: 'history.lods',
+    labelParams: { count: lods.length },
+    apply: (scene) => {
+      const source = scene.nodes[sourceId]
+      if (source?.kind !== 'mesh') return scene
+      const siblings = source.parentId ? scene.nodes[source.parentId]!.children : scene.rootIds
+      let index = siblings.indexOf(sourceId) + 1
+      let next = scene
+      lods.forEach((mesh, i) => {
+        const node = { ...createMeshNode(`${source.name}_LOD${i + 1}`, ids[i]!.mesh, source.materialId, source.transform), id: ids[i]!.node, visible: false }
+        next = addNode(putMesh(next, ids[i]!.mesh, mesh), { ...node, name: uniqueName(next, node.name) }, source.parentId, index++)
+      })
+      return next
+    },
+  }
+}

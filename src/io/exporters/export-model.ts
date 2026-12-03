@@ -53,6 +53,10 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
       case 'glb':
       case 'gltf': {
         const binary = settings.format === 'glb'
+        // LOD levels are hidden in the editor but belong in the file: engines group "_LODn" on import.
+        root.traverse((o) => {
+          if (/_LOD\d+$/.test(o.name)) o.visible = true
+        })
         const result = await new GLTFExporter().parseAsync(root, { binary, onlyVisible: true })
         return binary ? new Uint8Array(result as ArrayBuffer) : new TextEncoder().encode(JSON.stringify(result, null, 2))
       }

@@ -5,6 +5,7 @@ import { createProject } from '@/core/project/factory'
 import { getProvider } from '@/ai/providers/registry'
 import i18n from '@/i18n'
 import { importModel } from '@/io/importers/import-model'
+import { decimateSelection } from '@/lib/jobs/mesh-jobs'
 import { runJob } from '@/lib/jobs/queue'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { GenerationPreviewController } from './preview-controller'
@@ -161,11 +162,28 @@ export async function generateModel(): Promise<void> {
     preview.finish(content.rootIds)
     void addSceneToLibrary(command.apply(createProject().scene), name, 'ai', { format: 'glb', ...(prompt ? { prompt } : {}) })
     toast.success(t('ai.generated', { name }))
+    // AI › Postprocess › Reduce polygons: generated meshes are often far denser than needed.
+    if (opt('autoDecimate', false)) void decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, importedMeshIds())
   } catch (err) {
     console.error(err)
     preview.end()
     toast.error(t('ai.importFailed'))
   }
+}
+
+/** Mesh nodes under the current selection (what an import just selected). */
+function importedMeshIds(): string[] {
+  const { history, selection } = useDocumentStore.getState()
+  const nodes = history.present.scene.nodes
+  const out: string[] = []
+  const visit = (id: string) => {
+    const n = nodes[id]
+    if (!n) return
+    if (n.kind === 'mesh') out.push(id)
+    n.children.forEach(visit)
+  }
+  selection.ids.forEach(visit)
+  return out
 }
 
 /** Downloads and installs a managed model as a background job. */

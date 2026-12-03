@@ -5,7 +5,7 @@
 - **Origen:** [evaluación de escultura](../specs/sculpting-evaluation.md)
 
 ## Decisión
-- **meshoptimizer** (MIT, WASM): decimación y LOD. Atribución en los créditos.
+- **meshoptimizer** (MIT, WASM incrustado en el JS): decimación y LOD. Atribución en los créditos. *Añadida en B10.1.*
 - **Manifold** (`manifold-3d`, Apache 2.0, WASM): booleanas robustas y reparación, como motor alternativo a three-bvh-csg tras su PoC. Liberar memoria con `delete()`.
 - **three-mesh-bvh** (MIT, ya instalada): base espacial.
 - **Retopología en quads**: QuadriFlow / Instant Meshes / AutoRemesher como binarios nativos opcionales descargados por la app (versión fija y suma de verificación), elegidos tras la PoC.

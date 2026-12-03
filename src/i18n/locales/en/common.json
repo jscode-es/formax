@@ -476,7 +476,8 @@
       "include": "Include",
       "meshEditSettings": "Mesh editing",
       "pointCloud": "Point cloud",
-      "symmetry": "Symmetry"
+      "symmetry": "Symmetry",
+      "decimateSettings": "Decimate and LOD"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -595,7 +596,14 @@
       "angleLimit": "Angle limit",
       "symmetryX": "X axis",
       "symmetryY": "Y axis",
-      "symmetryZ": "Z axis"
+      "symmetryZ": "Z axis",
+      "decimateKeep": "Keep",
+      "preserveUv": "Preserve UVs",
+      "lockBorder": "Lock open borders",
+      "decimateApply": "Decimate",
+      "lodLevels": "LOD levels",
+      "lodStep": "Each level keeps",
+      "lodApply": "Generate LODs"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -648,7 +656,9 @@
       "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it.",
       "aiProvider": "Local: downloaded and run on your computer (NVIDIA GPU). API: cloud services, pending implementation.",
       "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture.",
-      "angleLimit": "Triangles whose normals differ more than this angle go to separate islands. Lower = more islands, less stretching."
+      "angleLimit": "Triangles whose normals differ more than this angle go to separate islands. Lower = more islands, less stretching.",
+      "lockBorder": "Does not move the borders of holes or cut-outs: useful for open meshes that join other parts.",
+      "lodStep": "Share of triangles each level keeps from the previous one. Creates hidden \"_LOD1\", \"_LOD2\"… objects, the naming engines such as Unity group on import."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs."
@@ -690,7 +700,9 @@
     "bevel": "Bevel",
     "knife": "Knife",
     "agent": "AI agent ({{agent}})",
-    "sculpt": "Sculpt"
+    "sculpt": "Sculpt",
+    "decimate": "Decimate",
+    "lods": "Generate {{count}} LODs"
   },
   "outliner": {
     "title": "Scene",
@@ -750,11 +762,16 @@
         "intersect": "Intersect · {{name}}"
       },
       "smartUnwrap": "UV unwrap of “{{name}}”",
-      "packIslands": "Pack islands of “{{name}}”"
+      "packIslands": "Pack islands of “{{name}}”",
+      "decimate": "Decimate · {{name}}",
+      "lods": "Generate LODs · {{name}}"
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
-    "merged_other": "{{count}} vertices merged in “{{name}}”"
+    "merged_other": "{{count}} vertices merged in “{{name}}”",
+    "decimated": "\"{{name}}\": {{before}} → {{after}} triangles",
+    "decimateNothing": "\"{{name}}\" cannot be reduced further with these settings",
+    "lodsDone": "\"{{name}}\": {{count}} LOD levels created (hidden)"
   },
   "edit": {
     "toggle": "Edit mode",

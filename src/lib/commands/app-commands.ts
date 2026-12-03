@@ -14,7 +14,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import { useViewportStore, type ShadingMode } from '@/stores/viewport-store'
 import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { decimateSelection, lodsForSelection, mergeSelectedByDistance, runMeshTask } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
 import { exportModels, importModels } from '@/lib/project/import-export'
 import { newProject, openProject, saveProject, saveProjectAs } from '@/lib/project/project-files'
@@ -199,3 +199,9 @@ registerCommand('sculpt.maskClear', () => editSculptMask('clear'))
 for (const brush of ['draw', 'clay', 'smooth', 'flatten', 'pinch', 'inflate', 'grab', 'mask']) {
   registerCommand(`sculpt.tool.${brush}`, () => {})
 }
+
+// ── Retopology › optimisation (B10.1) ──────────────────────────────────────
+const retopo = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`retopology.${key}`] as T | undefined) ?? fallback
+const decimateSettings = () => ({ preserveUv: retopo('preserveUv', true), lockBorder: retopo('lockBorder', false) })
+registerCommand('retopology.decimate', () => void decimateSelection({ ratio: retopo('decimateKeep', 50) / 100, ...decimateSettings() }))
+registerCommand('retopology.lods', () => void lodsForSelection(Math.round(retopo('lodLevels', 3)), retopo('lodStep', 50) / 100, decimateSettings()))

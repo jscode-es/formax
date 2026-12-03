@@ -3,6 +3,18 @@ import type { OptionsDefinition } from '../options-types'
 export const retopologyOptions: OptionsDefinition = {
   sections: [
     {
+      id: 'decimateSettings',
+      fields: [
+        { id: 'decimateKeep', type: 'slider', default: 50, min: 1, max: 100, step: 1, unit: '%' },
+        { id: 'preserveUv', type: 'switch', default: true },
+        { id: 'lockBorder', type: 'switch', default: false, helpKey: 'options.help.lockBorder' },
+        { id: 'decimateApply', type: 'button', command: 'retopology.decimate', variant: 'primary' },
+        { id: 'lodLevels', type: 'number', default: 3, min: 1, max: 6, step: 1 },
+        { id: 'lodStep', type: 'slider', default: 50, min: 10, max: 90, step: 5, unit: '%', helpKey: 'options.help.lodStep' },
+        { id: 'lodApply', type: 'button', command: 'retopology.lods', variant: 'outline' },
+      ],
+    },
+    {
       id: 'remeshSettings',
       fields: [
         { id: 'targetFaces', type: 'number', default: 5000, min: 100, step: 500 },

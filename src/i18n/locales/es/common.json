@@ -476,7 +476,8 @@
       "include": "Incluir",
       "meshEditSettings": "Edición de malla",
       "pointCloud": "Nube de puntos",
-      "symmetry": "Simetría"
+      "symmetry": "Simetría",
+      "decimateSettings": "Reducir polígonos y LOD"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -595,7 +596,14 @@
       "angleLimit": "Ángulo límite",
       "symmetryX": "Eje X",
       "symmetryY": "Eje Y",
-      "symmetryZ": "Eje Z"
+      "symmetryZ": "Eje Z",
+      "decimateKeep": "Conservar",
+      "preserveUv": "Conservar UV",
+      "lockBorder": "Bloquear bordes abiertos",
+      "decimateApply": "Reducir polígonos",
+      "lodLevels": "Niveles de LOD",
+      "lodStep": "Cada nivel conserva",
+      "lodApply": "Generar LOD"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -648,7 +656,9 @@
       "draco": "Reduce mucho el tamaño de GLB/GLTF. Algunos motores necesitan un plugin para leerlo.",
       "aiProvider": "Locales: se descargan y ejecutan en tu equipo (GPU NVIDIA). API: servicios en la nube, pendientes de implementar.",
       "generateTexture": "Hunyuan3D-2 necesita arrancar su servidor con --enable_tex para texturizar.",
-      "angleLimit": "Triángulos con normales más separadas que este ángulo van a islas distintas. Menos ángulo = más islas y menos estiramiento."
+      "angleLimit": "Triángulos con normales más separadas que este ángulo van a islas distintas. Menos ángulo = más islas y menos estiramiento.",
+      "lockBorder": "No mueve los bordes de agujeros o recortes: útil en mallas abiertas que encajan con otras piezas.",
+      "lodStep": "Porcentaje de triángulos que conserva cada nivel respecto al anterior. Se crean objetos ocultos «_LOD1», «_LOD2»…, el formato que agrupan motores como Unity."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV."
@@ -690,7 +700,9 @@
     "bevel": "Biselar",
     "knife": "Cuchillo",
     "agent": "Agente IA ({{agent}})",
-    "sculpt": "Esculpir"
+    "sculpt": "Esculpir",
+    "decimate": "Reducir polígonos",
+    "lods": "Generar {{count}} LOD"
   },
   "outliner": {
     "title": "Escena",
@@ -750,11 +762,16 @@
         "intersect": "Intersección · {{name}}"
       },
       "smartUnwrap": "Desplegado UV de «{{name}}»",
-      "packIslands": "Empaquetar islas de «{{name}}»"
+      "packIslands": "Empaquetar islas de «{{name}}»",
+      "decimate": "Reducir polígonos · {{name}}",
+      "lods": "Generar LOD · {{name}}"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
-    "merged_other": "{{count}} vértices fusionados en «{{name}}»"
+    "merged_other": "{{count}} vértices fusionados en «{{name}}»",
+    "decimated": "«{{name}}»: {{before}} → {{after}} triángulos",
+    "decimateNothing": "«{{name}}» no se puede reducir más con estos ajustes",
+    "lodsDone": "«{{name}}»: {{count}} niveles de LOD creados (ocultos)"
   },
   "edit": {
     "toggle": "Modo edición",

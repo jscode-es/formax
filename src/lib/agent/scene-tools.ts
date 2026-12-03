@@ -11,7 +11,7 @@ import type { Modifier } from '@/geometry/modifiers'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { decimateSelection, runMeshTask } from '@/lib/jobs/mesh-jobs'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 
@@ -42,6 +42,12 @@ const deg = (v: number) => (v * Math.PI) / 180
 const toDeg = (v: number) => Math.round(((v * 180) / Math.PI) * 1000) / 1000
 const round = (v: number) => Math.round(v * 10000) / 10000
 const doc = () => useDocumentStore.getState()
+const triangleCountOf = (id: string): number | null => {
+  const scene = getScene()
+  const node = scene.nodes[id]
+  return node?.kind === 'mesh' ? (scene.meshes[node.meshId]?.indices.length ?? 0) / 3 : null
+}
+
 const text = (value: unknown): ToolResult => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 1) }] })
 const fail = (message: string): ToolResult => ({ content: [{ type: 'text', text: message }], isError: true })
 
@@ -296,6 +302,21 @@ export const SCENE_TOOLS: SceneTool[] = [
     await runMeshTask('uv.smartUnwrap', 'jobs.tasks.smartUnwrap', { options: { margin: Number(v['uv-textures.islandMargin'] ?? 0.01), rotate: true, angleLimit: 66 } })
     return text('ok')
   }),
+
+  tool(
+    'decimate',
+    'Reduces the triangle count of meshes, keeping their shape and UVs. Give either target_triangles or keep_ratio (0..1).',
+    z.object({ ids: z.array(z.string()).min(1), target_triangles: z.number().int().min(4).optional(), keep_ratio: z.number().gt(0).max(1).optional() }),
+    {
+      properties: { ids: idsSchema, target_triangles: { type: 'integer', minimum: 4 }, keep_ratio: { type: 'number', exclusiveMinimum: 0, maximum: 1 } },
+      required: ['ids'],
+    },
+    async (a) => {
+      const before = a.ids.map((id) => triangleCountOf(id))
+      await decimateSelection({ targetTriangles: a.target_triangles, ratio: a.target_triangles ? undefined : (a.keep_ratio ?? 0.5), preserveUv: true, lockBorder: false }, a.ids)
+      return text(JSON.stringify(a.ids.map((id, i) => ({ id, before: before[i], after: triangleCountOf(id) }))))
+    },
+  ),
 
   tool('select', 'Selects objects in the editor (the user sees the selection).', z.object({ ids: z.array(z.string()) }), { properties: { ids: { type: 'array', items: { type: 'string' } } }, required: ['ids'] }, (a) => {
     selectIds(a.ids)
