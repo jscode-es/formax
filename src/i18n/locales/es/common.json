@@ -323,8 +323,19 @@
       "generating": "Generando",
       "extracting": "Extrayendo GLB",
       "downloading": "Descargando",
-      "starting": "Arrancando el modelo (la primera vez tarda más)"
-    }
+      "starting": "Arrancando el modelo (la primera vez tarda más)",
+      "preprocess": "Preparando la imagen",
+      "condition": "Analizando la referencia",
+      "structure": "Estructura (vóxeles)",
+      "latent": "Generando la forma",
+      "decode": "Decodificando",
+      "mesh": "Construyendo la malla",
+      "texture": "Texturizando",
+      "done": "Terminado"
+    },
+    "previewVisual": "Vista previa visual",
+    "previewVisualHint": "Representación decorativa: este modelo no envía geometría intermedia.",
+    "previewGeometry": "Geometría intermedia real"
   },
   "timeline": {
     "view": "Vista",

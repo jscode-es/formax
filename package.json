@@ -24,7 +24,6 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@gradio/client": "^2.9.0",
     "@kivora/nextjs": "^0.3.0",
     "i18next": "^27.1.1",
     "lucide-react": "^1.73.0",

@@ -7,6 +7,7 @@ import i18n from '@/i18n'
 import { importModel } from '@/io/importers/import-model'
 import { runJob } from '@/lib/jobs/queue'
 import { addSceneToLibrary } from '@/lib/library/library-service'
+import { GenerationPreviewController } from './preview-controller'
 import { useAiStore, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
@@ -105,10 +106,21 @@ export async function generateModel(): Promise<void> {
     },
   }
 
+  const preview = new GenerationPreviewController(jobId, provider.name, provider.generation)
+  // The preview is a pure observer: any failure inside it must never affect the job.
+  const offEvents = api.ai.onEvent((ev) => {
+    try {
+      preview.handle(ev)
+    } catch (err) {
+      console.warn('[ai-preview]', err)
+    }
+  })
+
   const glb = await runJob({
     labelKey: 'ai.jobLabel',
     labelParams: { provider: provider.name, label },
     run: ({ signal, setProgress }) => {
+      preview.start() // when the job really starts, not while queued
       const off = api.ai.onProgress((p) => p.jobId === jobId && setProgress(p.progress))
       const onAbort = () => api.ai.cancel(jobId)
       signal.addEventListener('abort', onAbort, { once: true })
@@ -118,7 +130,8 @@ export async function generateModel(): Promise<void> {
       })
     },
   })
-  if (!glb) return
+  offEvents()
+  if (!glb) return void preview.end()
 
   try {
     const name = prompt ? prompt.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
@@ -126,10 +139,12 @@ export async function generateModel(): Promise<void> {
     const command = importContent(content, name)
     useDocumentStore.getState().execute(command)
     coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
+    preview.finish(content.rootIds)
     void addSceneToLibrary(command.apply(createProject().scene), name, 'ai', { format: 'glb', ...(prompt ? { prompt } : {}) })
     toast.success(t('ai.generated', { name }))
   } catch (err) {
     console.error(err)
+    preview.end()
     toast.error(t('ai.importFailed'))
   }
 }

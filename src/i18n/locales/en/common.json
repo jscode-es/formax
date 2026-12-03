@@ -323,8 +323,19 @@
       "generating": "Generating",
       "extracting": "Extracting GLB",
       "downloading": "Downloading",
-      "starting": "Starting the model (slower the first time)"
-    }
+      "starting": "Starting the model (slower the first time)",
+      "preprocess": "Preparing image",
+      "condition": "Analysing reference",
+      "structure": "Structure (voxels)",
+      "latent": "Generating shape",
+      "decode": "Decoding",
+      "mesh": "Building mesh",
+      "texture": "Texturing",
+      "done": "Done"
+    },
+    "previewVisual": "Visual preview",
+    "previewVisualHint": "Decorative only: this model streams no intermediate geometry.",
+    "previewGeometry": "Real intermediate geometry"
   },
   "timeline": {
     "view": "View",

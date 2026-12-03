@@ -3,11 +3,9 @@ import { z } from 'zod'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AiGenerateRequest } from '../../../shared/types/ai'
 import type { ManagedModelId } from '../../../shared/types/ai-models'
-import { hunyuanGenerate } from '../ai/hunyuan'
-import { ensureEngine, isRunning, stopEngine } from '../ai/runtime/engine'
+import { generateWithEngine, isRunning, stopEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelStatus, removeModel } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
-import { trellisGenerate } from '../ai/trellis'
 
 /**
  * Local AI: models are downloaded and run by the app (see ai/runtime). The renderer never
@@ -64,17 +62,19 @@ export function registerAiHandlers(): void {
     const req = requestSchema.parse(raw) as AiGenerateRequest
     const controller = new AbortController()
     running.set(req.jobId, controller)
-    const onStage = (stageKey: string, progress: number | null) => {
-      if (!e.sender.isDestroyed()) e.sender.send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey, progress })
-    }
+    const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
     try {
-      onStage('ai.stages.starting', null)
-      const baseUrl = await ensureEngine(PROVIDER_MODEL[req.provider])
-      if (controller.signal.aborted) throw new Error('cancelled')
-      const engineReq = { ...req, baseUrl }
-      return req.provider === 'hunyuan3d'
-        ? await hunyuanGenerate(engineReq, controller.signal, onStage)
-        : await trellisGenerate(engineReq, controller.signal, onStage)
+      send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      return await generateWithEngine(
+        PROVIDER_MODEL[req.provider],
+        req,
+        (event) => {
+          // Typed arrays are structured-cloned to the renderer.
+          send(IpcChannels.aiEvent, event)
+          if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: `ai.stages.${event.stage}`, progress: event.progress })
+        },
+        controller.signal,
+      )
     } finally {
       running.delete(req.jobId)
     }

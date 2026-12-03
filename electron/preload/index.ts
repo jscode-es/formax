@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { AiProgress } from '../../shared/types/ai'
+import type { GenerationEvent } from '../../shared/ai/engine-protocol'
 import type { ModelInstallProgress } from '../../shared/types/ai-models'
 import type { FormaxApi } from '../../shared/types/formax-api'
 
@@ -54,6 +55,11 @@ const api: FormaxApi = {
       const listener = (_e: IpcRendererEvent, p: AiProgress) => callback(p)
       ipcRenderer.on('ai:progress', listener)
       return () => ipcRenderer.removeListener('ai:progress', listener)
+    },
+    onEvent: (callback) => {
+      const listener = (_e: IpcRendererEvent, ev: GenerationEvent) => callback(ev)
+      ipcRenderer.on('ai:event', listener)
+      return () => ipcRenderer.removeListener('ai:event', listener)
     },
   },
   recent: {

@@ -7,6 +7,7 @@ import { NODE_ID, SceneSync } from '../scene/scene-sync'
 import { applyShading, type ShadingMode } from '../scene/shading'
 import { EditOverlay, elementFromHit, type EditView } from './edit-overlay'
 import { frameObjects } from './framing'
+import { GenerationPreview } from './generation-preview'
 import { pickNode } from './picking'
 import { SelectionHelpers } from './selection-helpers'
 
@@ -71,6 +72,8 @@ export class ViewportEngine {
   private readonly editProxy = new THREE.Object3D()
   private edit: EditState | null = null
   private editDragStart: THREE.Vector3 | null = null
+  private readonly preview: GenerationPreview
+  private readonly clock = new THREE.Clock()
 
   constructor(
     private readonly container: HTMLElement,
@@ -103,6 +106,7 @@ export class ViewportEngine {
 
     this.grid.userData.formaxHelper = true
     this.scene.add(this.grid, this.content)
+    this.preview = new GenerationPreview(this.scene)
 
     // Transform gizmo.
     this.gizmo = new TransformControls(this.camera, canvas)
@@ -153,6 +157,7 @@ export class ViewportEngine {
     this.renderer.setAnimationLoop(() => {
       this.controls.update()
       this.helpers.refresh()
+      this.preview.update(Math.min(0.1, this.clock.getDelta()))
       this.renderer.render(this.scene, this.camera)
     })
   }
@@ -268,6 +273,37 @@ export class ViewportEngine {
     this.controls.update()
   }
 
+  // ── Generation preview (B6.5) ───────────────────────────────────────────
+  /** Visual particles for providers that stream no geometry. */
+  previewStart(tint?: number): void {
+    if (tint != null) this.preview.setTint(tint)
+    this.preview.startVisual()
+  }
+
+  /** Real progress only (null = unknown, keeps the current state). */
+  previewProgress(progress: number | null): void {
+    this.preview.setProgress(progress)
+  }
+
+  /** Real intermediate points, already in the exported GLB's space (the importer keeps it as-is). */
+  previewPoints(positions: Float32Array, colors?: Float32Array): void {
+    this.preview.setPoints(positions, colors)
+  }
+
+  /** Flows the preview onto the imported nodes and fades it out. */
+  previewFinish(nodeIds: readonly string[], done?: () => void): void {
+    const objs = nodeIds.map((id) => this.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o)
+    this.preview.toSurface(objs, done)
+  }
+
+  previewClear(): void {
+    this.preview.clear()
+  }
+
+  get previewActive(): boolean {
+    return this.preview.active
+  }
+
   screenshot(): string {
     return this.renderer.domElement.toDataURL('image/png')
   }
@@ -283,6 +319,7 @@ export class ViewportEngine {
     this.controls.dispose()
     applyShading(this.content, 'lit') // restore real materials before disposing
     this.editOverlay.dispose()
+    this.preview.dispose()
     this.helpers.dispose()
     this.sync.dispose()
     this.renderer.dispose()
@@ -327,6 +364,7 @@ export class ViewportEngine {
     const { clientWidth: w, clientHeight: h } = this.container
     if (w === 0 || h === 0) return
     this.renderer.setSize(w, h)
+    this.preview.setPixelScale(h)
     this.perspective.aspect = w / h
     this.perspective.updateProjectionMatrix()
     const halfHeight = (this.ortho.top - this.ortho.bottom) / 2

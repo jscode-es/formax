@@ -1,3 +1,4 @@
+import path from 'node:path'
 import type { ManagedModelId, ManagedModelInfo } from '../../../../shared/types/ai-models'
 
 /**
@@ -20,8 +21,8 @@ export interface Recipe {
   editable: boolean
   /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders]. */
   weights: { repo: string; subfolders: string[] }[]
-  /** Engine command (relative to the source dir) and readiness check. */
-  start: (port: number, weightsDir: string) => { script: string; args: string[]; env: Record<string, string> }
+  /** ForMax engine script (resources/ai-engines, stdio protocol), its arguments and environment. Runs with cwd = source dir. */
+  start: (weightsDir: string) => { script: string; args: string[]; env: Record<string, string> }
 }
 
 export const RECIPES: Record<ManagedModelId, Recipe> = {
@@ -34,9 +35,9 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     extraPackages: ['huggingface_hub'],
     editable: true,
     weights: [{ repo: 'tencent/Hunyuan3D-2mini', subfolders: ['hunyuan3d-dit-v2-mini', 'hunyuan3d-vae-v2-mini'] }],
-    start: (port, weightsDir) => ({
-      script: 'api_server.py',
-      args: ['--host', '127.0.0.1', '--port', String(port), '--model_path', 'tencent/Hunyuan3D-2mini'],
+    start: (weightsDir) => ({
+      script: 'hunyuan_engine.py',
+      args: ['--model_path', 'tencent/Hunyuan3D-2mini', '--subfolder', 'hunyuan3d-dit-v2-mini'],
       // hy3dgen looks for weights in $HY3DGEN_MODELS/<repo>/<subfolder> before downloading.
       env: { HY3DGEN_MODELS: weightsDir },
     }),
@@ -47,13 +48,14 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     sourceZip: 'https://github.com/microsoft/TRELLIS/archive/refs/heads/main.zip',
     sourceDir: 'TRELLIS-main',
     torchIndex: 'https://download.pytorch.org/whl/cu124',
-    extraPackages: ['huggingface_hub', 'gradio==4.44.1', 'gradio_litmodel3d', 'xformers'],
+    extraPackages: ['huggingface_hub', 'xformers'],
     editable: false,
     weights: [{ repo: 'microsoft/TRELLIS-image-large', subfolders: [] }],
-    start: (port) => ({
-      script: 'app.py',
-      args: [],
-      env: { GRADIO_SERVER_NAME: '127.0.0.1', GRADIO_SERVER_PORT: String(port), ATTN_BACKEND: 'xformers', SPCONV_ALGO: 'native' },
+    start: (weightsDir) => ({
+      script: 'trellis_engine.py',
+      // from_pretrained accepts the local snapshot the installer downloaded (weights/<repo>).
+      args: ['--model_path', path.join(weightsDir, 'microsoft', 'TRELLIS-image-large')],
+      env: { ATTN_BACKEND: 'xformers', SPCONV_ALGO: 'native' },
     }),
   },
 }

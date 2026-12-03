@@ -2,7 +2,19 @@
  * AI 3D generation providers. Local ones run as HTTP servers on the user's machine and are
  * called from the Electron main process; remote ones are listed but not implemented yet.
  */
+import type { GenerationStage } from '@shared/ai/engine-protocol'
+
 export type AiProviderId = 'hunyuan3d' | 'trellis' | 'tripo' | 'meshy' | 'rodin'
+
+/** What a provider can report while generating — the preview adapts to this (no invented progress). */
+export interface ProviderCapabilities {
+  /** Stages the model really goes through, in order. */
+  stages: GenerationStage[]
+  /** Real percentage per denoising step. */
+  stepProgress: boolean
+  /** Real intermediate geometry it can stream. */
+  intermediatePoints: ('voxels' | 'gaussians')[]
+}
 
 export interface AiProviderInfo {
   id: AiProviderId
@@ -11,6 +23,7 @@ export interface AiProviderInfo {
   /** False = shown in the UI as "pending implementation". */
   available: boolean
   capabilities: { text: boolean; image: boolean; multiview: boolean; texture: boolean }
+  generation: ProviderCapabilities
   /** Default base URL of the local server. */
   defaultUrl?: string
   docsUrl: string
@@ -24,6 +37,7 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     available: true,
     // The stock api_server.py has its text-to-image pipeline disabled.
     capabilities: { text: false, image: true, multiview: false, texture: true },
+    generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: [] },
     defaultUrl: 'http://127.0.0.1:8081',
     docsUrl: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2',
   },
@@ -33,12 +47,13 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     kind: 'local',
     available: true,
     capabilities: { text: false, image: true, multiview: true, texture: true },
+    generation: { stages: ['preprocess', 'condition', 'structure', 'latent', 'decode', 'mesh', 'done'], stepProgress: false, intermediatePoints: ['voxels', 'gaussians'] },
     defaultUrl: 'http://127.0.0.1:7860',
     docsUrl: 'https://github.com/microsoft/TRELLIS',
   },
-  { id: 'tripo', name: 'Tripo', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, docsUrl: 'https://platform.tripo3d.ai/docs' },
-  { id: 'meshy', name: 'Meshy', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, docsUrl: 'https://docs.meshy.ai' },
-  { id: 'rodin', name: 'Rodin (Hyper3D)', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, docsUrl: 'https://developer.hyper3d.ai' },
+  { id: 'tripo', name: 'Tripo', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://platform.tripo3d.ai/docs' },
+  { id: 'meshy', name: 'Meshy', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://docs.meshy.ai' },
+  { id: 'rodin', name: 'Rodin (Hyper3D)', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://developer.hyper3d.ai' },
 ]
 
 export const getProvider = (id: string): AiProviderInfo => AI_PROVIDERS.find((p) => p.id === id) ?? AI_PROVIDERS[0]!

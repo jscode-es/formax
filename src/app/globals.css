@@ -498,6 +498,21 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   background: rgba(21, 22, 26, 0.85); border: 1px solid var(--panel-border); border-radius: 8px;
   backdrop-filter: blur(6px);
 }
+/* AI generation status (B6.5) */
+.generation-overlay {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  min-width: 260px; max-width: 360px; padding: 8px 10px;
+  display: flex; flex-direction: column; gap: 6px;
+  background: rgba(21, 22, 26, 0.85); border: 1px solid var(--panel-border); border-radius: 8px;
+  backdrop-filter: blur(6px); font-size: 11px; pointer-events: none;
+}
+.generation-overlay-head { display: flex; align-items: center; gap: 6px; color: var(--accent); }
+.generation-overlay-provider { font-weight: 600; }
+.generation-overlay-stage { color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.generation-overlay-pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+.generation-overlay-bar { height: 3px; border-radius: 2px; overflow: hidden; }
+.generation-overlay-bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.25s ease; }
+.generation-overlay-note { margin: 0; color: var(--muted); font-size: 10px; }
 .viewport-edit-badge { margin-top: 4px; color: var(--accent); font-weight: 600; }
 .viewport-toolbar-divider { width: 1px; margin: 4px 3px; background: var(--panel-border); }
 .viewport-shading { display: flex; gap: 2px; }

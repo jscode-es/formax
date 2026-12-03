@@ -21,6 +21,13 @@ export interface CoreEvents extends Record<string, unknown> {
   'viewport:view': { preset: 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom' }
   /** Toggle (or set) orthographic projection. */
   'viewport:projection': { orthographic?: boolean }
+  /** Progressive AI generation preview (B6.5). Positions are model-space xyz triplets. */
+  'ai:preview':
+    | { phase: 'start'; visual: boolean }
+    | { phase: 'progress'; progress: number | null }
+    | { phase: 'points'; positions: Float32Array; colors?: Float32Array }
+    | { phase: 'finish'; nodeIds: readonly string[] }
+    | { phase: 'end' }
   /** A command finished; useful for status messages. */
   'history:changed': { labelKey: string | null }
 }

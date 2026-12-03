@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
 import { IconButton } from '@/components/ui/IconButton'
+import { GenerationOverlay } from './GenerationOverlay'
 import { setTransform } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { ViewportEngine, type EditState, type GizmoMode } from '@/engine/viewport/viewport-engine'
@@ -108,6 +109,13 @@ export function Viewport() {
       useOptionsStore.subscribe(applyGizmo),
       coreEvents.on('viewport:frame', ({ nodeIds }) => engine.frame(nodeIds)),
       coreEvents.on('viewport:view', ({ preset }) => engine.viewFrom(preset)),
+      coreEvents.on('ai:preview', (ev) => {
+        if (ev.phase === 'start') engine.previewStart()
+        else if (ev.phase === 'progress') engine.previewProgress(ev.progress)
+        else if (ev.phase === 'points') engine.previewPoints(ev.positions, ev.colors)
+        else if (ev.phase === 'finish') engine.previewFinish(ev.nodeIds)
+        else engine.previewClear()
+      }),
       coreEvents.on('viewport:projection', ({ orthographic: o }) => {
         const vs = useViewportStore.getState()
         vs.setOrthographic(o ?? !vs.orthographic)
@@ -133,6 +141,7 @@ export function Viewport() {
   return (
     <div className="viewport">
       <div ref={containerRef} className="viewport-canvas" />
+      <GenerationOverlay />
 
       <div className="viewport-info">
         <span>{t('viewport.vertices', { count: stats.vertices })}</span>

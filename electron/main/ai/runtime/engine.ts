@@ -1,87 +1,193 @@
 import { app } from 'electron'
 import { spawn, type ChildProcess } from 'node:child_process'
-import { createWriteStream, promises as fsp } from 'node:fs'
-import net from 'node:net'
+import { createWriteStream, promises as fsp, type WriteStream } from 'node:fs'
 import path from 'node:path'
+import readline from 'node:readline'
+import { decodeBytes, parseEngineLine, toGenerationEvent, type GenerationEvent } from '../../../../shared/ai/engine-protocol'
+import type { AiGenerateRequest } from '../../../../shared/types/ai'
 import type { ManagedModelId } from '../../../../shared/types/ai-models'
 import { aiRoot, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
 import { RECIPES } from './models'
 
 /**
- * Starts managed model engines on demand (hidden child processes on a free local port),
- * reuses them while the app runs and stops them on quit.
+ * Managed model engines: one hidden Python process per model, talking the
+ * JSON-lines protocol of shared/ai/engine-protocol.ts over stdio (no ports, no
+ * servers). Weights stay loaded between generations; the process stops on quit.
  */
-const engines = new Map<ManagedModelId, { child: ChildProcess; url: string; ready: Promise<string> }>()
-/** First start loads weights into GPU memory; allow a generous timeout. */
+interface Pending {
+  onEvent: (event: GenerationEvent) => void
+  resolve: (glb: Uint8Array) => void
+  reject: (err: Error) => void
+}
+
+interface Engine {
+  child: ChildProcess
+  ready: Promise<void>
+  pending: Map<string, Pending>
+  log: WriteStream
+}
+
+const engines = new Map<ManagedModelId, Engine>()
+/** First start loads weights into GPU memory (and may finish downloads): allow a generous timeout. */
 const READY_TIMEOUT_MS = 15 * 60 * 1000
 
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const srv = net.createServer()
-    srv.unref()
-    srv.on('error', reject)
-    srv.listen(0, '127.0.0.1', () => {
-      const { port } = srv.address() as net.AddressInfo
-      srv.close(() => resolve(port))
-    })
-  })
+/** Engine scripts ship in resources/ai-engines (extraResources in production). */
+export function engineScriptsDir(): string {
+  return app.isPackaged ? path.join(process.resourcesPath, 'resources', 'ai-engines') : path.join(app.getAppPath(), 'resources', 'ai-engines')
 }
 
-async function waitReady(url: string, probe: string, child: ChildProcess): Promise<void> {
-  const started = Date.now()
-  while (Date.now() - started < READY_TIMEOUT_MS) {
-    if (child.exitCode !== null) throw new Error(`AI engine exited (code ${child.exitCode}). See logs in ${path.join(aiRoot(), 'logs')}`)
-    try {
-      const res = await fetch(`${url}${probe}`, { signal: AbortSignal.timeout(2000) })
-      if (res.status < 500) return
-    } catch {
-      // not listening yet
-    }
-    await new Promise((r) => setTimeout(r, 1500))
-  }
-  throw new Error('AI engine did not start in time')
-}
+const logPath = (id: ManagedModelId) => path.join(aiRoot(), 'logs', `${id}.log`)
 
 export const isRunning = (id: ManagedModelId) => engines.has(id)
 
-/** Returns the base URL of a running engine, starting it if needed. */
-export async function ensureEngine(id: ManagedModelId): Promise<string> {
+/** Starts the model engine if needed and waits until its weights are loaded. */
+export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
   const existing = engines.get(id)
-  if (existing && existing.child.exitCode === null) return existing.ready
+  if (existing && existing.child.exitCode === null) {
+    await existing.ready
+    return existing
+  }
   if (!(await isInstalled(id))) throw new Error('MODEL_NOT_INSTALLED')
 
-  const recipe = RECIPES[id]
-  const port = await freePort()
-  const url = `http://127.0.0.1:${port}`
-  const { script, args, env } = recipe.start(port, weightsDir())
+  const { script, args, env } = RECIPES[id].start(weightsDir())
+  const scriptPath = path.join(engineScriptsDir(), script)
   await fsp.mkdir(path.join(aiRoot(), 'logs'), { recursive: true })
-  const log = createWriteStream(path.join(aiRoot(), 'logs', `${id}.log`), { flags: 'a' })
-  log.write(`\n--- ${new Date().toISOString()} start ${script} on ${url}\n`)
+  const log = createWriteStream(logPath(id), { flags: 'a' })
+  log.write(`\n--- ${new Date().toISOString()} start ${scriptPath}\n`)
 
-  const child = spawn(pythonOf(id), [script, ...args], {
+  const child = spawn(pythonOf(id), ['-u', scriptPath, ...args], {
     cwd: srcDir(id),
-    env: { ...process.env, ...env, PYTHONUNBUFFERED: '1', HF_HUB_DISABLE_TELEMETRY: '1' },
+    env: { ...process.env, ...env, PYTHONUNBUFFERED: '1', PYTHONIOENCODING: 'utf-8', HF_HUB_DISABLE_TELEMETRY: '1' },
     windowsHide: true,
+    stdio: ['pipe', 'pipe', 'pipe'],
   })
-  child.stdout?.pipe(log)
-  child.stderr?.pipe(log)
-  const probe = recipe.info.provider === 'hunyuan3d' ? '/status/formax-healthcheck' : '/'
-  const ready = waitReady(url, probe, child).then(() => url)
-  engines.set(id, { child, url, ready })
-  child.on('exit', () => {
+  child.stderr?.pipe(log, { end: false })
+
+  const pending = new Map<string, Pending>()
+  let markReady!: () => void
+  let failReady!: (err: Error) => void
+  const ready = new Promise<void>((resolve, reject) => {
+    markReady = resolve
+    failReady = reject
+  })
+  const engine: Engine = { child, ready, pending, log }
+  engines.set(id, engine)
+
+  const timer = setTimeout(() => failReady(new Error('AI engine did not start in time')), READY_TIMEOUT_MS)
+  ready.then(
+    () => clearTimeout(timer),
+    () => {
+      clearTimeout(timer)
+      stopEngine(id)
+    },
+  )
+
+  readline.createInterface({ input: child.stdout!, crlfDelay: Infinity }).on('line', (line) => {
+    let msg
+    try {
+      msg = parseEngineLine(line)
+    } catch (err) {
+      log.write(`[protocol] invalid message: ${(err as Error).message}\n`)
+      return
+    }
+    if (!msg) {
+      if (line.trim()) log.write(`${line}\n`)
+      return
+    }
+    switch (msg.type) {
+      case 'ready':
+        markReady()
+        break
+      case 'log':
+        log.write(`[engine] ${msg.message}\n`)
+        break
+      case 'result': {
+        const job = pending.get(msg.jobId)
+        pending.delete(msg.jobId)
+        job?.resolve(decodeBytes(msg.glb))
+        break
+      }
+      case 'error': {
+        const job = pending.get(msg.jobId)
+        pending.delete(msg.jobId)
+        job?.reject(new Error(msg.message))
+        break
+      }
+      default: {
+        const job = pending.get(msg.jobId)
+        if (!job) break
+        try {
+          const event = toGenerationEvent(msg)
+          if (event) job.onEvent(event)
+        } catch (err) {
+          // A bad preview payload must never break the generation.
+          log.write(`[protocol] dropped event: ${(err as Error).message}\n`)
+        }
+      }
+    }
+  })
+
+  child.on('exit', (code) => {
+    const err = new Error(`AI engine exited (code ${code}). See ${logPath(id)}`)
+    failReady(err)
+    for (const job of pending.values()) job.reject(err)
+    pending.clear()
     if (engines.get(id)?.child === child) engines.delete(id)
-    log.end()
+    log.end(`--- exit ${code}\n`)
   })
-  ready.catch(() => {
-    child.kill()
-    engines.delete(id)
+  child.on('error', (err) => failReady(err))
+
+  await ready
+  return engine
+}
+
+/** Runs one generation on the model engine. Cancelling stops waiting at once and asks the engine to stop at its next checkpoint. */
+export async function generateWithEngine(
+  id: ManagedModelId,
+  request: AiGenerateRequest,
+  onEvent: (event: GenerationEvent) => void,
+  signal: AbortSignal,
+): Promise<Uint8Array> {
+  const engine = await ensureEngine(id)
+  if (signal.aborted) throw new Error('cancelled')
+  return new Promise<Uint8Array>((resolve, reject) => {
+    const { jobId } = request
+    const onAbort = () => {
+      engine.pending.delete(jobId)
+      engine.child.stdin?.write(`${JSON.stringify({ type: 'cancel', jobId })}\n`)
+      reject(new Error('cancelled'))
+    }
+    signal.addEventListener('abort', onAbort, { once: true })
+    const done = () => signal.removeEventListener('abort', onAbort)
+    engine.pending.set(jobId, {
+      onEvent,
+      resolve: (glb) => {
+        done()
+        resolve(glb)
+      },
+      reject: (err) => {
+        done()
+        reject(err)
+      },
+    })
+    const payload = {
+      type: 'generate',
+      jobId,
+      mode: request.mode,
+      prompt: request.prompt,
+      params: request.params,
+      images: request.images.map((img) => ({ view: img.view, mime: img.mime, data: Buffer.from(img.data).toString('base64') })),
+    }
+    engine.child.stdin?.write(`${JSON.stringify(payload)}\n`)
   })
-  return ready
 }
 
 export function stopEngine(id: ManagedModelId): void {
-  engines.get(id)?.child.kill()
+  const engine = engines.get(id)
+  if (!engine) return
   engines.delete(id)
+  engine.child.stdin?.end() // the engine exits when stdin closes…
+  setTimeout(() => engine.child.exitCode === null && engine.child.kill(), 3000) // …or is killed
 }
 
 export function stopAllEngines(): void {

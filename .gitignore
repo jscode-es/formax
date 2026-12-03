@@ -14,3 +14,7 @@ Thumbs.db
 dist-electron/
 *.tsbuildinfo
 next-env.d.ts
+
+# Python
+__pycache__/
+*.pyc

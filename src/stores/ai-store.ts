@@ -1,10 +1,22 @@
 import { create } from 'zustand'
+import type { GenerationStage } from '@shared/ai/engine-protocol'
 import type { ManagedModelId, ManagedModelInfo, ModelInstallProgress, ModelStatus } from '@shared/types/ai-models'
 
 /** local = on-device model, remote = external service, off = no provider configured. */
 export type AiMode = 'local' | 'remote' | 'off'
 export type ReferenceView = 'front' | 'back' | 'left' | 'right' | 'top'
 export type AiInputTab = 'text' | 'single' | 'multiview'
+
+/** Live generation state shown over the viewport. Only what the provider really reports. */
+export interface GenerationStatus {
+  jobId: string
+  provider: string
+  stage: GenerationStage | null
+  /** Real fraction of the current stage, or null when the model cannot report it. */
+  progress: number | null
+  /** `visual` = decorative particles; `geometry` = real data from the model. */
+  representation: 'visual' | 'geometry'
+}
 
 export interface ReferenceImage {
   name: string
@@ -25,6 +37,10 @@ interface AiState {
   models: { info: ManagedModelInfo; status: ModelStatus }[]
   installProgress: Partial<Record<ManagedModelId, ModelInstallProgress>>
   setInstallProgress: (p: ModelInstallProgress | null, id?: ManagedModelId) => void
+
+  generation: GenerationStatus | null
+  setGeneration: (g: GenerationStatus | null) => void
+  patchGeneration: (patch: Partial<GenerationStatus>) => void
 
   tab: AiInputTab
   prompt: string
@@ -53,6 +69,9 @@ export const useAiStore = create<AiState>((set, get) => ({
       else if (id) delete next[id]
       return { installProgress: next }
     }),
+  generation: null,
+  setGeneration: (generation) => set({ generation }),
+  patchGeneration: (patch) => set((s) => (s.generation ? { generation: { ...s.generation, ...patch } } : {})),
   tab: 'multiview',
   prompt: '',
   single: null,

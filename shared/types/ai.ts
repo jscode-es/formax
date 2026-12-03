@@ -33,8 +33,3 @@ export interface AiProgress {
   progress: number | null
   stageKey: string
 }
-
-/** Generation request after the main process resolved the engine URL. */
-export interface AiEngineRequest extends AiGenerateRequest {
-  baseUrl: string
-}

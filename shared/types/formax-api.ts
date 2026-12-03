@@ -1,3 +1,5 @@
+import type { GenerationEvent } from '../ai/engine-protocol'
+
 export interface AppInfo {
   name: string
   version: string
@@ -80,6 +82,8 @@ export interface FormaxApi {
     generate: (request: AiGenerateRequest) => Promise<Uint8Array>
     cancel: (jobId: string) => void
     onProgress: (callback: (progress: AiProgress) => void) => () => void
+    /** Stages and intermediate geometry while generating (only what the model really reports). */
+    onEvent: (callback: (event: GenerationEvent) => void) => () => void
   }
   recent: {
     list: () => Promise<RecentProject[]>
