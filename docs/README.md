@@ -8,3 +8,4 @@
 - **[Progreso y plan de desarrollo](progress.md)** ← punto de reanudación
 - [Roadmap](roadmap.md)
 - [Decisiones de arquitectura (ADR)](decisions/)
+- Especificaciones de funcionalidades: [Nube de puntos y visualización progresiva](specs/point-cloud-progressive.md)

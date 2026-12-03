@@ -73,6 +73,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B3.4 Exportar GLB/GLTF, OBJ, STL, PLY con perfiles (`src/io/exporters`, `src/io/profiles`; Ctrl+E y botón del espacio Exportación; exporta la selección o toda la escena). Pendiente: FBX, USD, 3MF (→ B14.2 para 3MF), Draco, incluir animaciones
 - [x] B3.5 Biblioteca persistente en disco — `userData/library/index.json` + un `.formax` por asset; miniaturas renderizadas offscreen (`src/engine/thumbnails`); se carga al arrancar; añadir selección (cabecera y outliner), importar añade automáticamente; abrir/duplicar/renombrar/exportar/eliminar (con confirmación). Datos demo solo en navegador sin Electron
 - [x] B3.6 Historial de versiones del proyecto — instantánea en cada guardado (`userData/versions/<projectId>/`, máx. 20); Archivo › Versiones… para restaurar (como cambios sin guardar)
+- [ ] B3.7 Importar nubes de puntos (PLY/XYZ de solo puntos) como objeto de puntos — relacionado con B6.5
 
 ### B4 — Cola de trabajos y workers
 - [x] B4.1 Cola de trabajos con progreso/cancelación (`src/core/jobs`) + UI (barra de estado con progreso medio, panel emergente con cancelar/limpiar, avisos)
@@ -90,6 +91,11 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [~] B6.2 Texto → 3D, imagen → 3D, multivista → 3D — hecho: imagen → 3D (Hunyuan3D-2, TRELLIS) y multivista (TRELLIS). Texto → 3D pendiente (los servidores locales no lo ofrecen; llegará con proveedores remotos o TRELLIS-text)
 - [~] B6.3 Textura con IA (PBR) — hecho: opción «Generar textura» al generar (Hunyuan3D-2 con `--enable_tex`). Falta: texturizar un modelo ya existente
 - [ ] B6.4 Asistente IA (panel)
+- [ ] B6.5 Nube de puntos y visualización progresiva de la generación — especificación completa en [docs/specs/point-cloud-progressive.md](specs/point-cloud-progressive.md). **Empieza obligatoriamente por la auditoría y la propuesta técnica (fases 1–3) y espera la aprobación del usuario antes de escribir código.**
+  - [ ] B6.5.1 Auditoría del proyecto (motor `ViewportEngine`/`SceneSync`, modos de sombreado, flujo `src/lib/ai/generate.ts`, IPC de progreso `ai:progress`, motores gestionados en `electron/main/ai/runtime`) y capacidades reales de Hunyuan3D-2 y TRELLIS (¿exponen geometría intermedia: latentes, vóxeles dispersos, gaussianas?)
+  - [ ] B6.5.2 Propuesta técnica: estrategia (real / derivada / partículas visuales / híbrida), contrato tipado proveedor → visualización, dependencias, riesgos (GPU/VRAM compartida con la IA), plan y criterios de aceptación → **aprobación del usuario**
+  - [ ] B6.5.3 Implementación incremental (tras aprobación): capa de puntos en el motor existente (sin segundo motor), estados del pipeline según lo que comunique cada proveedor (sin progreso inventado), transiciones partículas → malla → sólido → textura, cancelación/error, liberación de recursos
+  - [ ] B6.5.4 Verificación: fluidez, consumo de CPU/GPU/RAM/VRAM, liberación de recursos, regresiones, tests
 
 ### B7 — UV y texturas
 - [ ] B7.1 Desplegado automático/inteligente y por costuras
@@ -108,6 +114,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B10.1 Reducir polígonos (decimate), LOD
 - [ ] B10.2 Remallado en quads automático
 - [ ] B10.3 Retopología manual
+- [ ] B10.4 Reconstrucción de superficie desde nube de puntos y comparación original/optimizado — relacionado con B6.5
 
 ### B11 — Rigging
 - [ ] B11.1 Esqueletos y huesos, modo pose
@@ -137,6 +144,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B16.3 Notificaciones y toasts
 - [ ] B16.4 Persistencia de la distribución de paneles y estado de UI
 - [ ] B16.5 Mejoras del visor: contorno de selección real (outline pass), selección por recuadro, gizmo que mueva toda la selección múltiple, gizmo de orientación de vista (ejes)
+- [ ] B16.6 Modos de visualización adicionales: nube de puntos, UV y rayos X (relacionado con B6.5; reutilizar el sistema de sombreado de `src/engine/scene/shading.ts`)
 
 ### B17 — Plugins
 - [ ] B17.1 API de plugins y cargador; mover herramientas internas a plugins integrados
