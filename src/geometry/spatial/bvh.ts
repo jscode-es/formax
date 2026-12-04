@@ -207,7 +207,9 @@ export class TriangleBVH {
   /** Closest hit with tmin < t < tmax (any = stop at the first hit, for occlusion). */
   raycast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, tmin: number, tmax: number, any = false): RayHit | null {
     if (!this.nodeCount) return null
-    const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz
+    // An axis-parallel ray has a zero component: 1/0 = ∞ and 0 × ∞ = NaN would reject every box
+    // whose face lies on the ray's origin plane. A tiny stand-in keeps the slab test exact.
+    const ix = 1 / (dx || 1e-30), iy = 1 / (dy || 1e-30), iz = 1 / (dz || 1e-30)
     let best: RayHit | null = null
     let far = tmax
     const stack = this.stack

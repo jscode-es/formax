@@ -496,7 +496,8 @@
       "renderOutput": "Salida",
       "lightCamera": "Luz o cámara seleccionada",
       "layers2d": "Capas",
-      "boneSettings": "Hueso"
+      "boneSettings": "Hueso",
+      "weightPainting": "Pintar pesos"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -647,7 +648,12 @@
       "exportCanvasPng": "Exportar PNG",
       "canvasAsTexture": "Usar como textura del objeto",
       "bone": "Hueso",
-      "bindSkinButton": "Vincular malla seleccionada"
+      "bindSkinButton": "Vincular malla seleccionada",
+      "weightPaintInfo": "Hueso pintado",
+      "weightBrush": "Pincel",
+      "weightRadius": "Tamaño",
+      "weightStrength": "Intensidad",
+      "weightHardness": "Dureza"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -695,7 +701,10 @@
       "print3d": "Impresión 3D",
       "shapeRect": "Rectángulo",
       "shapeEllipse": "Elipse",
-      "shapeLine": "Línea"
+      "shapeLine": "Línea",
+      "weightAdd": "Añadir",
+      "weightSubtract": "Quitar",
+      "weightSmooth": "Suavizar"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -786,7 +795,8 @@
     "bindSkin": "Vincular malla al esqueleto",
     "unbindSkin": "Desvincular malla",
     "resetPose": "Pose de reposo",
-    "rescale": "Escalar modelo importado"
+    "rescale": "Escalar modelo importado",
+    "weightPaint": "Pintar pesos"
   },
   "outliner": {
     "title": "Escena",
@@ -1503,6 +1513,10 @@
     "modifiersIgnored": "«{{name}}» tiene modificadores: se vincula la malla original.",
     "bound_one": "Malla vinculada al esqueleto con pesos automáticos",
     "bound_other": "{{count}} mallas vinculadas al esqueleto con pesos automáticos",
-    "nothingBound": "La selección no tiene ninguna malla vinculada."
+    "nothingBound": "La selección no tiene ninguna malla vinculada.",
+    "weightPaintNeedsSkin": "Para pintar pesos, vincula la malla al esqueleto y selecciona la malla o uno de sus huesos.",
+    "weightPaintIdle": "Elige la herramienta «Pintar pesos» con una malla vinculada (o uno de sus huesos) seleccionada.",
+    "weightPaintBone": "Pintando: {{name}}",
+    "weightPaintHint": "Selecciona otro hueso o Mayús+clic sobre la malla para tomar el hueso de ese punto. Ctrl quita peso. Azul = 0, rojo = 1."
   }
 }

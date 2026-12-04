@@ -28,6 +28,7 @@ import { editSculptMask, sculptRedo, sculptUndo } from '@/lib/sculpt/sculpt-mode
 import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
+import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
@@ -234,6 +235,8 @@ registerCommand('rigging.mirrorBones', () => mirrorSelectedArmature())
 registerCommand('rigging.bindSkin', () => bindSelection())
 registerCommand('rigging.unbindSkin', () => unbindSelection())
 registerCommand('rigging.resetPose', () => resetSelectedPose())
+registerCommand('rigging.weightUndo', () => weightUndo())
+registerCommand('rigging.weightRedo', () => weightRedo())
 registerCommand('add.armature', () => addBone())
 // Design 2D (B15)
 registerCommand('design-2d.newCanvas', () => newCanvas())

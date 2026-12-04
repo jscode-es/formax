@@ -18,6 +18,16 @@ export const riggingOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'weightPainting',
+      fields: [
+        { id: 'weightPaintInfo', type: 'custom', component: 'weightPaint' },
+        { id: 'weightBrush', type: 'select', default: 'add', choices: [key('add', 'options.choices.weightAdd'), key('subtract', 'options.choices.weightSubtract'), key('smooth', 'options.choices.weightSmooth')] },
+        { id: 'weightRadius', type: 'slider', default: 40, min: 5, max: 200, step: 1 },
+        { id: 'weightStrength', type: 'slider', default: 0.3, min: 0.01, max: 1, step: 0.01 },
+        { id: 'weightHardness', type: 'slider', default: 0.3, min: 0, max: 0.95, step: 0.05 },
+      ],
+    },
+    {
       id: 'weights',
       fields: [
         // Distance-based weights for now; heat diffusion and AI weights are shown as pending.

@@ -169,6 +169,18 @@ export function unbindSkin(meshNodeIds: readonly string[]): Command {
   }
 }
 
+/** New joints/weights for a skin (weight painting); one undo step for a whole painting session. */
+export function setSkinWeights(skinId: string, joints: Uint32Array, weights: Float32Array): Command {
+  return {
+    labelKey: 'history.weightPaint',
+    apply: (scene) => {
+      const skin = scene.skins?.[skinId]
+      if (!skin || skin.joints.length !== joints.length || skin.weights.length !== weights.length) return scene
+      return { ...scene, skins: { ...scene.skins, [skinId]: { ...skin, joints: Uint32Array.from(joints), weights: Float32Array.from(weights) } } }
+    },
+  }
+}
+
 /** Puts every bone of the armature back on its rest (bind) transform. */
 export function resetPose(armatureId: string): Command {
   return {

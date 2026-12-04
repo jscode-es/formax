@@ -17,6 +17,7 @@ import { SculptLayer, type SculptHit } from './sculpt-layer'
 import { SelectionHelpers } from './selection-helpers'
 import { SelectionOutline } from './selection-outline'
 import { PaintController, type PaintBinding } from './paint-controller'
+import { WeightPaintController, type WeightBinding } from './weight-paint-controller'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { canvasPalette } from '../theme/palette'
 import { finalRender, studioEnvironment } from './final-render'
@@ -105,6 +106,7 @@ export class ViewportEngine {
   private readonly helpers = new SelectionHelpers(this.scene)
   private readonly outline = new SelectionOutline()
   private readonly paint: PaintController
+  private readonly weights: WeightPaintController
   /** Axes in the corner: shows the view orientation, click an axis to look along it. */
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
@@ -252,7 +254,19 @@ export class ViewportEngine {
       controls: this.controls,
       objectFor: (id) => this.sync.objectFor(id),
       worldPerPixel: (p) => this.worldPerPixel(p),
-      reshade: () => applyShading(this.content, this.shading, this.xray),
+      reshade: () => {
+        applyShading(this.content, this.shading, this.xray)
+        this.weights?.install()
+      },
+    })
+    // Weight painting (B11.3): heat map on the skinned mesh and its own brush.
+    this.weights = new WeightPaintController({
+      canvas,
+      scene: this.scene,
+      camera: () => this.camera,
+      controls: this.controls,
+      objectFor: (id) => this.sync.objectFor(id),
+      worldPerPixel: (p) => this.worldPerPixel(p),
     })
 
     this.observer = new ResizeObserver(() => this.resize())
@@ -287,6 +301,8 @@ export class ViewportEngine {
     applyShading(this.content, this.shading, this.xray)
     this.applyPose()
     this.paint.install()
+    this.weights.install()
+    this.weights.invalidate()
     this.reattachGizmo()
     if (this.sculpt) this.placeSculpt()
   }
@@ -314,6 +330,7 @@ export class ViewportEngine {
     for (const id of this.pose.keys()) if (!pose.has(id)) this.sync.resetTransform(id)
     this.pose = pose
     this.applyPose()
+    this.weights.invalidate()
   }
 
   private applyPose(): void {
@@ -332,6 +349,17 @@ export class ViewportEngine {
   /** Texture painting session (null = not painting). */
   setPaint(binding: PaintBinding | null): void {
     this.paint.set(binding)
+  }
+
+  /** Weight painting session (null = not painting). */
+  setWeightPaint(binding: WeightBinding | null): void {
+    this.weights.set(binding)
+    if (!binding) applyShading(this.content, this.shading, this.xray) // real materials back
+  }
+
+  /** Weights changed outside a stroke (undo/redo) or another bone is painted. */
+  weightRefresh(vertices: number[] | null): void {
+    this.weights.refresh(vertices)
   }
 
   /** The paint session changed outside a stroke (undo/redo). */
@@ -551,6 +579,7 @@ export class ViewportEngine {
   setShading(mode: ShadingMode): void {
     this.shading = mode
     applyShading(this.content, mode, this.xray)
+    this.weights.install()
     this.updateLighting()
   }
 
@@ -595,6 +624,7 @@ export class ViewportEngine {
         litShading: (on) => {
           applyShading(this.content, on ? 'lit' : this.shading, on ? false : this.xray)
           this.paint.install()
+          if (!on) this.weights.install()
         },
       },
       req,
@@ -612,6 +642,7 @@ export class ViewportEngine {
     if (on === this.xray) return
     this.xray = on
     applyShading(this.content, this.shading, on)
+    this.weights.install()
   }
 
   setGrid(visible: boolean): void {
@@ -756,6 +787,7 @@ export class ViewportEngine {
     canvas.removeEventListener('pointerleave', this.onSculptLeave)
     this.setSculpt(null)
     this.paint.dispose()
+    this.weights.dispose()
     this.renderer.setAnimationLoop(null)
     this.observer.disconnect()
     this.gizmo.detach()
@@ -919,7 +951,7 @@ export class ViewportEngine {
 
   // ── Rectangle selection (Ctrl + drag; Shift adds) ───────────────────────
   private onBoxDown = (e: PointerEvent) => {
-    if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || this.sculpt || this.paint.active || this.gizmo.axis) return
+    if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || this.sculpt || this.paint.active || this.weights.active || this.gizmo.axis) return
     e.stopImmediatePropagation() // no orbit/pan while drawing the rectangle
     const el = document.createElement('div')
     el.className = 'viewport-box-select'
@@ -1014,6 +1046,7 @@ export class ViewportEngine {
   private onPointerDown = (e: PointerEvent) => {
     // A press that reaches here was not a paint stroke: drop any stale flag from the last one.
     this.paint.consumeStroke()
+    this.weights.consumeStroke()
     if (e.button === 0) this.pointerDown = { x: e.clientX, y: e.clientY }
   }
 
@@ -1028,6 +1061,7 @@ export class ViewportEngine {
     if (e.button !== 0 || !down) return
     // Neither is a paint stroke, fill or eyedropper click.
     if (this.paint.consumeStroke()) return
+    if (this.weights.consumeStroke()) return
     // A sculpt stroke is not a click either.
     if (this.strokeHappened) {
       this.strokeHappened = false

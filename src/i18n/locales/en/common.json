@@ -496,7 +496,8 @@
       "renderOutput": "Output",
       "lightCamera": "Selected light or camera",
       "layers2d": "Layers",
-      "boneSettings": "Bone"
+      "boneSettings": "Bone",
+      "weightPainting": "Weight painting"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -647,7 +648,12 @@
       "exportCanvasPng": "Export PNG",
       "canvasAsTexture": "Use as the object's texture",
       "bone": "Bone",
-      "bindSkinButton": "Bind selected mesh"
+      "bindSkinButton": "Bind selected mesh",
+      "weightPaintInfo": "Painted bone",
+      "weightBrush": "Brush",
+      "weightRadius": "Size",
+      "weightStrength": "Strength",
+      "weightHardness": "Hardness"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -695,7 +701,10 @@
       "print3d": "3D Printing",
       "shapeRect": "Rectangle",
       "shapeEllipse": "Ellipse",
-      "shapeLine": "Line"
+      "shapeLine": "Line",
+      "weightAdd": "Add",
+      "weightSubtract": "Subtract",
+      "weightSmooth": "Smooth"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -786,7 +795,8 @@
     "bindSkin": "Bind mesh to skeleton",
     "unbindSkin": "Unbind mesh",
     "resetPose": "Rest pose",
-    "rescale": "Rescale imported model"
+    "rescale": "Rescale imported model",
+    "weightPaint": "Paint weights"
   },
   "outliner": {
     "title": "Scene",
@@ -1503,6 +1513,10 @@
     "modifiersIgnored": "“{{name}}” has modifiers: the original mesh is bound.",
     "bound_one": "Mesh bound to the skeleton with automatic weights",
     "bound_other": "{{count}} meshes bound to the skeleton with automatic weights",
-    "nothingBound": "No mesh in the selection is bound."
+    "nothingBound": "No mesh in the selection is bound.",
+    "weightPaintNeedsSkin": "To paint weights, bind the mesh to the skeleton and select the mesh or one of its bones.",
+    "weightPaintIdle": "Pick the \"Paint weights\" tool with a bound mesh (or one of its bones) selected.",
+    "weightPaintBone": "Painting: {{name}}",
+    "weightPaintHint": "Select another bone, or Shift+click the mesh to pick the bone at that spot. Ctrl removes weight. Blue = 0, red = 1."
   }
 }

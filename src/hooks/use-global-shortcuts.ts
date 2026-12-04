@@ -5,6 +5,7 @@ import { useEditStore } from '@/stores/edit-store'
 import { useCanvas2DStore } from '@/stores/canvas2d-store'
 import { usePaintStore } from '@/stores/paint-store'
 import { useSculptStore } from '@/stores/sculpt-store'
+import { useWeightPaintStore } from '@/stores/weight-paint-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 
 const isTyping = (target: EventTarget | null) =>
@@ -21,6 +22,7 @@ export function useGlobalShortcuts() {
         sculptMode: useSculptStore.getState().binding !== null,
         paintMode: usePaintStore.getState().binding !== null,
         canvasMode: useCanvas2DStore.getState().binding !== null,
+        weightMode: useWeightPaintStore.getState().binding !== null,
       })
       if (!binding) return
       e.preventDefault()

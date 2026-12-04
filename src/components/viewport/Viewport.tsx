@@ -21,6 +21,7 @@ import { useEditStore } from '@/stores/edit-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { useSceneStore } from '@/stores/scene-store'
 import { usePaintStore } from '@/stores/paint-store'
+import { useWeightPaintStore } from '@/stores/weight-paint-store'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
 import { SHADING_MODES, useViewportStore, type ShadingMode } from '@/stores/viewport-store'
@@ -55,7 +56,9 @@ function gizmoConfig() {
   // Modeling: its transform tools. Animation and Rigging also need to move/pose things:
   // posing a bone rotates it; otherwise the last Modeling transform tool (move by default).
   let mode: GizmoMode = workspace === 'modeling' && tool ? (TOOL_GIZMO[tool] ?? null) : null
-  if (workspace === 'rigging' && useToolStore.getState().active.rigging === 'poseBone') mode = 'rotate'
+  const rigTool = useToolStore.getState().active.rigging
+  if (workspace === 'rigging' && rigTool === 'weightPaint') mode = null // the brush owns the pointer
+  else if (workspace === 'rigging' && rigTool === 'poseBone') mode = 'rotate'
   else if (workspace === 'rigging' || workspace === 'animation') mode = (tool && TOOL_GIZMO[tool]) || 'translate'
   const space = values['modeling.orientation'] === 'local' ? 'local' : 'world'
   const snap = values['modeling.snap'] === true ? Number(values['modeling.snapIncrement'] ?? 0.25) : null
@@ -106,6 +109,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     engine.setSelection(doc.selection.ids, doc.selection.activeId)
     engine.setSculpt(useSculptStore.getState().binding)
     engine.setPaint(usePaintStore.getState().binding)
+    engine.setWeightPaint(useWeightPaintStore.getState().binding)
     engine.setPose(useAnimationStore.getState().pose)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
@@ -152,6 +156,10 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       usePaintStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setPaint(s.binding)
         else if (s.revision !== prev.revision) engine.paintRefresh(s.changed)
+      }),
+      useWeightPaintStore.subscribe((s, prev) => {
+        if (s.binding !== prev.binding) engine.setWeightPaint(s.binding)
+        else if (s.revision !== prev.revision) engine.weightRefresh(s.changed)
       }),
       useSculptStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setSculpt(s.binding)

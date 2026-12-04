@@ -31,7 +31,7 @@ function segmentDistance2(p: V3, a: V3, b: V3): number {
 }
 
 /** Welded vertex id per vertex (same position within 1e-6 → same id). */
-function weld(positions: Float32Array): { map: Uint32Array; count: number } {
+export function weld(positions: Float32Array): { map: Uint32Array; count: number } {
   const n = positions.length / 3
   const map = new Uint32Array(n)
   const seen = new Map<string, number>()
