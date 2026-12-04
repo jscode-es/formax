@@ -71,12 +71,27 @@ export async function downloadLocalLlm(): Promise<boolean> {
   }
 }
 
-const INSTRUCTIONS = [
-  'You are the assistant of ForMax, a 3D creation app. You can change the open scene ONLY by calling the provided tools.',
-  'Conventions: Y is up, units are metres, rotations are degrees. Call get_scene first when you need ids or positions.',
-  'Make the smallest set of changes that fulfils the request. If something is ambiguous choose sensible defaults.',
-  'When no tool fits, answer briefly. Never invent tool results. Reply in Markdown, briefly, in the user language.',
-].join('\n')
+/**
+ * Small models follow the language of their instructions far better than a "reply in X" note,
+ * and drift to English after English tool results: so the instructions are written in the UI
+ * language, and every user message carries a short (hidden) reminder.
+ */
+const INSTRUCTIONS: Record<string, string[]> = {
+  es: [
+    'Eres el asistente de ForMax, una aplicación de creación 3D. Solo puedes cambiar la escena llamando a las herramientas disponibles.',
+    'Convenciones: el eje Y es vertical, las unidades son metros y los giros en grados. Llama primero a get_scene cuando necesites ids o posiciones.',
+    'Haz el mínimo de cambios necesario. Si algo es ambiguo, elige valores razonables. Si ninguna herramienta sirve, responde brevemente.',
+    'No inventes resultados de herramientas. Responde SIEMPRE en español, de forma breve y en Markdown, aunque las herramientas devuelvan texto en inglés.',
+  ],
+  en: [
+    'You are the assistant of ForMax, a 3D creation app. You can change the open scene ONLY by calling the provided tools.',
+    'Conventions: Y is up, units are metres, rotations are degrees. Call get_scene first when you need ids or positions.',
+    'Make the smallest set of changes that fulfils the request. If something is ambiguous choose sensible defaults. When no tool fits, answer briefly.',
+    'Never invent tool results. ALWAYS reply in English, briefly, in Markdown.',
+  ],
+}
+const LANGUAGE_REMINDER: Record<string, string> = { es: '(Responde en español.)', en: '(Reply in English.)' }
+const lang = () => (i18n.language?.startsWith('en') ? 'en' : 'es')
 
 /** Tools for the local model: every scene tool except the viewport capture (the model is text-only). */
 function llmTools(): LlmTool[] {
@@ -89,11 +104,11 @@ function contextLine(): string {
   const scene = getScene()
   const { selection } = useDocumentStore.getState()
   const selected = selection.ids.map((id) => scene.nodes[id]).filter(Boolean).map((n) => `"${n!.name}" (id ${n!.id})`)
-  return [
-    `Workspace: ${useWorkspaceStore.getState().active}. ${Object.keys(scene.nodes).length} objects in the scene.`,
-    selected.length ? `Selected: ${selected.join(', ')} ("this/it" means the selection).` : 'Nothing is selected.',
-    `User language: ${i18n.language}.`,
-  ].join(' ')
+  const count = Object.keys(scene.nodes).length
+  const workspace = useWorkspaceStore.getState().active
+  return lang() === 'es'
+    ? [`Espacio de trabajo: ${workspace}. ${count} objetos en la escena.`, selected.length ? `Seleccionado: ${selected.join(', ')} («esto/lo» se refiere a la selección).` : 'No hay nada seleccionado.'].join(' ')
+    : [`Workspace: ${workspace}. ${count} objects in the scene.`, selected.length ? `Selected: ${selected.join(', ')} ("this/it" means the selection).` : 'Nothing is selected.'].join(' ')
 }
 
 /** Conversation memory for the local model (cleared with the panel). */
@@ -118,7 +133,11 @@ export async function runLocalLlmTurn(prompt: string): Promise<void> {
   doc.setGroup({ key: turnId, labelKey: 'history.agent', labelParams: { agent: name } })
 
   const tools = llmTools()
-  const messages: LlmMessage[] = [{ role: 'system', content: `${INSTRUCTIONS}\n${contextLine()}` }, ...history.slice(-12), { role: 'user', content: prompt }]
+  const messages: LlmMessage[] = [
+    { role: 'system', content: `${INSTRUCTIONS[lang()]!.join('\n')}\n${contextLine()}` },
+    ...history.slice(-12),
+    { role: 'user', content: `${prompt}\n\n${LANGUAGE_REMINDER[lang()]}` },
+  ]
   let answer = ''
   try {
     for (let step = 0; step < MAX_STEPS; step++) {
