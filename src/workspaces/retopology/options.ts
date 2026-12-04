@@ -27,6 +27,10 @@ export const retopologyOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'compareSettings',
+      fields: [{ id: 'compareReport', type: 'custom', component: 'compare' }],
+    },
+    {
       id: 'manualSettings',
       fields: [
         { id: 'retopoHint', type: 'note' },

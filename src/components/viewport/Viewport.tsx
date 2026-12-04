@@ -26,6 +26,7 @@ import { usePaintStore } from '@/stores/paint-store'
 import { useWeightPaintStore } from '@/stores/weight-paint-store'
 import { useSeamStore } from '@/stores/seam-store'
 import { useRetopoStore } from '@/stores/retopo-store'
+import { useCompareStore } from '@/stores/compare-store'
 import { ikDrag } from '@/lib/rig/ik'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
@@ -124,6 +125,15 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     engine.setWeightPaint(useWeightPaintStore.getState().binding)
     engine.setSeams(useSeamStore.getState().binding)
     engine.setRetopo(useRetopoStore.getState().binding)
+    const applyHeatmap = () => {
+      const { entry, showHeatmap } = useCompareStore.getState()
+      const scene = useDocumentStore.getState().history.present.scene
+      const node = entry ? scene.nodes[entry.nodeId] : undefined
+      // Only while the measured mesh is unchanged and Retopology is open.
+      const fresh = entry && node?.kind === 'mesh' && scene.meshes[node.meshId] === entry.mesh
+      engine.setHeatmap(fresh && showHeatmap && useWorkspaceStore.getState().active === 'retopology' ? { nodeId: entry.nodeId, positions: entry.mesh.positions, indices: entry.mesh.indices, values: entry.distances, max: entry.stats.hausdorff } : null)
+    }
+    applyHeatmap()
     engine.setPose(useAnimationStore.getState().pose)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
@@ -170,6 +180,11 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       usePaintStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setPaint(s.binding)
         else if (s.revision !== prev.revision) engine.paintRefresh(s.changed)
+      }),
+      useCompareStore.subscribe(applyHeatmap),
+      useWorkspaceStore.subscribe(applyHeatmap),
+      useDocumentStore.subscribe((s, prev) => {
+        if (s.history.present.scene !== prev.history.present.scene) applyHeatmap()
       }),
       useRetopoStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setRetopo(s.binding)

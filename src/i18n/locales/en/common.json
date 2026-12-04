@@ -509,7 +509,8 @@
       "weightPainting": "Weight painting",
       "ikSettings": "Inverse kinematics (IK)",
       "imageExport": "Export image",
-      "spriteSheet": "Sprite sheet"
+      "spriteSheet": "Sprite sheet",
+      "compareSettings": "Compare with the original"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -916,7 +917,8 @@
       "printCheck": "Print check · {{name}}",
       "voxelRemesh": "Voxel remesh · {{name}}",
       "hollow": "Hollow · {{name}}",
-      "seamUnwrap": "Unwrap by seams \"{{name}}\""
+      "seamUnwrap": "Unwrap by seams \"{{name}}\"",
+      "compare": "Compare \"{{name}}\" with the original"
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -1610,5 +1612,17 @@
   "retopo": {
     "nothingYet": "No retopology mesh yet: draw quads first.",
     "repeatedCorner": "A corner was repeated: no face was made."
+  },
+  "compare": {
+    "hint": "Select the original and the optimized mesh (the active one). Measures how far their surfaces drift apart.",
+    "run": "Compare",
+    "selectTwo": "Select exactly two meshes: the original and the optimized one (as the active one).",
+    "done": "\"{{name}}\" strays at most {{percent}} % of the original's size.",
+    "against": "Compared with \"{{name}}\"",
+    "stale": "the mesh changed; compare again",
+    "hausdorff": "Largest deviation",
+    "mean": "Mean deviation",
+    "p95": "95 % of the vertices within",
+    "showHeatmap": "Show deviation map"
   }
 }

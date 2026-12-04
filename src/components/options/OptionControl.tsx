@@ -8,6 +8,7 @@ import { ModifiersField } from './ModifiersField'
 import { BoneField } from './BoneField'
 import { WeightPaintField } from './WeightPaintField'
 import { EnvironmentField } from './EnvironmentField'
+import { CompareField } from './CompareField'
 import { Layers2DField } from './Layers2DField'
 import { LightCameraField } from './LightCameraField'
 import { MaterialField } from './MaterialField'
@@ -87,6 +88,8 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
         <WeightPaintField />
       ) : field.component === 'environment' ? (
         <EnvironmentField />
+      ) : field.component === 'compare' ? (
+        <CompareField />
       ) : null
 
     case 'note':

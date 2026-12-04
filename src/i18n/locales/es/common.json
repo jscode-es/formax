@@ -509,7 +509,8 @@
       "weightPainting": "Pintar pesos",
       "ikSettings": "Cinemática inversa (IK)",
       "imageExport": "Exportar imagen",
-      "spriteSheet": "Hoja de sprites"
+      "spriteSheet": "Hoja de sprites",
+      "compareSettings": "Comparar con el original"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -916,7 +917,8 @@
       "printCheck": "Comprobar impresión · {{name}}",
       "voxelRemesh": "Remallar con vóxeles · {{name}}",
       "hollow": "Vaciar · {{name}}",
-      "seamUnwrap": "Desplegar por costuras «{{name}}»"
+      "seamUnwrap": "Desplegar por costuras «{{name}}»",
+      "compare": "Comparar «{{name}}» con el original"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -1610,5 +1612,17 @@
   "retopo": {
     "nothingYet": "Aún no hay malla de retopología: dibuja quads primero.",
     "repeatedCorner": "Una esquina se repetía: no se ha creado la cara."
+  },
+  "compare": {
+    "hint": "Selecciona la malla original y la optimizada (la activa). Mide cuánto se separan sus superficies.",
+    "run": "Comparar",
+    "selectTwo": "Selecciona exactamente dos mallas: la original y la optimizada (esta como activa).",
+    "done": "«{{name}}» se separa como mucho un {{percent}} % del tamaño del original.",
+    "against": "Comparada con «{{name}}»",
+    "stale": "la malla ha cambiado; vuelve a comparar",
+    "hausdorff": "Desviación máxima",
+    "mean": "Desviación media",
+    "p95": "95 % de los vértices, a menos de",
+    "showHeatmap": "Ver mapa de desviación"
   }
 }

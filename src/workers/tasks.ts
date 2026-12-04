@@ -1,3 +1,4 @@
+import { compareMeshes } from '@/geometry/analysis/compare'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
@@ -38,6 +39,10 @@ export const TASKS = {
   'uv.smartUnwrap': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {
     const mesh = smartUnwrap(payload.mesh, payload.options, ctx.progress)
     return { result: mesh, transfer: meshTransfer(mesh) }
+  },
+  'mesh.compare': (payload: { original: MeshData; optimized: MeshData }, ctx: TaskContext) => {
+    const out = compareMeshes(payload.original, payload.optimized, ctx.progress)
+    return { result: out, transfer: [out.distances.buffer as ArrayBuffer] }
   },
   'uv.seamUnwrap': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {
     const mesh = seamUnwrap(payload.mesh, payload.options, ctx.progress)
