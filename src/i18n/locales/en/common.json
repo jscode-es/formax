@@ -491,7 +491,8 @@
       "paintLayers": "Layers",
       "renderOutput": "Output",
       "lightCamera": "Selected light or camera",
-      "layers2d": "Layers"
+      "layers2d": "Layers",
+      "boneSettings": "Bone"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -639,7 +640,8 @@
       "layers2d": "Layers",
       "canvasHint": "Sizes are used when creating a new canvas.",
       "exportCanvasPng": "Export PNG",
-      "canvasAsTexture": "Use as the object's texture"
+      "canvasAsTexture": "Use as the object's texture",
+      "bone": "Bone"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -767,7 +769,11 @@
     "editCanvas": "Edit canvas “{{name}}”",
     "renameCanvas": "Rename canvas",
     "deleteCanvas": "Delete canvas",
-    "editKeyframe": "Edit key"
+    "editKeyframe": "Edit key",
+    "addSkeleton": "Add skeleton “{{name}}”",
+    "addBone": "Add bone “{{name}}”",
+    "boneLength": "Bone length",
+    "mirrorBones": "Mirror bones"
   },
   "outliner": {
     "title": "Scene",
@@ -1461,5 +1467,20 @@
     "viewLabel": "Timeline view",
     "viewKeys": "Keys",
     "viewCurves": "Curves"
+  },
+  "rig": {
+    "typePending": "The “{{type}}” rig comes later; humanoid for now.",
+    "selectModel": "Select the model to fit a skeleton to it.",
+    "flatModel": "The model has no height: a skeleton cannot be fitted.",
+    "skeletonName": "Skeleton",
+    "autoRigDone": "Humanoid skeleton created. Check the bone positions before binding the mesh.",
+    "boneName": "Bone",
+    "selectArmature": "Select a skeleton or one of its bones.",
+    "mirrored_one": "{{count}} bone mirrored",
+    "mirrored_other": "{{count}} bones mirrored",
+    "nothingToMirror": "There are no .L bones without their .R pair (or the reverse).",
+    "selectBone": "Select a bone to adjust it.",
+    "length": "Length",
+    "poseHint": "With the Pose tool, rotate the bone with the gizmo; in Animation, K keys the pose."
   }
 }

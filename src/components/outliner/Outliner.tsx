@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Camera, ChartScatter, ChevronRight, Copy, Eye, EyeOff, Folder, FolderPlus, Lightbulb, type LucideIcon, PackagePlus, Pencil, Trash2 } from 'lucide-react'
+import { Box, Camera, ChartScatter, ChevronRight, Copy, Eye, EyeOff, Folder, FolderPlus, Lightbulb, type LucideIcon, PackagePlus, Pencil, Trash2, Bone as BoneIcon, PersonStanding } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,7 +13,7 @@ import { executeCommand } from '@/lib/commands/app-commands'
 import type { NodeKind, SceneNode } from '@/core/project/types'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 
-const KIND_ICON: Record<NodeKind, LucideIcon> = { mesh: Box, points: ChartScatter, group: Folder, light: Lightbulb, camera: Camera }
+const KIND_ICON: Record<NodeKind, LucideIcon> = { mesh: Box, points: ChartScatter, group: Folder, light: Lightbulb, camera: Camera, armature: PersonStanding, bone: BoneIcon }
 const DRAG_NODE = 'application/x-formax-node'
 
 function OutlinerRow({ node, depth, collapsed, onToggle }: { node: SceneNode; depth: number; collapsed: boolean; onToggle: () => void }) {

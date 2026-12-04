@@ -52,7 +52,11 @@ function gizmoConfig() {
   const workspace = useWorkspaceStore.getState().active
   const tool = useToolStore.getState().active.modeling
   const values = useOptionsStore.getState().values
-  const mode = workspace === 'modeling' && tool ? (TOOL_GIZMO[tool] ?? null) : null
+  // Modeling: its transform tools. Animation and Rigging also need to move/pose things:
+  // posing a bone rotates it; otherwise the last Modeling transform tool (move by default).
+  let mode: GizmoMode = workspace === 'modeling' && tool ? (TOOL_GIZMO[tool] ?? null) : null
+  if (workspace === 'rigging' && useToolStore.getState().active.rigging === 'poseBone') mode = 'rotate'
+  else if (workspace === 'rigging' || workspace === 'animation') mode = (tool && TOOL_GIZMO[tool]) || 'translate'
   const space = values['modeling.orientation'] === 'local' ? 'local' : 'world'
   const snap = values['modeling.snap'] === true ? Number(values['modeling.snapIncrement'] ?? 0.25) : null
   return { mode, space, snap } as const

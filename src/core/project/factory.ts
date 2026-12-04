@@ -73,3 +73,11 @@ export const createLightNode = (
 ): LightNode => ({ ...base(name, transform), kind: 'light', lightType, color: '#ffffff', intensity: 1 })
 
 export const createCameraNode = (name: string, transform?: Partial<Transform>): CameraNode => ({ ...base(name, transform), kind: 'camera', fov: 45 })
+
+export const createArmatureNode = (name: string, transform?: Partial<Transform>): import('./types').ArmatureNode => ({ ...base(name, transform), kind: 'armature' })
+
+export const createBoneNode = (name: string, length: number, transform?: Partial<Transform>): import('./types').BoneNode => ({
+  ...base(name, transform),
+  kind: 'bone',
+  length,
+})

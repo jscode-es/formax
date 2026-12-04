@@ -11,7 +11,10 @@ export function pickNode(event: { clientX: number; clientY: number }, canvas: HT
   raycaster.setFromCamera(ndc, camera)
   // Point clouds: hit radius scales with the view distance (points have a constant screen size).
   raycaster.params.Points = { threshold: Math.max(0.005, camera.position.length() * 0.01) }
-  for (const hit of raycaster.intersectObject(root, true)) {
+  const hits = raycaster.intersectObject(root, true)
+  // Bones draw over the mesh, so they win the click even when the surface is closer.
+  hits.sort((a, b) => Number(!!b.object.userData.formaxBone) - Number(!!a.object.userData.formaxBone))
+  for (const hit of hits) {
     let o: THREE.Object3D | null = hit.object
     if (!o.visible) continue
     while (o && o.userData[NODE_ID] === undefined) o = o.parent

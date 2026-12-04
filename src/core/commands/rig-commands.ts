@@ -1,0 +1,135 @@
+import { buildBones, mirrorName, boneWorlds, eulerXYZ, type BoneSpec, type V3 } from '@/geometry/rig/rig'
+import { composeTRS, invert, multiply } from '@/geometry/mesh/transform'
+import { createArmatureNode, createBoneNode } from '../project/factory'
+import { addNode, updateNode } from '../project/scene-ops'
+import type { BoneNode, Scene } from '../project/types'
+import type { Command } from './command'
+
+const uniqueName = (scene: Scene, name: string) => {
+  const names = new Set(Object.values(scene.nodes).map((n) => n.name))
+  if (!names.has(name)) return name
+  let i = 2
+  while (names.has(`${name}.${String(i).padStart(3, '0')}`)) i++
+  return `${name}.${String(i).padStart(3, '0')}`
+}
+
+/** A skeleton from bone specs in armature space (auto-rig) — the armature sits at the origin. */
+export function addSkeleton(name: string, specs: readonly BoneSpec[]): Command {
+  const armature = createArmatureNode(name)
+  const built = buildBones(specs)
+  const nodes = new Map<string, BoneNode>()
+  for (const b of built) nodes.set(b.name, createBoneNode(b.name, b.length, { position: b.position, rotation: b.rotation }))
+  return {
+    labelKey: 'history.addSkeleton',
+    labelParams: { name },
+    selectAfter: [armature.id],
+    apply: (scene) => {
+      let s = addNode(scene, { ...armature, name: uniqueName(scene, name) })
+      for (const b of built) s = addNode(s, nodes.get(b.name)!, b.parent ? nodes.get(b.parent)!.id : armature.id)
+      return s
+    },
+  }
+}
+
+/** A new armature with one upright bone at `position`. */
+export function addArmature(name: string, boneName: string, position: V3 = [0, 0, 0]): Command {
+  const armature = createArmatureNode(name, { position })
+  const bone = createBoneNode(boneName, 1)
+  return {
+    labelKey: 'history.addSkeleton',
+    labelParams: { name },
+    selectAfter: [bone.id],
+    apply: (scene) => addNode(addNode(scene, { ...armature, name: uniqueName(scene, name) }), { ...bone, name: uniqueName(scene, boneName) }, armature.id),
+  }
+}
+
+/** A child bone at the tail of `parentId` (a bone), continuing in the same direction. */
+export function addChildBone(parentId: string, name: string): Command {
+  const proto = createBoneNode(name, 1)
+  return {
+    labelKey: 'history.addBone',
+    labelParams: { name },
+    selectAfter: [proto.id],
+    apply: (scene) => {
+      const parent = scene.nodes[parentId]
+      if (!parent || (parent.kind !== 'bone' && parent.kind !== 'armature')) return scene
+      const length = parent.kind === 'bone' ? parent.length * 0.8 : 1
+      const position: V3 = parent.kind === 'bone' ? [0, parent.length, 0] : [0, 0, 0]
+      return addNode(scene, { ...proto, name: uniqueName(scene, name), length, transform: { ...proto.transform, position } }, parentId)
+    },
+  }
+}
+
+export function setBoneLength(id: string, length: number, mergeKey?: string): Command {
+  const value = Math.max(0.001, length)
+  return {
+    labelKey: 'history.boneLength',
+    ...(mergeKey ? { mergeKey } : {}),
+    apply: (scene) => (scene.nodes[id]?.kind === 'bone' ? updateNode<BoneNode>(scene, id, { length: value }) : scene),
+  }
+}
+
+/**
+ * Mirrors the ".L" bones of an armature to ".R" (and the reverse) across its local X, for those
+ * without a counterpart yet. The mirrored bone gets the mirrored parent when it exists.
+ */
+export function mirrorBones(armatureId: string): Command {
+  return {
+    labelKey: 'history.mirrorBones',
+    apply: (scene) => {
+      const arm = scene.nodes[armatureId]
+      if (arm?.kind !== 'armature') return scene
+      // Bones of this armature, parents first.
+      const order: BoneNode[] = []
+      const walk = (id: string) => {
+        for (const c of scene.nodes[id]?.children ?? []) {
+          const n = scene.nodes[c]
+          if (n?.kind === 'bone') {
+            order.push(n)
+            walk(c)
+          }
+        }
+      }
+      walk(armatureId)
+      const byName = new Map(order.map((b) => [b.name, b]))
+      const worlds = boneWorlds(order.map((b) => ({ name: b.id, parent: b.parentId === armatureId ? null : b.parentId, position: b.transform.position, rotation: b.transform.rotation })))
+      let s = scene
+      const created = new Map<string, string>() // name → new id
+      for (const b of order) {
+        const target = mirrorName(b.name)
+        if (!target || byName.has(target) || created.has(target)) continue
+        const w = worlds.get(b.id)!
+        const head: V3 = [-w[12]!, w[13]!, w[14]!]
+        const tail: V3 = [-(w[12]! + w[4]! * b.length), w[13]! + w[5]! * b.length, w[14]! + w[6]! * b.length]
+        const parentName = b.parentId && b.parentId !== armatureId ? s.nodes[b.parentId]?.name : null
+        const mirroredParentName = parentName ? (mirrorName(parentName) ?? parentName) : null
+        const parentId = mirroredParentName ? (created.get(mirroredParentName) ?? byName.get(mirroredParentName)?.id ?? null) : null
+        const pWorld = parentId ? (worlds.get(parentId) ?? worldOf(s, parentId, armatureId)) : null
+        const [one] = buildBones([{ name: target, parent: null, head, tail }])
+        let local = composeTRS({ position: one!.position, rotation: one!.rotation, scale: [1, 1, 1] })
+        if (pWorld) local = multiply(invert(pWorld)!, local)
+        const node = createBoneNode(target, one!.length, { position: [local[12]!, local[13]!, local[14]!], rotation: eulerXYZ(local) })
+        s = addNode(s, node, parentId ?? armatureId)
+        created.set(target, node.id)
+        worlds.set(node.id, pWorld ? multiply(pWorld, local) : local)
+      }
+      return s
+    },
+  }
+}
+
+/** Armature-space matrix of a bone (walking up to the armature). */
+function worldOf(scene: Scene, id: string, armatureId: string) {
+  const chain: string[] = []
+  let cur: string | null = id
+  while (cur && cur !== armatureId) {
+    chain.unshift(cur)
+    cur = scene.nodes[cur]?.parentId ?? null
+  }
+  let m = composeTRS({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] })
+  for (const c of chain) {
+    const n = scene.nodes[c]!
+    m = multiply(m, composeTRS({ position: n.transform.position, rotation: n.transform.rotation, scale: [1, 1, 1] }))
+  }
+  return m
+}

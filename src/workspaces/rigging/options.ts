@@ -3,6 +3,10 @@ import { key, type OptionsDefinition } from '../options-types'
 export const riggingOptions: OptionsDefinition = {
   sections: [
     {
+      id: 'boneSettings',
+      fields: [{ id: 'bone', type: 'custom', component: 'bone' }],
+    },
+    {
       id: 'skeletonSettings',
       fields: [
         { id: 'rigType', type: 'select', default: 'humanoid', choices: [key('humanoid', 'options.choices.humanoid'), key('quadruped', 'options.choices.quadruped'), key('custom', 'options.choices.custom')] },

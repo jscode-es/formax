@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Icon, Input, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
+import { BoneField } from './BoneField'
 import { Layers2DField } from './Layers2DField'
 import { LightCameraField } from './LightCameraField'
 import { MaterialField } from './MaterialField'
@@ -78,6 +79,8 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
         <LightCameraField />
       ) : field.component === 'layers2d' ? (
         <Layers2DField />
+      ) : field.component === 'bone' ? (
+        <BoneField />
       ) : null
 
     case 'note':

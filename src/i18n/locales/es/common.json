@@ -491,7 +491,8 @@
       "paintLayers": "Capas",
       "renderOutput": "Salida",
       "lightCamera": "Luz o cámara seleccionada",
-      "layers2d": "Capas"
+      "layers2d": "Capas",
+      "boneSettings": "Hueso"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -639,7 +640,8 @@
       "layers2d": "Capas",
       "canvasHint": "Las medidas se usan al crear un lienzo nuevo.",
       "exportCanvasPng": "Exportar PNG",
-      "canvasAsTexture": "Usar como textura del objeto"
+      "canvasAsTexture": "Usar como textura del objeto",
+      "bone": "Hueso"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -767,7 +769,11 @@
     "editCanvas": "Editar lienzo «{{name}}»",
     "renameCanvas": "Renombrar lienzo",
     "deleteCanvas": "Eliminar lienzo",
-    "editKeyframe": "Editar clave"
+    "editKeyframe": "Editar clave",
+    "addSkeleton": "Añadir esqueleto «{{name}}»",
+    "addBone": "Añadir hueso «{{name}}»",
+    "boneLength": "Longitud del hueso",
+    "mirrorBones": "Reflejar huesos"
   },
   "outliner": {
     "title": "Escena",
@@ -1461,5 +1467,20 @@
     "viewLabel": "Vista de la línea de tiempo",
     "viewKeys": "Claves",
     "viewCurves": "Curvas"
+  },
+  "rig": {
+    "typePending": "El rig «{{type}}» llegará más adelante; por ahora, humanoide.",
+    "selectModel": "Selecciona el modelo para ajustarle un esqueleto.",
+    "flatModel": "El modelo no tiene altura: no se puede ajustar un esqueleto.",
+    "skeletonName": "Esqueleto",
+    "autoRigDone": "Esqueleto humanoide creado. Revisa la posición de los huesos antes de vincular la malla.",
+    "boneName": "Hueso",
+    "selectArmature": "Selecciona un esqueleto o uno de sus huesos.",
+    "mirrored_one": "{{count}} hueso reflejado",
+    "mirrored_other": "{{count}} huesos reflejados",
+    "nothingToMirror": "No hay huesos .L sin su pareja .R (ni al revés).",
+    "selectBone": "Selecciona un hueso para ajustarlo.",
+    "length": "Longitud",
+    "poseHint": "Con la herramienta Posar, rota el hueso con el gizmo; en Animación, K guarda la pose."
   }
 }

@@ -130,8 +130,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B10.4 Reconstrucción de superficie desde nube de puntos y comparación original/optimizado — relacionado con B6.5
 
 ### B11 — Rigging
-- [ ] B11.1 Esqueletos y huesos, modo pose
-- [ ] B11.2 Rig automático humanoide
+- [x] B11.1 Esqueletos y huesos, modo pose — huesos como nodos de la escena (`armature` y `bone`, el hueso apunta a +Y local y mide `length`), así esquema, selección, gizmo, claves y exportación sirven igual; matemáticas puras en `src/geometry/rig/rig.ts` (de cabeza/cola a transformación local y vuelta, con tests). Añadir esqueleto/hueso (hijo en la punta del seleccionado), longitud en el panel «Hueso», reflejar .L→.R, huesos dibujados encima de la malla y con prioridad al hacer clic; herramienta «Posar» = gizmo de rotación. El gizmo ahora también funciona en Animación y Rigging (mover por defecto)
+- [~] B11.2 Rig automático humanoide — hecho: 19 huesos ajustados a las medidas del modelo seleccionado (brazos en T si es más ancho que 0,6× su altura, si no colgando; lado izquierdo = +X mirando a +Z). Falta: dedos, cuadrúpedo y ajuste por IA
 - [ ] B11.3 Pesos automáticos y weight painting, IK
 
 ### B12 — Animación
@@ -247,3 +247,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B15.1 editor de Diseño 2D con capas | ver `git log` |
 | 2026-12-04 | Paleta: máximo 8 resultados y centrada. Modelo y esfuerzo de Claude Code y Copilot CLI elegibles en Ajustes › IA y en el asistente (`--model`, `--effort`, validados en el proceso principal) | ver `git log` |
 | 2026-12-04 | B12.2 editor de curvas de animación | ver `git log` |
+| 2026-12-04 | B11.1 esqueletos y pose; B11.2 rig humanoide automático | ver `git log` |

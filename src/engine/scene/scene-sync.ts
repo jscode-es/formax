@@ -23,15 +23,31 @@ export const EDITOR_PROXY = 'formaxProxy'
 const proxyMaterials = {
   light: new THREE.MeshBasicMaterial({ color: 0xf5d76e, wireframe: true }),
   camera: new THREE.MeshBasicMaterial({ color: 0x7ec8ef, wireframe: true }),
+  // Bones draw over the mesh, like in other 3D tools.
+  bone: new THREE.MeshBasicMaterial({ color: 0xc9cbd6, wireframe: true, depthTest: false, transparent: true, opacity: 0.9 }),
 }
 const proxyGeometries = {
   light: new THREE.OctahedronGeometry(0.12),
   // A pyramid looking down -Z, like the camera.
   camera: new THREE.ConeGeometry(0.22, 0.32, 4, 1, true).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4).translate(0, 0, -0.16),
+  bone: unitBoneGeometry(),
+}
+
+/** Classic octahedral bone, 1 unit long along +Y (scaled by the bone length). */
+function unitBoneGeometry(): THREE.BufferGeometry {
+  const w = 0.1, at = 0.1
+  const p = [
+    [0, 0, 0], [w, at, w], [-w, at, w], [-w, at, -w], [w, at, -w], [0, 1, 0],
+  ].flat()
+  const idx = [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 5, 2, 1, 5, 3, 2, 5, 4, 3, 5, 1, 4]
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3))
+  g.setIndex(idx)
+  return g
 }
 
 /** Editor shape for a light or camera (picking walks up to the node; exporters drop it). */
-function editorProxy(kind: 'light' | 'camera'): THREE.Mesh {
+function editorProxy(kind: 'light' | 'camera' | 'bone'): THREE.Mesh {
   const mesh = new THREE.Mesh(proxyGeometries[kind], proxyMaterials[kind])
   mesh.userData[EDITOR_PROXY] = true
   mesh.userData.formaxHelper = true // shading modes and outlines leave it alone
@@ -204,7 +220,16 @@ export class SceneSync {
         return camera
       }
       case 'group':
+      case 'armature':
         return new THREE.Group()
+      case 'bone': {
+        // A real THREE.Bone, so skinned meshes can bind to it (B11.3).
+        const bone = new THREE.Bone()
+        const proxy = editorProxy('bone')
+        proxy.userData.formaxBone = true
+        bone.add(proxy)
+        return bone
+      }
     }
   }
 
@@ -236,6 +261,10 @@ export class SceneSync {
     } else if (node.kind === 'light' && object instanceof THREE.Light) {
       object.color.set(node.color)
       object.intensity = node.intensity
+    } else if (node.kind === 'bone') {
+      const proxy = object.children.find((c) => c.userData[EDITOR_PROXY])
+      proxy?.scale.setScalar(Math.max(0.001, node.length))
+      if (proxy) proxy.renderOrder = 998
     } else if (node.kind === 'camera' && object instanceof THREE.PerspectiveCamera) {
       object.fov = node.fov
       object.updateProjectionMatrix()

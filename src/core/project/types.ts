@@ -100,7 +100,18 @@ export interface CameraNode extends NodeBase {
   fov: number
 }
 
-export type SceneNode = MeshNode | PointsNode | GroupNode | LightNode | CameraNode
+/** Skeleton root (B11): its bone nodes are its descendants. */
+export interface ArmatureNode extends NodeBase {
+  kind: 'armature'
+}
+
+/** One bone: starts at the node origin and points along local +Y for `length` units. */
+export interface BoneNode extends NodeBase {
+  kind: 'bone'
+  length: number
+}
+
+export type SceneNode = MeshNode | PointsNode | GroupNode | LightNode | CameraNode | ArmatureNode | BoneNode
 export type NodeKind = SceneNode['kind']
 
 /**
