@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import type { Command } from '@/core/commands/command'
-import { addPrimitive } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { createHistory, execute as runCommand, redo as redoStep, undo as undoStep, type HistoryState } from '@/core/history/history'
 import { createProject } from '@/core/project/factory'
@@ -10,7 +9,6 @@ import {
   emptySelection, invertSelection as invertSel, pruneSelection, select as selectOp, selectAll as selectAllOp, selectMany as selectManyOp,
   type SelectMode, type Selection,
 } from '@/core/selection/selection'
-import i18n from '@/i18n'
 import { useSceneStore } from './scene-store'
 
 interface DocumentState {
@@ -40,13 +38,8 @@ interface DocumentState {
   invertSelection: () => void
 }
 
-/** New projects start with a cube, like Blender. */
-function createStarterProject(): Project {
-  const project = createProject()
-  return { ...project, scene: addPrimitive('cube', i18n.t('tools.cube')).apply(project.scene) }
-}
-
-const initial = createStarterProject()
+/** New projects start empty. */
+const initial = createProject()
 
 export const useDocumentStore = create<DocumentState>((set, get) => ({
   history: createHistory(initial),
@@ -82,7 +75,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     coreEvents.emit('history:changed', { labelKey: null })
   },
   newProject: () => {
-    const project = createStarterProject()
+    const project = createProject()
     set({ history: createHistory(project), selection: emptySelection, saved: project, filePath: null })
   },
   load: (project, filePath) => set({ history: createHistory(project), selection: emptySelection, saved: project, filePath }),
