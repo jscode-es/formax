@@ -514,7 +514,8 @@
       "imageExport": "Export image",
       "spriteSheet": "Sprite sheet",
       "compareSettings": "Compare with the original",
-      "polygroups": "Polygroups"
+      "polygroups": "Polygroups",
+      "mocap": "Motion capture"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -693,7 +694,9 @@
       "maskPolygroup": "Mask outside group",
       "clearPolygroups": "Remove groups",
       "motionPrompt": "Description",
-      "motionSpeed": "Speed"
+      "motionSpeed": "Speed",
+      "mocapToSelected": "Apply to the selected armature",
+      "importMocapButton": "Import BVH…"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -787,7 +790,8 @@
       "renderSamples": "More than 4 renders at twice the size and downsamples (finer anti-aliasing).",
       "reconstructVoxel": "Cell size when rebuilding a point cloud; 0 works it out from the point spacing.",
       "polygroupLock": "A stroke only moves the group where it starts.",
-      "maskPolygroup": "Protects everything except the group where the last stroke started."
+      "maskPolygroup": "Protects everything except the group where the last stroke started.",
+      "mocapToSelected": "With a humanoid armature selected, the capture is moved onto it by matching body parts (ForMax, Mixamo or Unreal names). Otherwise a new armature is created."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1544,7 +1548,9 @@
     },
     "mocap": {
       "done": "{{name}}: {{bones}} bones, {{seconds}} s ({{frames}} frames)",
-      "failed": "Could not import {{name}}: {{error}}"
+      "failed": "Could not import {{name}}: {{error}}",
+      "retargeted": "{{name}} applied to the armature: {{matched}} body parts, {{seconds}} s",
+      "noMatch": "No bone of the armature matches the capture (hips, legs, arms…)"
     }
   },
   "render": {

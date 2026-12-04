@@ -67,7 +67,10 @@ const CANONICAL: string[] = [
 const CANONICAL_BY_NAME = new Map<string, string>()
 for (const c of CANONICAL) for (const scheme of BONE_NAMINGS) CANONICAL_BY_NAME.set(boneName(c, scheme).toLowerCase(), c)
 
-/** The ForMax name ("UpperArm.L") of a body bone named in any scheme, or null (fingers, others). */
+/**
+ * The ForMax name ("UpperArm.L") of a body bone named in any scheme, or null (fingers, others).
+ * Namespace prefixes are ignored ("mixamorig:LeftArm", "Armature|Hips").
+ */
 export function canonicalBoneName(name: string): string | null {
-  return CANONICAL_BY_NAME.get(name.toLowerCase()) ?? null
+  return CANONICAL_BY_NAME.get(name.replace(/^.*[:|]/, '').toLowerCase()) ?? null
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bvhToClip, guessScale, parseBvh } from '@/io/importers/bvh'
-import { qaxis, qmul, qrot, quatFromEuler, type Quat, type Vec3 } from '@/geometry/rig/quat'
+import { eulerFromQuat, qaxis, qmul, qrot, quatFromEuler, type Quat, type Vec3 } from '@/geometry/rig/quat'
+import { retarget } from '@/geometry/rig/retarget'
 
 const FILE = `HIERARCHY
 ROOT Hips
@@ -109,5 +110,47 @@ describe('BVH motion capture', () => {
     }
     // Branching hips point up to the spine.
     expect(clip.bones[1]!.rest.position[1]).toBeCloseTo(0.2, 5)
+  })
+})
+
+describe('retargeting', () => {
+  it('drives a differently oriented skeleton so its bones turn like the capture', () => {
+    const bvh = parseBvh(FILE)
+    const clip = bvhToClip(bvh, 30, 0.01)
+    // Target: same Mixamo-style names, root rest turned 90° about Y and twice as tall.
+    const turn = qaxis([0, 1, 0], Math.PI / 2)
+    const target = clip.bones.map((b) => ({
+      ...b,
+      length: b.length * 2,
+      rest: { position: b.rest.position.map((v) => v * 2) as Vec3, rotation: b.parent < 0 ? eulerFromQuat(qmul(turn, quatFromEuler(b.rest.rotation))) : b.rest.rotation },
+    }))
+    const r = retarget(clip, target)
+    expect(r.matched).toBe(4)
+    // World direction of the Head bone (+Y) in source and target at frame 1 must match.
+    const dir = (bones: typeof target, rot: (k: number) => Vec3, k: number) => {
+      let q: Quat = [0, 0, 0, 1]
+      const chain: number[] = []
+      for (let i = k; i >= 0; i = bones[i]!.parent) chain.unshift(i)
+      for (const i of chain) q = qmul(q, quatFromEuler(rot(i)))
+      return qrot(q, [0, 1, 0])
+    }
+    const src = dir(clip.bones as typeof target, (i) => clip.rotation[i]![1]!, 2)
+    const restS = dir(clip.bones as typeof target, (i) => clip.bones[i]!.rest.rotation, 2)
+    const tgt = dir(target, (i) => r.rotation[i]?.[1] ?? target[i]!.rest.rotation, 2)
+    const restT = dir(target, (i) => target[i]!.rest.rotation, 2)
+    // Same turn from rest: angle between rest and posed direction is equal.
+    const ang = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])))
+    expect(ang(restT, tgt)).toBeCloseTo(ang(restS, src), 4)
+    expect(r.position[0]).not.toBeNull()
+  })
+})
+
+describe('body part names', () => {
+  it('ignores namespace prefixes', async () => {
+    const { canonicalBoneName } = await import('@/geometry/rig/naming')
+    expect(canonicalBoneName('mixamorig:LeftForeArm')).toBe('LowerArm.L')
+    expect(canonicalBoneName('upperarm_r')).toBe('UpperArm.R')
+    expect(canonicalBoneName('Hand.L')).toBe('Hand.L')
+    expect(canonicalBoneName('LeftHandIndex1')).toBeNull()
   })
 })

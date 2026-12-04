@@ -514,7 +514,8 @@
       "imageExport": "Exportar imagen",
       "spriteSheet": "Hoja de sprites",
       "compareSettings": "Comparar con el original",
-      "polygroups": "Grupos de polígonos"
+      "polygroups": "Grupos de polígonos",
+      "mocap": "Captura de movimiento"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -693,7 +694,9 @@
       "maskPolygroup": "Enmascarar fuera del grupo",
       "clearPolygroups": "Quitar grupos",
       "motionPrompt": "Descripción",
-      "motionSpeed": "Velocidad"
+      "motionSpeed": "Velocidad",
+      "mocapToSelected": "Aplicar al esqueleto seleccionado",
+      "importMocapButton": "Importar BVH…"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -787,7 +790,8 @@
       "renderSamples": "Más de 4 renderiza al doble de tamaño y reduce (suavizado de bordes más fino).",
       "reconstructVoxel": "Tamaño de celda al reconstruir una nube de puntos; con 0 se calcula a partir de la separación entre puntos.",
       "polygroupLock": "El trazo solo mueve el grupo donde empieza.",
-      "maskPolygroup": "Protege todo menos el grupo donde empezó el último trazo."
+      "maskPolygroup": "Protege todo menos el grupo donde empezó el último trazo.",
+      "mocapToSelected": "Con un esqueleto humanoide seleccionado, la captura se pasa a él emparejando las partes del cuerpo (nombres ForMax, Mixamo o Unreal). Si no, se crea un esqueleto nuevo."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1544,7 +1548,9 @@
     },
     "mocap": {
       "done": "{{name}}: {{bones}} huesos, {{seconds}} s ({{frames}} fotogramas)",
-      "failed": "No se pudo importar {{name}}: {{error}}"
+      "failed": "No se pudo importar {{name}}: {{error}}",
+      "retargeted": "{{name}} aplicada al esqueleto: {{matched}} partes del cuerpo, {{seconds}} s",
+      "noMatch": "Ningún hueso del esqueleto coincide con la captura (caderas, piernas, brazos…)"
     }
   },
   "render": {

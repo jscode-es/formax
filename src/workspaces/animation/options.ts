@@ -21,6 +21,13 @@ export const animationOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'mocap',
+      fields: [
+        { id: 'mocapToSelected', type: 'switch', default: true, helpKey: 'options.help.mocapToSelected' },
+        { id: 'importMocapButton', type: 'button', command: 'animation.importMocap', variant: 'outline' },
+      ],
+    },
+    {
       id: 'sceneTime',
       collapsed: true,
       fields: [{ id: 'timeUnit', type: 'select', default: 'frames', choices: [key('frames', 'options.choices.frames'), lit('seconds', 's')] }],
