@@ -58,7 +58,7 @@
     "wait-on": "^9.5.1"
   },
   "build": {
-    "appId": "es.jscode.formax",
+    "appId": "app.formax3d.desktop",
     "productName": "ForMax",
     "directories": {
       "output": "release",

@@ -9,7 +9,7 @@ const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
 registerSchemePrivileges()
 
 // Windows: own taskbar identity/icon instead of being grouped as "Electron".
-if (process.platform === 'win32') app.setAppUserModelId('es.jscode.formax')
+if (process.platform === 'win32') app.setAppUserModelId('app.formax3d.desktop')
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
