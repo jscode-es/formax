@@ -8,6 +8,7 @@ import type { Scene } from '@/core/project/types'
 import { SceneSync } from '@/engine/scene/scene-sync'
 import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-profiles'
 import { write3mf, type ThreeMfMesh } from './threemf'
+import { buildAnimationClip, type ClipTiming } from './animation-clip'
 
 export interface ExportSettings {
   format: ExportFormat
@@ -15,12 +16,14 @@ export interface ExportSettings {
   scale: number
   /** Export only these nodes (and their children). Empty = whole scene. */
   nodeIds?: readonly string[]
+  /** Keyframe timing (glTF only): without it, animation is left out. */
+  animation?: ClipTiming
 }
 
 export class ExportError extends Error {}
 
 /** Builds a Three.js tree for the document, with the profile's axis and scale applied. */
-async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root: THREE.Group; dispose: () => void }> {
+async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root: THREE.Group; dispose: () => void; clip: THREE.AnimationClip | null }> {
   let source = scene
   if (settings.nodeIds?.length) {
     const keep = new Set(settings.nodeIds.flatMap((id) => [id, ...descendants(scene, id)]))
@@ -40,7 +43,8 @@ async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root
   content.scale.setScalar(settings.scale)
   if (settings.upAxis === 'z') content.rotation.x = Math.PI / 2 // Y-up → Z-up
   root.updateMatrixWorld(true)
-  return { root, dispose: () => sync.dispose() }
+  const clip = settings.animation ? buildAnimationClip(source, (id) => sync.objectFor(id), settings.animation) : null
+  return { root, dispose: () => sync.dispose(), clip }
 }
 
 /** Visible meshes as world-space triangles (profile scale and axis already in the matrices). */
@@ -73,7 +77,7 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
   if (!SUPPORTED_EXPORT_FORMATS.includes(settings.format)) {
     throw new ExportError(`Format not supported yet: ${settings.format}`)
   }
-  const { root, dispose } = await buildRoot(scene, settings)
+  const { root, dispose, clip } = await buildRoot(scene, settings)
   try {
     switch (settings.format) {
       case 'glb':
@@ -83,7 +87,7 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
         root.traverse((o) => {
           if (/_LOD\d+$/.test(o.name)) o.visible = true
         })
-        const result = await new GLTFExporter().parseAsync(root, { binary, onlyVisible: true })
+        const result = await new GLTFExporter().parseAsync(root, { binary, onlyVisible: true, ...(clip ? { animations: [clip] } : {}) })
         return binary ? new Uint8Array(result as ArrayBuffer) : new TextEncoder().encode(JSON.stringify(result, null, 2))
       }
       case 'obj':

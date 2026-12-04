@@ -8,6 +8,7 @@ import { IMPORT_EXTENSIONS, importModel } from '@/io/importers/import-model'
 import { ExportError, exportModel } from '@/io/exporters/export-model'
 import { EXPORT_PROFILES, type ExportFormat, type ExportProfileId } from '@/io/profiles/export-profiles'
 import { addSceneToLibrary } from '@/lib/library/library-service'
+import { useTimelineStore } from '@/stores/timeline-store'
 import { useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
@@ -90,7 +91,8 @@ export async function exportModels(source?: { name: string; scene: Scene }): Pro
   if (!file) return
   const id = toast.loading(t('io.exporting', { name: fileName(file) }))
   try {
-    const bytes = await exportModel(source?.scene ?? history.present.scene, { ...settings, nodeIds: selection.ids })
+    const { fps, start } = useTimelineStore.getState()
+    const bytes = await exportModel(source?.scene ?? history.present.scene, { ...settings, nodeIds: selection.ids, animation: { fps, start } })
     await api.fs.writeFile(file, bytes)
     toast.success(t(selection.ids.length ? 'io.exportedSelection' : 'io.exported', { name: fileName(file) }), { id })
   } catch (err) {
