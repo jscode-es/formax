@@ -2,9 +2,10 @@
 
 import { useTranslation } from 'react-i18next'
 import { NumberInput } from '@/components/ui/NumberInput'
-import { setTransform } from '@/core/commands/scene-commands'
+import { transformCommand } from '@/lib/animation/animation-mode'
 import type { Vec3 } from '@/core/project/types'
 import { computeBounds } from '@/geometry/mesh/mesh-data'
+import { useAnimationStore } from '@/stores/animation-store'
 import { useDocumentStore } from '@/stores/document-store'
 import type { TransformBinding } from '@/workspaces/options-types'
 
@@ -23,6 +24,8 @@ export function TransformField({ bind, label, unit, step }: { bind: TransformBin
   const { t } = useTranslation()
   const node = useDocumentStore((s) => (s.selection.activeId ? s.history.present.scene.nodes[s.selection.activeId] : undefined))
   const positions = useDocumentStore((s) => (node?.kind === 'mesh' ? s.history.present.scene.meshes[node.meshId]?.positions : undefined))
+  // An animated object shows its values at the current frame.
+  const posed = useAnimationStore((s) => (node ? s.pose.get(node.id) : undefined))
 
   if (!node) {
     return (
@@ -33,7 +36,7 @@ export function TransformField({ bind, label, unit, step }: { bind: TransformBin
     )
   }
 
-  const tr = node.transform
+  const tr = { ...node.transform, ...posed }
   const size = bind === 'dimensions' ? baseSize(positions) : null
   const value: Vec3 =
     bind === 'position'
@@ -55,7 +58,7 @@ export function TransformField({ bind, label, unit, step }: { bind: TransformBin
       // Dimensions → scale; axes with no extent (flat plane) keep their scale.
       patch = { scale: next.map((d, i) => (size![i]! > 1e-9 ? d / size![i]! : tr.scale[i]!)) as Vec3 }
     }
-    useDocumentStore.getState().execute(setTransform(node.id, patch, `panel:${node.id}:${bind}`))
+    useDocumentStore.getState().execute(transformCommand([{ id: node.id, transform: patch }], `panel:${node.id}:${bind}`))
   }
 
   return (

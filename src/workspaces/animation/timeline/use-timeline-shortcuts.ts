@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { executeCommand } from '@/lib/commands/app-commands'
 import { useTimelineStore } from '@/stores/timeline-store'
 
 const isTyping = (target: EventTarget | null) =>
@@ -33,7 +34,7 @@ export function useTimelineShortcuts() {
           break
         case 'i':
         case 'I':
-          t.toggleKeyframe()
+          executeCommand('animation.toggleKey')
           break
         default:
           return

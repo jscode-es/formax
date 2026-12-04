@@ -729,7 +729,11 @@
     "hollow": "Hollow",
     "uvEdit": "Edit UVs",
     "bake": "Bake maps",
-    "paint": "Paint"
+    "paint": "Paint",
+    "insertKeyframe": "Insert key (frame {{frame}})",
+    "deleteKeyframe": "Delete key (frame {{frame}})",
+    "moveKeyframe": "Move keys",
+    "clearAnimation": "Clear animation"
   },
   "outliner": {
     "title": "Scene",
@@ -1343,5 +1347,8 @@
     "maskHint": "Painting the mask: the brush hides the layer and the eraser (or Ctrl) shows it again.",
     "notPainting": "Select a mesh with UVs in Paint & materials to use layers.",
     "renameConfirm": "Rename"
+  },
+  "animation": {
+    "selectObject": "Select an object to set keyframes."
   }
 }

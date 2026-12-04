@@ -12,7 +12,7 @@ interface TimelineState {
   reverse: boolean
   loop: boolean
   autoKey: boolean
-  /** Sorted, unique frame numbers that hold a keyframe (selected object). */
+  /** Sorted, unique frames holding a keyframe of the selection (derived from the document by lib/animation). */
   keyframes: number[]
 
   setCurrent: (frame: number) => void
@@ -25,7 +25,6 @@ interface TimelineState {
   jumpToStart: () => void
   jumpToEnd: () => void
   jumpToKeyframe: (direction: 1 | -1) => void
-  toggleKeyframe: (frame?: number) => void
   toggleLoop: () => void
   toggleAutoKey: () => void
 }
@@ -60,12 +59,6 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
     const { keyframes, current } = get()
     const target = direction > 0 ? keyframes.find((k) => k > current) : [...keyframes].reverse().find((k) => k < current)
     if (target !== undefined) set({ current: target })
-  },
-  toggleKeyframe: (frame) => {
-    const f = clampFrame(frame ?? get().current)
-    set((s) => ({
-      keyframes: s.keyframes.includes(f) ? s.keyframes.filter((k) => k !== f) : [...s.keyframes, f].sort((a, b) => a - b),
-    }))
   },
   toggleLoop: () => set((s) => ({ loop: !s.loop })),
   toggleAutoKey: () => set((s) => ({ autoKey: !s.autoKey })),

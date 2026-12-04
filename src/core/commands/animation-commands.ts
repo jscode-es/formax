@@ -1,0 +1,87 @@
+import { ANIM_PROPERTIES, emptyAnimation, keyFrames, moveKeys, removeKeysAt, setKey, type AnimProperty, type Easing, type Interpolation } from '../animation/animation'
+import { setTransform as setTransformOp } from '../project/scene-ops'
+import type { Scene, Transform } from '../project/types'
+import type { Command } from './command'
+
+export interface KeyOptions {
+  interp: Interpolation
+  easing: Easing
+}
+
+const anim = (scene: Scene) => scene.animation ?? emptyAnimation()
+
+/** Keys the nodes' current transforms at `frame` (all three properties). */
+export function insertKeys(nodeIds: readonly string[], frame: number, opts: KeyOptions, props: readonly AnimProperty[] = ANIM_PROPERTIES): Command {
+  return {
+    labelKey: 'history.insertKeyframe',
+    labelParams: { frame },
+    apply: (scene) => {
+      let a = anim(scene)
+      for (const id of nodeIds) {
+        const node = scene.nodes[id]
+        if (!node) continue
+        for (const p of props) a = setKey(a, id, p, { frame, value: node.transform[p], ...opts })
+      }
+      return { ...scene, animation: a }
+    },
+  }
+}
+
+export function deleteKeys(nodeIds: readonly string[], frame: number): Command {
+  return {
+    labelKey: 'history.deleteKeyframe',
+    labelParams: { frame },
+    apply: (scene) => {
+      let a = anim(scene)
+      for (const id of nodeIds) a = removeKeysAt(a, id, frame)
+      return { ...scene, animation: a }
+    },
+  }
+}
+
+export function moveKeysCommand(nodeIds: readonly string[], from: number, to: number, mergeKey?: string): Command {
+  return {
+    labelKey: 'history.moveKeyframe',
+    mergeKey,
+    apply: (scene) => {
+      let a = anim(scene)
+      for (const id of nodeIds) if (keyFrames(a, [id]).includes(from)) a = moveKeys(a, id, from, to)
+      return { ...scene, animation: a }
+    },
+  }
+}
+
+/** Removes every key of the nodes. */
+export function clearAnimation(nodeIds: readonly string[]): Command {
+  return {
+    labelKey: 'history.clearAnimation',
+    apply: (scene) => {
+      const tracks = { ...anim(scene).tracks }
+      for (const id of nodeIds) delete tracks[id]
+      return { ...scene, animation: { ...anim(scene), tracks } }
+    },
+  }
+}
+
+/**
+ * Transform edit that also keys the changed properties at `frame` (auto-key, or a node that
+ * is already animated: without the key, the animation would snap it back on the next frame).
+ */
+export function transformWithKeys(items: readonly { id: string; transform: Partial<Transform> }[], frame: number, opts: KeyOptions, mergeKey?: string): Command {
+  return {
+    labelKey: 'history.transform',
+    mergeKey,
+    apply: (scene) => {
+      let s = scene
+      let a = anim(scene)
+      for (const { id, transform } of items) {
+        s = setTransformOp(s, id, transform)
+        for (const p of ANIM_PROPERTIES) {
+          const v = transform[p]
+          if (v) a = setKey(a, id, p, { frame, value: v, ...opts })
+        }
+      }
+      return { ...s, animation: a }
+    },
+  }
+}

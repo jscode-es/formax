@@ -116,6 +116,8 @@ export interface Scene {
   materials: Readonly<Record<string, PbrMaterial>>
   /** Texture assets referenced by material maps. */
   textures: Readonly<Record<string, TextureAsset>>
+  /** Keyframes of node transforms (B12). Absent in files saved before animation existed. */
+  animation?: import('../animation/animation').AnimationData
 }
 
 export interface Project {

@@ -135,8 +135,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B11.3 Pesos automáticos y weight painting, IK
 
 ### B12 — Animación
-- [ ] B12.1 Fotogramas clave por propiedad/objeto conectados a la línea de tiempo
-- [ ] B12.2 Interpolación y editor de curvas
+- [x] B12.1 Fotogramas clave por propiedad/objeto conectados a la línea de tiempo: claves de posición, rotación y escala por objeto en `scene.animation` (`src/core/animation/animation.ts`, puro, con tests; se guardan en `.formax`, se limpian al borrar objetos). K o el rombo de la línea de tiempo insertan/borran la clave de la selección en el fotograma actual; los rombos se arrastran para mover claves (se aplica al soltar, un paso de deshacer). El visor muestra la pose del fotograma actual sin tocar el historial y el panel de transformación sus valores. Decisión: editar un objeto ya animado (gizmo o panel) escribe la clave del fotograma actual, igual que con auto-clave, para que la animación no lo devuelva a su sitio
+- [~] B12.2 Interpolación y editor de curvas — hecha la interpolación por clave: bézier con tangentes automáticas sin sobrepasar extremos, lineal y constante, más suavizado (entrada, salida, ambos) desde Animación › Fotogramas clave. Falta el editor de curvas
 - [ ] B12.3 Animación con IA / captura de movimiento
 
 ### B13 — Renderizado
@@ -240,3 +240,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | Dominio `formax3d.app`: ADR 0013 y `appId` → `app.formax3d.desktop` | ver `git log` |
 | 2026-12-04 | B8.2 modo pintar texturas en el visor (pincel, borrador, relleno, cuentagotas; 4 canales) | ver `git log` |
 | 2026-12-04 | B8.2 completo: capas y máscaras de pintado guardadas en el documento | ver `git log` |
+| 2026-12-04 | B12.1 fotogramas clave de transformación con pose en el visor; B12.2 interpolación | ver `git log` |

@@ -1,3 +1,4 @@
+import { pruneAnimation } from '../animation/animation'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import type { PointCloudData } from '@/geometry/points/point-cloud'
 import type { PbrMaterial, Scene, SceneNode, Transform } from './types'
@@ -75,7 +76,8 @@ export function gc(scene: Scene): Scene {
     ]),
   )
   const textures = Object.fromEntries(Object.entries(scene.textures).filter(([id]) => usedTextures.has(id)))
-  return { ...scene, meshes, pointClouds, materials, textures }
+  const animation = scene.animation ? pruneAnimation(scene.animation, new Set(Object.keys(scene.nodes))) : undefined
+  return { ...scene, meshes, pointClouds, materials, textures, ...(animation ? { animation } : {}) }
 }
 
 export function updateNode<T extends SceneNode>(scene: Scene, id: string, patch: Partial<Omit<T, 'id' | 'kind' | 'children' | 'parentId'>>): Scene {

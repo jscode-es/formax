@@ -10,7 +10,8 @@ import { shortcutFor } from '@/lib/keymap/keymap'
 import { THEME_EVENT } from '@/engine/theme/palette'
 import { IconButton } from '@/components/ui/IconButton'
 import { GenerationOverlay } from './GenerationOverlay'
-import { setTransform, setTransforms } from '@/core/commands/scene-commands'
+import { transformCommand } from '@/lib/animation/animation-mode'
+import { useAnimationStore } from '@/stores/animation-store'
 import { coreEvents } from '@/core/events/emitter'
 import { ViewportEngine, type EditState, type GizmoMode } from '@/engine/viewport/viewport-engine'
 import { selectElement, selectElements, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
@@ -83,8 +84,9 @@ export function Viewport() {
 
     const engine = new ViewportEngine(container, {
       onPick: (id, additive) => useDocumentStore.getState().select(id, additive ? 'toggle' : 'replace'),
-      onTransform: (id, transform, dragId) => useDocumentStore.getState().execute(setTransform(id, transform, `gizmo:${dragId}`)),
-      onTransformMany: (items, dragId) => useDocumentStore.getState().execute(setTransforms(items, `gizmo:${dragId}`)),
+      // Through lib/animation: keys the edit on animated nodes or with auto-key.
+      onTransform: (id, transform, dragId) => useDocumentStore.getState().execute(transformCommand([{ id, transform }], `gizmo:${dragId}`)),
+      onTransformMany: (items, dragId) => useDocumentStore.getState().execute(transformCommand(items, `gizmo:${dragId}`)),
       onEditPick: (id, additive) => selectElement(id, additive),
       onBoxSelect: (ids, additive) => useDocumentStore.getState().selectMany(ids, additive ? 'add' : 'replace'),
       onEditBoxSelect: (ids, additive) => selectElements(ids, additive),
@@ -99,6 +101,7 @@ export function Viewport() {
     engine.setSelection(doc.selection.ids, doc.selection.activeId)
     engine.setSculpt(useSculptStore.getState().binding)
     engine.setPaint(usePaintStore.getState().binding)
+    engine.setPose(useAnimationStore.getState().pose)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
     engine.setGrid(view.grid)
@@ -133,6 +136,9 @@ export function Viewport() {
       useEditStore.subscribe(() => engine.setEdit(editState())),
       useSettingsStore.subscribe((s, prev) => {
         if (s.values.accent !== prev.values.accent) engine.setSelectionColor(ACCENTS[s.values.accent])
+      }),
+      useAnimationStore.subscribe((s, prev) => {
+        if (s.pose !== prev.pose) engine.setPose(s.pose)
       }),
       usePaintStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setPaint(s.binding)

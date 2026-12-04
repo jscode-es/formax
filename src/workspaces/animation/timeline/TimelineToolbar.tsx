@@ -92,7 +92,7 @@ export function TimelineToolbar() {
           label={t('timeline.toggleKeyframe')}
           shortcut="I"
           active={s.keyframes.includes(s.current)}
-          onClick={() => s.toggleKeyframe()}
+          onClick={() => executeCommand('animation.toggleKey')}
         />
         <IconButton icon={Repeat} label={t('timeline.loop')} active={s.loop} onClick={s.toggleLoop} />
       </div>

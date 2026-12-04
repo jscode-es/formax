@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { canvasPalette, THEME_EVENT } from '@/engine/theme/palette'
+import { moveSelectionKeys } from '@/lib/animation/animation-mode'
 import { useTimelineStore } from '@/stores/timeline-store'
 import { TIMELINE_FIT_EVENT } from './timeline-events'
 
@@ -148,6 +149,27 @@ export function TimelineCanvas() {
     // Redraw on any timeline change, without re-rendering React.
     const unsubscribe = useTimelineStore.subscribe(draw)
 
+    // Dragging a key (diamond row) moves the selection's keys at that frame; elsewhere scrubs.
+    let keyDrag: { from: number; to: number; id: string } | null = null
+    const keyAt = (e: PointerEvent): number | null => {
+      const view = viewRef.current
+      if (!view) return null
+      const rect = canvas.getBoundingClientRect()
+      const cy = RULER_H + Math.min(28, (size.h - RULER_H) / 2)
+      if (Math.abs(e.clientY - rect.top - cy) > 9) return null
+      const px = e.clientX - rect.left
+      let best: number | null = null
+      for (const k of useTimelineStore.getState().keyframes) {
+        const kx = LEFT_PAD + (k - view.offset) * view.ppf
+        if (Math.abs(kx - px) <= 7 && (best === null || Math.abs(kx - px) < Math.abs(LEFT_PAD + (best - view.offset) * view.ppf - px))) best = k
+      }
+      return best
+    }
+    const frameAtClient = (clientX: number) => {
+      const view = viewRef.current!
+      return Math.max(0, Math.round(view.offset + (clientX - canvas.getBoundingClientRect().left - LEFT_PAD) / view.ppf))
+    }
+
     // Scrubbing
     let scrubbing = false
     const scrubTo = (clientX: number) => {
@@ -158,15 +180,33 @@ export function TimelineCanvas() {
     }
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return
+      const key = keyAt(e)
+      if (key !== null) {
+        keyDrag = { from: key, to: key, id: `keys:${performance.now()}` }
+        canvas.setPointerCapture(e.pointerId)
+        useTimelineStore.getState().pause()
+        useTimelineStore.getState().setCurrent(key)
+        return
+      }
       scrubbing = true
       canvas.setPointerCapture(e.pointerId)
       useTimelineStore.getState().pause()
       scrubTo(e.clientX)
     }
     const onMove = (e: PointerEvent) => {
+      if (keyDrag) {
+        // The playhead shows where the key will land; the move happens on release
+        // (moving live would wipe the keys it passes over).
+        keyDrag.to = frameAtClient(e.clientX)
+        useTimelineStore.getState().setCurrent(keyDrag.to)
+        return
+      }
       if (scrubbing) scrubTo(e.clientX)
+      canvas.style.cursor = keyAt(e) !== null ? 'ew-resize' : ''
     }
     const onUp = (e: PointerEvent) => {
+      if (keyDrag && keyDrag.to !== keyDrag.from) moveSelectionKeys(keyDrag.from, keyDrag.to, keyDrag.id)
+      keyDrag = null
       scrubbing = false
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId)
     }

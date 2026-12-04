@@ -107,6 +107,8 @@ export class ViewportEngine {
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
   private selectionIds: readonly string[] = []
+  /** Animated transforms at the current frame, shown over the document's (B12). */
+  private pose: Map<string, Partial<Record<'position' | 'rotation' | 'scale', [number, number, number]>>> = new Map()
   /** Gizmo target for a multiple selection: at the selection's center, turned like the active object. */
   private readonly pivot = new THREE.Object3D()
   /** World matrices at drag start (multiple selection). */
@@ -268,6 +270,7 @@ export class ViewportEngine {
   setDocument(scene: Scene): void {
     this.sync.update(scene)
     applyShading(this.content, this.shading, this.xray)
+    this.applyPose()
     this.paint.install()
     this.reattachGizmo()
     if (this.sculpt) this.placeSculpt()
@@ -289,6 +292,26 @@ export class ViewportEngine {
     this.sculpt = { binding, layer, hidden: null }
     this.placeSculpt()
     this.perf.since = performance.now()
+  }
+
+  /** Animation pose at the current frame (nodes not in the map show their document transform). */
+  setPose(pose: Map<string, Partial<Record<'position' | 'rotation' | 'scale', [number, number, number]>>>): void {
+    for (const id of this.pose.keys()) if (!pose.has(id)) this.sync.resetTransform(id)
+    this.pose = pose
+    this.applyPose()
+  }
+
+  private applyPose(): void {
+    // Never fight the gizmo while it drags the object.
+    const dragged = this.dragId ? this.gizmo.object : null
+    for (const [id, p] of this.pose) {
+      const o = this.sync.objectFor(id)
+      if (!o || o === dragged) continue
+      if (p.position) o.position.fromArray(p.position)
+      if (p.rotation) o.rotation.set(p.rotation[0], p.rotation[1], p.rotation[2])
+      if (p.scale) o.scale.fromArray(p.scale)
+    }
+    if (!this.multiDrag && this.gizmo.object === this.pivot) this.placePivot(this.gizmoTargets())
   }
 
   /** Texture painting session (null = not painting). */

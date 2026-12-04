@@ -63,6 +63,16 @@ export class SceneSync {
     return result
   }
 
+  /** Puts an object back on its node's transform (after an animation pose stops covering it). */
+  resetTransform(id: string): void {
+    const node = this.scene?.nodes[id]
+    const object = this.objects.get(id)?.object
+    if (!node || !object) return
+    object.position.fromArray(node.transform.position)
+    object.rotation.set(...node.transform.rotation)
+    object.scale.fromArray(node.transform.scale)
+  }
+
   /** Every node's object (rectangle selection). */
   *entries(): IterableIterator<[string, THREE.Object3D]> {
     for (const [id, entry] of this.objects) yield [id, entry.object]
