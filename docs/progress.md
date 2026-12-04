@@ -226,3 +226,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B16.2 modal de Ajustes con buscador y persistencia en settings.json; modal de modelos con detalles plegables; Paint: parche del rasterizador para nvcc/MSVC y log completo de instalación | ver `git log` |
 | 2026-12-04 | B6.7 modelo de lenguaje local para el asistente (llama.cpp + Qwen2.5 1.5B), descarga automática en la cola, herramientas de escena; lecturas opcionales sin errores en el primer arranque | ver `git log` |
 | 2026-12-04 | B7.3 baking de normales y AO (BVH propio, franjas en paralelo, dilatación, PNG al material) | ver `git log` |
+| 2026-12-04 | Asistente: indicador animado de «pensando», respuestas en el idioma de la interfaz, pasos de herramientas plegados y conversación guardada entre sesiones (`userData/assistant-conversation.json`: mensajes, motor y memoria del modelo local) | ver `git log` |

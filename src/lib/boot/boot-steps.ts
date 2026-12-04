@@ -1,6 +1,7 @@
 import i18n from '@/i18n'
 import { checkAiHealth } from '@/lib/ai/generate'
 import { checkLocalLlm } from '@/lib/ai/local-llm'
+import { loadConversation } from '@/lib/assistant/conversation-persistence'
 import { loadSettings } from '@/lib/settings/persistence'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
@@ -38,6 +39,11 @@ export const BOOT_STEPS: BootStep[] = [
     id: 'settings',
     labelKey: 'boot.settings',
     run: () => loadSettings(),
+  },
+  {
+    id: 'conversation',
+    labelKey: 'boot.conversation',
+    run: () => loadConversation(),
   },
   {
     id: 'library',

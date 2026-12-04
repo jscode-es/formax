@@ -10,7 +10,8 @@
     "error": "Startup error",
     "library": "Loading library…",
     "ai": "Checking local AI…",
-    "settings": "Loading settings…"
+    "settings": "Loading settings…",
+    "conversation": "Restoring the assistant conversation…"
   },
   "workspaces": {
     "ai": "AI Generation",

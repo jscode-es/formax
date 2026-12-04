@@ -10,7 +10,8 @@
     "error": "Error al iniciar",
     "library": "Cargando la biblioteca…",
     "ai": "Comprobando la IA local…",
-    "settings": "Cargando ajustes…"
+    "settings": "Cargando ajustes…",
+    "conversation": "Recuperando la conversación del asistente…"
   },
   "workspaces": {
     "ai": "Generación IA",

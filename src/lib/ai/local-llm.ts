@@ -111,10 +111,9 @@ function contextLine(): string {
     : [`Workspace: ${workspace}. ${count} objects in the scene.`, selected.length ? `Selected: ${selected.join(', ')} ("this/it" means the selection).` : 'Nothing is selected.'].join(' ')
 }
 
-/** Conversation memory for the local model (cleared with the panel). */
-let history: LlmMessage[] = []
+/** Conversation memory for the local model: lives in the assistant store (persisted, cleared with the panel). */
 export const resetLocalLlmHistory = () => {
-  history = []
+  useAssistantStore.getState().setLlmHistory([])
 }
 
 const MAX_STEPS = 8
@@ -135,7 +134,7 @@ export async function runLocalLlmTurn(prompt: string): Promise<void> {
   const tools = llmTools()
   const messages: LlmMessage[] = [
     { role: 'system', content: `${INSTRUCTIONS[lang()]!.join('\n')}\n${contextLine()}` },
-    ...history.slice(-12),
+    ...store.llmHistory.slice(-12),
     { role: 'user', content: `${prompt}\n\n${LANGUAGE_REMINDER[lang()]}` },
   ]
   let answer = ''
@@ -172,7 +171,7 @@ export async function runLocalLlmTurn(prompt: string): Promise<void> {
     if (answer) s.push({ from: 'agent', agent: name, text: answer })
     const changed = useDocumentStore.getState().history.past.length > before
     s.push({ from: 'status', textKey: changed ? 'assistant.agent.doneChanged' : 'assistant.agent.doneNoChange', tone: 'ok' })
-    history = [...history, { role: 'user' as const, content: prompt }, ...(answer ? [{ role: 'assistant' as const, content: answer }] : [])].slice(-12)
+    s.setLlmHistory([...s.llmHistory, { role: 'user' as const, content: prompt }, ...(answer ? [{ role: 'assistant' as const, content: answer }] : [])])
   } catch (err) {
     const message = (err as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
     useAssistantStore.getState().push({ from: 'status', textKey: 'assistant.agent.error', params: { message }, tone: 'error' })

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { AssistantReply } from '@/ai/assistant/types'
 import type { AgentId, AgentInfo } from '@shared/types/agent'
-import type { LlmStatus } from '@shared/types/llm'
+import type { LlmMessage, LlmStatus } from '@shared/types/llm'
 
 /** Who answers in the assistant panel: the built-in local assistant or an agent CLI. */
 export type AssistantEngine = 'local' | AgentId
@@ -26,6 +26,11 @@ interface AssistantState {
   /** Local language model for the built-in assistant (null = not checked / browser). */
   llm: LlmStatus | null
   setLlm: (llm: LlmStatus | null) => void
+  /** Conversation memory of the local model (user/assistant text only; persisted). */
+  llmHistory: LlmMessage[]
+  setLlmHistory: (history: LlmMessage[]) => void
+  /** Restores a saved conversation (boot). */
+  restore: (saved: { messages: AssistantMessage[]; engine: AssistantEngine; llmHistory: LlmMessage[] }) => void
   push: (message: NewAssistantMessage) => void
   clear: () => void
   setEngine: (engine: AssistantEngine) => void
@@ -35,7 +40,7 @@ interface AssistantState {
 
 let seq = 0
 
-/** Conversation with the assistant (session only). */
+/** Conversation with the assistant (persisted by lib/assistant/conversation-persistence). */
 export const useAssistantStore = create<AssistantState>((set) => ({
   messages: [],
   engine: 'local',
@@ -43,8 +48,14 @@ export const useAssistantStore = create<AssistantState>((set) => ({
   running: null,
   llm: null,
   setLlm: (llm) => set({ llm }),
+  llmHistory: [],
+  setLlmHistory: (llmHistory) => set({ llmHistory: llmHistory.slice(-12) }),
+  restore: ({ messages, engine, llmHistory }) => {
+    seq = messages.reduce((max, m) => Math.max(max, m.id), seq)
+    set({ messages: messages.slice(-200), engine, llmHistory: llmHistory.slice(-12) })
+  },
   push: (message) => set((s) => ({ messages: [...s.messages.slice(-199), { ...message, id: ++seq }] })),
-  clear: () => set({ messages: [] }),
+  clear: () => set({ messages: [], llmHistory: [] }),
   setEngine: (engine) => set({ engine }),
   setAgents: (agents) => set({ agents }),
   setRunning: (running) => set({ running }),
