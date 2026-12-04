@@ -8,6 +8,8 @@ import { buildPaletteEntries, recentPaletteIds, rememberPaletteEntry, type Palet
 import { rankEntries } from '@/lib/commands/palette-rank'
 import { useDialogStore } from '@/stores/dialog-store'
 
+const PALETTE_LIMIT = 8
+
 /** Label with the matched characters highlighted. */
 function Highlighted({ text, indices }: { text: string; indices: number[] }) {
   if (!indices.length) return <>{text}</>
@@ -32,7 +34,8 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const entries = useMemo(() => buildPaletteEntries(), [i18n.language])
   const recent = useMemo(() => recentPaletteIds(), [])
-  const results = useMemo(() => rankEntries(entries, query, recent), [entries, query, recent])
+  // At most 8 results: the palette is for jumping, not browsing.
+  const results = useMemo(() => rankEntries(entries, query, recent, PALETTE_LIMIT), [entries, query, recent])
   const current = Math.min(active, Math.max(0, results.length - 1))
 
   useEffect(() => {
