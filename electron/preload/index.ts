@@ -16,6 +16,10 @@ const api: FormaxApi = {
     getHardware: () => ipcRenderer.invoke('app:get-hardware'),
     checkUpdate: () => ipcRenderer.invoke('app:check-update'),
   },
+  plugins: {
+    list: () => ipcRenderer.invoke('plugins:list'),
+    openFolder: () => ipcRenderer.invoke('plugins:open-folder'),
+  },
   window: {
     minimize: () => ipcRenderer.send('window:minimize'),
     toggleMaximize: () => ipcRenderer.send('window:toggle-maximize'),

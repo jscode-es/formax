@@ -1,0 +1,19 @@
+{
+  "id": "formax.mesh-tools",
+  "name": { "es": "Utilidades de malla", "en": "Mesh tools" },
+  "version": "1.0.0",
+  "description": {
+    "es": "Ejemplo de plugin: estadísticas, centrar la geometría e invertir normales.",
+    "en": "Example plugin: stats, center geometry and flip normals."
+  },
+  "author": "ForMax",
+  "main": "main.js",
+  "permissions": ["scene:read", "scene:write"],
+  "contributes": {
+    "commands": [
+      { "id": "stats", "title": { "es": "Estadísticas de la selección", "en": "Selection stats" } },
+      { "id": "center", "title": { "es": "Centrar geometría en el pivote", "en": "Center geometry on pivot" } },
+      { "id": "flip", "title": { "es": "Invertir normales", "en": "Flip normals" } }
+    ]
+  }
+}

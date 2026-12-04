@@ -53,6 +53,10 @@ export function registerCommand(id: string, handler: Handler): void {
   handlers.set(id, handler)
 }
 
+export function unregisterCommand(id: string): void {
+  handlers.delete(id)
+}
+
 export function hasCommand(id: string): boolean {
   return handlers.has(id)
 }

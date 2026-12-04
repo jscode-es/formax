@@ -32,6 +32,10 @@ export const settingsSchema = z.object({
   systemNotifications: z.boolean().catch(true),
   /** Ask GitHub for a newer release at startup (off: ForMax never needs the network). */
   checkUpdatesOnStart: z.boolean().catch(false),
+  /** Run plugins (B17.1); off = none is loaded. */
+  pluginsEnabled: z.boolean().catch(true),
+  /** Plugin ids turned off one by one. */
+  disabledPlugins: z.array(z.string().max(64)).max(256).catch([]),
   /** Shortcut overrides: binding id → keys ('' = disabled). See lib/keymap. */
   keyOverrides: z.record(z.string(), z.string()).catch({}),
 })

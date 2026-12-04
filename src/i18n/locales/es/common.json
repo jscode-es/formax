@@ -853,7 +853,8 @@
     "seams": "Editar costuras",
     "projectFromView": "Proyectar UV desde la vista",
     "addRetopo": "Nueva malla de retopología «{{name}}»",
-    "retopoEdit": "Editar retopología"
+    "retopoEdit": "Editar retopología",
+    "plugin": "Plugin: {{name}}"
   },
   "outliner": {
     "title": "Escena",
@@ -1306,7 +1307,8 @@
       "performance": "Rendimiento",
       "shortcuts": "Atajos de teclado",
       "data": "Datos",
-      "about": "Acerca de"
+      "about": "Acerca de",
+      "plugins": "Plugins"
     },
     "rows": {
       "language": "Idioma",
@@ -1358,7 +1360,11 @@
       "copilotAgent": "Copilot CLI: modelo y esfuerzo",
       "agentModelDesc": "Se usan en la próxima petición a {{name}}. Vacío = lo que tenga configurado la propia CLI. También se cambian desde el asistente.",
       "checkUpdatesOnStart": "Buscar actualizaciones al iniciar",
-      "checkUpdatesOnStartDesc": "Consulta en GitHub si hay una versión nueva al abrir ForMax. Desactivado: la app nunca se conecta por su cuenta."
+      "checkUpdatesOnStartDesc": "Consulta en GitHub si hay una versión nueva al abrir ForMax. Desactivado: la app nunca se conecta por su cuenta.",
+      "pluginsEnabled": "Activar plugins",
+      "pluginsEnabledDesc": "Ejecuta los plugins instalados. Cada uno corre aislado, sin red, y solo toca la escena con los permisos que declara.",
+      "pluginsFolder": "Carpeta de plugins",
+      "pluginsFolderDesc": "Copia aquí una carpeta con plugin.json y su script, y pulsa Recargar."
     },
     "accents": {
       "violet": "Violeta",
@@ -1644,5 +1650,30 @@
     "name": "{{name}} superficie",
     "done": "Superficie creada: {{count}} triángulos (con las normales de la nube).",
     "doneEstimated": "Superficie creada: {{count}} triángulos (normales estimadas; revisa si alguna zona queda hacia dentro)."
+  },
+  "plugins": {
+    "paletteGroup": "Plugins",
+    "openFolder": "Abrir carpeta",
+    "reload": "Recargar",
+    "none": "No hay plugins instalados.",
+    "name": "Plugin",
+    "permissions": "Permisos",
+    "status": "Estado",
+    "enabled": "Activo",
+    "source": {
+      "builtin": "incluido",
+      "user": "del usuario"
+    },
+    "perm": {
+      "scene:read": "leer escena",
+      "scene:write": "modificar escena"
+    },
+    "state": {
+      "running_one": "Activo · {{count}} comando",
+      "running_other": "Activo · {{count}} comandos",
+      "disabled": "Desactivado",
+      "error": "Error: {{error}}"
+    },
+    "runFailed": "{{name}} falló: {{error}}"
   }
 }

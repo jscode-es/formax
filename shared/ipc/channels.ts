@@ -2,6 +2,8 @@
 export const IpcChannels = {
   appGetInfo: 'app:get-info',
   appCheckUpdate: 'app:check-update',
+  pluginsList: 'plugins:list',
+  pluginsOpenFolder: 'plugins:open-folder',
   windowMinimize: 'window:minimize',
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',

@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Box, Cpu, Database, Gauge, Hammer, Info, Keyboard, Palette, RotateCcw, Search, SlidersHorizontal, Sparkles, type LucideIcon,
+  Box, Cpu, Database, Gauge, Hammer, Info, Keyboard, Palette, Puzzle, RotateCcw, Search, SlidersHorizontal, Sparkles, type LucideIcon,
 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,7 @@ import { useSettingsStore } from '@/stores/settings-store'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
 import type { AppInfo } from '@shared/types/formax-api'
 import { HardwareSummary } from './HardwareSummary'
+import { PluginsFolderControl, PluginsList } from './PluginsSettings'
 import { AgentModelPicker } from '@/components/assistant/AgentModelPicker'
 
 interface Row {
@@ -62,7 +63,7 @@ function SelectSetting<K extends SettingKey>({ k, options }: { k: K; options: { 
   )
 }
 
-function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' | 'systemNotifications' | 'checkUpdatesOnStart' }) {
+function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' | 'systemNotifications' | 'checkUpdatesOnStart' | 'pluginsEnabled' }) {
   const [value, set] = useSetting(k)
   return <Switch checked={value} onCheckedChange={set} />
 }
@@ -373,6 +374,16 @@ export function SettingsDialog() {
       icon: Gauge,
       group: 1,
       rows: [{ ...r('workers', <NumberSetting k="workers" min={0} max={16} step={1} />), description: t('settings.rows.workersDesc', { cores }) }],
+    },
+    {
+      id: 'plugins',
+      icon: Puzzle,
+      group: 1,
+      rows: [
+        r('pluginsEnabled', <SwitchSetting k="pluginsEnabled" />),
+        r('pluginsFolder', <PluginsFolderControl />),
+        { id: 'pluginsList', label: t('settings.sections.plugins'), block: <PluginsList /> },
+      ],
     },
     {
       id: 'shortcuts',

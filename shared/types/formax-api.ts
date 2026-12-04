@@ -1,4 +1,5 @@
 import type { UpdateInfo } from '../update/version'
+import type { PluginScan } from './plugin'
 import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
 import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
@@ -52,6 +53,11 @@ export interface FormaxApi {
     getHardware: () => Promise<HardwareProfile>
     /** Latest published release vs this version (asks GitHub; nothing is downloaded). */
     checkUpdate: () => Promise<UpdateInfo>
+  }
+  /** Plugins (B17.1): manifests and scripts found; the renderer runs them in workers. */
+  plugins: {
+    list: () => Promise<PluginScan>
+    openFolder: () => Promise<void>
   }
   window: {
     minimize: () => void

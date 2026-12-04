@@ -7,12 +7,14 @@ import { registerFsHandlers } from './fs'
 import { registerLlmHandlers } from './llm'
 import { detectHardware } from '../system/hardware'
 import { checkForUpdate } from '../services/update-check'
+import { registerPluginHandlers } from '../plugins/plugins'
 
 export function registerIpcHandlers(): void {
   registerFsHandlers()
   registerAiHandlers()
   registerAgentHandlers()
   registerLlmHandlers()
+  registerPluginHandlers()
 
   ipcMain.handle(IpcChannels.appGetInfo, (): AppInfo => ({
     name: app.getName(),

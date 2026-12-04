@@ -160,7 +160,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B16.6 Modos de visualización adicionales: **nube de puntos y UV (cuadros) hechos** (los vértices de las mallas como puntos, compartiendo su geometría en la GPU); **rayos X hecho**: interruptor (Alt+Z, botón del visor, menú Ver) que vuelve translúcidas las superficies en los modos sombreados conservando el modo elegido (copias por malla en `applyShading`, sin escribir profundidad); no aplica a puntos ni alambre
 
 ### B17 — Plugins
-- [ ] B17.1 API de plugins y cargador; mover herramientas internas a plugins integrados
+- [~] B17.1 API de plugins y cargador; mover herramientas internas a plugins integrados — hecho (ADR 0014, [guía](plugins.md)): plugins en `resources/plugins` y `userData/plugins` (`plugin.json` validado + script), cada uno en su propio Web Worker sin red; API `formax` (comandos, selección, leer/reemplazar/añadir malla, avisos) limitada por los permisos declarados y con validación de mallas; sus comandos salen en la paleta y cada ejecución es un paso de deshacer; corte a los 60 s; Ajustes › Plugins (interruptor general y por plugin, abrir carpeta, recargar, errores); plugin de ejemplo «Utilidades de malla» (estadísticas, centrar, invertir normales). Falta: mover herramientas internas a plugins, firma de plugins y marketplace
 
 ### B18 — Calidad y distribución
 - [ ] B18.1 Tests E2E (Playwright)
@@ -270,3 +270,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B6.5.3 el visor se limita a 30 FPS durante la inferencia local | ver `git log` |
 | 2026-12-04 | B6.6 modo propuesta de los agentes (mantener o descartar sus cambios) | ver `git log` |
 | 2026-12-04 | B10.3 retopología: mover vértice pegado a la superficie y simetría en X | ver `git log` |
+| 2026-12-04 | B17.1 sistema de plugins v1 (workers aislados, permisos, paleta, ajustes, ejemplo) | ver `git log` |

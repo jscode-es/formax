@@ -853,7 +853,8 @@
     "seams": "Edit seams",
     "projectFromView": "Project UVs from view",
     "addRetopo": "New retopology mesh \"{{name}}\"",
-    "retopoEdit": "Edit retopology"
+    "retopoEdit": "Edit retopology",
+    "plugin": "Plugin: {{name}}"
   },
   "outliner": {
     "title": "Scene",
@@ -1306,7 +1307,8 @@
       "performance": "Performance",
       "shortcuts": "Keyboard shortcuts",
       "data": "Data",
-      "about": "About"
+      "about": "About",
+      "plugins": "Plugins"
     },
     "rows": {
       "language": "Language",
@@ -1358,7 +1360,11 @@
       "copilotAgent": "Copilot CLI: model and effort",
       "agentModelDesc": "Used for the next request to {{name}}. Empty = whatever the CLI itself is set to. Also changeable from the assistant.",
       "checkUpdatesOnStart": "Check for updates at startup",
-      "checkUpdatesOnStartDesc": "Asks GitHub for a newer version when ForMax opens. Off: the app never connects on its own."
+      "checkUpdatesOnStartDesc": "Asks GitHub for a newer version when ForMax opens. Off: the app never connects on its own.",
+      "pluginsEnabled": "Enable plugins",
+      "pluginsEnabledDesc": "Runs installed plugins. Each runs isolated, without network, and only touches the scene through the permissions it declares.",
+      "pluginsFolder": "Plugins folder",
+      "pluginsFolderDesc": "Copy a folder with plugin.json and its script here, then press Reload."
     },
     "accents": {
       "violet": "Violet",
@@ -1644,5 +1650,30 @@
     "name": "{{name}} surface",
     "done": "Surface created: {{count}} triangles (with the cloud's normals).",
     "doneEstimated": "Surface created: {{count}} triangles (estimated normals; check for inside-out areas)."
+  },
+  "plugins": {
+    "paletteGroup": "Plugins",
+    "openFolder": "Open folder",
+    "reload": "Reload",
+    "none": "No plugins installed.",
+    "name": "Plugin",
+    "permissions": "Permissions",
+    "status": "Status",
+    "enabled": "Enabled",
+    "source": {
+      "builtin": "built-in",
+      "user": "user"
+    },
+    "perm": {
+      "scene:read": "read scene",
+      "scene:write": "edit scene"
+    },
+    "state": {
+      "running_one": "Running · {{count}} command",
+      "running_other": "Running · {{count}} commands",
+      "disabled": "Disabled",
+      "error": "Error: {{error}}"
+    },
+    "runFailed": "{{name}} failed: {{error}}"
   }
 }

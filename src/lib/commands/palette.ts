@@ -36,6 +36,14 @@ function inWorkspace(ws: WorkspaceId, fn: () => void): () => void {
   }
 }
 
+type PaletteSource = () => PaletteEntry[]
+const sources: PaletteSource[] = []
+
+/** Extra entries computed when the palette opens (plugin commands, B17.1). */
+export function registerPaletteSource(source: PaletteSource): void {
+  sources.push(source)
+}
+
 export function buildPaletteEntries(): PaletteEntry[] {
   const out: PaletteEntry[] = []
   const seen = new Set<string>()
@@ -105,6 +113,7 @@ export function buildPaletteEntries(): PaletteEntry[] {
       }
     }
   }
+  for (const source of sources) for (const e of source()) add(e)
   return out
 }
 

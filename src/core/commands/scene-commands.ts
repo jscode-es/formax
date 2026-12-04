@@ -302,6 +302,21 @@ export function addLodNodes(sourceId: string, lods: import('@/geometry/mesh/mesh
   }
 }
 
+/** New mesh object at the scene root (plugins, B17.1). Selects it. */
+export function addMeshNode(mesh: import('@/geometry/mesh/mesh-data').MeshData, name: string, nodeId = newId('node')): Command {
+  const meshId = newId('mesh')
+  const material = createMaterial({ name: `${name} material` })
+  return {
+    labelKey: 'history.addObject',
+    labelParams: { name },
+    selectAfter: [nodeId],
+    apply: (scene) => {
+      const node = { ...createMeshNode(uniqueName(scene, name), meshId, material.id), id: nodeId }
+      return addNode(putMaterial(putMesh(scene, meshId, mesh), material), node)
+    },
+  }
+}
+
 /**
  * New mesh next to `sourceId` with its transform (manual retopology, B10.3): same parent and
  * transform, so both share one local space. Selects nothing; returns its id in `selectAfter`.

@@ -11,6 +11,7 @@ import { installPaintMode } from '@/lib/paint/paint-mode'
 import { installAnimation } from '@/lib/animation/animation-mode'
 import { installWeightPaintMode } from '@/lib/rig/weight-paint-mode'
 import { checkUpdatesOnStart } from '@/lib/app/updates'
+import { installPlugins } from '@/lib/plugins/plugin-manager'
 import { installSeamMode } from '@/lib/uv/seam-mode'
 import { installRetopoMode } from '@/lib/retopo/retopo-mode'
 import { installCanvasMode } from '@/lib/canvas2d/canvas-mode'
@@ -39,6 +40,7 @@ export function AppRoot() {
   useEffect(() => installSeamMode(), [])
   useEffect(() => installRetopoMode(), [])
   useEffect(() => installCanvasMode(), [])
+  useEffect(() => installPlugins(), [])
 
   // Closing the window (title bar, Alt+F4, OS) goes through the unsaved-changes check.
   useEffect(() => window.formax?.window.onCloseRequested(() => void handleCloseRequest()), [])
