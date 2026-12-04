@@ -8,6 +8,7 @@ import i18n from '@/i18n'
 import { importModel } from '@/io/importers/import-model'
 import { decimateSelection } from '@/lib/jobs/mesh-jobs'
 import { runJob } from '@/lib/jobs/queue'
+import { whileInferring } from '@/stores/viewport-store'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { GenerationPreviewController } from './preview-controller'
 import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
@@ -145,7 +146,7 @@ export async function generateModel(): Promise<void> {
       const off = api.ai.onProgress((p) => p.jobId === jobId && setProgress(p.progress))
       const onAbort = () => api.ai.cancel(jobId)
       signal.addEventListener('abort', onAbort, { once: true })
-      return api.ai.generate(request).finally(() => {
+      return whileInferring(() => api.ai.generate(request)).finally(() => {
         off()
         signal.removeEventListener('abort', onAbort)
       })

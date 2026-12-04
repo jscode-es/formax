@@ -12,6 +12,7 @@ import i18n from '@/i18n'
 import { exportModel } from '@/io/exporters/export-model'
 import { importModel } from '@/io/importers/import-model'
 import { runJob } from '@/lib/jobs/queue'
+import { whileInferring } from '@/stores/viewport-store'
 import { useAiStore } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
@@ -91,12 +92,14 @@ export async function textureSelection(): Promise<void> {
       const onAbort = () => api.ai.cancel(jobId)
       signal.addEventListener('abort', onAbort, { once: true })
       try {
-        return await api.ai.texture({
-          jobId,
-          mesh,
-          image: { mime: image.mime, data: image.data },
-          params: { seed: opt('seed', 42), textureSize: Number(opt('atlasResolution', '1024')), delight: opt('delight', true) },
-        })
+        return await whileInferring(() =>
+          api.ai.texture({
+            jobId,
+            mesh,
+            image: { mime: image.mime, data: image.data },
+            params: { seed: opt('seed', 42), textureSize: Number(opt('atlasResolution', '1024')), delight: opt('delight', true) },
+          }),
+        )
       } finally {
         off()
         signal.removeEventListener('abort', onAbort)

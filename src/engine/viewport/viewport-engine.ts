@@ -140,6 +140,9 @@ export class ViewportEngine {
   private env: THREE.Texture | null = null
   private envOn = true
   private envIntensity = 1
+  /** Minimum ms between frames (0 = every display refresh). */
+  private frameInterval = 0
+  private lastFrame = 0
   /** Rotation of the environment around Y (radians). */
   private envRotation = 0
   /** The document's environment map (B13.1): its texture id, decoded map and viewport lighting. */
@@ -291,8 +294,13 @@ export class ViewportEngine {
     this.observer.observe(container)
     this.resize()
 
-    this.renderer.setAnimationLoop(() => {
+    this.renderer.setAnimationLoop((time) => {
       if (this.paused) return
+      // Frame cap (e.g. while a local AI model needs the GPU): skip frames below the interval.
+      if (this.frameInterval > 0) {
+        if (time - this.lastFrame < this.frameInterval) return
+        this.lastFrame = time
+      }
       this.timer.update()
       const dt = Math.min(0.1, this.timer.getDelta())
       if (this.viewHelper.animating) this.viewHelper.update(dt)
@@ -711,6 +719,11 @@ export class ViewportEngine {
       onProgress,
       signal,
     )
+  }
+
+  /** Draws at most `fps` frames per second (null = as often as the display refreshes). */
+  setFrameCap(fps: number | null): void {
+    this.frameInterval = fps && fps > 0 ? 1000 / fps : 0
   }
 
   setPaused(paused: boolean): void {

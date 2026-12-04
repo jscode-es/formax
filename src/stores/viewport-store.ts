@@ -22,6 +22,8 @@ interface ViewportState {
   /** See-through surfaces in the shaded modes (B16.6). */
   xray: boolean
   toggleXray: () => void
+  /** AI inferences running on this machine: the viewport draws at a lower rate meanwhile. */
+  busyInference: number
 }
 
 export const useViewportStore = create<ViewportState>((set) => ({
@@ -33,4 +35,15 @@ export const useViewportStore = create<ViewportState>((set) => ({
   toggleGrid: () => set((s) => ({ grid: !s.grid })),
   xray: false,
   toggleXray: () => set((s) => ({ xray: !s.xray })),
+  busyInference: 0,
 }))
+
+/** Runs `work` while the viewport is throttled (local AI shares the GPU with it). */
+export async function whileInferring<T>(work: () => Promise<T>): Promise<T> {
+  useViewportStore.setState((s) => ({ busyInference: s.busyInference + 1 }))
+  try {
+    return await work()
+  } finally {
+    useViewportStore.setState((s) => ({ busyInference: Math.max(0, s.busyInference - 1) }))
+  }
+}

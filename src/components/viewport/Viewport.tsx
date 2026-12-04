@@ -165,6 +165,8 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
         }
       }),
       useViewportStore.subscribe((s, prev) => {
+        // 30 fps while local AI inference runs: smooth enough, and the GPU is left to the model.
+        if (s.busyInference !== prev.busyInference) engine.setFrameCap(s.busyInference > 0 ? 30 : null)
         if (s.shading !== prev.shading) engine.setShading(s.shading)
         if (s.grid !== prev.grid) engine.setGrid(s.grid)
         if (s.xray !== prev.xray) engine.setXray(s.xray)
