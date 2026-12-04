@@ -291,7 +291,10 @@ export class PaintSession {
       if (!mask[i]) continue
       const x = i % this.width, y = (i / this.width) | 0
       this.touch(x, y)
-      for (let ch = 0; ch < 3; ch++) this.data[i * 4 + ch] += (color[ch]! - this.data[i * 4 + ch]!) * k
+      for (let ch = 0; ch < 3; ch++) {
+        const cur = this.data[i * 4 + ch]!
+        this.data[i * 4 + ch] = cur + (color[ch]! - cur) * k
+      }
       this.data[i * 4 + 3] = 255
       any = true
     }
