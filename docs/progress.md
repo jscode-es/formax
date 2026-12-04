@@ -140,8 +140,8 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B12.3 Animación con IA / captura de movimiento
 
 ### B13 — Renderizado
-- [ ] B13.1 Entorno HDRI, luces, cámaras
-- [ ] B13.2 Render final (rasterizado y trazado de rayos), imagen y giro 360°
+- [~] B13.1 Entorno HDRI, luces, cámaras — hecho: añadir luz puntual, sol, foco, iluminación de tres puntos (grupo con principal, relleno y contraluz) y cámara desde la vista actual (menú Añadir y barra de Renderizado); iconos en el visor para verlas y seleccionarlas (no se exportan); luz de entorno de estudio procedural (RoomEnvironment de three, sin archivos) con intensidad, también en el modo «Iluminado» del visor; si el documento tiene luces, las de serie se apagan. Decisión: «HDRI» usa ese estudio procedural; cargar un archivo .hdr propio queda pendiente
+- [~] B13.2 Render final (rasterizado y trazado de rayos), imagen y giro 360° — hecho el rasterizado (`src/engine/viewport/final-render.ts`): renderizador WebGL propio (el visor no parpadea), desde la cámara seleccionada o la primera de la escena o la vista, resolución elegida (limitada por la GPU), ACES con exposición, sombras suaves, entorno, fondo de entorno/color/transparente, más de 4 muestras = supersampling ×2; imagen PNG y giro 360° en vídeo WebM (MediaRecorder, 30 fps, 6 s por vuelta), como trabajo en la cola con progreso y cancelar. Falta: trazado de rayos (pide una dependencia: three-gpu-pathtracer, MIT; se evaluará)
 
 ### B14 — Impresión 3D
 - [x] B14.1 Comprobaciones (manifold, grosor, voladizos): `src/geometry/print/print-checks.ts` sobre la pieza en espacio mundo (`src/core/project/world.ts`), voladizos por ángulo (sin contar lo apoyado en la cama), paredes finas con rayos hacia dentro (rejilla de triángulos propia), informe en el panel; herramienta MCP `print_check`
@@ -242,3 +242,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B8.2 completo: capas y máscaras de pintado guardadas en el documento | ver `git log` |
 | 2026-12-04 | B12.1 fotogramas clave de transformación con pose en el visor; B12.2 interpolación | ver `git log` |
 | 2026-12-04 | Exportar la animación en GLB/GLTF | ver `git log` |
+| 2026-12-04 | B13 luces, cámaras, entorno de estudio y render final (PNG y giro 360° WebM) | ver `git log` |

@@ -28,6 +28,7 @@ import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
+import { addSceneLight, addThreePoint, addViewCamera, renderToFile } from '@/lib/render/render'
 import { resetLayout } from '@/lib/layout/ui-state'
 import { useNotificationStore } from '@/stores/notification-store'
 
@@ -208,6 +209,20 @@ for (const kind of PRIMITIVES) {
 registerCommand('sculpt.undo', () => sculptUndo())
 registerCommand('sculpt.redo', () => sculptRedo())
 registerCommand('animation.toggleKey', () => toggleKeyAtCurrent())
+// Rendering (B13)
+registerCommand('add.light', () => addSceneLight('point'))
+registerCommand('add.camera', () => addViewCamera())
+registerCommand('render.addCamera', () => addViewCamera())
+registerCommand('render.threePointLight', () => addThreePoint())
+registerCommand('render.addPointLight', () => addSceneLight('point'))
+registerCommand('render.addSunLight', () => addSceneLight('directional'))
+registerCommand('render.addSpotLight', () => addSceneLight('spot'))
+registerCommand('render.hdri', () => {
+  const o = useOptionsStore.getState()
+  o.setValue('render.environmentLight', !((o.values['render.environmentLight'] as boolean | undefined) ?? true))
+})
+registerCommand('render.renderImage', () => void renderToFile(false))
+registerCommand('render.renderTurntable', () => void renderToFile(true))
 registerCommand('paint.undo', () => paintUndo())
 registerCommand('paint.redo', () => paintRedo())
 registerCommand('sculpt.maskInvert', () => editSculptMask('invert'))

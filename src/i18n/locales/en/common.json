@@ -274,7 +274,7 @@
     "curves": "Curves",
     "onionSkin": "Onion Skin",
     "addCamera": "Add Camera",
-    "hdri": "HDRI Environment",
+    "hdri": "Environment light (toggle)",
     "threePointLight": "Three-Point Lighting",
     "renderImage": "Render Image",
     "renderTurntable": "Render 360° Turntable",
@@ -302,7 +302,10 @@
     "toggleEdit": "Edit mode (Tab)",
     "deleteElements": "Delete elements",
     "maskInvert": "Invert mask",
-    "maskClear": "Clear mask"
+    "maskClear": "Clear mask",
+    "addPointLight": "Point light",
+    "addSunLight": "Sun",
+    "addSpotLight": "Spot"
   },
   "ai": {
     "fromText": "From Text",
@@ -483,7 +486,8 @@
       "pointCloud": "Point cloud",
       "symmetry": "Symmetry",
       "decimateSettings": "Decimate and LOD",
-      "paintLayers": "Layers"
+      "paintLayers": "Layers",
+      "renderOutput": "Output"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -618,7 +622,12 @@
       "paintValue": "Value (roughness / metallic)",
       "brushHardness": "Hardness",
       "paintResolution": "New resolution",
-      "paintLayers": "Layers"
+      "paintLayers": "Layers",
+      "environmentLight": "Studio environment light",
+      "environmentIntensity": "Environment strength",
+      "backgroundColor": "Background color",
+      "renderImageButton": "Render image",
+      "renderTurntableButton": "Render 360° turntable"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -676,7 +685,9 @@
       "lodStep": "Share of triangles each level keeps from the previous one. Creates hidden \"_LOD1\", \"_LOD2\"… objects, the naming engines such as Unity group on import.",
       "voxelSize": "Detail size: smaller is finer and slower. Merges overlapping pieces and leaves even triangles; UVs are lost.",
       "hollow": "\"Hollow\" makes the part hollow with walls this thick (saves material and time). Remember drain holes for resin.",
-      "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size."
+      "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size.",
+      "environmentLight": "Lights with a procedural studio (no files), also in the viewport's Lit mode.",
+      "renderSamples": "More than 4 renders at twice the size and downsamples (finer anti-aliasing)."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1350,5 +1361,24 @@
   },
   "animation": {
     "selectObject": "Select an object to set keyframes."
+  },
+  "render": {
+    "pathtracingPending": "Path tracing comes later; this render uses rasterization.",
+    "videoUnsupported": "This computer cannot record WebM video.",
+    "saveImage": "Save render",
+    "saveTurntable": "Save 360° turntable",
+    "jobImage": "Render {{width}} × {{height}}",
+    "jobTurntable": "360° turntable {{width}} × {{height}}",
+    "saved": "Render saved to {{name}}",
+    "lights": {
+      "point": "Point light",
+      "directional": "Sun",
+      "spot": "Spot"
+    },
+    "threePoint": "Three-point lighting",
+    "keyLight": "Key light",
+    "fillLight": "Fill light",
+    "rimLight": "Rim light",
+    "camera": "Camera"
   }
 }

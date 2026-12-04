@@ -5,7 +5,7 @@ import { PLYExporter } from 'three/addons/exporters/PLYExporter.js'
 import { STLExporter } from 'three/addons/exporters/STLExporter.js'
 import { descendants } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
-import { SceneSync } from '@/engine/scene/scene-sync'
+import { EDITOR_PROXY, SceneSync } from '@/engine/scene/scene-sync'
 import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-profiles'
 import { write3mf, type ThreeMfMesh } from './threemf'
 import { buildAnimationClip, type ClipTiming } from './animation-clip'
@@ -37,6 +37,12 @@ async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root
   const sync = new SceneSync(content)
   sync.update(source)
   await sync.texturesReady() // textures are decoded asynchronously
+  // Editor-only shapes of lights and cameras never go into files.
+  const proxies: THREE.Object3D[] = []
+  content.traverse((o) => {
+    if (o.userData[EDITOR_PROXY]) proxies.push(o)
+  })
+  for (const p of proxies) p.removeFromParent()
   const root = new THREE.Group()
   root.name = 'ForMax'
   root.add(content)

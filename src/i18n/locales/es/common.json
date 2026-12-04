@@ -274,7 +274,7 @@
     "curves": "Curvas",
     "onionSkin": "Papel cebolla",
     "addCamera": "Añadir cámara",
-    "hdri": "Entorno HDRI",
+    "hdri": "Luz de entorno (activar/desactivar)",
     "threePointLight": "Iluminación de tres puntos",
     "renderImage": "Renderizar imagen",
     "renderTurntable": "Renderizar giro 360°",
@@ -302,7 +302,10 @@
     "toggleEdit": "Modo edición (Tab)",
     "deleteElements": "Eliminar elementos",
     "maskInvert": "Invertir máscara",
-    "maskClear": "Quitar máscara"
+    "maskClear": "Quitar máscara",
+    "addPointLight": "Luz puntual",
+    "addSunLight": "Sol",
+    "addSpotLight": "Foco"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -483,7 +486,8 @@
       "pointCloud": "Nube de puntos",
       "symmetry": "Simetría",
       "decimateSettings": "Reducir polígonos y LOD",
-      "paintLayers": "Capas"
+      "paintLayers": "Capas",
+      "renderOutput": "Salida"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -618,7 +622,12 @@
       "paintValue": "Valor (rugosidad / metálico)",
       "brushHardness": "Dureza",
       "paintResolution": "Resolución nueva",
-      "paintLayers": "Capas"
+      "paintLayers": "Capas",
+      "environmentLight": "Luz de entorno de estudio",
+      "environmentIntensity": "Intensidad del entorno",
+      "backgroundColor": "Color de fondo",
+      "renderImageButton": "Renderizar imagen",
+      "renderTurntableButton": "Renderizar giro 360°"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -676,7 +685,9 @@
       "lodStep": "Porcentaje de triángulos que conserva cada nivel respecto al anterior. Se crean objetos ocultos «_LOD1», «_LOD2»…, el formato que agrupan motores como Unity.",
       "voxelSize": "Tamaño de detalle: cuanto más pequeño, más fino y más lento. Une piezas solapadas y deja triángulos uniformes; se pierden las UV.",
       "hollow": "«Vaciar» deja la pieza hueca con paredes de este grosor (ahorra material y tiempo). Recuerda añadir agujeros de drenaje en resina.",
-      "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño."
+      "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño.",
+      "environmentLight": "Ilumina con un estudio procedural (sin archivos), también en el modo «Iluminado» del visor.",
+      "renderSamples": "Más de 4 renderiza al doble de tamaño y reduce (suavizado de bordes más fino)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1350,5 +1361,24 @@
   },
   "animation": {
     "selectObject": "Selecciona un objeto para poner fotogramas clave."
+  },
+  "render": {
+    "pathtracingPending": "El trazado de rayos llegará más adelante; este render usa rasterizado.",
+    "videoUnsupported": "Este equipo no puede grabar vídeo WebM.",
+    "saveImage": "Guardar render",
+    "saveTurntable": "Guardar giro 360°",
+    "jobImage": "Render {{width}} × {{height}}",
+    "jobTurntable": "Giro 360° {{width}} × {{height}}",
+    "saved": "Render guardado en {{name}}",
+    "lights": {
+      "point": "Luz puntual",
+      "directional": "Sol",
+      "spot": "Foco"
+    },
+    "threePoint": "Iluminación de tres puntos",
+    "keyLight": "Luz principal",
+    "fillLight": "Luz de relleno",
+    "rimLight": "Contraluz",
+    "camera": "Cámara"
   }
 }

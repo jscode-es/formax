@@ -6,7 +6,7 @@ export const renderOptions: OptionsDefinition = {
       id: 'renderEngine',
       fields: [
         { id: 'engine', type: 'select', default: 'raster', choices: [key('raster', 'options.choices.raster'), key('pathtracing', 'options.choices.pathtracing')] },
-        { id: 'samples', type: 'number', default: 128, min: 1, max: 4096 },
+        { id: 'samples', type: 'number', default: 8, min: 1, max: 4096, helpKey: 'options.help.renderSamples' },
         { id: 'resolutionWidth', type: 'number', default: 1920, min: 16, unit: 'px' },
         { id: 'resolutionHeight', type: 'number', default: 1080, min: 16, unit: 'px' },
       ],
@@ -14,10 +14,19 @@ export const renderOptions: OptionsDefinition = {
     {
       id: 'environment',
       fields: [
+        { id: 'environmentLight', type: 'switch', default: true, helpKey: 'options.help.environmentLight' },
+        { id: 'environmentIntensity', type: 'slider', default: 0.6, min: 0, max: 3, step: 0.05 },
         { id: 'background', type: 'select', default: 'hdri', choices: [key('hdri', 'options.choices.hdri'), key('color', 'options.choices.solidColor'), key('transparent', 'options.choices.transparent')] },
+        { id: 'backgroundColor', type: 'color', default: '#202228' },
         { id: 'exposure', type: 'slider', default: 0, min: -5, max: 5, step: 0.1, unit: 'EV' },
         { id: 'shadows', type: 'switch', default: true },
-        { id: 'bloom', type: 'switch', default: false },
+      ],
+    },
+    {
+      id: 'renderOutput',
+      fields: [
+        { id: 'renderImageButton', type: 'button', command: 'render.renderImage', variant: 'primary' },
+        { id: 'renderTurntableButton', type: 'button', command: 'render.renderTurntable', variant: 'outline' },
       ],
     },
   ],

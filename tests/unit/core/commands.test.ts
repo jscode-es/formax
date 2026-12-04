@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addPrimitive, deleteNodes, duplicateNodes, moveNode, renameNode, setMaterialMaps, setTransforms } from '@/core/commands/scene-commands'
+import { addCamera, addLight, addPrimitive, addThreePointLights, deleteNodes, duplicateNodes, moveNode, renameNode, setMaterialMaps, setTransforms } from '@/core/commands/scene-commands'
 import { createTexture } from '@/core/project/factory'
 import { createHistory, execute, redo, undo } from '@/core/history/history'
 import { createGroupNode, createProject } from '@/core/project/factory'
@@ -95,6 +95,23 @@ describe('scene commands', () => {
     const mat2 = node2.kind === 'mesh' ? h.present.scene.materials[node2.materialId]! : null
     expect(mat2!.paintLayers?.albedo).toBeUndefined()
     expect(Object.keys(h.present.scene.textures)).toEqual([other.id])
+  })
+
+  it('adds lights, cameras and a three-point rig', () => {
+    let scene = createProject().scene
+    const light = addLight('spot', 'Foco')
+    scene = light.apply(scene)
+    const l = scene.nodes[light.selectAfter![0]!]!
+    expect(l.kind === 'light' && l.lightType).toBe('spot')
+    const cam = addCamera('Cámara', { position: [1, 2, 3] }, 35)
+    scene = cam.apply(scene)
+    const c = scene.nodes[cam.selectAfter![0]!]!
+    expect(c.kind === 'camera' && c.fov).toBe(35)
+    expect(c.transform.position).toEqual([1, 2, 3])
+    const rig = addThreePointLights({ group: 'G', key: 'K', fill: 'F', rim: 'R' })
+    scene = rig.apply(scene)
+    const g = scene.nodes[rig.selectAfter![0]!]!
+    expect(g.children.map((id) => scene.nodes[id]!.name)).toEqual(['K', 'F', 'R'])
   })
 })
 

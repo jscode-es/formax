@@ -106,6 +106,10 @@ export function Viewport() {
     engine.setShading(view.shading)
     engine.setGrid(view.grid)
     engine.setXray(view.xray)
+    {
+      const o = useOptionsStore.getState().values
+      engine.setEnvironment((o['render.environmentLight'] as boolean | undefined) ?? true, (o['render.environmentIntensity'] as number | undefined) ?? 0.6)
+    }
     engine.setOrthographic(view.orthographic)
     engine.setSelectionColor(ACCENTS[useSettingsStore.getState().values.accent])
     engine.applyTheme()
@@ -153,6 +157,17 @@ export function Viewport() {
       useOptionsStore.subscribe(applyGizmo),
       coreEvents.on('viewport:frame', ({ nodeIds }) => engine.frame(nodeIds)),
       coreEvents.on('viewport:view', ({ preset }) => engine.viewFrom(preset)),
+      coreEvents.on('viewport:camera', ({ resolve }) => resolve(engine.viewTransform())),
+      coreEvents.on('render:still', ({ request, onProgress, signal, resolve }) => {
+        engine.render(request, onProgress, signal).then(resolve, (err: unknown) => {
+          console.error(err)
+          resolve(null)
+        })
+      }),
+      useOptionsStore.subscribe((s, prev) => {
+        const on = s.values['render.environmentLight'], k = s.values['render.environmentIntensity']
+        if (on !== prev.values['render.environmentLight'] || k !== prev.values['render.environmentIntensity']) engine.setEnvironment((on as boolean | undefined) ?? true, (k as number | undefined) ?? 0.6)
+      }),
       coreEvents.on('viewport:capture', ({ resolve }) => {
         // Wait one frame so the latest document / camera change is on screen.
         requestAnimationFrame(() => resolve(engine.screenshot()))

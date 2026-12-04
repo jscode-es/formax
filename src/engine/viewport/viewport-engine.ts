@@ -19,6 +19,8 @@ import { SelectionOutline } from './selection-outline'
 import { PaintController, type PaintBinding } from './paint-controller'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { canvasPalette } from '../theme/palette'
+import { finalRender, studioEnvironment } from './final-render'
+import type { RenderRequest } from '@/core/render/render-types'
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale' | null
 export type ViewPreset = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
@@ -121,6 +123,12 @@ export class ViewportEngine {
   private readonly observer: ResizeObserver
   private shading: ShadingMode = 'lit'
   private xray = false
+  /** Studio environment light in "lit" (B13.1), built on first use. */
+  private env: THREE.Texture | null = null
+  private envOn = true
+  private envIntensity = 1
+  /** The document has its own lights: the default ones step aside. */
+  private docHasLights = false
   private gizmoMode: GizmoMode = null
   private activeId: string | null = null
   private dragId: string | null = null
@@ -269,6 +277,9 @@ export class ViewportEngine {
   // ── Document ────────────────────────────────────────────────────────────
   setDocument(scene: Scene): void {
     this.sync.update(scene)
+    const hadLights = this.docHasLights
+    this.docHasLights = Object.values(scene.nodes).some((n) => n.kind === 'light' && n.visible)
+    if (hadLights !== this.docHasLights) this.updateLighting()
     applyShading(this.content, this.shading, this.xray)
     this.applyPose()
     this.paint.install()
@@ -536,8 +547,56 @@ export class ViewportEngine {
   setShading(mode: ShadingMode): void {
     this.shading = mode
     applyShading(this.content, mode, this.xray)
-    this.sceneLights.visible = mode === 'lit'
-    this.studioLights.visible = mode === 'solid'
+    this.updateLighting()
+  }
+
+  /** Studio environment lighting for the "lit" mode and final renders. */
+  setEnvironment(on: boolean, intensity: number): void {
+    this.envOn = on
+    this.envIntensity = intensity
+    this.updateLighting()
+  }
+
+  private updateLighting(): void {
+    const lit = this.shading === 'lit'
+    this.sceneLights.visible = lit && !this.docHasLights
+    this.studioLights.visible = this.shading === 'solid'
+    if (lit && this.envOn && !this.env) this.env = studioEnvironment(this.renderer)
+    this.scene.environment = lit && this.envOn ? this.env : null
+    this.scene.environmentIntensity = this.envIntensity
+  }
+
+  /** Where the viewport camera is (to create a camera node there). */
+  viewTransform(): { position: [number, number, number]; rotation: [number, number, number]; target: [number, number, number]; fov: number } {
+    const c = this.camera
+    return {
+      position: c.position.toArray() as [number, number, number],
+      rotation: [c.rotation.x, c.rotation.y, c.rotation.z],
+      target: this.controls.target.toArray() as [number, number, number],
+      fov: this.perspective.fov,
+    }
+  }
+
+  /** Final render with its own renderer (B13.2). */
+  render(req: RenderRequest, onProgress?: (f: number) => void, signal?: AbortSignal): Promise<Blob | null> {
+    const node = req.cameraId ? this.sync.objectFor(req.cameraId) : undefined
+    const camera = node instanceof THREE.PerspectiveCamera ? node : this.camera
+    return finalRender(
+      {
+        scene: this.scene,
+        content: this.content,
+        camera,
+        target: this.controls.target.clone(),
+        defaultLights: this.docHasLights ? null : this.sceneLights,
+        litShading: (on) => {
+          applyShading(this.content, on ? 'lit' : this.shading, on ? false : this.xray)
+          this.paint.install()
+        },
+      },
+      req,
+      onProgress,
+      signal,
+    )
   }
 
   /** See-through surfaces (Alt+Z). */
@@ -687,6 +746,7 @@ export class ViewportEngine {
     this.timer.dispose()
     this.helpers.dispose()
     this.outline.dispose()
+    this.env?.dispose()
     this.viewHelper.dispose()
     this.sync.dispose()
     this.renderer.dispose()

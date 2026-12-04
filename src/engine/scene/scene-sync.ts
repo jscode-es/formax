@@ -17,6 +17,27 @@ const SLOT_PROPERTY: Partial<Record<TextureSlot, 'map' | 'normalMap' | 'roughnes
 }
 const COLOR_SLOTS = new Set<TextureSlot>(['albedo', 'emission'])
 
+/** userData flag of the small editor-only shapes that make lights and cameras visible and clickable. */
+export const EDITOR_PROXY = 'formaxProxy'
+
+const proxyMaterials = {
+  light: new THREE.MeshBasicMaterial({ color: 0xf5d76e, wireframe: true }),
+  camera: new THREE.MeshBasicMaterial({ color: 0x7ec8ef, wireframe: true }),
+}
+const proxyGeometries = {
+  light: new THREE.OctahedronGeometry(0.12),
+  // A pyramid looking down -Z, like the camera.
+  camera: new THREE.ConeGeometry(0.22, 0.32, 4, 1, true).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4).translate(0, 0, -0.16),
+}
+
+/** Editor shape for a light or camera (picking walks up to the node; exporters drop it). */
+function editorProxy(kind: 'light' | 'camera'): THREE.Mesh {
+  const mesh = new THREE.Mesh(proxyGeometries[kind], proxyMaterials[kind])
+  mesh.userData[EDITOR_PROXY] = true
+  mesh.userData.formaxHelper = true // shading modes and outlines leave it alone
+  return mesh
+}
+
 /** userData key with the real material (shading modes swap the displayed one). */
 export const ORIGINAL_MATERIAL = 'formaxOriginalMaterial'
 
@@ -174,10 +195,14 @@ export class SceneSync {
         return new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ sizeAttenuation: false, color: 0xffffff }))
       case 'light': {
         const light = node.lightType === 'directional' ? new THREE.DirectionalLight() : node.lightType === 'spot' ? new THREE.SpotLight() : new THREE.PointLight()
+        light.add(editorProxy('light'))
         return light
       }
-      case 'camera':
-        return new THREE.PerspectiveCamera(node.fov, 1, 0.1, 1000)
+      case 'camera': {
+        const camera = new THREE.PerspectiveCamera(node.fov, 1, 0.1, 1000)
+        camera.add(editorProxy('camera'))
+        return camera
+      }
       case 'group':
         return new THREE.Group()
     }

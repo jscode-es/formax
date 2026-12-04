@@ -1,6 +1,6 @@
 import { evaluateModifiers } from '@/geometry/modifiers'
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
-import { createGroupNode, createMaterial, createMeshNode, newId } from '../project/factory'
+import { createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, newId } from '../project/factory'
 import {
   addNode, descendants, gc, putMaterial, putMesh, putPointCloud, putTexture, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
@@ -341,6 +341,48 @@ export function setMaterialMaps(
       for (const l of layers) for (const tx of l.extraTextures) next = putTexture(next, tx)
       next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...node, materialId: material.id } } }
       return gc(next)
+    },
+  }
+}
+
+/** Default intensities (three.js physical units) that read well at a few metres. */
+const LIGHT_INTENSITY: Record<'directional' | 'point' | 'spot', number> = { directional: 3, point: 40, spot: 80 }
+
+export function addLight(lightType: 'directional' | 'point' | 'spot', name: string, position: Vec3 = [2, 4, 3], intensity = LIGHT_INTENSITY[lightType]): Command {
+  const node = { ...createLightNode(name, lightType, { position }), intensity }
+  return {
+    labelKey: 'history.addObject',
+    labelParams: { name },
+    selectAfter: [node.id],
+    apply: (scene) => addNode(scene, { ...node, name: uniqueName(scene, name) }),
+  }
+}
+
+export function addCamera(name: string, transform: Partial<Transform>, fov = 45): Command {
+  const node = { ...createCameraNode(name, transform), fov }
+  return {
+    labelKey: 'history.addObject',
+    labelParams: { name },
+    selectAfter: [node.id],
+    apply: (scene) => addNode(scene, { ...node, name: uniqueName(scene, name) }),
+  }
+}
+
+/** Classic three-point lighting around `center` (key, fill and rim) in one group. */
+export function addThreePointLights(names: { group: string; key: string; fill: string; rim: string }, center: Vec3 = [0, 0.5, 0], radius = 4): Command {
+  const group = createGroupNode(names.group)
+  const at = (angle: number, height: number): Vec3 => [center[0] + Math.sin(angle) * radius, center[1] + height, center[2] + Math.cos(angle) * radius]
+  const key = { ...createLightNode(names.key, 'directional', { position: at(Math.PI / 4, radius * 0.8) }), intensity: 3 }
+  const fill = { ...createLightNode(names.fill, 'directional', { position: at(-Math.PI / 3, radius * 0.4) }), intensity: 1 }
+  const rim = { ...createLightNode(names.rim, 'directional', { position: at(Math.PI, radius * 0.9) }), intensity: 2.2 }
+  return {
+    labelKey: 'history.addObject',
+    labelParams: { name: names.group },
+    selectAfter: [group.id],
+    apply: (scene) => {
+      let s = addNode(scene, { ...group, name: uniqueName(scene, names.group) })
+      for (const l of [key, fill, rim]) s = addNode(s, l, group.id)
+      return s
     },
   }
 }
