@@ -307,7 +307,7 @@
     "addPointLight": "Luz puntual",
     "addSunLight": "Sol",
     "addSpotLight": "Foco",
-    "exportPng": "Exportar PNG",
+    "exportPng": "Exportar imagen",
     "useAsTexture": "Usar como textura",
     "bindSkin": "Vincular malla (pesos automáticos)",
     "unbindSkin": "Desvincular malla",
@@ -498,7 +498,9 @@
       "layers2d": "Capas",
       "boneSettings": "Hueso",
       "weightPainting": "Pintar pesos",
-      "ikSettings": "Cinemática inversa (IK)"
+      "ikSettings": "Cinemática inversa (IK)",
+      "imageExport": "Exportar imagen",
+      "spriteSheet": "Hoja de sprites"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -646,7 +648,7 @@
       "fillTolerance": "Tolerancia del relleno",
       "layers2d": "Capas",
       "canvasHint": "Las medidas se usan al crear un lienzo nuevo.",
-      "exportCanvasPng": "Exportar PNG",
+      "exportCanvasPng": "Exportar imagen",
       "canvasAsTexture": "Usar como textura del objeto",
       "bone": "Hueso",
       "bindSkinButton": "Vincular malla seleccionada",
@@ -654,7 +656,14 @@
       "weightBrush": "Pincel",
       "weightRadius": "Tamaño",
       "weightStrength": "Intensidad",
-      "weightHardness": "Dureza"
+      "weightHardness": "Dureza",
+      "spriteSource": "Fotogramas",
+      "spriteColumns": "Columnas (0 = automático)",
+      "spritePadding": "Separación",
+      "spriteTrim": "Recortar transparencia",
+      "spritePowerOfTwo": "Tamaño potencia de 2",
+      "spriteFps": "FPS de la animación",
+      "exportSpriteSheet": "Crear hoja de sprites"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -705,7 +714,17 @@
       "shapeLine": "Línea",
       "weightAdd": "Añadir",
       "weightSubtract": "Quitar",
-      "weightSmooth": "Suavizar"
+      "weightSmooth": "Suavizar",
+      "formatPng": "PNG (con transparencia)",
+      "formatJpeg": "JPEG (fondo = color secundario)",
+      "formatWebp": "WebP",
+      "scale25": "25 %",
+      "scale50": "50 %",
+      "scale100": "100 %",
+      "scale200": "200 %",
+      "scale400": "400 %",
+      "spriteLayers": "Capas visibles del lienzo",
+      "spriteCanvases": "Todos los lienzos"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -730,7 +749,8 @@
       "bakeHint": "Selecciona la malla detallada y después, con Shift, la simplificada (activa, con UV): los mapas se guardan en el material de la activa. Con un solo objeto se hornea su propia oclusión ambiental.",
       "paintHint": "Arrastra sobre el modelo para pintar · Ctrl borra · Alt + arrastrar orbita · Ctrl+Z deshace trazos",
       "canvasHint": "Ancho y alto se usan al crear un lienzo nuevo.",
-      "ikHint": "Con la herramienta IK, mueve un hueso con el gizmo (por ejemplo, la mano) y sus huesos padre giran para seguirlo. «Longitud de cadena» = cuántos padres giran (2 para brazo o pierna). Si la cadena está recta, dóblala un poco antes para elegir hacia dónde se flexiona."
+      "ikHint": "Con la herramienta IK, mueve un hueso con el gizmo (por ejemplo, la mano) y sus huesos padre giran para seguirlo. «Longitud de cadena» = cuántos padres giran (2 para brazo o pierna). Si la cadena está recta, dóblala un poco antes para elegir hacia dónde se flexiona.",
+      "spriteHint": "Genera un PNG con los fotogramas en rejilla y un JSON con sus posiciones (formato TexturePacker, compatible con Phaser, PixiJS y Godot). En Unity o Godot también se puede cortar por rejilla."
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",
@@ -798,7 +818,8 @@
     "unbindSkin": "Desvincular malla",
     "resetPose": "Pose de reposo",
     "rescale": "Escalar modelo importado",
-    "weightPaint": "Pintar pesos"
+    "weightPaint": "Pintar pesos",
+    "cropCanvas": "Recortar lienzo «{{name}}»"
   },
   "outliner": {
     "title": "Escena",
@@ -1483,7 +1504,13 @@
     "noCanvases": "Este proyecto aún no tiene lienzos.",
     "loading": "Abriendo el lienzo…",
     "empty": "No hay ningún lienzo abierto.",
-    "hint": "Arrastra para pintar · Ctrl borra · Mayús usa el color secundario · Espacio o botón central desplazan · Rueda: zoom · Doble clic: encajar"
+    "hint": "Arrastra para pintar · Ctrl borra · Mayús usa el color secundario · Espacio o botón central desplazan · Rueda: zoom · Doble clic: encajar",
+    "exportFailed": "No se pudo exportar la imagen.",
+    "noVisibleLayers": "No hay capas visibles para la hoja de sprites.",
+    "sheetTooBig": "La hoja saldría de {{w}}×{{h}} px, demasiado grande. Usa recorte, menos fotogramas o lienzos más pequeños.",
+    "spriteSheetTitle": "Guardar hoja de sprites",
+    "spriteSheetDone": "Hoja de sprites con {{count}} fotogramas ({{w}}×{{h}} px) guardada en {{name}} (con su .json).",
+    "cropped": "Lienzo recortado a {{w}}×{{h}} px."
   },
   "curves": {
     "empty": "Selecciona un objeto animado para ver sus curvas.",

@@ -408,3 +408,13 @@ export class CanvasSession {
     return this.composite(this.tileRect(rec.tiles.keys()))
   }
 }
+
+/** The pixels of `rect` from a w-wide RGBA image (Design 2D crop). */
+export function cropRgba(data: Uint8ClampedArray, w: number, rect: { x: number; y: number; w: number; h: number }): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(rect.w * rect.h * 4)
+  for (let r = 0; r < rect.h; r++) {
+    const from = ((rect.y + r) * w + rect.x) * 4
+    out.set(data.subarray(from, from + rect.w * 4), r * rect.w * 4)
+  }
+  return out
+}

@@ -10,7 +10,7 @@ import { createTexture, newId } from '@/core/project/factory'
 import { primaryMesh } from '@/core/project/scene-ops'
 import type { Canvas2DDoc, TextureAsset } from '@/core/project/types'
 import type { Canvas2DBinding, Tool2D, Tool2DState } from '@/engine/canvas2d/canvas2d-view'
-import { CanvasSession, type Blend2D, type Layer2D, type Rect } from '@/geometry/raster/canvas-session'
+import { CanvasSession, cropRgba, type Blend2D, type Layer2D, type Rect } from '@/geometry/raster/canvas-session'
 import i18n from '@/i18n'
 import { registerPendingFlush } from '@/lib/document/pending-edits'
 import { toast } from '@/lib/notify/toast'
@@ -110,6 +110,7 @@ async function start(canvas: Canvas2DDoc): Promise<void> {
       },
       onPick: (color) => useOptionsStore.getState().setValue('design-2d.primaryColor', rgbToHex(color)),
       onText: (x, y) => void placeText(x, y),
+      onCrop: (rect) => cropCanvas(rect),
       onPending: (tool) => toast.info(t('design2d.toolPending', { name: t(`tools.${tool}`) })),
     }
     active = { doc: canvas, session, binding, dirty: false }
@@ -222,14 +223,9 @@ function resample(src: Uint8ClampedArray, sw: number, sh: number, dw: number, dh
   return ctx.getImageData(0, 0, dw, dh).data
 }
 
-export async function exportCanvasPng(): Promise<void> {
-  const api = window.formax
-  if (!api) return void toast.error(t('project.desktopOnly'))
-  if (!active) return void toast.info(t('design2d.noCanvas'))
-  const file = await api.fs.showSaveDialog({ title: t('design2d.exportTitle'), defaultPath: `${active.doc.name}.png`, filters: [{ name: 'PNG', extensions: ['png'] }] })
-  if (!file) return
-  await api.fs.writeFile(file, encodePng(active.session.display, active.session.width, active.session.height))
-  toast.success(t('design2d.exported', { name: file.split(/[\\/]/).pop() ?? file }))
+/** The open canvas and its live session (Design 2D), or null. */
+export function activeCanvas(): { doc: Canvas2DDoc; session: CanvasSession } | null {
+  return active ? { doc: active.doc, session: active.session } : null
 }
 
 /** Puts the canvas (as shown) on the color map of the selected mesh. */
@@ -241,6 +237,23 @@ export function useCanvasAsTexture(): void {
   const texture = createTexture(`${active.doc.name}.png`, 'image/png', encodePng(active.session.display, active.session.width, active.session.height))
   doc().execute(setMaterialMaps(nodeId, [{ slot: 'albedo', texture }], 'history.material', { baseColor: '#ffffff' }))
   toast.success(t('design2d.appliedTexture', { name: scene.nodes[nodeId]?.name ?? '' }))
+}
+
+/** Crop tool: every layer cut to `rect`; the canvas takes its size (one undoable command). */
+function cropCanvas(rect: { x: number; y: number; w: number; h: number }): void {
+  if (!active) return
+  const { session } = active
+  if (rect.w === session.width && rect.h === session.height) return
+  const textures: TextureAsset[] = []
+  const layers = session.layers.map((l) => {
+    const tex = createTexture(`${active!.doc.name} ${l.name}.png`, 'image/png', encodePng(cropRgba(l.data, session.width, rect), rect.w, rect.h))
+    textures.push(tex)
+    return { id: l.id, name: l.name, texture: tex.id, opacity: l.opacity, visible: l.visible, blend: l.blend }
+  })
+  // Pending strokes are part of the cropped pixels: no separate "Edit canvas" step.
+  active.dirty = false
+  doc().execute(updateCanvas({ ...active.doc, width: rect.w, height: rect.h, layers }, textures, 'history.cropCanvas'))
+  toast.success(t('design2d.cropped', { w: rect.w, h: rect.h }))
 }
 
 async function placeText(x: number, y: number): Promise<void> {

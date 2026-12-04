@@ -307,7 +307,7 @@
     "addPointLight": "Point light",
     "addSunLight": "Sun",
     "addSpotLight": "Spot",
-    "exportPng": "Export PNG",
+    "exportPng": "Export image",
     "useAsTexture": "Use as texture",
     "bindSkin": "Bind mesh (automatic weights)",
     "unbindSkin": "Unbind mesh",
@@ -498,7 +498,9 @@
       "layers2d": "Layers",
       "boneSettings": "Bone",
       "weightPainting": "Weight painting",
-      "ikSettings": "Inverse kinematics (IK)"
+      "ikSettings": "Inverse kinematics (IK)",
+      "imageExport": "Export image",
+      "spriteSheet": "Sprite sheet"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -646,7 +648,7 @@
       "fillTolerance": "Fill tolerance",
       "layers2d": "Layers",
       "canvasHint": "Sizes are used when creating a new canvas.",
-      "exportCanvasPng": "Export PNG",
+      "exportCanvasPng": "Export image",
       "canvasAsTexture": "Use as the object's texture",
       "bone": "Bone",
       "bindSkinButton": "Bind selected mesh",
@@ -654,7 +656,14 @@
       "weightBrush": "Brush",
       "weightRadius": "Size",
       "weightStrength": "Strength",
-      "weightHardness": "Hardness"
+      "weightHardness": "Hardness",
+      "spriteSource": "Frames",
+      "spriteColumns": "Columns (0 = auto)",
+      "spritePadding": "Padding",
+      "spriteTrim": "Trim transparency",
+      "spritePowerOfTwo": "Power-of-two size",
+      "spriteFps": "Animation FPS",
+      "exportSpriteSheet": "Create sprite sheet"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -705,7 +714,17 @@
       "shapeLine": "Line",
       "weightAdd": "Add",
       "weightSubtract": "Subtract",
-      "weightSmooth": "Smooth"
+      "weightSmooth": "Smooth",
+      "formatPng": "PNG (transparent)",
+      "formatJpeg": "JPEG (background = secondary color)",
+      "formatWebp": "WebP",
+      "scale25": "25%",
+      "scale50": "50%",
+      "scale100": "100%",
+      "scale200": "200%",
+      "scale400": "400%",
+      "spriteLayers": "Visible layers of the canvas",
+      "spriteCanvases": "All canvases"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -730,7 +749,8 @@
       "bakeHint": "Select the detailed mesh, then Shift-click the simple one (active, with UVs): maps go into the active mesh material. With a single object it bakes its own ambient occlusion.",
       "paintHint": "Drag on the model to paint · Ctrl erases · Alt + drag orbits · Ctrl+Z undoes strokes",
       "canvasHint": "Width and height are used when creating a new canvas.",
-      "ikHint": "With the IK tool, move a bone with the gizmo (a hand, say) and its parent bones turn to follow it. \"Chain length\" = how many parents turn (2 for an arm or a leg). If the chain is straight, bend it a little first to choose which way it folds."
+      "ikHint": "With the IK tool, move a bone with the gizmo (a hand, say) and its parent bones turn to follow it. \"Chain length\" = how many parents turn (2 for an arm or a leg). If the chain is straight, bend it a little first to choose which way it folds.",
+      "spriteHint": "Creates a PNG with the frames on a grid and a JSON with their positions (TexturePacker format, read by Phaser, PixiJS and Godot). Unity and Godot can also slice it by grid."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",
@@ -798,7 +818,8 @@
     "unbindSkin": "Unbind mesh",
     "resetPose": "Rest pose",
     "rescale": "Rescale imported model",
-    "weightPaint": "Paint weights"
+    "weightPaint": "Paint weights",
+    "cropCanvas": "Crop canvas \"{{name}}\""
   },
   "outliner": {
     "title": "Scene",
@@ -1483,7 +1504,13 @@
     "noCanvases": "This project has no canvases yet.",
     "loading": "Opening the canvas…",
     "empty": "No canvas is open.",
-    "hint": "Drag to paint · Ctrl erases · Shift uses the secondary color · Space or middle button pan · Wheel: zoom · Double-click: fit"
+    "hint": "Drag to paint · Ctrl erases · Shift uses the secondary color · Space or middle button pan · Wheel: zoom · Double-click: fit",
+    "exportFailed": "Could not export the image.",
+    "noVisibleLayers": "No visible layers for the sprite sheet.",
+    "sheetTooBig": "The sheet would be {{w}}×{{h}} px, too large. Use trimming, fewer frames or smaller canvases.",
+    "spriteSheetTitle": "Save sprite sheet",
+    "spriteSheetDone": "Sprite sheet with {{count}} frames ({{w}}×{{h}} px) saved to {{name}} (with its .json).",
+    "cropped": "Canvas cropped to {{w}}×{{h}} px."
   },
   "curves": {
     "empty": "Select an animated object to see its curves.",

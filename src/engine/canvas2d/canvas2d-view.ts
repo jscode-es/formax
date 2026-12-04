@@ -24,6 +24,8 @@ export interface Canvas2DBinding {
   onPick: (color: [number, number, number]) => void
   /** Text tool click (image pixels). */
   onText: (x: number, y: number) => void
+  /** Crop tool: the dragged rectangle in canvas pixels (already clamped, at least 1×1). */
+  onCrop: (rect: { x: number; y: number; w: number; h: number }) => void
   /** A tool that does not exist yet was used. */
   onPending: (tool: Tool2D) => void
 }
@@ -41,7 +43,7 @@ export class Canvas2DView {
   private view = { ox: 0, oy: 0, scale: 1 }
   private raf = 0
   private pointer: { x: number; y: number } | null = null
-  private drag: { kind: 'pan' | 'paint' | 'shape'; sx: number; sy: number; ox: number; oy: number; last?: [number, number]; state?: Tool2DState } | null = null
+  private drag: { kind: 'pan' | 'paint' | 'shape' | 'crop'; sx: number; sy: number; ox: number; oy: number; last?: [number, number]; state?: Tool2DState } | null = null
   private space = false
   private readonly observer: ResizeObserver
   private palette = canvasPalette()
@@ -179,6 +181,21 @@ export class Canvas2DView {
       ctx.setLineDash([])
     }
 
+    // Crop preview: the area outside the rectangle is dimmed.
+    if (d?.kind === 'crop' && this.pointer) {
+      const r = this.cropRect(d.sx, d.sy, this.toImage({ clientX: this.pointer.x, clientY: this.pointer.y }))
+      const X = ox + r.x * scale, Y = oy + r.y * scale, W = r.w * scale, H = r.h * scale
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'
+      ctx.fillRect(ox, oy, w, Y - oy)
+      ctx.fillRect(ox, Y + H, w, oy + h - Y - H)
+      ctx.fillRect(ox, Y, X - ox, H)
+      ctx.fillRect(X + W, Y, ox + w - X - W, H)
+      ctx.strokeStyle = p.accent
+      ctx.setLineDash([4, 3])
+      ctx.strokeRect(X + 0.5, Y + 0.5, W - 1, H - 1)
+      ctx.setLineDash([])
+    }
+
     // Brush cursor.
     if (this.pointer && !this.drag?.kind.startsWith('pan')) {
       const st = b.tool({ ctrl: false, shift: false })
@@ -240,6 +257,9 @@ export class Canvas2DView {
       case 'text':
         b.onText(x, y)
         return
+      case 'crop':
+        this.drag = { kind: 'crop', sx: x, sy: y, ox: 0, oy: 0, state: st }
+        return
       default:
         b.onPending(st.tool)
     }
@@ -269,6 +289,17 @@ export class Canvas2DView {
     this.request()
   }
 
+  /** Whole-pixel rectangle between two image points, inside the canvas. */
+  private cropRect(sx: number, sy: number, end: [number, number]): { x: number; y: number; w: number; h: number } {
+    const b = this.binding!
+    const W = b.session.width, H = b.session.height
+    const x0 = Math.max(0, Math.min(W - 1, Math.floor(Math.min(sx, end[0]))))
+    const y0 = Math.max(0, Math.min(H - 1, Math.floor(Math.min(sy, end[1]))))
+    const x1 = Math.max(x0 + 1, Math.min(W, Math.ceil(Math.max(sx, end[0]))))
+    const y1 = Math.max(y0 + 1, Math.min(H, Math.ceil(Math.max(sy, end[1]))))
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+  }
+
   private onUp = (e: PointerEvent) => {
     const d = this.drag
     const b = this.binding
@@ -285,6 +316,10 @@ export class Canvas2DView {
         this.refresh(b.session.shape(d.state.shape, [d.sx, d.sy], end, d.state.color, { opacity: d.state.opacity, width: Math.max(1, d.state.size / 4), filled: d.state.filled }))
         b.onStroke()
       }
+    } else if (d.kind === 'crop') {
+      const end = this.toImage(e)
+      // A click (no drag) does nothing; a drag crops to the rectangle.
+      if (Math.hypot(end[0] - d.sx, end[1] - d.sy) >= 2) b.onCrop(this.cropRect(d.sx, d.sy, end))
     }
     this.request()
   }

@@ -33,7 +33,8 @@ import { checkUpdates } from '@/lib/app/updates'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
-import { canvasRedo, canvasUndo, exportCanvasPng, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
+import { canvasRedo, canvasUndo, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
+import { exportCanvasImage, exportSpriteSheet } from '@/lib/canvas2d/canvas-export'
 import { resetLayout } from '@/lib/layout/ui-state'
 import { useNotificationStore } from '@/stores/notification-store'
 
@@ -242,7 +243,8 @@ registerCommand('add.armature', () => addBone())
 // Design 2D (B15)
 registerCommand('design-2d.newCanvas', () => newCanvas())
 registerCommand('design-2d.importImage', () => void importImage())
-registerCommand('design-2d.exportPng', () => void exportCanvasPng())
+registerCommand('design-2d.exportPng', () => void exportCanvasImage())
+registerCommand('design-2d.spriteSheet', () => void exportSpriteSheet())
 registerCommand('design-2d.useAsTexture', () => useCanvasAsTexture())
 registerCommand('canvas2d.undo', () => canvasUndo())
 registerCommand('canvas2d.redo', () => canvasRedo())

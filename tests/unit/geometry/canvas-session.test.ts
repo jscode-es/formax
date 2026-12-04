@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CanvasSession, type Layer2D } from '@/geometry/raster/canvas-session'
+import { CanvasSession, cropRgba, type Layer2D } from '@/geometry/raster/canvas-session'
 
 const layer = (id: string, w: number, h: number, fill?: [number, number, number, number]): Layer2D => {
   const data = new Uint8ClampedArray(w * h * 4)
@@ -78,5 +78,15 @@ describe('2D canvas session', () => {
     s.removeLayer('b')
     expect(s.removeLayer('a')).toBeNull()
     expect(s.layers).toHaveLength(1)
+  })
+})
+
+describe('crop', () => {
+  it('cuts a rectangle out of an RGBA image', () => {
+    const w = 4, h = 3
+    const data = new Uint8ClampedArray(w * h * 4)
+    for (let i = 0; i < w * h; i++) data[i * 4] = i
+    const out = cropRgba(data, w, { x: 1, y: 1, w: 2, h: 2 })
+    expect(Array.from(out.filter((_, i) => i % 4 === 0))).toEqual([5, 6, 9, 10])
   })
 })
