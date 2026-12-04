@@ -1,5 +1,6 @@
 import { toast } from '@kivora/nextjs'
 import { applyTexturedMesh } from '@/core/commands/scene-commands'
+import { primaryMesh } from '@/core/project/scene-ops'
 import { emptyScene } from '@/core/project/factory'
 import { addNode, putMaterial, putMesh } from '@/core/project/scene-ops'
 import type { MeshNode } from '@/core/project/types'
@@ -44,8 +45,9 @@ export async function textureSelection(): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
   const doc = useDocumentStore.getState()
-  const id = doc.selection.activeId
   const scene = getScene()
+  // A generated or imported model is usually a group: texture the mesh inside it.
+  const id = primaryMesh(scene, doc.selection.activeId)
   const node = id ? scene.nodes[id] : undefined
   if (!node || node.kind !== 'mesh') return void toast.info(t('aiTexture.selectMesh'))
   const base = scene.meshes[node.meshId]

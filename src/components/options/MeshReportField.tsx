@@ -1,6 +1,7 @@
 'use client'
 
 import { CircleCheck, TriangleAlert, Wrench } from 'lucide-react'
+import { primaryMesh } from '@/core/project/scene-ops'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon } from '@kivora/nextjs'
 import { executeCommand } from '@/lib/commands/app-commands'
@@ -13,7 +14,7 @@ const fmt = (n: number) => n.toLocaleString()
 export function MeshReportField() {
   const { t } = useTranslation()
   const active = useDocumentStore((s) => {
-    const id = s.selection.activeId
+    const id = primaryMesh(s.history.present.scene, s.selection.activeId)
     const n = id ? s.history.present.scene.nodes[id] : undefined
     return n?.kind === 'mesh' ? { id: n.id, mesh: s.history.present.scene.meshes[n.meshId] } : null
   })

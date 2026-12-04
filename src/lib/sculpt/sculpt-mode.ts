@@ -5,6 +5,7 @@
  * agent. Ctrl+Z inside the mode undoes strokes first, then falls back to the document history.
  */
 import { toast } from '@kivora/nextjs'
+import { primaryMesh } from '@/core/project/scene-ops'
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { brushById } from '@/geometry/sculpt/brush'
@@ -97,7 +98,8 @@ function start(nodeId: string, mesh: MeshData): void {
 /** Starts, switches or stops the session to match the workspace, the selection and the document. */
 function sync(): void {
   const inSculpt = useWorkspaceStore.getState().active === 'sculpt'
-  const nodeId = inSculpt ? doc().selection.activeId : null
+  // A group (imported / generated model) sculpts its main mesh.
+  const nodeId = inSculpt ? primaryMesh(doc().history.present.scene, doc().selection.activeId) : null
   const mesh = meshOf(nodeId)
   if (!nodeId || !mesh) {
     if (active) stop()

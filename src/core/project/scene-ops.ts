@@ -184,3 +184,38 @@ export function extractSubscene(scene: Scene, ids: readonly string[]): Scene {
   }
   return gc({ ...scene, nodes, rootIds: roots })
 }
+
+/**
+ * Mesh nodes a mesh operation should act on: the ids themselves when they are meshes, and the
+ * meshes inside groups (an imported or generated model usually arrives as a group). Unique, in order.
+ */
+export function meshTargets(scene: Scene, ids: readonly string[]): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  const add = (id: string) => {
+    if (!seen.has(id) && scene.nodes[id]?.kind === 'mesh') {
+      seen.add(id)
+      out.push(id)
+    }
+  }
+  for (const id of ids) {
+    add(id)
+    if (scene.nodes[id]?.kind !== 'mesh') descendants(scene, id).forEach(add)
+  }
+  return out
+}
+
+/**
+ * The single mesh behind the active node (for one-object tools: sculpt, edit, texture, UVs):
+ * the node itself, or the largest mesh inside it when it is a group.
+ */
+export function primaryMesh(scene: Scene, id: string | null): string | null {
+  if (!id) return null
+  const ids = meshTargets(scene, [id])
+  if (ids.length <= 1) return ids[0] ?? null
+  const tris = (nid: string) => {
+    const n = scene.nodes[nid]
+    return n?.kind === 'mesh' ? (scene.meshes[n.meshId]?.indices.length ?? 0) : 0
+  }
+  return ids.reduce((best, nid) => (tris(nid) > tris(best) ? nid : best))
+}

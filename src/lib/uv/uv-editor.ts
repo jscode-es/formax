@@ -3,6 +3,7 @@
  * selection and the edits, each one a document command so undo/redo work.
  */
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
+import { primaryMesh } from '@/core/project/scene-ops'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { islandInfo, transformIslands, type IslandInfo, type IslandOp } from '@/geometry/uv/island-ops'
 import { uvIslands } from '@/geometry/uv/unwrap'
@@ -23,7 +24,7 @@ export function islandsOf(mesh: MeshData | undefined): IslandInfo[] {
 
 function activeMesh(): { nodeId: string; mesh: MeshData } | null {
   const { history, selection } = useDocumentStore.getState()
-  const id = selection.activeId
+  const id = primaryMesh(history.present.scene, selection.activeId)
   const node = id ? history.present.scene.nodes[id] : undefined
   const mesh = node?.kind === 'mesh' ? history.present.scene.meshes[node.meshId] : undefined
   return id && mesh ? { nodeId: id, mesh } : null

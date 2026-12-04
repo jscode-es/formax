@@ -1,5 +1,6 @@
 import { toast } from '@kivora/nextjs'
 import { addLodNodes, replaceNodeMesh } from '@/core/commands/scene-commands'
+import { meshTargets } from '@/core/project/scene-ops'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import i18n from '@/i18n'
 import type { RepairOptions } from '@/geometry/repair/repair'
@@ -29,7 +30,8 @@ function selectedMeshes() {
 
 function meshesOf(ids: readonly string[]) {
   const scene = useDocumentStore.getState().history.present.scene
-  return ids
+  // Groups (imported / generated models) count through the meshes inside them.
+  return meshTargets(scene, ids)
     .map((id) => scene.nodes[id])
     .filter((n) => n?.kind === 'mesh')
     .map((n) => ({ node: n!, mesh: scene.meshes[(n as { meshId: string }).meshId]! }))

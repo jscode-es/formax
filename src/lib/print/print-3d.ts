@@ -3,6 +3,7 @@
  * scale-to-size and "make solid". Units: the scene is in metres, the printer options in mm.
  */
 import { toast } from '@kivora/nextjs'
+import { meshTargets } from '@/core/project/scene-ops'
 import { setTransform } from '@/core/commands/scene-commands'
 import { worldMatrix } from '@/core/project/world'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
@@ -23,7 +24,7 @@ const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().valu
 function selectedMeshNodes(ids?: readonly string[]) {
   const { history, selection } = useDocumentStore.getState()
   const scene = history.present.scene
-  return (ids ?? selection.ids)
+  return meshTargets(scene, ids ?? selection.ids)
     .map((id) => scene.nodes[id])
     .filter((n) => n?.kind === 'mesh')
     .map((n) => ({ node: n!, mesh: scene.meshes[(n as { meshId: string }).meshId]! }))

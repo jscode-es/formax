@@ -1,5 +1,6 @@
 import { toast } from '@kivora/nextjs'
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
+import { primaryMesh } from '@/core/project/scene-ops'
 import { edges, fromMeshData, parseEdge, selectionVertices, toMeshData, type EditMesh, type SelectMode, type Vec3 } from '@/geometry/edit/edit-mesh'
 import { bevelEdges, connectVertices, deleteFaces, deleteVertices, extrudeFaces, insetFaces, loopCut, translateVertices } from '@/geometry/edit/edit-ops'
 import i18n from '@/i18n'
@@ -19,7 +20,8 @@ function meshOfNode(nodeId: string) {
 }
 
 export function enterEditMode(): void {
-  const id = doc().selection.activeId
+  // A group (imported / generated model) edits its main mesh.
+  const id = primaryMesh(doc().history.present.scene, doc().selection.activeId)
   const data = id ? meshOfNode(id) : undefined
   if (!id || !data) {
     toast.info(i18n.t('edit.selectMesh'))

@@ -1,6 +1,7 @@
 'use client'
 
 import { FlipHorizontal2, FlipVertical2, LayoutGrid, Maximize, RotateCw, WandSparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { primaryMesh } from '@/core/project/scene-ops'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PanelHeader } from '@/components/layout/workbench/PanelHeader'
@@ -18,7 +19,7 @@ export function UvEditor() {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<UvCanvas | null>(null)
   const active = useDocumentStore((s) => {
-    const id = s.selection.activeId
+    const id = primaryMesh(s.history.present.scene, s.selection.activeId)
     const n = id ? s.history.present.scene.nodes[id] : undefined
     return n?.kind === 'mesh' ? n : null
   })
