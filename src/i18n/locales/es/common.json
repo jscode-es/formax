@@ -674,7 +674,9 @@
       "spriteFps": "FPS de la animación",
       "exportSpriteSheet": "Crear hoja de sprites",
       "environmentMap": "Mapa de entorno",
-      "environmentRotation": "Rotación del entorno"
+      "environmentRotation": "Rotación del entorno",
+      "brushAlpha": "Alpha del pincel",
+      "loadAlpha": "Cargar alpha…"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -735,7 +737,14 @@
       "scale200": "200 %",
       "scale400": "400 %",
       "spriteLayers": "Capas visibles del lienzo",
-      "spriteCanvases": "Todos los lienzos"
+      "spriteCanvases": "Todos los lienzos",
+      "alphaNone": "Ninguno",
+      "alphaNoise": "Ruido",
+      "alphaDots": "Puntos",
+      "alphaStripes": "Rayas",
+      "alphaSquare": "Cuadrado",
+      "alphaCrosshatch": "Trama cruzada",
+      "alphaCustom": "Imagen cargada"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -1205,7 +1214,9 @@
     "selectMesh": "Selecciona una malla para esculpir",
     "brushPending": "El pincel «{{name}}» llegará pronto",
     "heavy": "Malla de {{count}} triángulos: la escultura puede ir lenta. Prueba a reducir polígonos.",
-    "hint": "Arrastra sobre la malla para esculpir · Shift suaviza · Ctrl invierte (o borra la máscara) · Alt + arrastrar orbita"
+    "hint": "Arrastra sobre la malla para esculpir · Shift suaviza · Ctrl invierte (o borra la máscara) · Alt + arrastrar orbita",
+    "loadAlphaTitle": "Cargar alpha (imagen en escala de grises)",
+    "alphaLoaded": "Alpha «{{name}}» cargado."
   },
   "meshReport": {
     "selectMesh": "Selecciona una malla para comprobarla.",

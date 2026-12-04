@@ -9,6 +9,9 @@ import { primaryMesh } from '@/core/project/scene-ops'
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { brushById } from '@/geometry/sculpt/brush'
+import { ALPHA_KINDS, alphaFromRgba, proceduralAlpha, type AlphaKind, type BrushAlpha } from '@/geometry/sculpt/alpha'
+import { createTexture } from '@/core/project/factory'
+import { decodeTexture } from '@/lib/paint/texture-io'
 import { SculptSession } from '@/geometry/sculpt/session'
 import type { SculptBinding, SculptBrushState } from '@/engine/viewport/viewport-engine'
 import i18n from '@/i18n'
@@ -44,6 +47,39 @@ function meshOf(nodeId: string | null): MeshData | undefined {
 
 let warnedTool: string | null = null
 
+/** Built-in alphas (made once) and the alpha loaded from an image. */
+const alphaCache = new Map<AlphaKind, BrushAlpha>()
+let customAlpha: BrushAlpha | null = null
+
+function currentAlpha(): BrushAlpha | null {
+  const kind = opt<string>('brushAlpha', 'none')
+  if (kind === 'custom') return customAlpha
+  if (!(ALPHA_KINDS as readonly string[]).includes(kind)) return null
+  let a = alphaCache.get(kind as AlphaKind)
+  if (!a) alphaCache.set(kind as AlphaKind, (a = proceduralAlpha(kind as AlphaKind)))
+  return a
+}
+
+/** Sculpt › Load alpha: a grayscale image (white = full effect) used as the brush stamp. */
+export async function loadBrushAlpha(): Promise<void> {
+  const api = window.formax
+  if (!api) return void toast.error(i18n.t('project.desktopOnly'))
+  const [path] = await api.fs.showOpenDialog({ title: i18n.t('sculpt.loadAlphaTitle'), filters: [{ name: i18n.t('material.images'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }] })
+  if (!path) return
+  const name = path.split(/[\\/]/).pop() ?? 'alpha'
+  const ext = name.split('.').pop()?.toLowerCase() ?? ''
+  const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
+  try {
+    const d = await decodeTexture(createTexture(name, mime, await api.fs.readFile(path)))
+    customAlpha = alphaFromRgba(d.data, d.width, d.height)
+    useOptionsStore.getState().setValue('sculpt.brushAlpha', 'custom')
+    toast.success(i18n.t('sculpt.alphaLoaded', { name }))
+  } catch (err) {
+    console.error(err)
+    toast.error(i18n.t('material.loadFailed', { name }))
+  }
+}
+
 /** "#rrggbb" (sRGB, as colour pickers give it) → linear RGB 0–1 (how vertex colours are stored). */
 function hexToLinear(hex: string): [number, number, number] {
   const n = Number.parseInt(hex.replace('#', ''), 16) || 0
@@ -73,6 +109,7 @@ function brushState(mods: { shift: boolean; ctrl: boolean }): SculptBrushState |
       invert: mods.ctrl,
       useMask: true,
       ...(tool === 'paint' ? { color: hexToLinear(opt('paintColor', '#c8553d')) } : {}),
+      ...(currentAlpha() ? { alpha: currentAlpha()! } : {}),
     },
   }
 }

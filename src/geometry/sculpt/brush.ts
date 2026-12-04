@@ -19,6 +19,8 @@ export interface BrushParams {
   viewDir?: [number, number, number]
   /** Paint brush: linear RGB 0–1. */
   color?: [number, number, number]
+  /** Grayscale stamp shaping the dab (B9.4). */
+  alpha?: import('./alpha').BrushAlpha
 }
 
 export interface Dab {

@@ -674,7 +674,9 @@
       "spriteFps": "Animation FPS",
       "exportSpriteSheet": "Create sprite sheet",
       "environmentMap": "Environment map",
-      "environmentRotation": "Environment rotation"
+      "environmentRotation": "Environment rotation",
+      "brushAlpha": "Brush alpha",
+      "loadAlpha": "Load alpha…"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -735,7 +737,14 @@
       "scale200": "200%",
       "scale400": "400%",
       "spriteLayers": "Visible layers of the canvas",
-      "spriteCanvases": "All canvases"
+      "spriteCanvases": "All canvases",
+      "alphaNone": "None",
+      "alphaNoise": "Noise",
+      "alphaDots": "Dots",
+      "alphaStripes": "Stripes",
+      "alphaSquare": "Square",
+      "alphaCrosshatch": "Crosshatch",
+      "alphaCustom": "Loaded image"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -1205,7 +1214,9 @@
     "selectMesh": "Select a mesh to sculpt",
     "brushPending": "The \"{{name}}\" brush is coming soon",
     "heavy": "{{count}}-triangle mesh: sculpting may be slow. Try decimating it.",
-    "hint": "Drag on the mesh to sculpt · Shift smooths · Ctrl inverts (or erases the mask) · Alt + drag orbits"
+    "hint": "Drag on the mesh to sculpt · Shift smooths · Ctrl inverts (or erases the mask) · Alt + drag orbits",
+    "loadAlphaTitle": "Load alpha (grayscale image)",
+    "alphaLoaded": "Alpha \"{{name}}\" loaded."
   },
   "meshReport": {
     "selectMesh": "Select a mesh to check it.",

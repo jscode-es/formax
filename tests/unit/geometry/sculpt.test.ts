@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createSphere } from '@/geometry/primitives'
 import { carveBrush, clayBuildupBrush, creaseBrush, drawBrush, falloff, fillBrush, maskBrush, paintBrush, polishBrush, scrapeBrush, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
+import { proceduralAlpha, sampleAlpha } from '@/geometry/sculpt/alpha'
 import { SculptSession } from '@/geometry/sculpt/session'
 
 /** UV sphere with single poles and diagonals mirrored across X = 0 (exactly symmetric topology). */
@@ -289,5 +290,46 @@ describe('P1 brushes', () => {
     let maxY = 0
     for (let v = 0; v < p.mesh.vertexCount; v++) maxY = Math.max(maxY, Math.abs(y(p, v)))
     expect(maxY).toBeLessThan(1e-6)
+  })
+})
+
+describe('brush alphas', () => {
+  it('shapes the dab with the stamp and keeps mirrored dabs exactly symmetric', () => {
+    const alpha = proceduralAlpha('square', 64)
+    expect(sampleAlpha(alpha, 0, 0)).toBe(1)
+    expect(sampleAlpha(alpha, 0.95, 0)).toBe(0)
+    expect(sampleAlpha(alpha, 1.5, 0)).toBe(0)
+    const { positions, indices } = symmetricSphere()
+    const plain = new SculptSession(positions, indices)
+    const stamped = new SculptSession(positions, indices)
+    stamped.symmetry = { x: true, y: false, z: false }
+    const a = dabAt(plain, 1, 0.2, 0.3, 0.5, drawBrush)
+    const b = dabAt(stamped, 1, 0.2, 0.3, 0.5, drawBrush, { alpha: proceduralAlpha('dots', 64) })
+    expect(b.verts.length).toBeGreaterThan(0)
+    // The dotted stamp leaves some vertices of the brush circle untouched.
+    let movedPlain = 0, movedStamped = 0
+    for (let v = 0; v < plain.mesh.vertexCount; v++) {
+      const d = (s: SculptSession) => Math.hypot(s.mesh.positions[v * 3]! - positions[v * 3]!, s.mesh.positions[v * 3 + 1]! - positions[v * 3 + 1]!, s.mesh.positions[v * 3 + 2]! - positions[v * 3 + 2]!)
+      if (d(plain) > 1e-6 && plain.mesh.positions[v * 3]! > 0) movedPlain++
+      if (d(stamped) > 1e-6 && stamped.mesh.positions[v * 3]! > 0) movedStamped++
+    }
+    expect(movedStamped).toBeLessThan(movedPlain)
+    expect(a.verts.length).toBeGreaterThan(0)
+    // Mirror symmetry is exact with an alpha: each moved vertex has its mirror moved the same.
+    const p = stamped.mesh.positions
+    for (let v = 0; v < stamped.mesh.vertexCount; v++) {
+      if (positions[v * 3]! <= 0) continue
+      // Find the mirror vertex (x → −x).
+      let m = -1
+      for (let u = 0; u < stamped.mesh.vertexCount; u++) {
+        if (Math.abs(positions[u * 3]! + positions[v * 3]!) < 1e-6 && Math.abs(positions[u * 3 + 1]! - positions[v * 3 + 1]!) < 1e-6 && Math.abs(positions[u * 3 + 2]! - positions[v * 3 + 2]!) < 1e-6) {
+          m = u
+          break
+        }
+      }
+      if (m < 0) continue
+      expect(p[v * 3]!).toBeCloseTo(-p[m * 3]!, 5)
+      expect(p[v * 3 + 1]!).toBeCloseTo(p[m * 3 + 1]!, 5)
+    }
   })
 })

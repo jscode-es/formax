@@ -24,7 +24,7 @@ import { useDialogStore } from '@/stores/dialog-store'
 import { useJobsStore } from '@/stores/jobs-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
-import { editSculptMask, sculptRedo, sculptUndo } from '@/lib/sculpt/sculpt-mode'
+import { editSculptMask, sculptRedo, sculptUndo, loadBrushAlpha } from '@/lib/sculpt/sculpt-mode'
 import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
@@ -164,6 +164,7 @@ registerCommand('uv-textures.unwrapSeams', () => void unwrapBySeams())
 registerCommand('uv-textures.seamsFromIslands', () => seamsFromUvIslands())
 registerCommand('uv-textures.clearSeams', () => clearSeams())
 registerCommand('uv-textures.projectFromView', () => projectSelectionFromView())
+registerCommand('sculpt.loadAlpha', () => void loadBrushAlpha())
 registerCommand('uv-textures.packIslands', () => void runMeshTask('uv.packIslands', 'jobs.tasks.packIslands', { options: uvOptions() }))
 /** UV checker view: shows how the texture space is laid out (toggles back to the previous mode). */
 let shadingBeforeUv: ShadingMode = 'lit'

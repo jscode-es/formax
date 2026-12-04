@@ -1,4 +1,4 @@
-import type { OptionsDefinition } from '../options-types'
+import { key, type OptionsDefinition } from '../options-types'
 
 export const sculptOptions: OptionsDefinition = {
   sections: [
@@ -10,6 +10,8 @@ export const sculptOptions: OptionsDefinition = {
         { id: 'falloff', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01 },
         { id: 'frontFacesOnly', type: 'switch', default: true },
         { id: 'paintColor', type: 'color', default: '#c8553d' },
+        { id: 'brushAlpha', type: 'select', default: 'none', choices: [key('none', 'options.choices.alphaNone'), key('noise', 'options.choices.alphaNoise'), key('dots', 'options.choices.alphaDots'), key('stripes', 'options.choices.alphaStripes'), key('square', 'options.choices.alphaSquare'), key('crosshatch', 'options.choices.alphaCrosshatch'), key('custom', 'options.choices.alphaCustom')] },
+        { id: 'loadAlpha', type: 'button', command: 'sculpt.loadAlpha', variant: 'outline' },
       ],
     },
     {

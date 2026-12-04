@@ -4,6 +4,7 @@
  */
 import type { Brush, BrushParams, Dab } from './brush'
 import { falloff } from './brush'
+import { sampleAlpha, tangentFrame } from './alpha'
 import { buildSculptMesh, toSourceColors, toSourceNormals, toSourcePositions, updateNormals, type SculptMesh } from './sculpt-mesh'
 import { SpatialGrid } from './spatial-grid'
 import { SculptUndo } from './undo'
@@ -101,6 +102,8 @@ export class SculptSession {
     const m = this.mesh
     const id = ++this.stampId
     const touched: number[] = []
+    // One alpha frame for the stroke's dab; mirrored dabs use its mirror image (exact symmetry).
+    const base = params.alpha ? tangentFrame(dab.normal) : null
     for (const { dab: d, sign } of this.mirrored(dab)) {
       let count = this.grid.query(m.positions, d.center[0], d.center[1], d.center[2], params.radius, this.queryVerts, this.queryDist)
       if (count > this.queryVerts.length) {
@@ -111,11 +114,21 @@ export class SculptSession {
       const scale = params.strength * d.pressure
       // Mirrored dabs see the scene from the mirrored side too.
       const view = params.viewDir ? [params.viewDir[0] * sign[0], params.viewDir[1] * sign[1], params.viewDir[2] * sign[2]] : null
+      // The alpha lies on the dab's tangent plane (mirrored dabs mirror it with their normal).
+      const frame = base
+        ? ([0, 1].map((k) => [base[k]![0] * sign[0], base[k]![1] * sign[1], base[k]![2] * sign[2]]) as [[number, number, number], [number, number, number]])
+        : null
       for (let i = 0; i < count; i++) {
         const v = this.queryVerts[i]!
         const mask = params.useMask && brush.target !== 'mask' ? 1 - m.mask[v]! : 1
         const facing = view ? m.normals[v * 3]! * view[0]! + m.normals[v * 3 + 1]! * view[1]! + m.normals[v * 3 + 2]! * view[2]! : -1
-        this.weights[i] = facing < 0 ? falloff(this.queryDist[i]! / params.radius, params.hardness) * scale * mask : 0
+        let w = facing < 0 ? falloff(this.queryDist[i]! / params.radius, params.hardness) * scale * mask : 0
+        if (frame && w > 0) {
+          const ox = m.positions[v * 3]! - d.center[0], oy = m.positions[v * 3 + 1]! - d.center[1], oz = m.positions[v * 3 + 2]! - d.center[2]
+          const [t, b] = frame
+          w *= sampleAlpha(params.alpha!, (ox * t[0] + oy * t[1] + oz * t[2]) / params.radius, (ox * b[0] + oy * b[1] + oz * b[2]) / params.radius)
+        }
+        this.weights[i] = w
       }
       this.out.fill(0, 0, count * 3)
       brush.displace({ mesh: m, dab: d, params, verts: this.queryVerts, weights: this.weights, count, out: this.out })
