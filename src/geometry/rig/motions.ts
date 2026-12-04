@@ -113,9 +113,10 @@ function pose(kind: MotionKind, t: number, rig: Rig, amt: number): Pose {
       // Phase 0: left leg forward. Thigh +θ about side swings the leg back.
       add('UpperLeg.L', ['s', -thigh * sin(t)])
       add('UpperLeg.R', ['s', thigh * sin(t)])
-      // The knee bends while the leg swings forward (second half of its back swing).
-      add('LowerLeg.L', ['s', knee * Math.max(0, sin(t + 0.6)) + 5])
-      add('LowerLeg.R', ['s', knee * Math.max(0, sin(t + 0.1)) + 5])
+      // The knee bends most early in the swing, as the leg passes under the hips going forward
+      // (left leg: t ≈ 0.95), and stays nearly straight while the foot is on the ground.
+      add('LowerLeg.L', ['s', knee * Math.max(0, sin(t + 0.3)) ** 1.5 + 5])
+      add('LowerLeg.R', ['s', knee * Math.max(0, sin(t + 0.8)) ** 1.5 + 5])
       add('Foot.L', ['s', -10 * sin(t + 0.25)])
       add('Foot.R', ['s', 10 * sin(t + 0.25)])
       relaxedArms(arm * sin(t), -arm * sin(t), run ? 75 : 15)
