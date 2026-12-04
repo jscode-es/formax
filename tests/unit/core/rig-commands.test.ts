@@ -12,7 +12,7 @@ describe('rig commands', () => {
     const arm = scene.nodes[cmd.selectAfter![0]!]!
     expect(arm.kind).toBe('armature')
     const bones = Object.values(scene.nodes).filter((n) => n.kind === 'bone')
-    expect(bones).toHaveLength(19)
+    expect(bones).toHaveLength(21)
     const hand = bones.find((b) => b.name === 'Hand.L')!
     const m = worldMatrix(scene, hand.id)
     const spec = specs.find((s) => s.name === 'Hand.L')!
@@ -47,6 +47,6 @@ describe('rig commands', () => {
     expect(r[12]).toBeCloseTo(-l[12]!, 5)
     expect(r[13]).toBeCloseTo(l[13]!, 5)
     expect(scene.nodes[handR.parentId!]!.name).toBe('LowerArm.R')
-    expect(Object.values(scene.nodes).filter((n) => n.kind === 'bone')).toHaveLength(19)
+    expect(Object.values(scene.nodes).filter((n) => n.kind === 'bone')).toHaveLength(21)
   })
 })

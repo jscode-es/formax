@@ -20,9 +20,9 @@ describe('skeleton math', () => {
     }
   })
 
-  it('makes a 19-bone humanoid with T-pose arms on wide models and hanging arms on narrow ones', () => {
+  it('makes a 21-bone humanoid with T-pose arms on wide models and hanging arms on narrow ones', () => {
     const wide = humanoidSpecs({ min: [-0.9, 0, -0.2], max: [0.9, 1.8, 0.2] })
-    expect(wide).toHaveLength(19)
+    expect(wide).toHaveLength(21)
     const handL = wide.find((b) => b.name === 'Hand.L')!
     expect(handL.tail[0]).toBeCloseTo(0.9)
     expect(handL.tail[1]).toBeCloseTo(0.82 * 1.8)

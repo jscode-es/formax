@@ -33,3 +33,16 @@ describe('automatic skin weights', () => {
     expect(Math.abs(top(smooth.weights, smooth.joints, 0, 0) - top(smooth.weights, smooth.joints, 2, 0))).toBeLessThan(Math.abs(top(raw.weights, raw.joints, 0, 0) - top(raw.weights, raw.joints, 2, 0)))
   })
 })
+
+describe('weight reach', () => {
+  it('gives nothing to bones much farther than the nearest one', () => {
+    // A long foot bone and a small toe bone ahead of it: the heel must not follow the toes.
+    const foot = [
+      { head: [0, 0.1, 0] as [number, number, number], tail: [0, 0, 0.1] as [number, number, number] },
+      { head: [0, 0, 0.1] as [number, number, number], tail: [0, 0, 0.15] as [number, number, number] },
+    ]
+    const heel = new Float32Array([0, 0, -0.05])
+    const { joints, weights } = computeSkinWeights(heel, new Uint32Array([0, 0, 0]), foot)
+    for (let k = 0; k < 4; k++) if (joints[k] === 1) expect(weights[k]).toBe(0)
+  })
+})

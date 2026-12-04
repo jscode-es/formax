@@ -1,6 +1,7 @@
 /**
  * Automatic skin weights (B11.3), pure TS. Each vertex is weighted by its distance to every bone
- * segment (inverse square-of-square falloff, so the nearest bones dominate), optionally smoothed
+ * segment (inverse square-of-square falloff, so the nearest bones dominate; bones much farther
+ * than the nearest get nothing), optionally smoothed
  * over the mesh, then reduced to the 4 strongest influences (the glTF / GPU limit) summing to 1.
  * Vertices at the same position (UV seams) share weights, so seams never tear when posed.
  */
@@ -12,6 +13,13 @@ export interface WeightOptions {
 }
 
 const MAX_INFLUENCES = 4
+/**
+ * Bones farther than this multiple of the nearest bone's distance get no weight: with a pure
+ * inverse-distance falloff a small bone (toes, a finger) still pulls ~10% of distant vertices
+ * (the heel), which shows as a drag when posed. Joints, where distances are similar, keep their
+ * blend; smoothing then softens the cut.
+ */
+const REACH = 1.4
 
 function segmentDistance2(p: V3, a: V3, b: V3): number {
   const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2]
@@ -62,10 +70,17 @@ export function computeSkinWeights(
   let dense = new Float32Array(count * nb)
   for (let v = 0; v < count; v++) {
     const p: V3 = [rep[v * 3]!, rep[v * 3 + 1]!, rep[v * 3 + 2]!]
-    let sum = 0
+    let nearest = Infinity
     for (let b = 0; b < nb; b++) {
       const d2 = segmentDistance2(p, bones[b]!.head, bones[b]!.tail)
-      const w = 1 / ((d2 + eps) * (d2 + eps))
+      dense[v * nb + b] = d2
+      if (d2 < nearest) nearest = d2
+    }
+    const limit = (nearest + eps) * REACH * REACH
+    let sum = 0
+    for (let b = 0; b < nb; b++) {
+      const d2 = dense[v * nb + b]!
+      const w = d2 + eps > limit ? 0 : 1 / ((d2 + eps) * (d2 + eps))
       dense[v * nb + b] = w
       sum += w
     }

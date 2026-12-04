@@ -10,6 +10,7 @@ import type { Scene } from '@/core/project/types'
 import { worldMatrix } from '@/core/project/world'
 import { invert, transformPositions } from '@/geometry/mesh/transform'
 import { fitHumanoid } from '@/geometry/rig/fit'
+import { BONE_NAMINGS, renameBones, type BoneNaming } from '@/geometry/rig/naming'
 import type { Box } from '@/geometry/rig/rig'
 import i18n from '@/i18n'
 import { toast } from '@/lib/notify/toast'
@@ -59,7 +60,8 @@ export function armatureOf(scene: Scene, id: string | null): string | null {
 }
 
 export function autoRig(): void {
-  const type = (useOptionsStore.getState().values['rigging.rigType'] as string | undefined) ?? 'humanoid'
+  const values = useOptionsStore.getState().values
+  const type = (values['rigging.rigType'] as string | undefined) ?? 'humanoid'
   if (type !== 'humanoid') return void toast.info(t('rig.typePending', { type: t(`options.choices.${type}`) }))
   const { history, selection } = doc()
   const scene = history.present.scene
@@ -68,7 +70,10 @@ export function autoRig(): void {
   const { box, positions } = geo
   if (box.max[1] - box.min[1] < 1e-6) return void toast.info(t('rig.flatModel'))
   // The template is fitted to the mesh's cross-sections (joints in the middle of the limbs).
-  doc().execute(addSkeleton(t('rig.skeletonName'), fitHumanoid(positions, box)))
+  const fingers = (values['rigging.fingerBones'] as boolean | undefined) ?? true
+  const naming = values['rigging.boneNaming'] as BoneNaming | undefined
+  const scheme: BoneNaming = naming && BONE_NAMINGS.includes(naming) ? naming : 'formax'
+  doc().execute(addSkeleton(t('rig.skeletonName'), renameBones(fitHumanoid(positions, box, { fingers }), scheme)))
   toast.success(t('rig.autoRigDone'))
 }
 

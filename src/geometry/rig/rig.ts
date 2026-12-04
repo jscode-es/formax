@@ -4,6 +4,7 @@
  * space and stored as local transforms relative to their parent bone.
  */
 import { composeTRS, invert, multiply, type Mat4 } from '../mesh/transform'
+import { templateHand } from './hand'
 
 export type V3 = [number, number, number]
 
@@ -99,11 +100,16 @@ export interface Box {
 
 /**
  * Humanoid skeleton fitted to a character's bounds (Y up, facing +Z, feet at min Y): hips,
- * spine, chest, neck, head, and per side shoulder, arm, forearm, hand, thigh, shin and foot.
+ * spine, chest, neck, head, and per side shoulder, arm, forearm, hand, thigh, shin, foot and
+ * toes; with `fingers`, three bones per finger and thumb (the Unity/Unreal humanoid hand).
  * Arms follow a T-pose when the model is wider than 0.6× its height, else hang by the sides.
  * Left side (".L") is +X: the character's left when it faces +Z.
  */
-export function humanoidSpecs(box: Box): BoneSpec[] {
+export interface HumanoidOptions {
+  fingers?: boolean
+}
+
+export function humanoidSpecs(box: Box, options: HumanoidOptions = {}): BoneSpec[] {
   const h = box.max[1] - box.min[1]
   const w = box.max[0] - box.min[0]
   const cx = (box.min[0] + box.max[0]) / 2
@@ -131,10 +137,26 @@ export function humanoidSpecs(box: Box): BoneSpec[] {
       { name: `Hand.${side}`, parent: `LowerArm.${side}`, head: arm.wrist, tail: arm.tip },
       { name: `UpperLeg.${side}`, parent: 'Hips', head: P(sx * 0.09, 0.5), tail: P(sx * 0.09, 0.27) },
       { name: `LowerLeg.${side}`, parent: `UpperLeg.${side}`, head: P(sx * 0.09, 0.27), tail: P(sx * 0.09, 0.05) },
-      { name: `Foot.${side}`, parent: `LowerLeg.${side}`, head: P(sx * 0.09, 0.05), tail: P(sx * 0.09, 0.01, 0.08) },
+      { name: `Foot.${side}`, parent: `LowerLeg.${side}`, head: P(sx * 0.09, 0.05), tail: P(sx * 0.09, 0.015, 0.055) },
+      { name: `Toes.${side}`, parent: `Foot.${side}`, head: P(sx * 0.09, 0.015, 0.055), tail: P(sx * 0.09, 0.01, 0.09) },
     )
   }
+  if (options.fingers) addFingers(specs, (side) => templateHand(...handEnds(specs, side), side))
   return specs
+}
+
+const handEnds = (specs: BoneSpec[], side: 'L' | 'R'): [V3, V3] => {
+  const hand = specs.find((s) => s.name === `Hand.${side}`)!
+  return [hand.head, hand.tail]
+}
+
+/** Replaces the hand bone's end with the knuckles and appends the finger chains. */
+export function addFingers(specs: BoneSpec[], hand: (side: 'L' | 'R') => { knuckle: V3; specs: BoneSpec[] }): void {
+  for (const side of ['L', 'R'] as const) {
+    const fit = hand(side)
+    specs.find((s) => s.name === `Hand.${side}`)!.tail = fit.knuckle
+    specs.push(...fit.specs)
+  }
 }
 
 /** Mirror of a bone name across X (".L" ↔ ".R", also "_l"/"Left" forms), or null. */

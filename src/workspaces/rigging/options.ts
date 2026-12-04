@@ -12,6 +12,8 @@ export const riggingOptions: OptionsDefinition = {
         { id: 'rigType', type: 'select', default: 'humanoid', choices: [key('humanoid', 'options.choices.humanoid'), key('quadruped', 'options.choices.quadruped'), key('custom', 'options.choices.custom')] },
         { id: 'boneSymmetry', type: 'switch', default: true },
         { id: 'fingerBones', type: 'switch', default: true },
+        // Names game engines recognise on import (Unity Humanoid auto-maps the Mixamo ones).
+        { id: 'boneNaming', type: 'select', default: 'formax', choices: [key('formax', 'options.choices.namingFormax'), key('mixamo', 'options.choices.namingMixamo'), key('unreal', 'options.choices.namingUnreal')] },
         { id: 'generateRig', type: 'button', command: 'rigging.autoRig', variant: 'primary' },
       ],
     },
