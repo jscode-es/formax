@@ -49,6 +49,10 @@ export class SculptSession {
   showPolygroups = false
   /** Group shown at each vertex (one of its triangles'), -1 = none; follows `polygroups`. */
   vertexGroups: Int32Array | null = null
+  /** Vertices touched by the current/last stroke (adaptive refinement, B9.7). */
+  readonly strokeRegion: Uint8Array
+  /** Brush radius (mesh units) of the last dab. */
+  lastRadius = 0
   /** Vertices the current stroke may move (group lock), or null. */
   private allowed: Uint8Array | null = null
 
@@ -72,11 +76,13 @@ export class SculptSession {
     this.out = new Float32Array(cap * 3)
     this.stamp = new Uint32Array(this.mesh.vertexCount)
     this.accum = new Float32Array(this.mesh.vertexCount * 3)
+    this.strokeRegion = new Uint8Array(this.mesh.vertexCount)
   }
 
   /** `tri`: triangle under the pointer when the stroke starts (polygroup lock). */
   beginStroke(tri = -1): void {
     this.undoStack.beginStroke()
+    this.strokeRegion.fill(0)
     const groups = this.polygroups
     this.lastGroup = groups && tri >= 0 && tri < groups.ids.length ? groups.ids[tri]! : -1
     this.allowed = this.groupLock && this.lastGroup >= 0 ? verticesOfGroup(this.mesh, groups!, this.lastGroup, this.allowed ?? undefined) : null
@@ -166,6 +172,8 @@ export class SculptSession {
     }
     const verts = Uint32Array.from(touched)
     this.undoStack.touch(m.positions, m.mask, verts, verts.length, m.colors)
+    this.lastRadius = params.radius
+    if (brush.target !== 'mask' && brush.target !== 'color') for (let i = 0; i < verts.length; i++) this.strokeRegion[verts[i]!] = 1
     if (brush.target === 'mask') {
       for (let i = 0; i < verts.length; i++) {
         const v = verts[i]!
@@ -225,6 +233,8 @@ export class SculptSession {
     const origin = new Float32Array(t.length * 3)
     for (let i = 0; i < t.length; i++) origin.set(m.positions.subarray(t[i]! * 3, t[i]! * 3 + 3), i * 3)
     this.undoStack.touch(m.positions, m.mask, t, t.length, m.colors)
+    this.lastRadius = params.radius
+    for (let i = 0; i < t.length; i++) this.strokeRegion[t[i]!] = 1
     this.grab = { entries, touched: t, origin }
   }
 

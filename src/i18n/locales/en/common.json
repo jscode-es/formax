@@ -548,7 +548,7 @@
       "strength": "Strength",
       "falloff": "Falloff",
       "frontFacesOnly": "Front faces only",
-      "dyntopo": "Dynamic topology",
+      "dyntopo": "Dynamic detail",
       "detailSize": "Detail size",
       "voxelSize": "Voxel size",
       "brushSize": "Size",
@@ -772,7 +772,7 @@
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
       "faceLimit": "The model is simplified to this face count before texturing. 0 keeps all.",
       "delight": "Removes shadows and highlights from the reference image for a clean base color.",
-      "dyntopo": "Adds and removes geometry under the brush to keep detail even.",
+      "dyntopo": "After each stroke, subdivides the touched area until its edges are shorter than Detail size (in pixels, relative to the brush radius). Measured pause: ~0.5 s at 100k triangles, ~1.4 s at 1M. It only adds detail; use Remesh to even out the whole mesh.",
       "adaptive": "0 = uniform density; 1 = more polygons where curvature is higher.",
       "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it.",
       "aiProvider": "Local: downloaded and run on your computer (NVIDIA GPU). API: cloud services, pending implementation.",
@@ -1261,7 +1261,8 @@
     "alphaLoaded": "Alpha \"{{name}}\" loaded.",
     "polygroupsMade": "{{count}} groups made",
     "polygroupsNone": "Make the polygroups first",
-    "polygroupsPick": "Touch the group with a stroke, then press again"
+    "polygroupsPick": "Touch the group with a stroke, then press again",
+    "dyntopoUvs": "Dynamic detail: the refined area loses its UVs (like any topology change)"
   },
   "meshReport": {
     "selectMesh": "Select a mesh to check it.",

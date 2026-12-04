@@ -548,7 +548,7 @@
       "strength": "Fuerza",
       "falloff": "Caída",
       "frontFacesOnly": "Solo caras frontales",
-      "dyntopo": "Topología dinámica",
+      "dyntopo": "Detalle dinámico",
       "detailSize": "Tamaño de detalle",
       "voxelSize": "Tamaño de vóxel",
       "brushSize": "Tamaño",
@@ -772,7 +772,7 @@
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
       "faceLimit": "El modelo se simplifica a este número de caras antes de texturizar. 0 conserva todas.",
       "delight": "Elimina sombras y reflejos de la imagen de referencia para obtener un color base limpio.",
-      "dyntopo": "Añade y elimina geometría bajo el pincel para mantener el detalle uniforme.",
+      "dyntopo": "Tras cada trazo subdivide la zona tocada hasta que sus aristas midan menos que «Tamaño de detalle» (en píxeles, respecto al radio del pincel). Pausa medida: ~0,5 s con 100 k triángulos y ~1,4 s con 1 M. Solo añade detalle; para igualar toda la malla usa Remallar.",
       "adaptive": "0 = densidad uniforme; 1 = más polígonos donde hay más curvatura.",
       "draco": "Reduce mucho el tamaño de GLB/GLTF. Algunos motores necesitan un plugin para leerlo.",
       "aiProvider": "Locales: se descargan y ejecutan en tu equipo (GPU NVIDIA). API: servicios en la nube, pendientes de implementar.",
@@ -1261,7 +1261,8 @@
     "alphaLoaded": "Alpha «{{name}}» cargado.",
     "polygroupsMade": "{{count}} grupos creados",
     "polygroupsNone": "Crea primero los grupos de polígonos",
-    "polygroupsPick": "Toca el grupo con un trazo y vuelve a pulsar"
+    "polygroupsPick": "Toca el grupo con un trazo y vuelve a pulsar",
+    "dyntopoUvs": "Detalle dinámico: la zona refinada pierde las UV (como cualquier cambio de topología)"
   },
   "meshReport": {
     "selectMesh": "Selecciona una malla para comprobarla.",

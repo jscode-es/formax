@@ -7,8 +7,9 @@
 import { toast } from '@/lib/notify/toast'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
-import type { MeshData } from '@/geometry/mesh/mesh-data'
+import { computeNormals, type MeshData } from '@/geometry/mesh/mesh-data'
 import { brushById } from '@/geometry/sculpt/brush'
+import { refineRegion } from '@/geometry/sculpt/refine'
 import { ALPHA_KINDS, alphaFromRgba, proceduralAlpha, type AlphaKind, type BrushAlpha } from '@/geometry/sculpt/alpha'
 import { createTexture } from '@/core/project/factory'
 import { decodeTexture } from '@/lib/paint/texture-io'
@@ -173,7 +174,49 @@ function sync(): void {
 
 /** Called by the viewport when a stroke ends. */
 export function markSculptStroke(): void {
-  if (active) active.dirty = true
+  if (!active) return
+  active.dirty = true
+  if (opt('dyntopo', false)) refineAfterStroke()
+}
+
+let warnedUvs = false
+
+/**
+ * Dynamic detail (B9.7, "dyntopo lite"): after a stroke, the touched area is subdivided until its
+ * edges are shorter than Detail size (in pixels, relative to the brush radius). The result goes to
+ * the document as one step and the session restarts on the new topology (mask and colours kept;
+ * UVs and polygroups are dropped there, as with any topology change).
+ */
+function refineAfterStroke(): void {
+  if (!active) return
+  const { session, nodeId, base } = active
+  const radiusPx = Math.max(1, opt('radius', 50))
+  const maxEdge = (session.lastRadius * Math.max(1, opt('detailSize', 12))) / radiusPx
+  if (!(maxEdge > 0)) return
+  const m = session.mesh
+  const result = refineRegion(
+    { positions: m.positions, indices: m.indices, region: session.strokeRegion, attributes: [{ data: m.mask, stride: 1 }, { data: m.colors, stride: 3 }] },
+    { maxEdge, maxTriangles: setting('sculptHeavyMillions') * 1e6 },
+  )
+  if (!result.splits) return
+  if (base.uvs && !warnedUvs) {
+    warnedUvs = true
+    toast.info(i18n.t('sculpt.dyntopoUvs'))
+  }
+  const [mask, colors] = result.attributes as [Float32Array, Float32Array]
+  const mesh: MeshData = { positions: result.positions, indices: result.indices, ...(m.hasColors ? { colors } : {}) }
+  const withN: MeshData = { ...mesh, normals: computeNormals(mesh) }
+  // The document gets the refined mesh; `base` matches it so sync() does not rebuild again.
+  // Dropping the session first: the document change below makes sync() start the new one.
+  active = null
+  doc().execute(replaceNodeMesh(nodeId, withN, 'history.sculpt'))
+  const current = (): Active | null => active
+  if (current()?.base !== withN) start(nodeId, withN)
+  const next = current()
+  if (!next) return
+  // Carry the mask over (vertices keep their order: the refined mesh is already welded).
+  const nm = next.session.mesh
+  for (let i = 0; i < nm.sourceToWelded.length && i < mask.length; i++) nm.mask[nm.sourceToWelded[i]!] = mask[i]!
 }
 
 export function sculptUndo(): void {
