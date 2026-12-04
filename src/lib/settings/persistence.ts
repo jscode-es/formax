@@ -4,6 +4,7 @@
  */
 import i18n from '@/i18n'
 import { setKeyOverrides } from '@/lib/keymap/keymap'
+import { applyTheme, THEME_EVENT } from './theme'
 import { useSettingsStore } from '@/stores/settings-store'
 import { useViewportStore } from '@/stores/viewport-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -25,6 +26,9 @@ function applyLive(s: Settings, prev?: Settings): void {
   const root = document.documentElement
   if (!prev || s.uiScale !== prev.uiScale) window.formax?.window.setZoom(Number(s.uiScale) / 100)
   if (!prev || s.accent !== prev.accent) root.style.setProperty('--accent', ACCENTS[s.accent])
+  if (!prev || s.theme !== prev.theme) applyTheme(s.theme)
+  // Canvases read the accent too: let them repaint.
+  else if (s.accent !== prev.accent) window.dispatchEvent(new CustomEvent(THEME_EVENT))
   if (!prev || s.reduceMotion !== prev.reduceMotion) root.classList.toggle('reduce-motion', s.reduceMotion)
   if (!prev || s.language !== prev.language) root.lang = s.language
   if (!prev || s.keyOverrides !== prev.keyOverrides) setKeyOverrides(s.keyOverrides)

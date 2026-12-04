@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
 import { useSettingsStore } from '@/stores/settings-store'
 import { ACCENTS } from '@/lib/settings/schema'
+import { THEME_EVENT } from '@/engine/theme/palette'
 import { IconButton } from '@/components/ui/IconButton'
 import { GenerationOverlay } from './GenerationOverlay'
 import { setTransform, setTransforms } from '@/core/commands/scene-commands'
@@ -98,6 +99,9 @@ export function Viewport() {
     engine.setGrid(view.grid)
     engine.setOrthographic(view.orthographic)
     engine.setSelectionColor(ACCENTS[useSettingsStore.getState().values.accent])
+    engine.applyTheme()
+    const onTheme = () => engine.applyTheme()
+    window.addEventListener(THEME_EVENT, onTheme)
     const applyGizmo = () => {
       const g = gizmoConfig()
       engine.setGizmo(g.mode, g.space, g.snap)
@@ -150,6 +154,7 @@ export function Viewport() {
     ]
 
     return () => {
+      window.removeEventListener(THEME_EVENT, onTheme)
       unsubs.forEach((u) => u())
       engine.dispose()
       engineRef.current = null

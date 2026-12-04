@@ -28,3 +28,14 @@ describe('start workspace setting', () => {
     expect(parseSettings({ startWorkspace: 'bogus' }).startWorkspace).toBe('last')
   })
 })
+
+describe('theme setting and canvas colors', () => {
+  it('defaults to dark and accepts light/system', async () => {
+    expect(parseSettings({}).theme).toBe('dark')
+    expect(parseSettings({ theme: 'system' }).theme).toBe('system')
+    expect(parseSettings({ theme: 'neon' }).theme).toBe('dark')
+    const { withAlpha } = await import('@/engine/theme/palette')
+    expect(withAlpha('#8b8fff', 0.5)).toBe('rgba(139, 143, 255, 0.5)')
+    expect(withAlpha('red', 0.5)).toBe('red')
+  })
+})

@@ -1189,7 +1189,9 @@
       "layout": "Panel layout",
       "layoutDesc": "Back to the initial layout: visible panels and sizes.",
       "systemNotifications": "System notifications",
-      "systemNotificationsDesc": "Lets you know when a long task (AI, baking, remeshing…) ends while you are in another window."
+      "systemNotificationsDesc": "Lets you know when a long task (AI, baking, remeshing…) ends while you are in another window.",
+      "theme": "Theme",
+      "themeDesc": "Dark for viewport work, light, or whatever your system uses."
     },
     "accents": {
       "violet": "Violet",
@@ -1238,7 +1240,12 @@
       "remove": "Remove",
       "removeConfirm": "The assistant model ({{size}} GB) will be deleted. You can download it again."
     },
-    "lastWorkspace": "The last one I used"
+    "lastWorkspace": "The last one I used",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Match system"
+    }
   },
   "llm": {
     "jobLabel": "Download assistant model · {{name}}",

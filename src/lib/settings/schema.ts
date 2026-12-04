@@ -12,6 +12,7 @@ export const settingsSchema = z.object({
   language: z.enum(['es', 'en']).catch('es'),
   /** 'last' reopens the workspace used when the app was closed (lib/layout/ui-state). */
   startWorkspace: z.enum(['last', ...WORKSPACE_IDS]).catch('last'),
+  theme: z.enum(['dark', 'light', 'system']).catch('dark'),
   uiScale: z.enum(['90', '100', '110', '125']).catch('100'),
   accent: z.enum(Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]]).catch('violet'),
   reduceMotion: z.boolean().catch(false),

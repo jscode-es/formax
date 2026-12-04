@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { canvasPalette, THEME_EVENT } from '@/engine/theme/palette'
 import { useTimelineStore } from '@/stores/timeline-store'
 import { TIMELINE_FIT_EVENT } from './timeline-events'
 
@@ -9,18 +10,20 @@ const LEFT_PAD = 28
 const NICE_STEPS = [1, 2, 5, 10, 12, 24, 48, 96, 120, 240, 480, 960]
 const MIN_TICK_PX = 56
 
-/** Mirrors the palette in globals.css (canvas can't read CSS variables cheaply). */
-const C = {
-  bg: '#16171b',
-  outside: '#121317',
-  ruler: '#131418',
-  grid: '#1e2025',
-  gridMajor: '#2a2c33',
-  text: '#7d808c',
-  border: '#26282e',
-  accent: '#8b8fff',
-  key: '#e0b34d',
-  keyCurrent: '#ffffff',
+function timelinePalette() {
+  const p = canvasPalette()
+  return {
+    bg: p.panel,
+    outside: p.outside,
+    ruler: p.ruler,
+    grid: p.light ? '#e3e5ea' : '#1e2025',
+    gridMajor: p.tileGrid,
+    text: p.text,
+    border: p.border,
+    accent: p.accent,
+    key: p.key,
+    keyCurrent: p.keyCurrent,
+  }
 }
 
 interface View {
@@ -44,6 +47,8 @@ export function TimelineCanvas() {
     if (!wrap || !canvas || !ctx) return
 
     const size = { w: 0, h: 0 }
+    // Canvas colors follow the light/dark theme and the accent (repainted on change).
+    let C = timelinePalette()
 
     const fitView = () => {
       const { start, end } = useTimelineStore.getState()
@@ -194,6 +199,11 @@ export function TimelineCanvas() {
     canvas.addEventListener('wheel', onWheel, { passive: false })
     canvas.addEventListener('dblclick', onDouble)
     window.addEventListener(TIMELINE_FIT_EVENT, onDouble)
+    const onTheme = () => {
+      C = timelinePalette()
+      draw()
+    }
+    window.addEventListener(THEME_EVENT, onTheme)
 
     return () => {
       observer.disconnect()
@@ -205,6 +215,7 @@ export function TimelineCanvas() {
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('dblclick', onDouble)
       window.removeEventListener(TIMELINE_FIT_EVENT, onDouble)
+      window.removeEventListener(THEME_EVENT, onTheme)
     }
   }, [])
 

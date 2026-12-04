@@ -295,6 +295,7 @@ export function SettingsDialog() {
       icon: Palette,
       group: 0,
       rows: [
+        r('theme', <SelectSetting k="theme" options={(['dark', 'light', 'system'] as const).map((v) => ({ value: v, label: t(`settings.themes.${v}`) }))} />),
         r('uiScale', <SelectSetting k="uiScale" options={(['90', '100', '110', '125'] as const).map((v) => ({ value: v, label: `${v} %` }))} />),
         r(
           'accent',

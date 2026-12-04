@@ -16,6 +16,7 @@ import { pickNode } from './picking'
 import { SculptLayer, type SculptHit } from './sculpt-layer'
 import { SelectionHelpers } from './selection-helpers'
 import { SelectionOutline } from './selection-outline'
+import { canvasPalette } from '../theme/palette'
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale' | null
 export type ViewPreset = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
@@ -111,7 +112,7 @@ export class ViewportEngine {
   private box: { x0: number; y0: number; x1: number; y1: number; el: HTMLDivElement } | null = null
   private readonly sceneLights = new THREE.Group()
   private readonly studioLights = new THREE.Group()
-  private readonly grid = new THREE.GridHelper(40, 40, 0x3a3d46, 0x24262b)
+  private grid = new THREE.GridHelper(40, 40, 0x3a3d46, 0x24262b)
   private readonly observer: ResizeObserver
   private shading: ShadingMode = 'lit'
   private gizmoMode: GizmoMode = null
@@ -491,6 +492,19 @@ export class ViewportEngine {
 
   setGrid(visible: boolean): void {
     this.grid.visible = visible
+  }
+
+  /** Background and grid for the current light/dark theme (engine/theme/palette). */
+  applyTheme(): void {
+    const p = canvasPalette()
+    this.renderer.setClearColor(p.viewportBg)
+    const visible = this.grid.visible
+    this.grid.removeFromParent()
+    this.grid.dispose()
+    this.grid = new THREE.GridHelper(40, 40, p.gridMajor, p.gridMinor)
+    this.grid.userData.formaxHelper = true
+    this.grid.visible = visible
+    this.scene.add(this.grid)
   }
 
   setGizmo(mode: GizmoMode, space: 'world' | 'local' = 'world', snap: number | null = null): void {

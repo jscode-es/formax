@@ -1189,7 +1189,9 @@
       "layout": "Distribución de paneles",
       "layoutDesc": "Vuelve a la distribución inicial: paneles visibles y tamaños.",
       "systemNotifications": "Notificaciones del sistema",
-      "systemNotificationsDesc": "Avisa al terminar una tarea larga (IA, horneado, remallado…) si estás en otra ventana."
+      "systemNotificationsDesc": "Avisa al terminar una tarea larga (IA, horneado, remallado…) si estás en otra ventana.",
+      "theme": "Tema",
+      "themeDesc": "Oscuro para trabajar con el visor, claro, o el que use tu sistema."
     },
     "accents": {
       "violet": "Violeta",
@@ -1238,7 +1240,12 @@
       "remove": "Eliminar",
       "removeConfirm": "Se borrará el modelo del asistente ({{size}} GB). Podrás volver a descargarlo."
     },
-    "lastWorkspace": "El último que usé"
+    "lastWorkspace": "El último que usé",
+    "themes": {
+      "dark": "Oscuro",
+      "light": "Claro",
+      "system": "Como el sistema"
+    }
   },
   "llm": {
     "jobLabel": "Descargar modelo del asistente · {{name}}",

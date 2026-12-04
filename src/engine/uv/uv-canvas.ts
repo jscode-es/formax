@@ -3,6 +3,7 @@
  * and drags the selection. Framework-agnostic like ViewportEngine; React only wires callbacks.
  * The full wireframe is rendered once into an offscreen layer; dragging only redraws the selection.
  */
+import { canvasPalette, THEME_EVENT, withAlpha } from '../theme/palette'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import type { IslandInfo } from '@/geometry/uv/island-ops'
 
@@ -13,10 +14,6 @@ export interface UvCanvasCallbacks {
   onMove: (du: number, dv: number) => void
 }
 
-const GRID = '#2a2c33'
-const TILE = '#20222a'
-const EDGE = 'rgba(200, 203, 220, 0.55)'
-const ACCENT = '#8b8fff'
 const PICK_CELLS = 128
 
 export class UvCanvas {
@@ -35,6 +32,7 @@ export class UvCanvas {
   private drag: { mode: 'pan' | 'move'; x: number; y: number; du: number; dv: number; moved: boolean } | null = null
   private readonly observer: ResizeObserver
   private layerDirty = true
+  private palette = canvasPalette()
   private raf = 0
 
   constructor(
@@ -52,8 +50,16 @@ export class UvCanvas {
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault())
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(container)
+    window.addEventListener(THEME_EVENT, this.onTheme)
     this.resize()
     this.fit()
+  }
+
+  /** Light/dark theme or accent changed: repaint with the new palette. */
+  private onTheme = () => {
+    this.palette = canvasPalette()
+    this.layerDirty = true
+    this.request()
   }
 
   setMesh(mesh: MeshData | null, islands: IslandInfo[]): void {
@@ -83,6 +89,7 @@ export class UvCanvas {
   }
 
   dispose(): void {
+    window.removeEventListener(THEME_EVENT, this.onTheme)
     cancelAnimationFrame(this.raf)
     this.observer.disconnect()
     this.canvas.remove()
@@ -270,9 +277,9 @@ export class UvCanvas {
     // 0..1 tile with a 8×8 grid.
     const [x0, y0] = this.toPx(0, 1)
     const s = this.view.scale
-    ctx.fillStyle = TILE
+    ctx.fillStyle = this.palette.tile
     ctx.fillRect(x0, y0, s, s)
-    ctx.strokeStyle = GRID
+    ctx.strokeStyle = this.palette.tileGrid
     ctx.lineWidth = 1
     ctx.beginPath()
     for (let i = 0; i <= 8; i++) {
@@ -283,7 +290,7 @@ export class UvCanvas {
     }
     ctx.stroke()
     if (this.mesh) {
-      ctx.strokeStyle = EDGE
+      ctx.strokeStyle = this.palette.edge
       ctx.lineWidth = 0.6
       this.trianglesPath(ctx, this.allTris)
       ctx.stroke()
@@ -303,16 +310,16 @@ export class UvCanvas {
     const d = this.drag?.mode === 'move' ? this.drag : null
     if (this.hovered !== null && !this.selected.has(this.hovered)) {
       this.trianglesPath(ctx, this.islands[this.hovered]!.tris)
-      ctx.fillStyle = 'rgba(139, 143, 255, 0.12)'
+      ctx.fillStyle = withAlpha(this.palette.accent, 0.12)
       ctx.fill()
     }
     for (const i of this.selected) {
       const is = this.islands[i]
       if (!is) continue
       this.trianglesPath(ctx, is.tris, d?.du ?? 0, d?.dv ?? 0)
-      ctx.fillStyle = 'rgba(139, 143, 255, 0.28)'
+      ctx.fillStyle = withAlpha(this.palette.accent, 0.28)
       ctx.fill()
-      ctx.strokeStyle = ACCENT
+      ctx.strokeStyle = this.palette.accent
       ctx.lineWidth = 0.8
       ctx.stroke()
     }
