@@ -1189,7 +1189,13 @@
       "doneNoChange": "El agente terminó sin cambiar la escena.",
       "error": "Error del agente: {{message}}",
       "stop": "Detener el agente",
-      "note": "{{agent}} solo puede usar las herramientas de ForMax (sin terminal, archivos ni web). Usa tu cuenta y tu suscripción de {{agent}}."
+      "note": "{{agent}} solo puede usar las herramientas de ForMax (sin terminal, archivos ni web). Usa tu cuenta y tu suscripción de {{agent}}.",
+      "proposal": "¿Te quedas con los cambios de {{agent}}?",
+      "keep": "Mantener",
+      "discard": "Descartar",
+      "kept": "Cambios de {{agent}} mantenidos.",
+      "discarded": "Cambios de {{agent}} descartados.",
+      "cannotDiscard": "Ya hay cambios posteriores: deshazlos desde el historial si quieres descartar estos."
     },
     "llm": {
       "note": "Responde {{model}} en tu equipo, sin conexión. Puede editar la escena; todo se deshace con Ctrl+Z.",

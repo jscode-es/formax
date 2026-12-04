@@ -13,7 +13,7 @@ import { localAssistant } from '@/ai/assistant/local-provider'
 import type { AssistantAction } from '@/ai/assistant/types'
 import { PROVIDER_MODEL, currentProvider } from '@/lib/ai/generate'
 import { TEXTURE_MODEL } from '@/lib/ai/texture'
-import { cancelAgentSession, refreshAgents, runAgentSession } from '@/lib/agent/agent-session'
+import { cancelAgentSession, discardAgentSession, keepAgentSession, refreshAgents, runAgentSession } from '@/lib/agent/agent-session'
 import { downloadLocalLlm, llmUsable, resetLocalLlmHistory, runLocalLlmTurn } from '@/lib/ai/local-llm'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useAiStore } from '@/stores/ai-store'
@@ -180,6 +180,8 @@ export function AssistantPanel() {
                       <Markdown text={m.text} />
                     </div>
                   )
+                case 'proposal':
+                  return <AgentProposal key={m.id} id={m.id} sessionId={m.sessionId} agent={m.agent} resolved={m.resolved} />
                 case 'status':
                   return (
                     <p key={m.id} className={`assistant-status ${m.tone ?? ''}`}>
@@ -238,6 +240,33 @@ export function AssistantPanel() {
 }
 
 /** Animated "thinking" bubble while the local model or an agent works; names the tool in use. */
+/** Keep or discard what an agent session changed (it is one history step). */
+function AgentProposal({ id, sessionId, agent, resolved }: { id: number; sessionId: string; agent: string; resolved?: 'kept' | 'discarded' }) {
+  const { t } = useTranslation()
+  // Re-render when the history changes: discarding is only possible while it is the last step.
+  const canDiscard = useDocumentStore((s) => s.history.past[s.history.past.length - 1]?.mergeKey === `group:${sessionId}`)
+  if (resolved) {
+    return (
+      <p className={`assistant-status ${resolved === 'kept' ? 'ok' : ''}`}>
+        <Icon icon={CircleCheck} size={11} /> {t(resolved === 'kept' ? 'assistant.agent.kept' : 'assistant.agent.discarded', { agent })}
+      </p>
+    )
+  }
+  return (
+    <div className="assistant-msg assistant">
+      <p>{t('assistant.agent.proposal', { agent })}</p>
+      <div className="assistant-actions">
+        <Button size="sm" onClick={() => keepAgentSession(id)}>
+          {t('assistant.agent.keep')}
+        </Button>
+        <Button size="sm" variant="outline" disabled={!canDiscard} title={canDiscard ? undefined : t('assistant.agent.cannotDiscard')} onClick={() => discardAgentSession(id, sessionId)}>
+          {t('assistant.agent.discard')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function ThinkingIndicator() {
   const { t } = useTranslation()
   const last = useAssistantStore((s) => s.messages[s.messages.length - 1])

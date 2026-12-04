@@ -15,6 +15,8 @@ export type NewAssistantMessage =
   | { from: 'tool'; name: string }
   /** Status line (i18n key). */
   | { from: 'status'; textKey: string; params?: Record<string, string | number>; tone?: 'ok' | 'error' }
+  /** An agent session changed the scene: keep or discard its changes (one undo step). */
+  | { from: 'proposal'; sessionId: string; agent: string; resolved?: 'kept' | 'discarded' }
 export type AssistantMessage = NewAssistantMessage & { id: number }
 
 interface AssistantState {
@@ -36,6 +38,8 @@ interface AssistantState {
   setEngine: (engine: AssistantEngine) => void
   setAgents: (agents: AgentInfo[]) => void
   setRunning: (id: string | null) => void
+  /** Marks an agent proposal as kept or discarded. */
+  resolveProposal: (id: number, how: 'kept' | 'discarded') => void
 }
 
 let seq = 0
@@ -58,5 +62,6 @@ export const useAssistantStore = create<AssistantState>((set) => ({
   clear: () => set({ messages: [], llmHistory: [] }),
   setEngine: (engine) => set({ engine }),
   setAgents: (agents) => set({ agents }),
+  resolveProposal: (id, how) => set((s) => ({ messages: s.messages.map((m) => (m.id === id && m.from === 'proposal' ? { ...m, resolved: how } : m)) })),
   setRunning: (running) => set({ running }),
 }))

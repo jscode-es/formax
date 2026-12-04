@@ -1189,7 +1189,13 @@
       "doneNoChange": "The agent finished without changing the scene.",
       "error": "Agent error: {{message}}",
       "stop": "Stop the agent",
-      "note": "{{agent}} can only use ForMax tools (no shell, files or web). It uses your {{agent}} account and subscription."
+      "note": "{{agent}} can only use ForMax tools (no shell, files or web). It uses your {{agent}} account and subscription.",
+      "proposal": "Keep the changes made by {{agent}}?",
+      "keep": "Keep",
+      "discard": "Discard",
+      "kept": "Changes by {{agent}} kept.",
+      "discarded": "Changes by {{agent}} discarded.",
+      "cannotDiscard": "Later changes exist: undo them from the history to discard these."
     },
     "llm": {
       "note": "{{model}} answers on your computer, offline. It can edit the scene; Ctrl+Z undoes it all.",

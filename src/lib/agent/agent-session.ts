@@ -80,6 +80,8 @@ export async function runAgentSession(agent: AgentId, prompt: string): Promise<v
     s.setRunning(null)
     if (message) s.push({ from: 'status', textKey: 'assistant.agent.error', params: { message }, tone: 'error' })
     else s.push({ from: 'status', textKey: changed ? 'assistant.agent.doneChanged' : 'assistant.agent.doneNoChange', tone: ok ? 'ok' : 'error' })
+    // Proposal: the user keeps or discards everything the agent did (it is one history step).
+    if (changed) s.push({ from: 'proposal', sessionId, agent: name })
   }
 
   let lastText = ''
@@ -109,4 +111,21 @@ export function cancelAgentSession(): void {
   // Local model turns stop at the next step (the loop checks `running`).
   if (running.startsWith('llm_')) useAssistantStore.getState().setRunning(null)
   else window.formax?.agent.cancel(running)
+}
+
+/** Whether an agent session's changes are still the last step of the history (can be discarded). */
+export function canDiscardAgentSession(sessionId: string): boolean {
+  const past = useDocumentStore.getState().history.past
+  return past[past.length - 1]?.mergeKey === `group:${sessionId}`
+}
+
+/** Undoes an agent session's changes (only while they are the last history step). */
+export function discardAgentSession(messageId: number, sessionId: string): void {
+  if (!canDiscardAgentSession(sessionId)) return
+  useDocumentStore.getState().undo()
+  useAssistantStore.getState().resolveProposal(messageId, 'discarded')
+}
+
+export function keepAgentSession(messageId: number): void {
+  useAssistantStore.getState().resolveProposal(messageId, 'kept')
 }
