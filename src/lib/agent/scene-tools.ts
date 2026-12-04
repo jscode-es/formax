@@ -13,6 +13,9 @@ import i18n from '@/i18n'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
 import { analyzeSelection, decimateSelection, repairSelection, runMeshTask, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
 import { runPrintChecks } from '@/lib/print/print-3d'
+import { applyMotion } from '@/lib/animation/motion'
+import { quadRemeshMeshes } from '@/lib/retopo/quad-remesh'
+import { MOTIONS } from '@/geometry/rig/motions'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 
@@ -354,6 +357,32 @@ export const SCENE_TOOLS: SceneTool[] = [
     async (a) => {
       await voxelRemeshSelection(a.voxel_size, { nodeIds: a.ids })
       return text(JSON.stringify(a.ids.map((id) => ({ id, triangles: triangleCountOf(id) }))))
+    },
+  ),
+
+  tool(
+    'quad_remesh',
+    'Rebuilds meshes as quads with Instant Meshes, adding "<name> quads" next to each original (which stays). faces is the target face count. Fails if the user has not installed the tool yet (they must run Retopology > Quad remesh once).',
+    z.object({ ids: z.array(z.string()).min(1), faces: z.number().int().min(16).max(2_000_000), pure_quads: z.boolean().optional() }),
+    { properties: { ids: idsSchema, faces: { type: 'integer', minimum: 16 }, pure_quads: { type: 'boolean' } }, required: ['ids', 'faces'] },
+    async (a) => {
+      const r = await quadRemeshMeshes({ nodeIds: a.ids, faces: a.faces, ...(a.pure_quads !== undefined ? { pureQuads: a.pure_quads } : {}), interactive: false })
+      if ('error' in r) return fail(i18n.t(r.error, { lng: 'en' }))
+      return text(JSON.stringify(r.map((x) => ({ source: x.sourceId, id: x.newId, faces: x.faces, quad_percent: x.quadPercent }))))
+    },
+  ),
+
+  tool(
+    'animate_armature',
+    `Writes a procedural body motion on a humanoid armature's bones from the timeline start (one undo step). motion: ${MOTIONS.join(', ')}. speed and amount default to 1.`,
+    z.object({ id: z.string(), motion: z.enum(MOTIONS), seconds: z.number().min(0.5).max(30), speed: z.number().min(0.1).max(4).optional(), amount: z.number().min(0).max(3).optional() }),
+    {
+      properties: { id: { type: 'string', description: 'armature id' }, motion: { type: 'string', enum: [...MOTIONS] }, seconds: { type: 'number', minimum: 0.5, maximum: 30 }, speed: { type: 'number' }, amount: { type: 'number' } },
+      required: ['id', 'motion', 'seconds'],
+    },
+    (a) => {
+      const r = applyMotion(a.id, { kind: a.motion, seconds: a.seconds, ...(a.speed !== undefined ? { speed: a.speed } : {}), ...(a.amount !== undefined ? { amount: a.amount } : {}) })
+      return 'error' in r ? fail(i18n.t(r.error, { lng: 'en' })) : text(JSON.stringify({ frames: r.frames }))
     },
   ),
 

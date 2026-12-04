@@ -1736,6 +1736,7 @@
     "downloading": "Descargando Instant Meshes… {{percent}} %",
     "installed": "Instant Meshes listo",
     "installFailed": "No se pudo instalar Instant Meshes: {{error}}",
-    "done": "{{name}}: {{faces}} caras, {{quads}} % quads"
+    "done": "{{name}}: {{faces}} caras, {{quads}} % quads",
+    "notInstalled": "Instant Meshes no está instalado: el usuario debe usar Retopología › Remallar en quads una vez para descargarlo"
   }
 }

@@ -31,7 +31,7 @@ export function selectedMeshes() {
   return meshesOf(useDocumentStore.getState().selection.ids)
 }
 
-function meshesOf(ids: readonly string[]) {
+export function meshesOf(ids: readonly string[]) {
   const scene = useDocumentStore.getState().history.present.scene
   // Groups (imported / generated models) count through the meshes inside them.
   return meshTargets(scene, ids)

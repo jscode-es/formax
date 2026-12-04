@@ -1736,6 +1736,7 @@
     "downloading": "Downloading Instant Meshes… {{percent}}%",
     "installed": "Instant Meshes ready",
     "installFailed": "Could not install Instant Meshes: {{error}}",
-    "done": "{{name}}: {{faces}} faces, {{quads}}% quads"
+    "done": "{{name}}: {{faces}} faces, {{quads}}% quads",
+    "notInstalled": "Instant Meshes is not installed: the user must run Retopology › Quad remesh once to download it"
   }
 }

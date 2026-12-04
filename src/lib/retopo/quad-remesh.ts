@@ -9,7 +9,7 @@ import { meshToObj, objToMesh } from '@/geometry/mesh/obj'
 import i18n from '@/i18n'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
 import { runJob } from '@/lib/jobs/queue'
-import { selectedMeshes } from '@/lib/jobs/mesh-jobs'
+import { meshesOf, selectedMeshes } from '@/lib/jobs/mesh-jobs'
 import { toast } from '@/lib/notify/toast'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
@@ -46,19 +46,34 @@ async function ensureTool(): Promise<boolean> {
   }
 }
 
-export async function quadRemeshSelection(): Promise<void> {
+export interface QuadRemeshRun {
+  sourceId: string
+  newId: string
+  faces: number
+  quadPercent: number
+}
+
+/**
+ * Quad remesh of some meshes (selection, or `nodeIds` for agents). `interactive`: may ask to
+ * download the tool; agents never trigger the download (it needs the user's consent).
+ */
+export async function quadRemeshMeshes(opts: { nodeIds?: readonly string[]; faces?: number; pureQuads?: boolean; interactive?: boolean } = {}): Promise<QuadRemeshRun[] | { error: string }> {
   flushPendingEdits()
-  const targets = selectedMeshes()
-  if (!targets.length) return void toast.info(t('jobs.selectMesh'))
-  if (!(await ensureTool())) return
-  const api = window.formax!.quadRemesh
+  const targets = opts.nodeIds ? meshesOf(opts.nodeIds) : selectedMeshes()
+  if (!targets.length) return { error: 'jobs.selectMesh' }
+  const api = window.formax?.quadRemesh
+  if (!api) return { error: 'project.desktopOnly' }
+  if (opts.interactive === false) {
+    if ((await api.status()).state !== 'ready') return { error: 'quadRemesh.notInstalled' }
+  } else if (!(await ensureTool())) return []
   const options = {
-    faces: Math.max(16, Math.round(Number(opt('targetFaces', 5000)))),
-    pureQuads: opt('pureQuads', false),
+    faces: Math.max(16, Math.round(opts.faces ?? Number(opt('targetFaces', 5000)))),
+    pureQuads: opts.pureQuads ?? opt('pureQuads', false),
     creaseDeg: opt('preserveHardEdges', true) ? 30 : 0,
     smooth: 2,
     boundaries: true,
   }
+  const runs: QuadRemeshRun[] = []
   for (const { node, mesh } of targets) {
     const out = await runJob({
       labelKey: 'jobs.tasks.quadRemesh',
@@ -71,10 +86,17 @@ export async function quadRemeshSelection(): Promise<void> {
       continue
     }
     const result = { positions: out.positions, indices: out.indices }
-    const name = `${node.name} quads`
-    const { selectAfter: _keep, ...command } = addSiblingMesh(node.id, { ...result, normals: computeNormals(result) }, name)
+    const { selectAfter, ...command } = addSiblingMesh(node.id, { ...result, normals: computeNormals(result) }, `${node.name} quads`)
     useDocumentStore.getState().execute({ ...command, labelKey: 'history.quadRemesh' })
     const faces = out.quads + out.triangles + out.others
-    toast.success(t('quadRemesh.done', { name: node.name, faces: faces.toLocaleString(), quads: faces ? Math.round((out.quads / faces) * 100) : 0 }))
+    runs.push({ sourceId: node.id, newId: selectAfter![0]!, faces, quadPercent: faces ? Math.round((out.quads / faces) * 100) : 0 })
   }
+  return runs
+}
+
+export async function quadRemeshSelection(): Promise<void> {
+  const r = await quadRemeshMeshes()
+  if ('error' in r) return void toast.info(t(r.error))
+  const doc = useDocumentStore.getState().history.present.scene
+  for (const run of r) toast.success(t('quadRemesh.done', { name: doc.nodes[run.sourceId]?.name ?? '', faces: run.faces.toLocaleString(), quads: run.quadPercent }))
 }
