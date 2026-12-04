@@ -14,7 +14,7 @@
   --text-soft: #b4b7c2;
   --muted: #7d808c;
   --accent: #8b8fff;
-  --accent-soft: rgba(139, 143, 255, 0.14);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
   --hover: rgba(255, 255, 255, 0.06);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
@@ -628,3 +628,47 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .uv-editor-link:hover { border-color: var(--accent); }
 .uv-editor-status { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 10px; border-top: 1px solid var(--panel-border); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .uv-editor-status span { overflow: hidden; text-overflow: ellipsis; }
+
+/* Settings dialog (gear / Ctrl+,): nav with search on the left, rows of label + control on the right. */
+.settings-dialog { width: min(1020px, 94vw); max-width: none; height: min(760px, 88vh); padding: 0; gap: 0; display: flex; flex-direction: column; overflow: hidden; }
+.settings-title { margin: 0; padding: 16px 20px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--panel-border); }
+.settings-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px 1fr; }
+.settings-nav { display: flex; flex-direction: column; min-height: 0; padding: 14px 12px 10px; border-right: 1px solid var(--panel-border); }
+.settings-search { position: relative; margin-bottom: 12px; }
+.settings-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.settings-search input { padding-left: 32px; height: 32px; font-size: 13px; }
+.settings-nav-list { flex: 1; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.settings-nav-list hr { width: 82%; margin: 8px auto; border: 0; border-top: 1px solid var(--panel-border); }
+.settings-nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-soft); font-size: 13px; text-align: left; cursor: pointer; }
+.settings-nav-item svg { flex: 0 0 auto; }
+.settings-nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-nav-item:hover { background: var(--surface); color: var(--text); }
+.settings-nav-item.active { background: var(--surface-strong, color-mix(in srgb, var(--text) 10%, transparent)); color: var(--text); font-weight: 500; }
+.settings-nav-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 2px; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+.settings-nav-footer:hover { color: var(--text); }
+.settings-content { min-height: 0; }
+.settings-content > div { padding: 4px 24px 24px; }
+.settings-section { padding-top: 16px; }
+.settings-section h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--panel-border); }
+.settings-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.settings-row-label { font-size: 13px; color: var(--text); }
+.settings-row-desc { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.settings-row-control { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; max-width: 55%; }
+.settings-select { width: 200px; }
+.settings-number { width: 140px; }
+.settings-value { font-size: 12.5px; color: var(--text-soft); text-align: right; }
+.settings-path { display: block; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; font-size: 11.5px; color: var(--text-soft); }
+.settings-block { padding: 10px 0; border-bottom: 1px solid var(--panel-border); }
+.settings-empty { margin: 24px 0; font-size: 13px; color: var(--muted); }
+.settings-swatches { display: flex; gap: 8px; }
+.settings-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; outline: 1px solid color-mix(in srgb, var(--text) 18%, transparent); cursor: pointer; }
+.settings-swatch.active { border-color: var(--panel); outline: 2px solid var(--text); }
+.settings-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.settings-table th { text-align: left; font-weight: 500; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--panel-border); }
+.settings-table td { padding: 6px 8px; border-bottom: 1px solid color-mix(in srgb, var(--panel-border) 60%, transparent); color: var(--text-soft); }
+.settings-table kbd { padding: 1px 6px; border: 1px solid var(--panel-border); border-radius: 4px; background: var(--surface); font-family: ui-monospace, monospace; font-size: 11px; color: var(--text); }
+.settings-table .mono, .settings-value.mono { font-family: ui-monospace, monospace; font-size: 11.5px; }
+
+/* Settings › Appearance › Reduce motion. */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition-duration: 0s !important; animation-duration: 0s !important; }

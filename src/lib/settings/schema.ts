@@ -1,0 +1,34 @@
+/**
+ * App settings (Settings dialog). One flat, validated object persisted to userData/settings.json.
+ * Unknown or invalid values fall back to the defaults, so old or hand-edited files never break boot.
+ */
+import { z } from 'zod'
+import { WORKSPACE_IDS } from '@/workspaces/registry'
+
+export const SHADING_CHOICES = ['points', 'wireframe', 'solid', 'normals', 'uv', 'texture', 'lit'] as const
+export const ACCENTS = { violet: '#8b8fff', blue: '#5aa2ff', teal: '#3cc8b4', amber: '#e8a94f', rose: '#f07aa0' } as const
+
+export const settingsSchema = z.object({
+  language: z.enum(['es', 'en']).catch('es'),
+  startWorkspace: z.enum(WORKSPACE_IDS).catch('ai'),
+  uiScale: z.enum(['90', '100', '110', '125']).catch('100'),
+  accent: z.enum(Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]]).catch('violet'),
+  reduceMotion: z.boolean().catch(false),
+  viewportShading: z.enum(SHADING_CHOICES).catch('lit'),
+  viewportGrid: z.boolean().catch(true),
+  viewportOrthographic: z.boolean().catch(false),
+  sculptUndoMb: z.number().int().min(32).max(4096).catch(256),
+  sculptHeavyMillions: z.number().min(0.5).max(50).catch(5),
+  workers: z.number().int().min(0).max(16).catch(0),
+})
+
+export type Settings = z.infer<typeof settingsSchema>
+export type SettingKey = keyof Settings
+
+export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({})
+
+/** Parses anything (file contents, partial objects) into complete, valid settings. */
+export function parseSettings(raw: unknown): Settings {
+  const obj = raw && typeof raw === 'object' ? raw : {}
+  return settingsSchema.parse(obj)
+}

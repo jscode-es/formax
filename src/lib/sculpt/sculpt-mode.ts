@@ -15,11 +15,10 @@ import { registerPendingFlush } from '@/lib/document/pending-edits'
 import { useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { useSculptStore } from '@/stores/sculpt-store'
+import { setting } from '@/stores/settings-store'
 import { useToolStore } from '@/stores/tool-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 
-/** Above this the mesh still loads, with a warning (ADR 0011; benchmarks in sculpting-poc-results.md). */
-const HEAVY_TRIANGLES = 5_000_000
 
 interface Active {
   nodeId: string
@@ -87,8 +86,9 @@ function stop(): void {
 
 function start(nodeId: string, mesh: MeshData): void {
   const triangles = mesh.indices.length / 3
-  if (triangles > HEAVY_TRIANGLES) toast.warning(i18n.t('sculpt.heavy', { count: triangles.toLocaleString() }))
-  const session = new SculptSession(mesh.positions, mesh.indices)
+  // Above the threshold the mesh still loads, with a warning (ADR 0011, Settings › Sculpt).
+  if (triangles > setting('sculptHeavyMillions') * 1e6) toast.warning(i18n.t('sculpt.heavy', { count: triangles.toLocaleString() }))
+  const session = new SculptSession(mesh.positions, mesh.indices, { undoBudgetBytes: setting('sculptUndoMb') * 1024 * 1024 })
   const binding: SculptBinding = { nodeId, session, brush: brushState }
   active = { nodeId, base: mesh, session, binding, dirty: false }
   useSculptStore.setState({ binding, triangles, stats: null, changed: null })

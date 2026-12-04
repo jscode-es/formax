@@ -1,0 +1,362 @@
+'use client'
+
+import {
+  Box, Cpu, Database, Gauge, Hammer, Info, Keyboard, Palette, RotateCcw, Search, SlidersHorizontal, Sparkles, type LucideIcon,
+} from 'lucide-react'
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Select, Switch, toast } from '@kivora/nextjs'
+import { NumberInput } from '@/components/ui/NumberInput'
+import { refreshAgents } from '@/lib/agent/agent-session'
+import { KEYMAP } from '@/lib/keymap/keymap'
+import { resetSettings } from '@/lib/settings/persistence'
+import { ACCENTS, SHADING_CHOICES, type SettingKey, type Settings } from '@/lib/settings/schema'
+import { useAssistantStore } from '@/stores/assistant-store'
+import { useDialogStore } from '@/stores/dialog-store'
+import { useOptionsStore } from '@/stores/options-store'
+import { useSettingsStore } from '@/stores/settings-store'
+import { WORKSPACE_IDS } from '@/workspaces/registry'
+import type { AppInfo } from '@shared/types/formax-api'
+import { HardwareSummary } from './HardwareSummary'
+
+interface Row {
+  id: string
+  /** Text used by the search box (label + description, already translated). */
+  label: string
+  description?: string
+  control?: ReactNode
+  /** Full-width content instead of a label/control row (tables). */
+  block?: ReactNode
+}
+
+interface Section {
+  id: string
+  icon: LucideIcon
+  group: number
+  rows: Row[]
+}
+
+/** Controls bound to one setting. */
+function useSetting<K extends SettingKey>(key: K): [Settings[K], (v: Settings[K]) => void] {
+  const value = useSettingsStore((s) => s.values[key])
+  return [value, (v) => useSettingsStore.getState().set(key, v)]
+}
+
+function SelectSetting<K extends SettingKey>({ k, options }: { k: K; options: { value: Settings[K] & string; label: string }[] }) {
+  const [value, set] = useSetting(k)
+  return (
+    <div className="settings-select">
+      <Select
+        isSearchable={false}
+        options={options}
+        value={options.find((o) => o.value === value) ?? null}
+        onChange={(o) => o && set(o.value as Settings[K])}
+        menuPlacement="auto"
+      />
+    </div>
+  )
+}
+
+function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' }) {
+  const [value, set] = useSetting(k)
+  return <Switch checked={value} onCheckedChange={set} />
+}
+
+function NumberSetting({ k, min, max, step, unit }: { k: 'sculptUndoMb' | 'sculptHeavyMillions' | 'workers'; min: number; max: number; step: number; unit?: string }) {
+  const { t } = useTranslation()
+  const [value, set] = useSetting(k)
+  return <NumberInput className="settings-number" value={value} min={min} max={max} step={step} unit={unit} ariaLabel={t(`settings.rows.${k}`)} onCommit={set} />
+}
+
+function Shortcuts({ query }: { query: string }) {
+  const { t } = useTranslation()
+  const rows = KEYMAP.filter((b) => !query || `${b.keys} ${b.command} ${b.workspace ?? ''}`.toLowerCase().includes(query))
+  return (
+    <table className="settings-table">
+      <thead>
+        <tr>
+          <th>{t('settings.shortcuts.keys')}</th>
+          <th>{t('settings.shortcuts.command')}</th>
+          <th>{t('settings.shortcuts.where')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((b) => (
+          <tr key={`${b.workspace ?? '*'}:${b.when ?? ''}:${b.keys}`}>
+            <td>
+              <kbd>{b.keys}</kbd>
+            </td>
+            <td className="mono">{b.command}</td>
+            <td>
+              {b.workspace ? t(`workspaces.${b.workspace}`) : t('settings.shortcuts.everywhere')}
+              {b.when ? ` · ${t(`settings.shortcuts.${b.when}`)}` : ''}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** Settings (gear in the activity bar, Ctrl+,): every app-wide option in one place. */
+export function SettingsDialog() {
+  const { t } = useTranslation()
+  const open = useDialogStore((s) => s.settingsOpen)
+  const initial = useDialogStore((s) => s.settingsSection)
+  const setOpen = useDialogStore((s) => s.setSettingsOpen)
+  const [active, setActive] = useState('general')
+  const [query, setQuery] = useState('')
+  const [info, setInfo] = useState<AppInfo | null>(null)
+  const [dataPath, setDataPath] = useState('')
+  const agents = useAssistantStore((s) => s.agents)
+  const shapeModel = useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d')
+
+  useEffect(() => {
+    if (!open) return
+    const api = window.formax
+    void api?.app.getInfo().then(setInfo)
+    void api?.app.getPaths().then((p) => setDataPath(p.userData))
+  }, [open])
+
+  const changeOpen = (next: boolean) => {
+    if (next) {
+      setActive(initial ?? 'general')
+      setQuery('')
+    }
+    setOpen(next)
+  }
+
+  const clearRecent = async () => {
+    const ok = await useDialogStore.getState().askConfirm({ title: t('settings.data.clearRecent'), description: t('settings.data.clearRecentConfirm'), confirmLabel: t('settings.data.clear'), danger: true })
+    if (ok) {
+      await window.formax?.recent.clear()
+      toast.success(t('settings.data.recentCleared'))
+    }
+  }
+
+  const reset = async () => {
+    const ok = await useDialogStore.getState().askConfirm({ title: t('settings.reset'), description: t('settings.resetConfirm'), confirmLabel: t('settings.resetAction'), danger: true })
+    if (ok) resetSettings()
+  }
+
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4
+  const r = (id: string, control?: ReactNode, withDesc = true): Row => ({
+    id,
+    label: t(`settings.rows.${id}`),
+    description: withDesc ? t(`settings.rows.${id}Desc`) : undefined,
+    control,
+  })
+
+  const sections: Section[] = [
+    {
+      id: 'general',
+      icon: SlidersHorizontal,
+      group: 0,
+      rows: [
+        r('language', <SelectSetting k="language" options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />),
+        r('startWorkspace', <SelectSetting k="startWorkspace" options={WORKSPACE_IDS.map((w) => ({ value: w, label: t(`workspaces.${w}`) }))} />),
+      ],
+    },
+    {
+      id: 'appearance',
+      icon: Palette,
+      group: 0,
+      rows: [
+        r('uiScale', <SelectSetting k="uiScale" options={(['90', '100', '110', '125'] as const).map((v) => ({ value: v, label: `${v} %` }))} />),
+        r(
+          'accent',
+          <AccentPicker />,
+        ),
+        r('reduceMotion', <SwitchSetting k="reduceMotion" />),
+      ],
+    },
+    {
+      id: 'viewport',
+      icon: Box,
+      group: 0,
+      rows: [
+        r('viewportShading', <SelectSetting k="viewportShading" options={SHADING_CHOICES.map((m) => ({ value: m, label: t(`viewport.shading.${m}`) }))} />),
+        r('viewportGrid', <SwitchSetting k="viewportGrid" />),
+        r('viewportOrthographic', <SwitchSetting k="viewportOrthographic" />),
+      ],
+    },
+    {
+      id: 'sculpt',
+      icon: Hammer,
+      group: 1,
+      rows: [
+        r('sculptUndoMb', <NumberSetting k="sculptUndoMb" min={32} max={4096} step={32} unit="MB" />),
+        r('sculptHeavyMillions', <NumberSetting k="sculptHeavyMillions" min={0.5} max={50} step={0.5} unit="M" />),
+      ],
+    },
+    {
+      id: 'ai',
+      icon: Sparkles,
+      group: 1,
+      rows: [
+        r(
+          'shapeModel',
+          <div className="settings-select">
+            <Select
+              isSearchable={false}
+              options={[{ value: 'hunyuan3d', label: 'Hunyuan3D-2' }, { value: 'trellis', label: 'TRELLIS' }]}
+              value={[{ value: 'hunyuan3d', label: 'Hunyuan3D-2' }, { value: 'trellis', label: 'TRELLIS' }].find((o) => o.value === shapeModel) ?? null}
+              onChange={(o) => o && useOptionsStore.getState().setValue('ai.aiShapeModel', o.value)}
+              menuPlacement="auto"
+            />
+          </div>,
+        ),
+        r(
+          'models',
+          <Button size="sm" variant="outline" onClick={() => useDialogStore.getState().setModelsOpen(true)}>
+            {t('settings.ai.manage')}
+          </Button>,
+        ),
+        {
+          ...r(
+            'agents',
+            <Button size="sm" variant="outline" onClick={() => void refreshAgents()}>
+              {t('settings.ai.detect')}
+            </Button>,
+          ),
+          description: agents.length
+            ? agents.map((a) => `${a.name}: ${!a.supported ? t('assistant.engines.pending') : a.available ? (a.version ?? t('settings.ai.found')) : t('assistant.engines.notInstalled')}`).join(' · ')
+            : t('settings.rows.agentsDesc'),
+        },
+      ],
+    },
+    {
+      id: 'performance',
+      icon: Gauge,
+      group: 1,
+      rows: [{ ...r('workers', <NumberSetting k="workers" min={0} max={16} step={1} />), description: t('settings.rows.workersDesc', { cores }) }],
+    },
+    {
+      id: 'shortcuts',
+      icon: Keyboard,
+      group: 2,
+      rows: [{ id: 'shortcutsTable', label: t('settings.sections.shortcuts'), block: <Shortcuts query={query.trim().toLowerCase()} /> }],
+    },
+    {
+      id: 'data',
+      icon: Database,
+      group: 2,
+      rows: [
+        { ...r('dataFolder', <code className="settings-path">{dataPath || '—'}</code>), description: t('settings.rows.dataFolderDesc') },
+        r(
+          'recent',
+          <Button size="sm" variant="outline" onClick={() => void clearRecent()}>
+            {t('settings.data.clear')}
+          </Button>,
+        ),
+      ],
+    },
+    {
+      id: 'about',
+      icon: Info,
+      group: 2,
+      rows: [
+        { id: 'version', label: t('settings.rows.version'), control: <span className="settings-value">{info ? `${info.name} ${info.version}` : '—'}</span> },
+        {
+          id: 'runtime',
+          label: t('settings.rows.runtime'),
+          control: <span className="settings-value mono">{info ? `Electron ${info.versions.electron} · Chromium ${info.versions.chrome} · Node ${info.versions.node}` : '—'}</span>,
+        },
+        { id: 'hardware', label: t('settings.rows.hardware'), block: <HardwareSummary refreshKey={open} /> },
+      ],
+    },
+  ]
+
+  const q = query.trim().toLowerCase()
+  const visible = q
+    ? sections
+        .map((s) => ({
+          ...s,
+          rows: s.rows.filter((row) => row.block || `${row.label} ${row.description ?? ''} ${t(`settings.sections.${s.id}`)}`.toLowerCase().includes(q)),
+        }))
+        .filter((s) => s.rows.some((row) => !row.block) || (s.id === 'shortcuts' && KEYMAP.some((b) => `${b.keys} ${b.command}`.toLowerCase().includes(q))))
+    : sections.filter((s) => s.id === active)
+
+  return (
+    <Dialog open={open} onOpenChange={changeOpen}>
+      <DialogContent className="settings-dialog">
+        <DialogTitle className="settings-title">{t('settings.title')}</DialogTitle>
+        <div className="settings-layout">
+          <nav className="settings-nav" aria-label={t('settings.title')}>
+            <div className="settings-search">
+              <Icon icon={Search} size={14} />
+              <Input value={query} onChange={(e) => setQuery(e.currentTarget.value)} placeholder={t('settings.search')} aria-label={t('settings.search')} />
+            </div>
+            <div className="settings-nav-list">
+              {sections.map((s, i) => (
+                <Fragment key={s.id}>
+                  {i > 0 && sections[i - 1]!.group !== s.group && <hr />}
+                  <button
+                    type="button"
+                    className={!q && active === s.id ? 'settings-nav-item active' : 'settings-nav-item'}
+                    onClick={() => {
+                      setQuery('')
+                      setActive(s.id)
+                    }}
+                  >
+                    <Icon icon={s.icon} size={16} />
+                    <span>{t(`settings.sections.${s.id}`)}</span>
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+            <button type="button" className="settings-nav-footer" onClick={() => void reset()}>
+              <span>{t('settings.reset')}</span>
+              <Icon icon={RotateCcw} size={13} />
+            </button>
+          </nav>
+          <ScrollArea className="settings-content">
+            {visible.length === 0 && <p className="settings-empty">{t('settings.noResults', { query })}</p>}
+            {visible.map((s) => (
+              <section key={s.id} className="settings-section">
+                <h3>{t(`settings.sections.${s.id}`)}</h3>
+                {s.rows.map((row) =>
+                  row.block ? (
+                    <div key={row.id} className="settings-block">
+                      {row.block}
+                    </div>
+                  ) : (
+                    <div key={row.id} className="settings-row">
+                      <div className="settings-row-text">
+                        <span className="settings-row-label">{row.label}</span>
+                        {row.description && <span className="settings-row-desc">{row.description}</span>}
+                      </div>
+                      <div className="settings-row-control">{row.control}</div>
+                    </div>
+                  ),
+                )}
+              </section>
+            ))}
+          </ScrollArea>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function AccentPicker() {
+  const { t } = useTranslation()
+  const [value, set] = useSetting('accent')
+  return (
+    <div className="settings-swatches" role="radiogroup" aria-label={t('settings.rows.accent')}>
+      {(Object.keys(ACCENTS) as (keyof typeof ACCENTS)[]).map((k) => (
+        <button
+          key={k}
+          type="button"
+          role="radio"
+          aria-checked={value === k}
+          aria-label={t(`settings.accents.${k}`)}
+          title={t(`settings.accents.${k}`)}
+          className={value === k ? 'settings-swatch active' : 'settings-swatch'}
+          style={{ background: ACCENTS[k] }}
+          onClick={() => set(k)}
+        />
+      ))}
+    </div>
+  )
+}

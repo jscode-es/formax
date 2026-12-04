@@ -1,5 +1,6 @@
 import i18n from '@/i18n'
 import { checkAiHealth } from '@/lib/ai/generate'
+import { loadSettings } from '@/lib/settings/persistence'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
 
@@ -31,6 +32,11 @@ export const BOOT_STEPS: BootStep[] = [
       // In a plain browser (next dev without Electron) the bridge is not available.
       await window.formax?.app.getInfo()
     },
+  },
+  {
+    id: 'settings',
+    labelKey: 'boot.settings',
+    run: () => loadSettings(),
   },
   {
     id: 'library',

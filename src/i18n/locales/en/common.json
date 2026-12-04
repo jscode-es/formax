@@ -9,7 +9,8 @@
     "done": "Ready",
     "error": "Startup error",
     "library": "Loading library…",
-    "ai": "Checking local AI…"
+    "ai": "Checking local AI…",
+    "settings": "Loading settings…"
   },
   "workspaces": {
     "ai": "AI Generation",
@@ -1107,5 +1108,87 @@
     "noUv": "This mesh has no UVs.",
     "status": "{{islands}} islands · {{selected}} selected · {{coverage}} % of the space",
     "hint": "Click: select · Shift: add · Drag: move (Ctrl snaps) · Wheel: zoom · Right button or Alt: pan"
+  },
+  "settings": {
+    "title": "Settings",
+    "search": "Search",
+    "reset": "Reset settings",
+    "resetAction": "Reset",
+    "resetConfirm": "All settings go back to their defaults. Your projects, library and AI models are not touched.",
+    "noResults": "No setting matches \"{{query}}\".",
+    "sections": {
+      "general": "General",
+      "appearance": "Appearance",
+      "viewport": "3D viewport",
+      "sculpt": "Sculpting",
+      "ai": "AI and agents",
+      "performance": "Performance",
+      "shortcuts": "Keyboard shortcuts",
+      "data": "Data",
+      "about": "About"
+    },
+    "rows": {
+      "language": "Language",
+      "languageDesc": "Interface language.",
+      "startWorkspace": "Workspace at startup",
+      "startWorkspaceDesc": "The one that opens when the app starts.",
+      "uiScale": "Interface size",
+      "uiScaleDesc": "Scale of text, panels and icons.",
+      "accent": "Accent colour",
+      "accentDesc": "Colour of selection, primary buttons and highlights.",
+      "reduceMotion": "Reduce motion",
+      "reduceMotionDesc": "Turns off interface transitions and animations.",
+      "viewportShading": "Shading at startup",
+      "viewportShadingDesc": "Viewport shading when the app starts.",
+      "viewportGrid": "Grid visible",
+      "viewportGridDesc": "Shows the floor grid at startup.",
+      "viewportOrthographic": "Orthographic projection",
+      "viewportOrthographicDesc": "Starts the viewport without perspective.",
+      "sculptUndoMb": "Undo memory",
+      "sculptUndoMbDesc": "Memory limit for undoable strokes while sculpting. Beyond it the oldest are dropped.",
+      "sculptHeavyMillions": "Heavy mesh warning",
+      "sculptHeavyMillionsDesc": "Millions of triangles above which you are warned that sculpting may be slow.",
+      "shapeModel": "Default shape model",
+      "shapeModelDesc": "Local model used to generate 3D from images.",
+      "models": "Local AI models",
+      "modelsDesc": "Download, update or remove the models that run on your computer.",
+      "agents": "CLI agents",
+      "agentsDesc": "Claude Code, Copilot CLI and Codex installed on your computer.",
+      "workers": "Compute threads",
+      "workersDesc": "Background processes for heavy tasks (0 = automatic; your computer has {{cores}} cores).",
+      "dataFolder": "Data folder",
+      "dataFolderDesc": "Library, settings, AI models and logs.",
+      "recent": "Recent projects",
+      "recentDesc": "Clears the recent projects list (files are not deleted).",
+      "version": "Version",
+      "runtime": "Runtime",
+      "hardware": "Your computer"
+    },
+    "accents": {
+      "violet": "Violet",
+      "blue": "Blue",
+      "teal": "Teal",
+      "amber": "Amber",
+      "rose": "Rose"
+    },
+    "ai": {
+      "manage": "Manage models",
+      "detect": "Detect again",
+      "found": "found"
+    },
+    "data": {
+      "clear": "Clear",
+      "clearRecent": "Clear recent projects",
+      "clearRecentConfirm": "The recent projects list will be cleared. Files are not deleted.",
+      "recentCleared": "Recent list cleared"
+    },
+    "shortcuts": {
+      "keys": "Keys",
+      "command": "Command",
+      "where": "Where",
+      "everywhere": "Global",
+      "editMode": "edit mode",
+      "sculptMode": "sculpting"
+    }
   }
 }

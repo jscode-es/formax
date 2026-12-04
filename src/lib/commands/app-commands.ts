@@ -224,3 +224,6 @@ registerCommand('print-3d.hollow', () => {
 // ── Voxel remesh (B9.6) ────────────────────────────────────────────────────
 registerCommand('retopology.voxelRemesh', () => void voxelRemeshSelection(retopo('voxelSize', 0.01)))
 registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptionsStore.getState().values['sculpt.voxelSize'] ?? 0.02)))
+
+// ── Settings (gear in the activity bar, Ctrl+,) ───────────────────────────
+registerCommand('app.preferences', () => useDialogStore.getState().setSettingsOpen(true))

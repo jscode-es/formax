@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webFrame, type IpcRendererEvent } from 'electron'
 import type { AiProgress } from '../../shared/types/ai'
 import type { GenerationEvent } from '../../shared/ai/engine-protocol'
 import type { AgentEvent, AgentToolRequest } from '../../shared/types/agent'
@@ -18,6 +18,8 @@ const api: FormaxApi = {
     minimize: () => ipcRenderer.send('window:minimize'),
     toggleMaximize: () => ipcRenderer.send('window:toggle-maximize'),
     close: () => ipcRenderer.send('window:close'),
+    // Interface size: native page zoom keeps pointer maths (viewport, UV editor) correct, unlike CSS zoom.
+    setZoom: (factor) => webFrame.setZoomFactor(Math.min(2, Math.max(0.5, Number(factor) || 1))),
     isMaximized: () => ipcRenderer.invoke('window:is-maximized'),
     onMaximizedChange: (callback) => {
       const listener = (_event: IpcRendererEvent, maximized: boolean) => callback(maximized)

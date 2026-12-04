@@ -53,6 +53,8 @@ export interface FormaxApi {
     minimize: () => void
     toggleMaximize: () => void
     close: () => void
+    /** Interface size (page zoom factor, 0.5–2). */
+    setZoom: (factor: number) => void
     isMaximized: () => Promise<boolean>
     /** Returns an unsubscribe function. */
     onMaximizedChange: (callback: (maximized: boolean) => void) => () => void

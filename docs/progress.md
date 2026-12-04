@@ -152,7 +152,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B16 — Experiencia general
 - [ ] B16.1 Paleta de comandos (Ctrl+Shift+P)
-- [ ] B16.2 Preferencias (idioma, tema, atajos, rutas, modelos IA)
+- [~] B16.2 Preferencias (idioma, tema, atajos, rutas, modelos IA) — modal de Ajustes (engranaje de la barra de actividad, Ctrl+, , menú): buscador, secciones General, Apariencia (tamaño con zoom nativo, color de acento, reducir animaciones), Visor 3D (valores al abrir), Escultura (memoria de deshacer, aviso de malla pesada), IA y agentes, Rendimiento (hilos), Atajos (consulta del keymap), Datos (carpeta, recientes), Acerca de; `userData/settings.json` validado con Zod (`src/lib/settings`). Falta: tema claro y editar atajos
 - [ ] B16.3 Notificaciones y toasts
 - [ ] B16.4 Persistencia de la distribución de paneles y estado de UI
 - [ ] B16.5 Mejoras del visor: contorno de selección real (outline pass), selección por recuadro, gizmo que mueva toda la selección múltiple, gizmo de orientación de vista (ejes)
@@ -222,3 +222,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | Exportar 3MF (escritor y ZIP propios), perfil de impresión en 3MF | ver `git log` |
 | 2026-12-04 | B9.6 remallado por vóxeles (SDF por número de giro + SurfaceNets), vaciado para impresión, herramienta MCP `voxel_remesh` | ver `git log` |
 | 2026-12-04 | B7.2 editor UV (islas: seleccionar, mover, girar, voltear, escalar, empaquetar) en panel junto al visor | ver `git log` |
+| 2026-12-04 | B16.2 modal de Ajustes con buscador y persistencia en settings.json; modal de modelos con detalles plegables; Paint: parche del rasterizador para nvcc/MSVC y log completo de instalación | ver `git log` |

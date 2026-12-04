@@ -1,4 +1,5 @@
 import { JobCancelledError } from '@/core/jobs/job-queue'
+import { setting } from '@/stores/settings-store'
 import type { TaskName, TaskPayload, TaskResult, WorkerResponse } from '@/workers/tasks'
 
 /**
@@ -10,7 +11,12 @@ interface Slot {
   busy: boolean
 }
 
-const POOL_SIZE = typeof navigator !== 'undefined' ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)) : 1
+/** Settings › Performance › workers (0 = automatic: cores − 1, at most 4). */
+const poolSize = (): number => {
+  const chosen = setting('workers')
+  if (chosen > 0) return chosen
+  return typeof navigator !== 'undefined' ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)) : 1
+}
 const slots: Slot[] = []
 const waiting: ((slot: Slot) => void)[] = []
 let nextId = 1
@@ -23,7 +29,7 @@ function acquire(): Promise<Slot> {
     free.busy = true
     return Promise.resolve(free)
   }
-  if (slots.length < POOL_SIZE) {
+  if (slots.length < poolSize()) {
     const slot = { worker: spawn(), busy: true }
     slots.push(slot)
     return Promise.resolve(slot)

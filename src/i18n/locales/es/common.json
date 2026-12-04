@@ -9,7 +9,8 @@
     "done": "Listo",
     "error": "Error al iniciar",
     "library": "Cargando la biblioteca…",
-    "ai": "Comprobando la IA local…"
+    "ai": "Comprobando la IA local…",
+    "settings": "Cargando ajustes…"
   },
   "workspaces": {
     "ai": "Generación IA",
@@ -1107,5 +1108,87 @@
     "noUv": "Esta malla no tiene UV.",
     "status": "{{islands}} islas · {{selected}} seleccionadas · {{coverage}} % del espacio",
     "hint": "Clic: seleccionar · Shift: añadir · Arrastrar: mover (Ctrl ajusta) · Rueda: zoom · Botón derecho o Alt: desplazar"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "search": "Buscar",
+    "reset": "Restablecer ajustes",
+    "resetAction": "Restablecer",
+    "resetConfirm": "Todos los ajustes volverán a sus valores por defecto. Tus proyectos, la biblioteca y los modelos de IA no se tocan.",
+    "noResults": "Ningún ajuste coincide con «{{query}}».",
+    "sections": {
+      "general": "General",
+      "appearance": "Apariencia",
+      "viewport": "Visor 3D",
+      "sculpt": "Escultura",
+      "ai": "IA y agentes",
+      "performance": "Rendimiento",
+      "shortcuts": "Atajos de teclado",
+      "data": "Datos",
+      "about": "Acerca de"
+    },
+    "rows": {
+      "language": "Idioma",
+      "languageDesc": "Idioma de la interfaz.",
+      "startWorkspace": "Espacio de trabajo al iniciar",
+      "startWorkspaceDesc": "El que se abre al arrancar la aplicación.",
+      "uiScale": "Tamaño de la interfaz",
+      "uiScaleDesc": "Escala de textos, paneles e iconos.",
+      "accent": "Color de acento",
+      "accentDesc": "Color de selección, botones principales y resaltados.",
+      "reduceMotion": "Reducir animaciones",
+      "reduceMotionDesc": "Desactiva transiciones y animaciones de la interfaz.",
+      "viewportShading": "Modo de visualización al abrir",
+      "viewportShadingDesc": "Sombreado del visor al iniciar la aplicación.",
+      "viewportGrid": "Cuadrícula visible",
+      "viewportGridDesc": "Muestra la cuadrícula del suelo al iniciar.",
+      "viewportOrthographic": "Proyección ortográfica",
+      "viewportOrthographicDesc": "Inicia el visor sin perspectiva.",
+      "sculptUndoMb": "Memoria para deshacer",
+      "sculptUndoMbDesc": "Límite de memoria de los trazos que se pueden deshacer mientras esculpes. Al superarlo se descartan los más antiguos.",
+      "sculptHeavyMillions": "Aviso de malla pesada",
+      "sculptHeavyMillionsDesc": "Millones de triángulos a partir de los cuales se avisa de que la escultura puede ir lenta.",
+      "shapeModel": "Modelo de forma por defecto",
+      "shapeModelDesc": "Modelo local que se usa para generar 3D desde imágenes.",
+      "models": "Modelos de IA locales",
+      "modelsDesc": "Descargar, actualizar o eliminar los modelos que se ejecutan en tu equipo.",
+      "agents": "Agentes CLI",
+      "agentsDesc": "Claude Code, Copilot CLI y Codex instalados en tu equipo.",
+      "workers": "Hilos de cálculo",
+      "workersDesc": "Procesos en segundo plano para tareas pesadas (0 = automático; tu equipo tiene {{cores}} núcleos).",
+      "dataFolder": "Carpeta de datos",
+      "dataFolderDesc": "Biblioteca, ajustes, modelos de IA y registros.",
+      "recent": "Proyectos recientes",
+      "recentDesc": "Vacía la lista de proyectos recientes (los archivos no se borran).",
+      "version": "Versión",
+      "runtime": "Entorno",
+      "hardware": "Tu equipo"
+    },
+    "accents": {
+      "violet": "Violeta",
+      "blue": "Azul",
+      "teal": "Turquesa",
+      "amber": "Ámbar",
+      "rose": "Rosa"
+    },
+    "ai": {
+      "manage": "Gestionar modelos",
+      "detect": "Volver a detectar",
+      "found": "encontrado"
+    },
+    "data": {
+      "clear": "Vaciar",
+      "clearRecent": "Vaciar proyectos recientes",
+      "clearRecentConfirm": "Se vaciará la lista de proyectos recientes. Los archivos no se borran.",
+      "recentCleared": "Lista de recientes vaciada"
+    },
+    "shortcuts": {
+      "keys": "Teclas",
+      "command": "Comando",
+      "where": "Dónde",
+      "everywhere": "Global",
+      "editMode": "modo edición",
+      "sculptMode": "esculpiendo"
+    }
   }
 }

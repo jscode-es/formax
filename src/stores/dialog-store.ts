@@ -22,6 +22,10 @@ interface DialogState {
   versionsOpen: boolean
   setVersionsOpen: (open: boolean) => void
   modelsOpen: boolean
+  settingsOpen: boolean
+  /** Section to show when opening (e.g. 'shortcuts'). */
+  settingsSection: string | null
+  setSettingsOpen: (open: boolean, section?: string | null) => void
   setModelsOpen: (open: boolean) => void
   askConfirm: (req: ConfirmRequest) => Promise<boolean>
   answerConfirm: (ok: boolean) => void
@@ -39,6 +43,9 @@ export const useDialogStore = create<DialogState>((set, get) => ({
   versionsOpen: false,
   setVersionsOpen: (versionsOpen) => set({ versionsOpen }),
   modelsOpen: false,
+  settingsOpen: false,
+  settingsSection: null,
+  setSettingsOpen: (settingsOpen, settingsSection = null) => set({ settingsOpen, settingsSection }),
   setModelsOpen: (modelsOpen) => set({ modelsOpen }),
   askConfirm: (req) =>
     new Promise<boolean>((resolve) => {

@@ -5,6 +5,7 @@ import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogH
 import { useDialogStore } from '@/stores/dialog-store'
 import { UnsavedChangesDialog } from './UnsavedChangesDialog'
 import { ModelsDialog } from './ModelsDialog'
+import { SettingsDialog } from './SettingsDialog'
 import { VersionsDialog } from './VersionsDialog'
 
 function ConfirmDialog() {
@@ -81,6 +82,7 @@ export function AppDialogs() {
       <PromptDialog />
       <VersionsDialog />
       <ModelsDialog />
+      <SettingsDialog />
     </>
   )
 }
