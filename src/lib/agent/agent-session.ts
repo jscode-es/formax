@@ -2,7 +2,8 @@ import i18n from '@/i18n'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
-import type { AgentId } from '@shared/types/agent'
+import type { AgentEffort, AgentId } from '@shared/types/agent'
+import { useSettingsStore } from '@/stores/settings-store'
 import { mcpToolList, toolByName } from './scene-tools'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
 
@@ -43,6 +44,17 @@ function contextLine(): string {
     `Reply in this language: ${i18n.language}.`,
   ].join(' ')
 }
+
+/** Model and effort the user picked for this agent (Settings or the assistant panel). */
+export function agentChoice(agent: AgentId): { model?: string; effort?: AgentEffort } {
+  const s = useSettingsStore.getState().values
+  const model = (agent === 'claude' ? s.claudeModel : agent === 'copilot' ? s.copilotModel : '').trim()
+  const effort = agent === 'claude' ? s.claudeEffort : agent === 'copilot' ? s.copilotEffort : ''
+  return { ...(VALID_MODEL.test(model) ? { model } : {}), ...(effort ? { effort } : {}) }
+}
+
+/** Same rule the main process enforces (it becomes a command-line argument). */
+export const VALID_MODEL = /^[A-Za-z0-9][A-Za-z0-9._:[\]-]{0,79}$/
 
 export async function runAgentSession(agent: AgentId, prompt: string): Promise<void> {
   const api = window.formax
@@ -85,7 +97,7 @@ export async function runAgentSession(agent: AgentId, prompt: string): Promise<v
   })
 
   try {
-    await api.agent.run({ sessionId, agent, prompt, context: contextLine() })
+    await api.agent.run({ sessionId, agent, prompt, context: contextLine(), ...agentChoice(agent) })
   } catch (err) {
     end(false, (err as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''))
   }

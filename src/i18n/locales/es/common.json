@@ -1113,6 +1113,19 @@
       "working_other": "Realizando · {{count}} pasos ({{tool}})",
       "done_one": "{{count}} paso realizado",
       "done_other": "{{count}} pasos realizados"
+    },
+    "model": "Modelo",
+    "modelDefault": "Modelo por defecto",
+    "modelHint": "Alias (opus, sonnet…) o nombre completo; vacío = el de la CLI",
+    "modelInvalid": "Solo letras, números y . _ - : [ ]",
+    "effortLabel": "Esfuerzo",
+    "effort": {
+      "default": "Esfuerzo por defecto",
+      "low": "Bajo",
+      "medium": "Medio",
+      "high": "Alto",
+      "xhigh": "Muy alto",
+      "max": "Máximo"
     }
   },
   "sculpt": {
@@ -1239,7 +1252,10 @@
       "systemNotifications": "Notificaciones del sistema",
       "systemNotificationsDesc": "Avisa al terminar una tarea larga (IA, horneado, remallado…) si estás en otra ventana.",
       "theme": "Tema",
-      "themeDesc": "Oscuro para trabajar con el visor, claro, o el que use tu sistema."
+      "themeDesc": "Oscuro para trabajar con el visor, claro, o el que use tu sistema.",
+      "claudeAgent": "Claude Code: modelo y esfuerzo",
+      "copilotAgent": "Copilot CLI: modelo y esfuerzo",
+      "agentModelDesc": "Se usan en la próxima petición a {{name}}. Vacío = lo que tenga configurado la propia CLI. También se cambian desde el asistente."
     },
     "accents": {
       "violet": "Violeta",

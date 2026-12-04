@@ -8,6 +8,9 @@ const runSchema = z.object({
   agent: z.enum(['claude', 'copilot', 'codex']),
   prompt: z.string().min(1).max(8000),
   context: z.string().max(8000).optional(),
+  // Passed as a CLI argument: letters, digits and . _ - : [ ] only, never starting with "-".
+  model: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:[\]-]{0,79}$/).optional(),
+  effort: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).optional(),
 })
 
 /** AI agent CLIs driving the scene through the ForMax MCP server. */

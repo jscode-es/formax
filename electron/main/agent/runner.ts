@@ -114,12 +114,16 @@ export async function runAgent(req: AgentRunRequest): Promise<void> {
       '--allowedTools', 'mcp__formax',
       '--disallowedTools', 'Bash,Edit,Write,MultiEdit,NotebookEdit,Read,Glob,Grep,WebFetch,WebSearch,Task',
       '--append-system-prompt', AGENT_INSTRUCTIONS,
+      ...(req.model ? ['--model', req.model] : []),
+      ...(req.effort ? ['--effort', req.effort] : []),
     ]
   } else {
     const cfg = path.join(dir, 'copilot-mcp.json')
     await fsp.writeFile(cfg, JSON.stringify({ mcpServers: { formax: { type: 'local', ...server, tools: ['*'] } } }))
     // Copilot CLI has no system-prompt flag: instructions go first in the prompt.
     args = ['-p', `${AGENT_INSTRUCTIONS}\n\n${prompt}`, '-s', '--additional-mcp-config', `@${cfg}`, '--allow-tool', 'formax', '--deny-tool', 'shell', '--deny-tool', 'write']
+    if (req.model) args.push(`--model=${req.model}`)
+    if (req.effort) args.push(`--effort=${req.effort}`)
   }
 
   const child = spawn(cmd.command, [...cmd.prefix, ...args], {

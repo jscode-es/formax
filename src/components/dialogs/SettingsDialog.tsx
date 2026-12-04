@@ -22,6 +22,7 @@ import { useSettingsStore } from '@/stores/settings-store'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
 import type { AppInfo } from '@shared/types/formax-api'
 import { HardwareSummary } from './HardwareSummary'
+import { AgentModelPicker } from '@/components/assistant/AgentModelPicker'
 
 interface Row {
   id: string
@@ -362,6 +363,8 @@ export function SettingsDialog() {
             ? agents.map((a) => `${a.name}: ${!a.supported ? t('assistant.engines.pending') : a.available ? (a.version ?? t('settings.ai.found')) : t('assistant.engines.notInstalled')}`).join(' · ')
             : t('settings.rows.agentsDesc'),
         },
+        { ...r('claudeAgent', <AgentModelPicker agent="claude" />), description: t('settings.rows.agentModelDesc', { name: 'Claude Code' }) },
+        { ...r('copilotAgent', <AgentModelPicker agent="copilot" />), description: t('settings.rows.agentModelDesc', { name: 'Copilot CLI' }) },
       ],
     },
     {

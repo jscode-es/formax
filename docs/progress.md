@@ -245,3 +245,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B13 luces, cámaras, entorno de estudio y render final (PNG y giro 360° WebM) | ver `git log` |
 | 2026-12-04 | B18.3 integración continua en GitHub Actions | ver `git log` |
 | 2026-12-04 | B15.1 editor de Diseño 2D con capas | ver `git log` |
+| 2026-12-04 | Paleta: máximo 8 resultados y centrada. Modelo y esfuerzo de Claude Code y Copilot CLI elegibles en Ajustes › IA y en el asistente (`--model`, `--effort`, validados en el proceso principal) | ver `git log` |

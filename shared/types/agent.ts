@@ -33,6 +33,20 @@ export interface AgentRunRequest {
   prompt: string
   /** Extra context (selection, workspace…) prepended to the instruction. */
   context?: string
+  /** Model alias or full name (e.g. "opus", "claude-sonnet-5-5", "auto"); absent = the CLI's default. */
+  model?: string
+  /** Reasoning effort; absent = the CLI's default. */
+  effort?: AgentEffort
+}
+
+export const AGENT_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
+export type AgentEffort = (typeof AGENT_EFFORTS)[number]
+
+/** Suggested models per agent (the field also accepts any full model name). */
+export const AGENT_MODEL_SUGGESTIONS: Record<AgentId, string[]> = {
+  claude: ['opus', 'sonnet', 'haiku', 'fable', 'opusplan', 'opus[1m]', 'sonnet[1m]'],
+  copilot: ['auto', 'claude-sonnet-4.6', 'claude-haiku-4.5', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-5.3-codex'],
+  codex: [],
 }
 
 /** Streamed progress of an agent session. */

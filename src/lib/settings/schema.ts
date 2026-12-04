@@ -23,6 +23,11 @@ export const settingsSchema = z.object({
   sculptHeavyMillions: z.number().min(0.5).max(50).catch(5),
   workers: z.number().int().min(0).max(16).catch(0),
   localLlmAuto: z.boolean().catch(true),
+  /** Model and effort per agent CLI ('' = the CLI's own default). */
+  claudeModel: z.string().max(80).catch(''),
+  claudeEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
+  copilotModel: z.string().max(80).catch(''),
+  copilotEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
   /** OS notification when a long task ends while the app is in the background. */
   systemNotifications: z.boolean().catch(true),
   /** Shortcut overrides: binding id → keys ('' = disabled). See lib/keymap. */

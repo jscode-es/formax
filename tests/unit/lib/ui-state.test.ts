@@ -39,3 +39,13 @@ describe('theme setting and canvas colors', () => {
     expect(withAlpha('red', 0.5)).toBe('red')
   })
 })
+
+describe('agent model and effort settings', () => {
+  it('defaults to the CLI defaults and rejects unknown efforts', () => {
+    const s = parseSettings({ claudeModel: 'opus', claudeEffort: 'high', copilotEffort: 'ultra' })
+    expect(s.claudeModel).toBe('opus')
+    expect(s.claudeEffort).toBe('high')
+    expect(s.copilotEffort).toBe('')
+    expect(parseSettings({}).copilotModel).toBe('')
+  })
+})

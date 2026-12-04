@@ -4,6 +4,7 @@ import { Bot, ChevronRight, CircleCheck, CircleStop, Eraser, Info, Lightbulb, Se
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, ScrollArea, Select, Textarea } from '@kivora/nextjs'
+import { AgentModelPicker } from './AgentModelPicker'
 import { PanelHeader } from '@/components/layout/workbench/PanelHeader'
 import { IconButton } from '@/components/ui/IconButton'
 import { Markdown } from '@/components/ui/Markdown'
@@ -146,6 +147,8 @@ export function AssistantPanel() {
             isDisabled={!!running}
             menuPlacement="auto"
           />
+          {/* Model and effort of the chosen agent (also in Settings › AI); used from the next message. */}
+          {(engine === 'claude' || engine === 'copilot') && <AgentModelPicker agent={engine} compact />}
           {messages.length === 0 && <p className="option-note">{t(engine === 'local' ? 'assistant.examples' : 'assistant.agent.examples')}</p>}
           <div className="assistant-messages" role="log" aria-live="polite">
             {groupTools(messages).map((m, i, all) => {
