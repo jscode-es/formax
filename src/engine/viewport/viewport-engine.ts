@@ -37,6 +37,8 @@ export interface ViewportCallbacks {
   onPick: (id: string | null, additive: boolean) => void
   /** Live gizmo edits. `dragId` is stable for the whole drag (use it as merge key). */
   onTransform: (id: string, transform: Transform, dragId: string) => void
+  /** Live gizmo edits on a multiple selection (each node's new local transform). */
+  onTransformMany?: (items: { id: string; transform: Transform }[], dragId: string) => void
   /** Ctrl+drag rectangle: nodes inside (`additive` = Shift held, add to the selection). */
   onBoxSelect?: (ids: string[], additive: boolean) => void
   /** Edit mode Ctrl+drag rectangle: elements inside. */
@@ -100,6 +102,11 @@ export class ViewportEngine {
   /** Axes in the corner: shows the view orientation, click an axis to look along it. */
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
+  private selectionIds: readonly string[] = []
+  /** Gizmo target for a multiple selection: at the selection's center, turned like the active object. */
+  private readonly pivot = new THREE.Object3D()
+  /** World matrices at drag start (multiple selection). */
+  private multiDrag: { pivot0: THREE.Matrix4; start: Map<string, THREE.Matrix4> } | null = null
   /** Rectangle selection in progress (client coordinates). */
   private box: { x0: number; y0: number; x1: number; y1: number; el: HTMLDivElement } | null = null
   private readonly sceneLights = new THREE.Group()
@@ -175,17 +182,24 @@ export class ViewportEngine {
       if (dragging) {
         this.dragId = `${this.activeId}:${performance.now()}`
         this.editDragStart = this.edit ? this.editProxy.position.clone() : null
+        if (this.gizmo.object === this.pivot) this.beginMultiDrag()
       } else {
         this.dragId = null
         this.editDragStart = null
+        this.multiDrag = null
         this.justDragged = true
         this.placeEditProxy()
+        this.reattachGizmo()
       }
     })
     this.gizmo.addEventListener('objectChange', () => {
       if (this.edit && this.gizmo.object === this.editProxy && this.editDragStart && this.dragId) {
         const d = this.editProxy.position.clone().sub(this.editDragStart)
         this.callbacks.onEditTranslate([d.x, d.y, d.z], this.dragId)
+        return
+      }
+      if (this.gizmo.object === this.pivot) {
+        this.applyMultiDrag()
         return
       }
       const obj = this.gizmo.object
@@ -455,6 +469,7 @@ export class ViewportEngine {
     // Meshes get the real outline; lights, cameras, point clouds… keep a box.
     this.helpers.update(this.outline.setSelection(objects, activeId), activeId)
     this.activeId = activeId
+    this.selectionIds = ids
     this.reattachGizmo()
   }
 
@@ -617,13 +632,81 @@ export class ViewportEngine {
       } else this.gizmo.detach()
       return
     }
-    const obj = this.activeId ? this.sync.objectFor(this.activeId) : undefined
+    const targets = this.gizmoTargets()
+    const obj = targets.length > 1 ? this.pivot : this.activeId ? this.sync.objectFor(this.activeId) : undefined
     if (!this.gizmoMode || !obj) {
       this.gizmo.detach()
       return
     }
+    // Never move the pivot under the cursor mid-drag (the document updates on every move).
+    if (obj === this.pivot && !this.multiDrag) this.placePivot(targets)
     this.gizmo.setMode(this.gizmoMode)
     if (this.gizmo.object !== obj) this.gizmo.attach(obj)
+  }
+
+  /** Selected objects without a selected ancestor (moving a parent already moves its children). */
+  private gizmoTargets(): { id: string; object: THREE.Object3D }[] {
+    const objects = this.selectionIds
+      .map((id) => ({ id, object: this.sync.objectFor(id) }))
+      .filter((t): t is { id: string; object: THREE.Object3D } => !!t.object)
+    const set = new Set(objects.map((t) => t.object))
+    return objects.filter(({ object }) => {
+      let covered = false
+      object.traverseAncestors((a) => {
+        if (set.has(a)) covered = true
+      })
+      return !covered
+    })
+  }
+
+  private placePivot(targets: { object: THREE.Object3D }[]): void {
+    if (!this.pivot.parent) this.scene.add(this.pivot)
+    const center = new THREE.Vector3()
+    const p = new THREE.Vector3()
+    for (const { object } of targets) center.add(object.getWorldPosition(p))
+    center.divideScalar(Math.max(1, targets.length))
+    const active = (this.activeId && this.sync.objectFor(this.activeId)) || targets[0]?.object
+    this.pivot.position.copy(center)
+    if (active) active.getWorldQuaternion(this.pivot.quaternion)
+    this.pivot.scale.set(1, 1, 1)
+    this.pivot.updateMatrixWorld()
+  }
+
+  private beginMultiDrag(): void {
+    this.pivot.updateMatrixWorld()
+    const start = new Map<string, THREE.Matrix4>()
+    for (const { id, object } of this.gizmoTargets()) {
+      object.updateWorldMatrix(true, false)
+      start.set(id, object.matrixWorld.clone())
+    }
+    this.multiDrag = { pivot0: this.pivot.matrixWorld.clone(), start }
+  }
+
+  /** Applies the pivot's change since drag start to every target, in world space, then back to each parent's space. */
+  private applyMultiDrag(): void {
+    const drag = this.multiDrag
+    if (!drag || !this.dragId) return
+    this.pivot.updateMatrixWorld()
+    const delta = this.pivot.matrixWorld.clone().multiply(drag.pivot0.clone().invert())
+    const items: { id: string; transform: Transform }[] = []
+    const local = new THREE.Matrix4()
+    const pos = new THREE.Vector3()
+    const quat = new THREE.Quaternion()
+    const scl = new THREE.Vector3()
+    const euler = new THREE.Euler()
+    for (const [id, w0] of drag.start) {
+      const object = this.sync.objectFor(id)
+      if (!object) continue
+      local.multiplyMatrices(delta, w0)
+      if (object.parent) {
+        object.parent.updateWorldMatrix(true, false)
+        local.premultiply(object.parent.matrixWorld.clone().invert())
+      }
+      local.decompose(pos, quat, scl)
+      euler.setFromQuaternion(quat, object.rotation.order)
+      items.push({ id, transform: { position: [pos.x, pos.y, pos.z], rotation: [euler.x, euler.y, euler.z], scale: [scl.x, scl.y, scl.z] } })
+    }
+    if (items.length) this.callbacks.onTransformMany?.(items, this.dragId)
   }
 
   private syncOrthoFromPerspective(): void {

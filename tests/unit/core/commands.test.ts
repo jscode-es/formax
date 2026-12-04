@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addPrimitive, deleteNodes, duplicateNodes, moveNode, renameNode } from '@/core/commands/scene-commands'
+import { addPrimitive, deleteNodes, duplicateNodes, moveNode, renameNode, setTransforms } from '@/core/commands/scene-commands'
 import { createHistory, execute, redo, undo } from '@/core/history/history'
 import { createGroupNode, createProject } from '@/core/project/factory'
 import { addNode } from '@/core/project/scene-ops'
@@ -54,5 +54,21 @@ describe('scene commands', () => {
     expect(scene.nodes[group.id]!.children).toEqual([id])
     scene = deleteNodes([group.id]).apply(scene)
     expect(scene.nodes).toEqual({})
+  })
+
+  it('moves several nodes in one undo step, merging a whole gizmo drag', () => {
+    const a = addPrimitive('cube', 'A')
+    const b = addPrimitive('cube', 'B')
+    let h = execute(execute(createHistory(createProject()), a), b)
+    const [ia, ib] = [a.selectAfter![0]!, b.selectAfter![0]!]
+    const before = h.past.length
+    const start = h.present.scene.nodes[ia]!.transform.position
+    h = execute(h, setTransforms([{ id: ia, transform: { position: [1, 0, 0] } }, { id: ib, transform: { position: [2, 0, 0] } }], 'gizmo:x'))
+    h = execute(h, setTransforms([{ id: ia, transform: { position: [3, 0, 0] } }, { id: ib, transform: { position: [4, 0, 0] } }], 'gizmo:x'))
+    expect(h.past.length).toBe(before + 1)
+    expect(h.present.scene.nodes[ia]!.transform.position).toEqual([3, 0, 0])
+    expect(h.present.scene.nodes[ib]!.transform.position).toEqual([4, 0, 0])
+    h = undo(h)
+    expect(h.present.scene.nodes[ia]!.transform.position).toEqual(start)
   })
 })

@@ -70,6 +70,15 @@ export function setTransform(id: string, transform: Partial<Transform>, mergeKey
   return { labelKey: 'history.transform', mergeKey, apply: (scene) => setTransformOp(scene, id, transform) }
 }
 
+/** Several nodes in one step (gizmo on a multiple selection). */
+export function setTransforms(items: readonly { id: string; transform: Partial<Transform> }[], mergeKey?: string): Command {
+  return {
+    labelKey: 'history.transform',
+    mergeKey,
+    apply: (scene) => items.reduce((acc, { id, transform }) => setTransformOp(acc, id, transform), scene),
+  }
+}
+
 /** Point size (screen pixels) of a point cloud object. */
 export function setPointSize(id: string, size: number, mergeKey?: string): Command {
   const value = Math.min(20, Math.max(1, size))

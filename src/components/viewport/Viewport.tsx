@@ -8,7 +8,7 @@ import { useSettingsStore } from '@/stores/settings-store'
 import { ACCENTS } from '@/lib/settings/schema'
 import { IconButton } from '@/components/ui/IconButton'
 import { GenerationOverlay } from './GenerationOverlay'
-import { setTransform } from '@/core/commands/scene-commands'
+import { setTransform, setTransforms } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { ViewportEngine, type EditState, type GizmoMode } from '@/engine/viewport/viewport-engine'
 import { selectElement, selectElements, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
@@ -79,6 +79,7 @@ export function Viewport() {
     const engine = new ViewportEngine(container, {
       onPick: (id, additive) => useDocumentStore.getState().select(id, additive ? 'toggle' : 'replace'),
       onTransform: (id, transform, dragId) => useDocumentStore.getState().execute(setTransform(id, transform, `gizmo:${dragId}`)),
+      onTransformMany: (items, dragId) => useDocumentStore.getState().execute(setTransforms(items, `gizmo:${dragId}`)),
       onEditPick: (id, additive) => selectElement(id, additive),
       onBoxSelect: (ids, additive) => useDocumentStore.getState().selectMany(ids, additive ? 'add' : 'replace'),
       onEditBoxSelect: (ids, additive) => selectElements(ids, additive),
