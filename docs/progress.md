@@ -165,7 +165,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 ### B18 — Calidad y distribución
 - [ ] B18.1 Tests E2E (Playwright)
 - [ ] B18.2 Empaquetado (instalador Windows/macOS/Linux) y auto-actualización
-- [ ] B18.3 CI
+- [~] B18.3 CI — flujo de GitHub Actions (`.github/workflows/ci.yml`): lint, comprobación de tipos y tests unitarios en Linux y Windows en cada push a main y en cada pull request, sin secretos ni descarga del binario de Electron. Falta: ver la primera ejecución en GitHub (no se ha hecho push desde aquí) y, más adelante, construir instaladores (B18.2)
 
 ---
 
@@ -243,3 +243,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B12.1 fotogramas clave de transformación con pose en el visor; B12.2 interpolación | ver `git log` |
 | 2026-12-04 | Exportar la animación en GLB/GLTF | ver `git log` |
 | 2026-12-04 | B13 luces, cámaras, entorno de estudio y render final (PNG y giro 360° WebM) | ver `git log` |
+| 2026-12-04 | B18.3 integración continua en GitHub Actions | ver `git log` |
