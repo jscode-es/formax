@@ -197,7 +197,8 @@
     "exportProfiles": "Export Profiles",
     "formats": "Formats",
     "cleanup": "Clean up",
-    "mask": "Mask"
+    "mask": "Mask",
+    "skinning": "Skin"
   },
   "tools": {
     "generationHistory": "History",
@@ -307,7 +308,10 @@
     "addSunLight": "Sun",
     "addSpotLight": "Spot",
     "exportPng": "Export PNG",
-    "useAsTexture": "Use as texture"
+    "useAsTexture": "Use as texture",
+    "bindSkin": "Bind mesh (automatic weights)",
+    "unbindSkin": "Unbind mesh",
+    "resetPose": "Back to rest pose"
   },
   "ai": {
     "fromText": "From Text",
@@ -641,7 +645,8 @@
       "canvasHint": "Sizes are used when creating a new canvas.",
       "exportCanvasPng": "Export PNG",
       "canvasAsTexture": "Use as the object's texture",
-      "bone": "Bone"
+      "bone": "Bone",
+      "bindSkinButton": "Bind selected mesh"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -773,7 +778,10 @@
     "addSkeleton": "Add skeleton “{{name}}”",
     "addBone": "Add bone “{{name}}”",
     "boneLength": "Bone length",
-    "mirrorBones": "Mirror bones"
+    "mirrorBones": "Mirror bones",
+    "bindSkin": "Bind mesh to skeleton",
+    "unbindSkin": "Unbind mesh",
+    "resetPose": "Rest pose"
   },
   "outliner": {
     "title": "Scene",
@@ -1481,6 +1489,13 @@
     "nothingToMirror": "There are no .L bones without their .R pair (or the reverse).",
     "selectBone": "Select a bone to adjust it.",
     "length": "Length",
-    "poseHint": "With the Pose tool, rotate the bone with the gizmo; in Animation, K keys the pose."
+    "poseHint": "With the Pose tool, rotate the bone with the gizmo; in Animation, K keys the pose.",
+    "bindNeedsArmature": "Select the skeleton (or a bone) together with the mesh.",
+    "bindNeedsMesh": "Also select the mesh you want to bind.",
+    "noBones": "The skeleton has no bones.",
+    "modifiersIgnored": "“{{name}}” has modifiers: the original mesh is bound.",
+    "bound_one": "Mesh bound to the skeleton with automatic weights",
+    "bound_other": "{{count}} meshes bound to the skeleton with automatic weights",
+    "nothingBound": "No mesh in the selection is bound."
   }
 }

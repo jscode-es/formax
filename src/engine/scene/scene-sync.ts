@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { PbrMaterial, Scene, SceneNode, TextureAsset, TextureSlot } from '@/core/project/types'
+import type { PbrMaterial, Scene, SceneNode, SkinData, TextureAsset, TextureSlot } from '@/core/project/types'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import type { PointCloudData } from '@/geometry/points/point-cloud'
 import { evaluateModifiers, type Modifier } from '@/geometry/modifiers'
@@ -70,13 +70,19 @@ export class SceneSync {
   /** Decoded textures per asset and colour space (colour maps are sRGB, data maps linear). */
   private textures = new Map<TextureAsset, { srgb?: THREE.Texture; linear?: THREE.Texture }>()
   private pending = new Set<Promise<void>>()
+  /** Geometry with skin attributes per skin (the base geometry plus joints/weights). */
+  private readonly skinned = new Map<SkinData, { base: MeshData; geo: THREE.BufferGeometry }>()
   private scene: Scene | null = null
   /** Evaluated (modified) meshes per base mesh, for the last modifier stack seen. */
   private evaluated = new WeakMap<MeshData, { modifiers: readonly Modifier[]; result: MeshData }>()
   /** Node shown without modifiers (mesh edit mode "cage"). */
   private bypassId: string | null = null
 
-  constructor(private readonly root: THREE.Object3D) {}
+  private readonly root: THREE.Object3D
+
+  constructor(root: THREE.Object3D) {
+    this.root = root
+  }
 
   /** Shows a node without its modifiers (edit mode) — null restores them. */
   setModifierBypass(id: string | null): void {
@@ -138,7 +144,10 @@ export class SceneSync {
     for (const node of Object.values(scene.nodes)) {
       const existing = this.objects.get(node.id)
       if (existing && existing.node === node) continue
-      const object = existing && existing.node.kind === node.kind ? existing.object : this.create(node)
+      // A mesh that gains or loses its skin becomes a different three.js object type.
+      const skinned = this.validSkin(node, scene) !== null
+      const reuse = existing && existing.node.kind === node.kind && (node.kind !== 'mesh' || (existing.object instanceof THREE.SkinnedMesh) === skinned)
+      const object = reuse ? existing.object : this.create(node, skinned)
       if (existing && existing.object !== object) {
         existing.object.removeFromParent()
         this.disposeObject(existing.object)
@@ -159,6 +168,8 @@ export class SceneSync {
       const obj = this.objects.get(node.id)?.object
       if (obj && node.children.length) attach(node.children, obj)
     }
+
+    this.bindSkins(scene)
 
     // Free GPU buffers of meshes (base or evaluated) no longer displayed.
     const live = new Set<MeshData>()
@@ -197,15 +208,17 @@ export class SceneSync {
     this.textures.clear()
     for (const geo of this.geometries.values()) geo.dispose()
     this.geometries.clear()
+    for (const { geo } of this.skinned.values()) geo.dispose()
+    this.skinned.clear()
     for (const geo of this.cloudGeometries.values()) geo.dispose()
     this.cloudGeometries.clear()
     this.scene = null
   }
 
-  private create(node: SceneNode): THREE.Object3D {
+  private create(node: SceneNode, skinned = false): THREE.Object3D {
     switch (node.kind) {
       case 'mesh':
-        return new THREE.Mesh()
+        return skinned ? new THREE.SkinnedMesh() : new THREE.Mesh()
       case 'points':
         // Own material per object (size / colours); screen-space size so scans of any scale stay readable.
         return new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ sizeAttenuation: false, color: 0xffffff }))
@@ -243,7 +256,10 @@ export class SceneSync {
 
     if (node.kind === 'mesh' && object instanceof THREE.Mesh) {
       const base = scene.meshes[node.meshId]
-      if (base) object.geometry = this.geometryFor(this.displayMesh(base, node.id, node.modifiers))
+      const skin = this.validSkin(node, scene)
+      // Skinned meshes deform the base mesh (modifiers would change the vertex count).
+      if (base && skin && object instanceof THREE.SkinnedMesh) object.geometry = this.skinnedGeometryFor(base, skin)
+      else if (base) object.geometry = this.geometryFor(this.displayMesh(base, node.id, node.modifiers))
       const material = this.materials.get(node.materialId)?.material
       if (material) {
         object.userData[ORIGINAL_MATERIAL] = material
@@ -268,6 +284,52 @@ export class SceneSync {
     } else if (node.kind === 'camera' && object instanceof THREE.PerspectiveCamera) {
       object.fov = node.fov
       object.updateProjectionMatrix()
+    }
+  }
+
+  /** The node's skin when it can be shown: weights match the mesh and every bone exists. */
+  private validSkin(node: SceneNode, scene: Scene): SkinData | null {
+    if (node.kind !== 'mesh' || !node.skinId) return null
+    const skin = scene.skins?.[node.skinId]
+    const base = scene.meshes[node.meshId]
+    if (!skin || !base || skin.joints.length !== (base.positions.length / 3) * 4) return null
+    return skin.bones.every((id) => scene.nodes[id]?.kind === 'bone') ? skin : null
+  }
+
+  private skinnedGeometryFor(base: MeshData, skin: SkinData): THREE.BufferGeometry {
+    const cached = this.skinned.get(skin)
+    if (cached && cached.base === base) return cached.geo
+    cached?.geo.dispose()
+    const geo = this.geometryFor(base).clone()
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(skin.joints), 4))
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skin.weights, 4))
+    this.skinned.set(skin, { base, geo })
+    return geo
+  }
+
+  /** Ties skinned meshes to the bone objects (again when the skin or the bones change). */
+  private bindSkins(scene: Scene): void {
+    const live = new Set<SkinData>()
+    for (const node of Object.values(scene.nodes)) {
+      const object = this.objects.get(node.id)?.object
+      if (!(object instanceof THREE.SkinnedMesh)) continue
+      const skin = this.validSkin(node, scene)
+      if (!skin) continue
+      live.add(skin)
+      const bones = skin.bones.map((id) => this.objects.get(id)?.object)
+      const prev = object.userData.formaxBones as THREE.Object3D[] | undefined
+      if (object.userData.formaxSkin === skin && prev && prev.length === bones.length && prev.every((b, i) => b === bones[i])) continue
+      if (!bones.every((b): b is THREE.Bone => b instanceof THREE.Bone)) continue
+      const inverses = bones.map((_, i) => new THREE.Matrix4().fromArray(skin.inverseBind, i * 16))
+      ;(object.skeleton as THREE.Skeleton | undefined)?.dispose()
+      object.bind(new THREE.Skeleton(bones, inverses), new THREE.Matrix4().fromArray(skin.bindMatrix))
+      object.userData.formaxSkin = skin
+      object.userData.formaxBones = bones
+    }
+    for (const [skin, entry] of this.skinned) {
+      if (live.has(skin)) continue
+      entry.geo.dispose()
+      this.skinned.delete(skin)
     }
   }
 
@@ -372,6 +434,7 @@ export class SceneSync {
   private disposeObject(object: THREE.Object3D): void {
     // Shared geometries and materials are cached and freed in update()/dispose().
     if (object instanceof THREE.Light) object.dispose()
+    if (object instanceof THREE.SkinnedMesh) (object.skeleton as THREE.Skeleton | undefined)?.dispose()
     // Point objects own their material.
     if (object instanceof THREE.Points) (object.userData[ORIGINAL_MATERIAL] as THREE.Material | undefined ?? (object.material as THREE.Material)).dispose()
   }

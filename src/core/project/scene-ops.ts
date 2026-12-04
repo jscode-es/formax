@@ -79,7 +79,9 @@ export function gc(scene: Scene): Scene {
   for (const c of Object.values(scene.canvases ?? {})) for (const l of c.layers) usedTextures.add(l.texture)
   const textures = Object.fromEntries(Object.entries(scene.textures).filter(([id]) => usedTextures.has(id)))
   const animation = scene.animation ? pruneAnimation(scene.animation, new Set(Object.keys(scene.nodes))) : undefined
-  return { ...scene, meshes, pointClouds, materials, textures, ...(animation ? { animation } : {}) }
+  const usedSkins = new Set(Object.values(scene.nodes).flatMap((n) => (n.kind === 'mesh' && n.skinId ? [n.skinId] : [])))
+  const skins = scene.skins ? Object.fromEntries(Object.entries(scene.skins).filter(([id]) => usedSkins.has(id))) : undefined
+  return { ...scene, meshes, pointClouds, materials, textures, ...(animation ? { animation } : {}), ...(skins ? { skins } : {}) }
 }
 
 export function updateNode<T extends SceneNode>(scene: Scene, id: string, patch: Partial<Omit<T, 'id' | 'kind' | 'children' | 'parentId'>>): Scene {

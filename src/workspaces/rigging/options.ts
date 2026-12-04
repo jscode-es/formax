@@ -18,8 +18,10 @@ export const riggingOptions: OptionsDefinition = {
     {
       id: 'weights',
       fields: [
-        { id: 'weightMethod', type: 'select', default: 'heat', choices: [key('heat', 'options.choices.heat'), key('envelope', 'options.choices.envelope'), key('ai', 'options.choices.aiWeights')] },
+        // Distance-based weights for now; heat diffusion and AI weights are shown as pending.
+        { id: 'weightMethod', type: 'select', default: 'envelope', choices: [key('envelope', 'options.choices.envelope'), { ...key('heat', 'options.choices.heat'), disabled: true }, { ...key('ai', 'options.choices.aiWeights'), disabled: true }] },
         { id: 'weightSmooth', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.05 },
+        { id: 'bindSkinButton', type: 'button', command: 'rigging.bindSkin', variant: 'primary' },
         { id: 'ikChain', type: 'number', default: 2, min: 1, max: 10 },
       ],
     },

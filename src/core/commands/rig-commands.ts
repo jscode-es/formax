@@ -133,3 +133,65 @@ function worldOf(scene: Scene, id: string, armatureId: string) {
   }
   return m
 }
+
+/** Binds a mesh to an armature with precomputed weights; bones remember this pose as their rest. */
+export function bindSkin(meshNodeId: string, skin: import('../project/types').SkinData, skinId: string): Command {
+  return {
+    labelKey: 'history.bindSkin',
+    apply: (scene) => {
+      const node = scene.nodes[meshNodeId]
+      if (node?.kind !== 'mesh') return scene
+      let s: Scene = { ...scene, skins: { ...(scene.skins ?? {}), [skinId]: skin } }
+      s = updateNode<import('../project/types').MeshNode>(s, meshNodeId, { skinId })
+      for (const id of skin.bones) {
+        const b = s.nodes[id]
+        if (b?.kind === 'bone' && !b.rest) s = updateNode<BoneNode>(s, id, { rest: b.transform })
+      }
+      return s
+    },
+  }
+}
+
+export function unbindSkin(meshNodeIds: readonly string[]): Command {
+  return {
+    labelKey: 'history.unbindSkin',
+    apply: (scene) => {
+      let s = scene
+      for (const id of meshNodeIds) {
+        const n = s.nodes[id]
+        if (n?.kind === 'mesh' && n.skinId) {
+          const { skinId: _, ...rest } = n
+          s = { ...s, nodes: { ...s.nodes, [id]: rest } }
+        }
+      }
+      return gcSkins(s)
+    },
+  }
+}
+
+/** Puts every bone of the armature back on its rest (bind) transform. */
+export function resetPose(armatureId: string): Command {
+  return {
+    labelKey: 'history.resetPose',
+    apply: (scene) => {
+      let s = scene
+      const walk = (id: string) => {
+        for (const c of s.nodes[id]?.children ?? []) {
+          const n = s.nodes[c]
+          if (n?.kind === 'bone') {
+            if (n.rest) s = updateNode<BoneNode>(s, c, { transform: n.rest })
+            walk(c)
+          }
+        }
+      }
+      walk(armatureId)
+      return s
+    },
+  }
+}
+
+function gcSkins(scene: Scene): Scene {
+  if (!scene.skins) return scene
+  const used = new Set(Object.values(scene.nodes).flatMap((n) => (n.kind === 'mesh' && n.skinId ? [n.skinId] : [])))
+  return { ...scene, skins: Object.fromEntries(Object.entries(scene.skins).filter(([id]) => used.has(id))) }
+}

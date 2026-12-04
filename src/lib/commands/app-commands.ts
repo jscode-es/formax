@@ -30,7 +30,7 @@ import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile } from '@/lib/render/render'
-import { addBone, autoRig, mirrorSelectedArmature } from '@/lib/rig/rig'
+import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
 import { canvasRedo, canvasUndo, exportCanvasPng, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
 import { resetLayout } from '@/lib/layout/ui-state'
 import { useNotificationStore } from '@/stores/notification-store'
@@ -231,6 +231,9 @@ registerCommand('render.renderImage', () => void renderToFile(false))
 registerCommand('rigging.autoRig', () => autoRig())
 registerCommand('rigging.addBone', () => addBone())
 registerCommand('rigging.mirrorBones', () => mirrorSelectedArmature())
+registerCommand('rigging.bindSkin', () => bindSelection())
+registerCommand('rigging.unbindSkin', () => unbindSelection())
+registerCommand('rigging.resetPose', () => resetSelectedPose())
 registerCommand('add.armature', () => addBone())
 // Design 2D (B15)
 registerCommand('design-2d.newCanvas', () => newCanvas())

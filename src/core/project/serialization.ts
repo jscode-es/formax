@@ -35,6 +35,15 @@ interface SerializedPoints {
   normals?: BufferView
 }
 
+interface SerializedSkin {
+  armatureId: string
+  bones: string[]
+  inverseBind: BufferView
+  bindMatrix: BufferView
+  joints: BufferView
+  weights: BufferView
+}
+
 const pad4 = (n: number) => (n + 3) & ~3
 
 export function serializeProject(project: Project): Uint8Array {
@@ -75,7 +84,12 @@ export function serializeProject(project: Project): Uint8Array {
   const textures: Record<string, Omit<import('./types').TextureAsset, 'data'> & { data: BufferView }> = {}
   for (const [id, tx] of Object.entries(project.scene.textures ?? {})) textures[id] = { ...tx, data: view(tx.data) }
 
-  const json = JSON.stringify({ ...project, scene: { ...project.scene, meshes, pointClouds, textures } })
+  const skins: Record<string, SerializedSkin> = {}
+  for (const [id, sk] of Object.entries(project.scene.skins ?? {})) {
+    skins[id] = { armatureId: sk.armatureId, bones: sk.bones, inverseBind: view(sk.inverseBind), bindMatrix: view(sk.bindMatrix), joints: view(sk.joints), weights: view(sk.weights) }
+  }
+
+  const json = JSON.stringify({ ...project, scene: { ...project.scene, meshes, pointClouds, textures, skins } })
   const jsonBytes = new TextEncoder().encode(json)
   const jsonLen = pad4(jsonBytes.byteLength)
 
@@ -106,6 +120,7 @@ export function parseProject(bytes: Uint8Array): Project {
       meshes: Record<string, SerializedMesh>
       pointClouds?: Record<string, SerializedPoints>
       textures?: Record<string, Omit<import('./types').TextureAsset, 'data'> & { data: BufferView }>
+      skins?: Record<string, SerializedSkin>
     }
   }
   if (parsed.version !== 1) throw new FormaxFormatError(`Unsupported version ${String(parsed.version)}`)
@@ -140,5 +155,17 @@ export function parseProject(bytes: Uint8Array): Project {
   }
   const textures: Record<string, import('./types').TextureAsset> = {}
   for (const [id, tx] of Object.entries(parsed.scene.textures ?? {})) textures[id] = { ...tx, data: read(tx.data) as Uint8Array }
-  return { ...parsed, scene: { ...parsed.scene, meshes, pointClouds, textures } }
+  // Files saved before skinning existed have no skins section.
+  const skins: Record<string, import('./types').SkinData> = {}
+  for (const [id, sk] of Object.entries(parsed.scene.skins ?? {})) {
+    skins[id] = {
+      armatureId: sk.armatureId,
+      bones: sk.bones,
+      inverseBind: read(sk.inverseBind) as Float32Array,
+      bindMatrix: read(sk.bindMatrix) as Float32Array,
+      joints: read(sk.joints) as Uint32Array,
+      weights: read(sk.weights) as Float32Array,
+    }
+  }
+  return { ...parsed, scene: { ...parsed.scene, meshes, pointClouds, textures, ...(Object.keys(skins).length ? { skins } : {}) } }
 }

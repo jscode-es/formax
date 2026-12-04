@@ -197,7 +197,8 @@
     "exportProfiles": "Perfiles de exportación",
     "formats": "Formatos",
     "cleanup": "Limpieza",
-    "mask": "Máscara"
+    "mask": "Máscara",
+    "skinning": "Piel"
   },
   "tools": {
     "generationHistory": "Historial",
@@ -307,7 +308,10 @@
     "addSunLight": "Sol",
     "addSpotLight": "Foco",
     "exportPng": "Exportar PNG",
-    "useAsTexture": "Usar como textura"
+    "useAsTexture": "Usar como textura",
+    "bindSkin": "Vincular malla (pesos automáticos)",
+    "unbindSkin": "Desvincular malla",
+    "resetPose": "Volver a la pose de reposo"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -641,7 +645,8 @@
       "canvasHint": "Las medidas se usan al crear un lienzo nuevo.",
       "exportCanvasPng": "Exportar PNG",
       "canvasAsTexture": "Usar como textura del objeto",
-      "bone": "Hueso"
+      "bone": "Hueso",
+      "bindSkinButton": "Vincular malla seleccionada"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -773,7 +778,10 @@
     "addSkeleton": "Añadir esqueleto «{{name}}»",
     "addBone": "Añadir hueso «{{name}}»",
     "boneLength": "Longitud del hueso",
-    "mirrorBones": "Reflejar huesos"
+    "mirrorBones": "Reflejar huesos",
+    "bindSkin": "Vincular malla al esqueleto",
+    "unbindSkin": "Desvincular malla",
+    "resetPose": "Pose de reposo"
   },
   "outliner": {
     "title": "Escena",
@@ -1481,6 +1489,13 @@
     "nothingToMirror": "No hay huesos .L sin su pareja .R (ni al revés).",
     "selectBone": "Selecciona un hueso para ajustarlo.",
     "length": "Longitud",
-    "poseHint": "Con la herramienta Posar, rota el hueso con el gizmo; en Animación, K guarda la pose."
+    "poseHint": "Con la herramienta Posar, rota el hueso con el gizmo; en Animación, K guarda la pose.",
+    "bindNeedsArmature": "Selecciona el esqueleto (o un hueso) junto con la malla.",
+    "bindNeedsMesh": "Selecciona también la malla que quieres vincular.",
+    "noBones": "El esqueleto no tiene huesos.",
+    "modifiersIgnored": "«{{name}}» tiene modificadores: se vincula la malla original.",
+    "bound_one": "Malla vinculada al esqueleto con pesos automáticos",
+    "bound_other": "{{count}} mallas vinculadas al esqueleto con pesos automáticos",
+    "nothingBound": "La selección no tiene ninguna malla vinculada."
   }
 }

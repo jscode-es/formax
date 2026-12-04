@@ -2,11 +2,13 @@
  * Rigging actions (B11.1/B11.2) from the app side: auto-rig a humanoid fitted to the selected
  * model, add bones, mirror the left side, and which armature/bone the selection means.
  */
-import { addArmature, addChildBone, addSkeleton, mirrorBones } from '@/core/commands/rig-commands'
+import { addArmature, addChildBone, addSkeleton, bindSkin, mirrorBones, resetPose, unbindSkin } from '@/core/commands/rig-commands'
+import { newId } from '@/core/project/factory'
+import { computeSkinWeights } from '@/geometry/rig/weights'
 import { meshTargets } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
 import { worldMatrix } from '@/core/project/world'
-import { transformPositions } from '@/geometry/mesh/transform'
+import { invert, transformPositions } from '@/geometry/mesh/transform'
 import { humanoidSpecs, type Box } from '@/geometry/rig/rig'
 import i18n from '@/i18n'
 import { toast } from '@/lib/notify/toast'
@@ -75,4 +77,76 @@ export function mirrorSelectedArmature(): void {
   doc().execute(mirrorBones(id))
   const added = Object.keys(doc().history.present.scene.nodes).length - before
   toast[added ? 'success' : 'info'](added ? t('rig.mirrored', { count: added }) : t('rig.nothingToMirror'))
+}
+
+/** Bones of an armature in hierarchy order. */
+function armatureBones(scene: Scene, armatureId: string): string[] {
+  const out: string[] = []
+  const walk = (id: string) => {
+    for (const c of scene.nodes[id]?.children ?? []) {
+      if (scene.nodes[c]?.kind === 'bone') {
+        out.push(c)
+        walk(c)
+      }
+    }
+  }
+  walk(armatureId)
+  return out
+}
+
+/**
+ * Binds the selected meshes to an armature with automatic weights: the selected armature (or
+ * the armature of a selected bone), else the only armature in the scene.
+ */
+export function bindSelection(): void {
+  const { history, selection } = doc()
+  const scene = history.present.scene
+  let armatureId: string | null = null
+  for (const id of selection.ids) armatureId ??= armatureOf(scene, id)
+  if (!armatureId) {
+    const all = Object.values(scene.nodes).filter((n) => n.kind === 'armature')
+    if (all.length === 1) armatureId = all[0]!.id
+  }
+  if (!armatureId) return void toast.info(t('rig.bindNeedsArmature'))
+  const meshes = meshTargets(scene, selection.ids.filter((id) => !armatureOf(scene, id)))
+  if (!meshes.length) return void toast.info(t('rig.bindNeedsMesh'))
+  const boneIds = armatureBones(scene, armatureId)
+  if (!boneIds.length) return void toast.info(t('rig.noBones'))
+  const bones = boneIds.map((id) => {
+    const m = worldMatrix(scene, id)
+    const b = scene.nodes[id] as { length: number }
+    return { m, head: [m[12]!, m[13]!, m[14]!] as [number, number, number], tail: [m[12]! + m[4]! * b.length, m[13]! + m[5]! * b.length, m[14]! + m[6]! * b.length] as [number, number, number] }
+  })
+  const inverseBind = new Float32Array(bones.length * 16)
+  bones.forEach((b, i) => inverseBind.set(invert(b.m)!, i * 16))
+  const smooth = Math.round(((useOptionsStore.getState().values['rigging.weightSmooth'] as number | undefined) ?? 0.3) * 10)
+  let bound = 0
+  for (const meshId of meshes) {
+    const node = scene.nodes[meshId]
+    const mesh = node?.kind === 'mesh' ? scene.meshes[node.meshId] : undefined
+    if (!node || node.kind !== 'mesh' || !mesh) continue
+    if (node.modifiers?.some((m) => m.enabled)) toast.info(t('rig.modifiersIgnored', { name: node.name }))
+    const world = worldMatrix(scene, meshId)
+    const { joints, weights } = computeSkinWeights(transformPositions(mesh.positions, world), mesh.indices, bones, { smoothPasses: smooth })
+    doc().execute(bindSkin(meshId, { armatureId, bones: boneIds, inverseBind, bindMatrix: Float32Array.from(world), joints, weights }, newId('skin')))
+    bound++
+  }
+  if (bound) toast.success(t('rig.bound', { count: bound }))
+}
+
+export function unbindSelection(): void {
+  const { history, selection } = doc()
+  const ids = meshTargets(history.present.scene, selection.ids).filter((id) => {
+    const n = history.present.scene.nodes[id]
+    return n?.kind === 'mesh' && n.skinId
+  })
+  if (!ids.length) return void toast.info(t('rig.nothingBound'))
+  doc().execute(unbindSkin(ids))
+}
+
+export function resetSelectedPose(): void {
+  const { history, selection } = doc()
+  const id = armatureOf(history.present.scene, selection.activeId)
+  if (!id) return void toast.info(t('rig.selectArmature'))
+  doc().execute(resetPose(id))
 }

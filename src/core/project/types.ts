@@ -71,6 +71,8 @@ export interface MeshNode extends NodeBase {
   kind: 'mesh'
   meshId: string
   materialId: string
+  /** Skin (bone weights) binding this mesh to an armature (B11.3). */
+  skinId?: string
   /** Non-destructive modifier stack, evaluated for display and export. */
   modifiers?: Modifier[]
 }
@@ -109,6 +111,8 @@ export interface ArmatureNode extends NodeBase {
 export interface BoneNode extends NodeBase {
   kind: 'bone'
   length: number
+  /** Local transform at bind time ("Reset pose" goes back to it). */
+  rest?: Transform
 }
 
 export type SceneNode = MeshNode | PointsNode | GroupNode | LightNode | CameraNode | ArmatureNode | BoneNode
@@ -129,8 +133,24 @@ export interface Scene {
   textures: Readonly<Record<string, TextureAsset>>
   /** Keyframes of node transforms (B12). Absent in files saved before animation existed. */
   animation?: import('../animation/animation').AnimationData
+  /** Bone weights of skinned meshes (B11.3), referenced by MeshNode.skinId. */
+  skins?: Readonly<Record<string, SkinData>>
   /** 2D canvases of the Design 2D workspace (B15); their layers are PNG textures. */
   canvases?: Readonly<Record<string, Canvas2DDoc>>
+}
+
+export interface SkinData {
+  armatureId: string
+  /** Bone node ids; a joint index is a position in this list. */
+  bones: string[]
+  /** Inverse world matrix of each bone at bind time (16 floats per bone, column-major). */
+  inverseBind: Float32Array
+  /** World matrix of the mesh at bind time (16 floats). */
+  bindMatrix: Float32Array
+  /** 4 joint indices per vertex. */
+  joints: Uint32Array
+  /** 4 weights per vertex (sum 1). */
+  weights: Float32Array
 }
 
 export interface Canvas2DDoc {
