@@ -606,3 +606,14 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .mesh-report-grid dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .mesh-report-subtitle { margin: 4px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .mesh-report-grid dd.warn { color: #e8c170; }
+
+/* UV editor (B7.2). */
+.uv-editor { display: flex; flex-direction: column; height: 100%; min-width: 0; background: var(--panel); border-left: 1px solid var(--panel-border); }
+.uv-editor-canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #18191d; }
+.uv-canvas { display: block; touch-action: none; cursor: default; }
+.uv-editor-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 16px; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; }
+.uv-editor-empty p { margin: 0; }
+.uv-editor-link { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--panel-border); border-radius: 6px; background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer; }
+.uv-editor-link:hover { border-color: var(--accent); }
+.uv-editor-status { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 10px; border-top: 1px solid var(--panel-border); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.uv-editor-status span { overflow: hidden; text-overflow: ellipsis; }

@@ -16,6 +16,8 @@ export interface WorkspaceDefinition {
   icon: LucideIcon
   /** Bottom panel shown only in this workspace (e.g. the animation timeline). */
   bottomPanel?: 'timeline'
+  /** Second editor next to the 3D viewport (e.g. the UV editor). */
+  sidePanel?: 'uvEditor'
 }
 
 export const WORKSPACES: readonly WorkspaceDefinition[] = [
@@ -24,7 +26,7 @@ export const WORKSPACES: readonly WorkspaceDefinition[] = [
   { id: 'sculpt', icon: Hammer },
   { id: 'design-2d', icon: Palette },
   { id: 'retopology', icon: Grid3x3 },
-  { id: 'uv-textures', icon: Layers },
+  { id: 'uv-textures', icon: Layers, sidePanel: 'uvEditor' },
   { id: 'paint-materials', icon: Brush },
   { id: 'rigging', icon: PersonStanding },
   { id: 'animation', icon: Clapperboard, bottomPanel: 'timeline' },

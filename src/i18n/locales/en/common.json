@@ -711,7 +711,8 @@
     "repair": "Repair mesh",
     "scaleToSize": "Scale to size",
     "voxelRemesh": "Voxel remesh",
-    "hollow": "Hollow"
+    "hollow": "Hollow",
+    "uvEdit": "Edit UVs"
   },
   "outliner": {
     "title": "Scene",
@@ -1090,5 +1091,18 @@
   },
   "print3d": {
     "scaled": "Scaled to fit {{size}} mm and placed on the plate"
+  },
+  "uvEditor": {
+    "title": "UV editor",
+    "rotate": "Rotate 90°",
+    "flipU": "Flip horizontally",
+    "flipV": "Flip vertically",
+    "grow": "Grow",
+    "shrink": "Shrink",
+    "fit": "Frame",
+    "selectMesh": "Select a mesh to see its UVs.",
+    "noUv": "This mesh has no UVs.",
+    "status": "{{islands}} islands · {{selected}} selected · {{coverage}} % of the space",
+    "hint": "Click: select · Shift: add · Drag: move (Ctrl snaps) · Wheel: zoom · Right button or Alt: pan"
   }
 }

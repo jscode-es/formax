@@ -2,6 +2,7 @@
 
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@kivora/nextjs'
 import { AssistantPanel } from '@/components/assistant/AssistantPanel'
+import { UvEditor } from '@/components/uv/UvEditor'
 import { Viewport } from '@/components/viewport/Viewport'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -38,7 +39,20 @@ export function Workbench() {
         <ResizablePanel id="center" order={2} minSize={30}>
           <ResizablePanelGroup direction="vertical" autoSaveId="formax:layout:v">
             <ResizablePanel id="viewport" order={1} minSize={30}>
-              <Viewport />
+              {/* Same tree in every workspace, so the 3D viewport is never remounted; only the editor beside it comes and goes. */}
+              <ResizablePanelGroup direction="horizontal" autoSaveId="formax:layout:side">
+                <ResizablePanel id="viewport-3d" order={1} minSize={25}>
+                  <Viewport />
+                </ResizablePanel>
+                {workspace.sidePanel === 'uvEditor' && (
+                  <>
+                    <ResizableHandle />
+                    <ResizablePanel id="side-editor" order={2} defaultSize={45} minSize={20}>
+                      <UvEditor />
+                    </ResizablePanel>
+                  </>
+                )}
+              </ResizablePanelGroup>
             </ResizablePanel>
             {showBottom && workspace.bottomPanel && (
               <>

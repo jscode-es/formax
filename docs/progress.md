@@ -12,7 +12,7 @@
 ## ▶ Punto de reanudación
 
 - **Bloque en curso:** B9 — Escultura (F0) y revisión de licencias
-- **Siguiente tarea:** validar la escultura en el equipo del usuario (FPS y ms/pincelada en el visor con 100k–5M) Siguiente: B10.2 remallado en quads (PoC 7: binario nativo gestionado) o B7.2 editor UV. `npm install` pendiente en Windows por la dependencia nueva `meshoptimizer`. La parte CPU de B9.0 está hecha (`src/geometry/sculpt`, [resultados](specs/sculpting-poc-results.md)); bancos con `node --import ./scripts/bench/register.mjs scripts/bench/sculpt-bench.mts <tris>`. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: Copilot CLI (Claude Code ya probado), Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
+- **Siguiente tarea:** validar la escultura en el equipo del usuario (FPS y ms/pincelada en el visor con 100k–5M) Siguiente: B7.3 baking (normal/AO desde alta a baja con rayos) o B10.2 quads. `npm install` pendiente en Windows por la dependencia nueva `meshoptimizer`. La parte CPU de B9.0 está hecha (`src/geometry/sculpt`, [resultados](specs/sculpting-poc-results.md)); bancos con `node --import ./scripts/bench/register.mjs scripts/bench/sculpt-bench.mts <tris>`. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: Copilot CLI (Claude Code ya probado), Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -101,7 +101,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B7 — UV y texturas
 - [~] B7.1 Desplegado automático/inteligente y por costuras — hecho: **desplegado inteligente** (`src/geometry/uv/unwrap.ts`: islas por ángulo de normales, proyección plana, rotación a la caja mínima, empaquetado con margen, separación de vértices en los bordes de isla; en worker) y **empaquetar islas**; vista «UV (cuadros)» para revisar el desplegado (B16.6). Falta: desplegado por costuras (marcar costuras → B7.2) y proyectar desde la vista
-- [ ] B7.2 Editor UV (islas, empaquetado, atlas)
+- [~] B7.2 Editor UV (islas, empaquetado, atlas) — hecho: panel junto al visor en «UV y texturas» (`src/components/uv/UvEditor.tsx`, lienzo imperativo `src/engine/uv/uv-canvas.ts`, operaciones puras `src/geometry/uv/island-ops.ts`): ver el desplegado sobre la casilla 0..1, seleccionar islas (Shift añade), arrastrar (Ctrl ajusta a 1/64), girar 90°, voltear, escalar, empaquetar, zoom y desplazamiento, % de espacio usado; cada edición es un paso de deshacer. Falta: costuras manuales (marcar en 3D + desplegar por costuras), resaltar en el visor 3D las islas seleccionadas, ver la textura de fondo
 - [ ] B7.3 Baking (normales, AO, curvatura)
 
 ### B8 — Pintado y materiales
@@ -221,3 +221,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B14.1 comprobaciones de impresión (voladizos, paredes finas, en espacio mundo), escalar al tamaño, hacer sólido, herramienta MCP `print_check` | ver `git log` |
 | 2026-12-04 | Exportar 3MF (escritor y ZIP propios), perfil de impresión en 3MF | ver `git log` |
 | 2026-12-04 | B9.6 remallado por vóxeles (SDF por número de giro + SurfaceNets), vaciado para impresión, herramienta MCP `voxel_remesh` | ver `git log` |
+| 2026-12-04 | B7.2 editor UV (islas: seleccionar, mover, girar, voltear, escalar, empaquetar) en panel junto al visor | ver `git log` |

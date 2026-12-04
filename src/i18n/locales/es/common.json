@@ -711,7 +711,8 @@
     "repair": "Reparar malla",
     "scaleToSize": "Escalar al tamaño",
     "voxelRemesh": "Remallar con vóxeles",
-    "hollow": "Vaciar"
+    "hollow": "Vaciar",
+    "uvEdit": "Editar UV"
   },
   "outliner": {
     "title": "Escena",
@@ -1090,5 +1091,18 @@
   },
   "print3d": {
     "scaled": "Escalado para caber en {{size}} mm y apoyado en la cama"
+  },
+  "uvEditor": {
+    "title": "Editor UV",
+    "rotate": "Girar 90°",
+    "flipU": "Voltear horizontal",
+    "flipV": "Voltear vertical",
+    "grow": "Agrandar",
+    "shrink": "Reducir",
+    "fit": "Encuadrar",
+    "selectMesh": "Selecciona una malla para ver sus UV.",
+    "noUv": "Esta malla no tiene UV.",
+    "status": "{{islands}} islas · {{selected}} seleccionadas · {{coverage}} % del espacio",
+    "hint": "Clic: seleccionar · Shift: añadir · Arrastrar: mover (Ctrl ajusta) · Rueda: zoom · Botón derecho o Alt: desplazar"
   }
 }
