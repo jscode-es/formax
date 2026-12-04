@@ -11,6 +11,8 @@ export interface MeshData {
   uvs?: Float32Array
   /** Linear RGB per vertex, 0–1 (vertex painting, B9.5; glTF COLOR_0). */
   colors?: Float32Array
+  /** UV seams (B7.1): pairs of vertex indices; each pair is the edge between those positions. */
+  seams?: Uint32Array
   /** 3 indices per triangle. */
   indices: Uint32Array
 }

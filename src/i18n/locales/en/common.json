@@ -198,7 +198,8 @@
     "formats": "Formats",
     "cleanup": "Clean up",
     "mask": "Mask",
-    "skinning": "Skin"
+    "skinning": "Skin",
+    "seamActions": "Manage seams"
   },
   "tools": {
     "generationHistory": "History",
@@ -312,7 +313,9 @@
     "bindSkin": "Bind mesh (automatic weights)",
     "unbindSkin": "Unbind mesh",
     "resetPose": "Back to rest pose",
-    "paint": "Paint color"
+    "paint": "Paint color",
+    "seamsFromIslands": "Seams from UV islands",
+    "clearSeams": "Clear seams"
   },
   "ai": {
     "fromText": "From Text",
@@ -753,7 +756,8 @@
       "paintHint": "Drag on the model to paint · Ctrl erases · Alt + drag orbits · Ctrl+Z undoes strokes",
       "canvasHint": "Width and height are used when creating a new canvas.",
       "ikHint": "With the IK tool, move a bone with the gizmo (a hand, say) and its parent bones turn to follow it. \"Chain length\" = how many parents turn (2 for an arm or a leg). If the chain is straight, bend it a little first to choose which way it folds.",
-      "spriteHint": "Creates a PNG with the frames on a grid and a JSON with their positions (TexturePacker format, read by Phaser, PixiJS and Godot). Unity and Godot can also slice it by grid."
+      "spriteHint": "Creates a PNG with the frames on a grid and a JSON with their positions (TexturePacker format, read by Phaser, PixiJS and Godot). Unity and Godot can also slice it by grid.",
+      "seamHint": "Mark seam: click an edge to mark or unmark it; Shift+click marks the shortest path from the last vertex; Ctrl+click removes. Then \"Unwrap by seams\"."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",
@@ -823,7 +827,8 @@
     "rescale": "Rescale imported model",
     "weightPaint": "Paint weights",
     "cropCanvas": "Crop canvas \"{{name}}\"",
-    "environment": "Lighting environment"
+    "environment": "Lighting environment",
+    "seams": "Edit seams"
   },
   "outliner": {
     "title": "Scene",
@@ -892,7 +897,8 @@
       "repair": "Repair mesh · {{name}}",
       "printCheck": "Print check · {{name}}",
       "voxelRemesh": "Voxel remesh · {{name}}",
-      "hollow": "Hollow · {{name}}"
+      "hollow": "Hollow · {{name}}",
+      "seamUnwrap": "Unwrap by seams \"{{name}}\""
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -1569,5 +1575,13 @@
     "upToDate": "You have the latest version ({{version}}).",
     "failed": "Could not check for updates.",
     "desktopOnly": "Updates are checked in the desktop app."
+  },
+  "uv": {
+    "noSeams": "The mesh has no seams: it will be unwrapped by angles. Mark seams with the \"Mark seam\" tool.",
+    "closedPieces_one": "{{count}} piece had no seams to open it and was unwrapped by angles. Add seams to control it.",
+    "closedPieces_other": "{{count}} pieces had no seams to open them and were unwrapped by angles. Add seams to control them.",
+    "seamUnwrapDone": "\"{{name}}\" unwrapped by seams.",
+    "noUvs": "The mesh has no UVs yet.",
+    "seamsFromIslandsDone": "{{count}} seams marked along the island borders."
   }
 }

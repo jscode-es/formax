@@ -24,6 +24,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import { useSceneStore } from '@/stores/scene-store'
 import { usePaintStore } from '@/stores/paint-store'
 import { useWeightPaintStore } from '@/stores/weight-paint-store'
+import { useSeamStore } from '@/stores/seam-store'
 import { ikDrag } from '@/lib/rig/ik'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
@@ -118,6 +119,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     engine.setSculpt(useSculptStore.getState().binding)
     engine.setPaint(usePaintStore.getState().binding)
     engine.setWeightPaint(useWeightPaintStore.getState().binding)
+    engine.setSeams(useSeamStore.getState().binding)
     engine.setPose(useAnimationStore.getState().pose)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
@@ -164,6 +166,9 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       usePaintStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setPaint(s.binding)
         else if (s.revision !== prev.revision) engine.paintRefresh(s.changed)
+      }),
+      useSeamStore.subscribe((s, prev) => {
+        if (s.binding !== prev.binding) engine.setSeams(s.binding)
       }),
       useWeightPaintStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setWeightPaint(s.binding)

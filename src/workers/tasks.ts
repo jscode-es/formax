@@ -6,7 +6,7 @@ import { printChecks, type PrintCheckOptions } from '@/geometry/print/print-chec
 import { analyzeMesh } from '@/geometry/repair/analyze'
 import { voxelRemesh, type VoxelRemeshOptions } from '@/geometry/remesh/voxel-remesh'
 import { repairMesh, type RepairOptions } from '@/geometry/repair/repair'
-import { packIslands, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
+import { packIslands, seamUnwrap, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
 
 /**
  * Tasks that can run inside the compute worker. Pure functions only (no DOM, no Three).
@@ -20,7 +20,7 @@ type TaskOutput = { result: unknown; transfer?: Transferable[] }
 type TaskFn = (payload: never, ctx: TaskContext) => TaskOutput | Promise<TaskOutput>
 
 const meshTransfer = (m: MeshData): Transferable[] =>
-  [m.positions.buffer, m.normals?.buffer, m.uvs?.buffer, m.indices.buffer].filter((b): b is ArrayBuffer => b instanceof ArrayBuffer)
+  [m.positions.buffer, m.normals?.buffer, m.uvs?.buffer, m.colors?.buffer, m.seams?.buffer, m.indices.buffer].filter((b): b is ArrayBuffer => b instanceof ArrayBuffer)
 
 export const TASKS = {
   'mesh.smoothNormals': (payload: { mesh: MeshData }) => {
@@ -37,6 +37,10 @@ export const TASKS = {
   },
   'uv.smartUnwrap': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {
     const mesh = smartUnwrap(payload.mesh, payload.options, ctx.progress)
+    return { result: mesh, transfer: meshTransfer(mesh) }
+  },
+  'uv.seamUnwrap': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {
+    const mesh = seamUnwrap(payload.mesh, payload.options, ctx.progress)
     return { result: mesh, transfer: meshTransfer(mesh) }
   },
   'uv.packIslands': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {

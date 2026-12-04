@@ -6,6 +6,7 @@ export const uvTexturesOptions: OptionsDefinition = {
       id: 'uvSettings',
       fields: [
         { id: 'activeUvSource', type: 'note' },
+        { id: 'seamHint', type: 'note' },
         { id: 'angleLimit', type: 'slider', default: 66, min: 1, max: 89, step: 1, helpKey: 'options.help.angleLimit' },
         { id: 'islandMargin', type: 'slider', default: 0.01, min: 0, max: 0.1, step: 0.005 },
         { id: 'rotateIslands', type: 'switch', default: true },

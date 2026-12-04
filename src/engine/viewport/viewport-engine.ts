@@ -18,6 +18,7 @@ import { SelectionHelpers } from './selection-helpers'
 import { SelectionOutline } from './selection-outline'
 import { PaintController, type PaintBinding } from './paint-controller'
 import { WeightPaintController, type WeightBinding } from './weight-paint-controller'
+import { SeamController, type SeamBinding } from './seam-controller'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { canvasPalette } from '../theme/palette'
 import { finalRender, studioEnvironment } from './final-render'
@@ -110,6 +111,7 @@ export class ViewportEngine {
   private readonly outline = new SelectionOutline()
   private readonly paint: PaintController
   private readonly weights: WeightPaintController
+  private readonly seams: SeamController
   /** Axes in the corner: shows the view orientation, click an axis to look along it. */
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
@@ -275,6 +277,8 @@ export class ViewportEngine {
       objectFor: (id) => this.sync.objectFor(id),
       worldPerPixel: (p) => this.worldPerPixel(p),
     })
+    // UV seams (B7.1): red overlay and edge clicks with the marking tool.
+    this.seams = new SeamController({ canvas, camera: () => this.camera, objectFor: (id) => this.sync.objectFor(id) })
 
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(container)
@@ -311,6 +315,7 @@ export class ViewportEngine {
     this.paint.install()
     this.weights.install()
     this.weights.invalidate()
+    this.seams.install()
     this.reattachGizmo()
     if (this.sculpt) this.placeSculpt()
   }
@@ -370,6 +375,11 @@ export class ViewportEngine {
       if (p.scale) o.scale.fromArray(p.scale)
     }
     this.weights.invalidate()
+  }
+
+  /** UV seams of the active mesh (null = not shown). */
+  setSeams(binding: SeamBinding | null): void {
+    this.seams.set(binding)
   }
 
   /** Weight painting session (null = not painting). */
@@ -838,6 +848,7 @@ export class ViewportEngine {
     this.setSculpt(null)
     this.paint.dispose()
     this.weights.dispose()
+    this.seams.dispose()
     this.renderer.setAnimationLoop(null)
     this.observer.disconnect()
     this.gizmo.detach()
@@ -1114,6 +1125,7 @@ export class ViewportEngine {
     // Neither is a paint stroke, fill or eyedropper click.
     if (this.paint.consumeStroke()) return
     if (this.weights.consumeStroke()) return
+    if (this.seams.consumeClick()) return
     // A sculpt stroke is not a click either.
     if (this.strokeHappened) {
       this.strokeHappened = false
