@@ -7,6 +7,7 @@ import { descendants } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
 import { SceneSync } from '@/engine/scene/scene-sync'
 import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-profiles'
+import { write3mf, type ThreeMfMesh } from './threemf'
 
 export interface ExportSettings {
   format: ExportFormat
@@ -42,6 +43,31 @@ async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root
   return { root, dispose: () => sync.dispose() }
 }
 
+/** Visible meshes as world-space triangles (profile scale and axis already in the matrices). */
+function worldMeshes(root: THREE.Object3D): ThreeMfMesh[] {
+  const out: ThreeMfMesh[] = []
+  const v = new THREE.Vector3()
+  root.traverseVisible((o) => {
+    if (!(o instanceof THREE.Mesh) || o.userData.formaxHelper) return
+    const g = o.geometry as THREE.BufferGeometry
+    const pos = g.getAttribute('position')
+    if (!pos) return
+    const positions = new Float32Array(pos.count * 3)
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)
+      positions.set([v.x, v.y, v.z], i * 3)
+    }
+    let indices = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({ length: pos.count }, (_, i) => i)
+    // Mirrored transforms flip the winding: keep faces pointing outwards.
+    if (o.matrixWorld.determinant() < 0) {
+      indices = indices.slice()
+      for (let t = 0; t < indices.length; t += 3) [indices[t + 1], indices[t + 2]] = [indices[t + 2]!, indices[t + 1]!]
+    }
+    out.push({ name: o.name || 'Mesh', positions, indices })
+  })
+  return out
+}
+
 /** Serialises the document (or a selection) to the requested format. */
 export async function exportModel(scene: Scene, settings: ExportSettings): Promise<Uint8Array> {
   if (!SUPPORTED_EXPORT_FORMATS.includes(settings.format)) {
@@ -74,6 +100,8 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
             { binary: true },
           )
         })
+      case '3mf':
+        return write3mf(worldMeshes(root))
       default:
         throw new ExportError(`Format not supported yet: ${settings.format}`)
     }
