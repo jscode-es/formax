@@ -607,7 +607,8 @@
       "lodApply": "Generate LODs",
       "meshReport": "Report",
       "voxelRemeshApply": "Voxel remesh",
-      "hollowThickness": "Wall thickness (hollow)"
+      "hollowThickness": "Wall thickness (hollow)",
+      "bakeApply": "Bake maps"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -667,7 +668,8 @@
       "hollow": "\"Hollow\" makes the part hollow with walls this thick (saves material and time). Remember drain holes for resin."
     },
     "notes": {
-      "activeUvSource": "Import or generate a model to edit its UVs."
+      "activeUvSource": "Import or generate a model to edit its UVs.",
+      "bakeHint": "Select the detailed mesh, then Shift-click the simple one (active, with UVs): maps go into the active mesh material. With a single object it bakes its own ambient occlusion."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",
@@ -713,7 +715,8 @@
     "scaleToSize": "Scale to size",
     "voxelRemesh": "Voxel remesh",
     "hollow": "Hollow",
-    "uvEdit": "Edit UVs"
+    "uvEdit": "Edit UVs",
+    "bake": "Bake maps"
   },
   "outliner": {
     "title": "Scene",
@@ -1214,5 +1217,14 @@
   "llm": {
     "jobLabel": "Download assistant model · {{name}}",
     "ready": "{{name}} ready: the assistant now answers with local AI"
+  },
+  "bake": {
+    "selectMesh": "Select the mesh that will receive the maps.",
+    "needUv": "\"{{name}}\" has no UVs: unwrap it first (Smart unwrap).",
+    "selfNeedsAo": "With a single object only ambient occlusion can be baked: turn on \"Bake AO\" or also select the detailed mesh.",
+    "nothing": "Turn on at least one map (normals or ambient occlusion).",
+    "jobLabel": "Bake maps · {{name}} ({{size}} px)",
+    "done": "Maps baked on \"{{name}}\": {{maps}}",
+    "lowCoverage": "Only {{coverage}} % of the surface found the detailed mesh: increase the cage distance."
   }
 }

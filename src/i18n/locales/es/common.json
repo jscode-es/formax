@@ -607,7 +607,8 @@
       "lodApply": "Generar LOD",
       "meshReport": "Informe",
       "voxelRemeshApply": "Remallar con vóxeles",
-      "hollowThickness": "Grosor de pared (vaciado)"
+      "hollowThickness": "Grosor de pared (vaciado)",
+      "bakeApply": "Hornear mapas"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -667,7 +668,8 @@
       "hollow": "«Vaciar» deja la pieza hueca con paredes de este grosor (ahorra material y tiempo). Recuerda añadir agujeros de drenaje en resina."
     },
     "notes": {
-      "activeUvSource": "Importa o genera un modelo para editar sus UV."
+      "activeUvSource": "Importa o genera un modelo para editar sus UV.",
+      "bakeHint": "Selecciona la malla detallada y después, con Shift, la simplificada (activa, con UV): los mapas se guardan en el material de la activa. Con un solo objeto se hornea su propia oclusión ambiental."
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",
@@ -713,7 +715,8 @@
     "scaleToSize": "Escalar al tamaño",
     "voxelRemesh": "Remallar con vóxeles",
     "hollow": "Vaciar",
-    "uvEdit": "Editar UV"
+    "uvEdit": "Editar UV",
+    "bake": "Hornear mapas"
   },
   "outliner": {
     "title": "Escena",
@@ -1214,5 +1217,14 @@
   "llm": {
     "jobLabel": "Descargar modelo del asistente · {{name}}",
     "ready": "{{name}} listo: el asistente ya responde con IA local"
+  },
+  "bake": {
+    "selectMesh": "Selecciona la malla que recibirá los mapas.",
+    "needUv": "«{{name}}» no tiene UV: despliégala primero (Desplegado inteligente).",
+    "selfNeedsAo": "Con un solo objeto solo se puede hornear la oclusión ambiental: activa «Hornear AO» o selecciona también la malla detallada.",
+    "nothing": "Activa al menos un mapa (normales u oclusión ambiental).",
+    "jobLabel": "Hornear mapas · {{name}} ({{size}} px)",
+    "done": "Mapas horneados en «{{name}}»: {{maps}}",
+    "lowCoverage": "Solo el {{coverage}} % de la superficie encontró la malla detallada: aumenta la distancia de la jaula."
   }
 }

@@ -1,6 +1,7 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
+import { bakeMaps, type BakeOptions } from '@/geometry/bake/bake'
 import { printChecks, type PrintCheckOptions } from '@/geometry/print/print-checks'
 import { analyzeMesh } from '@/geometry/repair/analyze'
 import { voxelRemesh, type VoxelRemeshOptions } from '@/geometry/remesh/voxel-remesh'
@@ -64,6 +65,10 @@ export const TASKS = {
   'mesh.voxelRemesh': (payload: { mesh: MeshData; options: VoxelRemeshOptions }, ctx: TaskContext) => {
     const out = voxelRemesh(payload.mesh, payload.options, ctx.progress)
     return { result: out, transfer: meshTransfer(out.mesh) }
+  },
+  'bake.maps': (payload: { low: MeshData; high: MeshData; options: BakeOptions }, ctx: TaskContext) => {
+    const out = bakeMaps(payload.low, payload.high, payload.options, ctx.progress)
+    return { result: out, transfer: [out.mask.buffer, out.normal?.buffer, out.ao?.buffer].filter((b): b is ArrayBuffer => b instanceof ArrayBuffer) }
   },
 } satisfies Record<string, TaskFn>
 

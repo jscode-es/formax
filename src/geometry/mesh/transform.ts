@@ -66,3 +66,29 @@ export function mirrors(m: Mat4): boolean {
   const det = m[0]! * (m[5]! * m[10]! - m[9]! * m[6]!) - m[4]! * (m[1]! * m[10]! - m[9]! * m[2]!) + m[8]! * (m[1]! * m[6]! - m[5]! * m[2]!)
   return det < 0
 }
+
+/** Inverse of an affine 4×4 matrix (null when singular). */
+export function invert(m: Mat4): Mat4 | null {
+  const [a00, a01, a02, , a10, a11, a12, , a20, a21, a22, , tx, ty, tz] = m as unknown as number[]
+  const b01 = a22! * a11! - a12! * a21!
+  const b11 = -a22! * a10! + a12! * a20!
+  const b21 = a21! * a10! - a11! * a20!
+  const det = a00! * b01 + a01! * b11 + a02! * b21
+  if (Math.abs(det) < 1e-20) return null
+  const id = 1 / det
+  const out = new Float64Array(16)
+  out[0] = b01 * id
+  out[1] = (-a22! * a01! + a02! * a21!) * id
+  out[2] = (a12! * a01! - a02! * a11!) * id
+  out[4] = b11 * id
+  out[5] = (a22! * a00! - a02! * a20!) * id
+  out[6] = (-a12! * a00! + a02! * a10!) * id
+  out[8] = b21 * id
+  out[9] = (-a21! * a00! + a01! * a20!) * id
+  out[10] = (a11! * a00! - a01! * a10!) * id
+  out[12] = -(out[0]! * tx! + out[4]! * ty! + out[8]! * tz!)
+  out[13] = -(out[1]! * tx! + out[5]! * ty! + out[9]! * tz!)
+  out[14] = -(out[2]! * tx! + out[6]! * ty! + out[10]! * tz!)
+  out[15] = 1
+  return out
+}

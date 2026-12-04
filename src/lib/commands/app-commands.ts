@@ -25,6 +25,7 @@ import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
 import { editSculptMask, sculptRedo, sculptUndo } from '@/lib/sculpt/sculpt-mode'
 import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
+import { bakeSelection } from '@/lib/uv/bake'
 
 /**
  * App-level command registry used by menus, toolbars, shortcuts and (later) the command palette.
@@ -227,3 +228,6 @@ registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptio
 
 // ── Settings (gear in the activity bar, Ctrl+,) ───────────────────────────
 registerCommand('app.preferences', () => useDialogStore.getState().setSettingsOpen(true))
+
+// ── UV & textures › bake (B7.3) ───────────────────────────────────────────
+registerCommand('uv-textures.bakeMaps', () => void bakeSelection())

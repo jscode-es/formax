@@ -27,8 +27,10 @@ export const uvTexturesOptions: OptionsDefinition = {
       collapsed: true,
       fields: [
         { id: 'bakeAo', type: 'switch', default: true },
-        { id: 'aoSamples', type: 'number', default: 64, min: 1, max: 1024 },
+        { id: 'aoSamples', type: 'number', default: 16, min: 1, max: 256 },
         { id: 'aoDistance', type: 'number', default: 0.5, min: 0, step: 0.05, unit: 'm' },
+        { id: 'bakeApply', type: 'button', command: 'uv-textures.bakeMaps', variant: 'primary' },
+        { id: 'bakeHint', type: 'note' },
       ],
     },
   ],

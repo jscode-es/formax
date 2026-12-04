@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { composeTRS, multiply, transformPositions } from '@/geometry/mesh/transform'
+import { composeTRS, invert, multiply, transformPositions } from '@/geometry/mesh/transform'
 import { createCube, createSphere } from '@/geometry/primitives'
 import { printChecks } from '@/geometry/print/print-checks'
 
@@ -21,6 +21,14 @@ describe('composeTRS', () => {
     expect(Math.abs(p[0]!)).toBeLessThan(1e-6)
     expect(p[1]).toBeCloseTo(1)
     expect(p[2]).toBeCloseTo(-2)
+  })
+})
+
+describe('invert', () => {
+  it('m × m⁻¹ is the identity', () => {
+    const m = composeTRS({ position: [1, -2, 3], rotation: [0.4, 1.2, -0.7], scale: [2, 0.5, 3] })
+    const id = multiply(m, invert(m)!)
+    for (let i = 0; i < 16; i++) expect(Math.abs(id[i]! - (i % 5 === 0 ? 1 : 0))).toBeLessThan(1e-9)
   })
 })
 
