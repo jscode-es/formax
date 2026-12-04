@@ -315,7 +315,7 @@ export function addSiblingMesh(sourceId: string, mesh: import('@/geometry/mesh/m
     selectAfter: [nodeId],
     apply: (scene) => {
       const source = scene.nodes[sourceId]
-      if (source?.kind !== 'mesh') return scene
+      if (!source) return scene
       const siblings = source.parentId ? scene.nodes[source.parentId]!.children : scene.rootIds
       const node = { ...createMeshNode(uniqueName(scene, name), meshId, material.id, source.transform), id: nodeId }
       return addNode(putMaterial(putMesh(scene, meshId, mesh), material), node, source.parentId, siblings.indexOf(sourceId) + 1)

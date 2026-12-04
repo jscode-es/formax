@@ -266,6 +266,19 @@ export function voxelRemesh(mesh: MeshData, options: VoxelRemeshOptions, onProgr
   onProgress?.(0.8)
 
   // 3. SurfaceNets.
+  const out = surfaceNets(sdf, dims, origin as [number, number, number], h)
+  onProgress?.(1)
+  return { mesh: { ...out, normals: computeNormals(out) }, voxelSize: h, grid: dims }
+}
+
+/**
+ * SurfaceNets on a signed distance grid (negative inside; no exact zeros): one vertex per cell
+ * the surface crosses, a quad for every grid edge with a sign change. Shared by the voxel remesh
+ * and the point cloud reconstruction.
+ */
+export function surfaceNets(sdf: Float32Array, dims: readonly [number, number, number], origin: readonly [number, number, number], h: number): MeshData {
+  const [nx, ny, nz] = dims
+  const at = (i: number, j: number, k: number) => (k * ny + j) * nx + i
   const cellVertex = new Int32Array((nx - 1) * (ny - 1) * (nz - 1)).fill(-1)
   const cell = (i: number, j: number, k: number) => (k * (ny - 1) + j) * (nx - 1) + i
   const positions: number[] = []
@@ -323,8 +336,6 @@ export function voxelRemesh(mesh: MeshData, options: VoxelRemeshOptions, onProgr
         if (k < nz - 1 && s0 !== sdf[at(i, j, k + 1)]! < 0)
           quad(cellVertex[cell(i - 1, j - 1, k)]!, cellVertex[cell(i, j - 1, k)]!, cellVertex[cell(i, j, k)]!, cellVertex[cell(i - 1, j, k)]!, !s0)
       }
-  onProgress?.(1)
 
-  const out: MeshData = { positions: Float32Array.from(positions), indices: Uint32Array.from(indices) }
-  return { mesh: { ...out, normals: computeNormals(out) }, voxelSize: h, grid: dims }
+  return { positions: Float32Array.from(positions), indices: Uint32Array.from(indices) }
 }

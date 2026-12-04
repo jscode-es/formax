@@ -320,7 +320,8 @@
     "clayBuildup": "Clay buildup",
     "crease": "Crease",
     "carve": "Carve",
-    "polish": "Polish"
+    "polish": "Polish",
+    "reconstruct": "Surface from points"
   },
   "ai": {
     "fromText": "From Text",
@@ -677,7 +678,9 @@
       "environmentMap": "Environment map",
       "environmentRotation": "Environment rotation",
       "brushAlpha": "Brush alpha",
-      "loadAlpha": "Load alpha…"
+      "loadAlpha": "Load alpha…",
+      "reconstructVoxel": "Surface detail (0 = automatic)",
+      "reconstructApply": "Surface from points"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -763,7 +766,8 @@
       "hollow": "\"Hollow\" makes the part hollow with walls this thick (saves material and time). Remember drain holes for resin.",
       "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size.",
       "environmentLight": "Lights with a procedural studio (no files), also in the viewport's Lit mode.",
-      "renderSamples": "More than 4 renders at twice the size and downsamples (finer anti-aliasing)."
+      "renderSamples": "More than 4 renders at twice the size and downsamples (finer anti-aliasing).",
+      "reconstructVoxel": "Cell size when rebuilding a point cloud; 0 works it out from the point spacing."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -918,7 +922,8 @@
       "voxelRemesh": "Voxel remesh · {{name}}",
       "hollow": "Hollow · {{name}}",
       "seamUnwrap": "Unwrap by seams \"{{name}}\"",
-      "compare": "Compare \"{{name}}\" with the original"
+      "compare": "Compare \"{{name}}\" with the original",
+      "reconstruct": "Surface from \"{{name}}\""
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -1624,5 +1629,12 @@
     "mean": "Mean deviation",
     "p95": "95 % of the vertices within",
     "showHeatmap": "Show deviation map"
+  },
+  "reconstruct": {
+    "selectPoints": "Select a point cloud (a scan or an AI generation).",
+    "failed": "Could not rebuild a surface from those points.",
+    "name": "{{name}} surface",
+    "done": "Surface created: {{count}} triangles (with the cloud's normals).",
+    "doneEstimated": "Surface created: {{count}} triangles (estimated normals; check for inside-out areas)."
   }
 }

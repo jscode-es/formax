@@ -1,4 +1,6 @@
 import { compareMeshes } from '@/geometry/analysis/compare'
+import type { PointCloudData } from '@/geometry/points/point-cloud'
+import { reconstructSurface, type ReconstructOptions } from '@/geometry/points/reconstruct'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
@@ -39,6 +41,10 @@ export const TASKS = {
   'uv.smartUnwrap': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {
     const mesh = smartUnwrap(payload.mesh, payload.options, ctx.progress)
     return { result: mesh, transfer: meshTransfer(mesh) }
+  },
+  'points.reconstruct': (payload: { cloud: PointCloudData; options: ReconstructOptions }, ctx: TaskContext) => {
+    const out = reconstructSurface(payload.cloud, payload.options, ctx.progress)
+    return { result: out, transfer: meshTransfer(out.mesh) }
   },
   'mesh.compare': (payload: { original: MeshData; optimized: MeshData }, ctx: TaskContext) => {
     const out = compareMeshes(payload.original, payload.optimized, ctx.progress)

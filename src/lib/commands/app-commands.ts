@@ -31,6 +31,7 @@ import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
 import { checkUpdates } from '@/lib/app/updates'
 import { compareWithOriginal } from '@/lib/retopo/compare'
+import { reconstructFromPoints } from '@/lib/retopo/reconstruct'
 import { clearSeams, projectSelectionFromView, seamsFromUvIslands, unwrapBySeams } from '@/lib/uv/seam-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
@@ -167,6 +168,7 @@ registerCommand('uv-textures.clearSeams', () => clearSeams())
 registerCommand('uv-textures.projectFromView', () => projectSelectionFromView())
 registerCommand('sculpt.loadAlpha', () => void loadBrushAlpha())
 registerCommand('retopology.compare', () => void compareWithOriginal())
+registerCommand('retopology.reconstruct', () => void reconstructFromPoints())
 registerCommand('uv-textures.packIslands', () => void runMeshTask('uv.packIslands', 'jobs.tasks.packIslands', { options: uvOptions() }))
 /** UV checker view: shows how the texture space is laid out (toggles back to the previous mode). */
 let shadingBeforeUv: ShadingMode = 'lit'

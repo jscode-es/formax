@@ -320,7 +320,8 @@
     "clayBuildup": "Arcilla acumulada",
     "crease": "Pliegue",
     "carve": "Tallar",
-    "polish": "Pulir"
+    "polish": "Pulir",
+    "reconstruct": "Superficie desde puntos"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -677,7 +678,9 @@
       "environmentMap": "Mapa de entorno",
       "environmentRotation": "Rotación del entorno",
       "brushAlpha": "Alpha del pincel",
-      "loadAlpha": "Cargar alpha…"
+      "loadAlpha": "Cargar alpha…",
+      "reconstructVoxel": "Detalle de la superficie (0 = automático)",
+      "reconstructApply": "Superficie desde puntos"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -763,7 +766,8 @@
       "hollow": "«Vaciar» deja la pieza hueca con paredes de este grosor (ahorra material y tiempo). Recuerda añadir agujeros de drenaje en resina.",
       "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño.",
       "environmentLight": "Ilumina con un estudio procedural (sin archivos), también en el modo «Iluminado» del visor.",
-      "renderSamples": "Más de 4 renderiza al doble de tamaño y reduce (suavizado de bordes más fino)."
+      "renderSamples": "Más de 4 renderiza al doble de tamaño y reduce (suavizado de bordes más fino).",
+      "reconstructVoxel": "Tamaño de celda al reconstruir una nube de puntos; con 0 se calcula a partir de la separación entre puntos."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -918,7 +922,8 @@
       "voxelRemesh": "Remallar con vóxeles · {{name}}",
       "hollow": "Vaciar · {{name}}",
       "seamUnwrap": "Desplegar por costuras «{{name}}»",
-      "compare": "Comparar «{{name}}» con el original"
+      "compare": "Comparar «{{name}}» con el original",
+      "reconstruct": "Superficie desde «{{name}}»"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -1624,5 +1629,12 @@
     "mean": "Desviación media",
     "p95": "95 % de los vértices, a menos de",
     "showHeatmap": "Ver mapa de desviación"
+  },
+  "reconstruct": {
+    "selectPoints": "Selecciona una nube de puntos (escaneo o generación con IA).",
+    "failed": "No se pudo reconstruir una superficie con esos puntos.",
+    "name": "{{name}} superficie",
+    "done": "Superficie creada: {{count}} triángulos (con las normales de la nube).",
+    "doneEstimated": "Superficie creada: {{count}} triángulos (normales estimadas; revisa si alguna zona queda hacia dentro)."
   }
 }
