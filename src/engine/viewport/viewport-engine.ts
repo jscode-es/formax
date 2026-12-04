@@ -265,6 +265,7 @@ export class ViewportEngine {
       const dt = Math.min(0.1, this.timer.getDelta())
       if (this.viewHelper.animating) this.viewHelper.update(dt)
       else this.controls.update()
+      this.adaptGrid()
       this.helpers.refresh()
       this.preview.update(dt)
       this.paint.flush()
@@ -615,6 +616,19 @@ export class ViewportEngine {
 
   setGrid(visible: boolean): void {
     this.grid.visible = visible
+  }
+
+  /**
+   * Grid cells grow in powers of ten with the view distance (1 m, 10 m, 100 m… or 10 cm up
+   * close), so the grid stays readable whatever the model's size.
+   */
+  private adaptGrid(): void {
+    const dist = this.camera instanceof THREE.OrthographicCamera
+      ? (this.ortho.top - this.ortho.bottom) / this.ortho.zoom
+      : this.camera.position.distanceTo(this.controls.target)
+    const step = Math.pow(10, Math.round(Math.log10(Math.max(1e-3, dist) / 8)))
+    const scale = Math.min(1e4, Math.max(0.01, step))
+    if (this.grid.scale.x !== scale) this.grid.scale.setScalar(scale)
   }
 
   /** Background and grid for the current light/dark theme (engine/theme/palette). */

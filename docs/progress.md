@@ -249,3 +249,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B12.2 editor de curvas de animación | ver `git log` |
 | 2026-12-04 | B11.1 esqueletos y pose; B11.2 rig humanoide automático | ver `git log` |
 | 2026-12-04 | B11.3 pesos automáticos y piel (la malla sigue a los huesos), pose de reposo | ver `git log` |
+| 2026-12-04 | Importar FBX respeta su unidad (cm → m con `UnitScaleFactor`); el grupo raíz de una sola malla ya no pierde su transformación; rejilla del visor adaptativa (celdas de 10 cm a 100 m según la distancia) | ver `git log` |

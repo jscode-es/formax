@@ -71,8 +71,18 @@ async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{
     }
     case 'obj':
       return { root: new OBJLoader().parse(new TextDecoder().decode(bytes)) }
-    case 'fbx':
-      return { root: new FBXLoader().parse(toArrayBuffer(bytes), '') }
+    case 'fbx': {
+      const root = new FBXLoader().parse(toArrayBuffer(bytes), '')
+      // FBX stores its unit as centimetres per unit (1 = cm, the 3ds Max / Maya default; 100 = m).
+      // ForMax works in metres: scale so a 180 cm character is 1.8 units tall.
+      const cmPerUnit = Number(root.userData.unitScaleFactor ?? 1)
+      const toMetres = (Number.isFinite(cmPerUnit) && cmPerUnit > 0 ? cmPerUnit : 1) / 100
+      if (Math.abs(toMetres - 1) > 1e-9) {
+        root.scale.multiplyScalar(toMetres)
+        root.position.multiplyScalar(toMetres)
+      }
+      return { root }
+    }
     case 'stl':
       return { root: new THREE.Mesh(new STLLoader().parse(toArrayBuffer(bytes)), new THREE.MeshStandardMaterial()) }
     case 'ply': {
@@ -276,7 +286,15 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
   const children = nodes.filter((n) => n.parentId === rootIds[0])
   if (rootIds.length === 1 && nodes[0]?.kind === 'group' && children.length === 1 && (children[0]!.kind === 'mesh' || children[0]!.kind === 'points')) {
     const [group] = nodes
-    const only = { ...children[0]!, parentId: null, name: group!.name }
+    // Keep the group's transform (e.g. the FBX unit scale) by composing it into the child's.
+    const m = (t: { position: [number, number, number]; rotation: [number, number, number]; scale: [number, number, number] }) =>
+      new THREE.Matrix4().compose(new THREE.Vector3(...t.position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...t.rotation)), new THREE.Vector3(...t.scale))
+    const composed = m(group!.transform).multiply(m(children[0]!.transform))
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3()
+    composed.decompose(p, q, s)
+    const e = new THREE.Euler().setFromQuaternion(q)
+    const transform = { position: p.toArray() as [number, number, number], rotation: [e.x, e.y, e.z] as [number, number, number], scale: s.toArray() as [number, number, number] }
+    const only = { ...children[0]!, parentId: null, name: group!.name, transform }
     nodes.splice(0, nodes.length, only)
     rootIds = [only.id]
   }
