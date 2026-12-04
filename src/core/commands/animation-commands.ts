@@ -1,5 +1,6 @@
 import { ANIM_PROPERTIES, emptyAnimation, keyFrames, moveKeys, removeKeysAt, setKey, updateKey, type AnimProperty, type Easing, type Interpolation, type Keyframe } from '../animation/animation'
-import { setTransform as setTransformOp } from '../project/scene-ops'
+import { createArmatureNode, createBoneNode } from '../project/factory'
+import { addNode, setTransform as setTransformOp, uniqueName } from '../project/scene-ops'
 import type { Scene, Transform } from '../project/types'
 import type { Command } from './command'
 
@@ -130,6 +131,44 @@ export function replaceTracks(
         tracks[id] = { ...(rot ? { rotation: toKeys(rot) } : {}), ...(pos ? { position: toKeys(pos) } : {}) }
       }
       return { ...scene, animation: { ...anim(scene), tracks } }
+    },
+  }
+}
+
+/**
+ * A captured motion as a new armature with its keys (BVH import, B12.3): bones at their rest
+ * pose and one linear key per frame from `start`. Selects the armature. One undo step.
+ */
+export function addMocap(
+  name: string,
+  clip: {
+    bones: readonly { name: string; parent: number; length: number; rest: { position: [number, number, number]; rotation: [number, number, number] } }[]
+    frames: readonly number[]
+    rotation: readonly (readonly [number, number, number][])[]
+    position: readonly (readonly [number, number, number][] | null)[]
+  },
+  start: number,
+): Command {
+  const armature = createArmatureNode(name)
+  const bones = clip.bones.map((b) => ({ ...createBoneNode(b.name, b.length, b.rest), rest: { ...b.rest, scale: [1, 1, 1] as [number, number, number] } }))
+  const keys = (values: readonly [number, number, number][]): Keyframe[] =>
+    clip.frames.map((f, i) => ({ frame: start + f, value: values[i]!, interp: 'linear' as const, easing: 'auto' as const }))
+  return {
+    labelKey: 'history.importMocap',
+    labelParams: { name },
+    selectAfter: [armature.id],
+    apply: (scene) => {
+      let s = addNode(scene, { ...armature, name: uniqueName(scene, name) })
+      bones.forEach((b, k) => {
+        const parent = clip.bones[k]!.parent
+        s = addNode(s, b, parent >= 0 ? bones[parent]!.id : armature.id)
+      })
+      const tracks = { ...anim(s).tracks }
+      bones.forEach((b, k) => {
+        const pos = clip.position[k]
+        tracks[b.id] = { rotation: keys(clip.rotation[k]!), ...(pos ? { position: keys(pos) } : {}) }
+      })
+      return { ...s, animation: { ...anim(s), tracks } }
     },
   }
 }

@@ -877,7 +877,8 @@
     "addRetopo": "New retopology mesh \"{{name}}\"",
     "retopoEdit": "Edit retopology",
     "plugin": "Plugin: {{name}}",
-    "motion": "Animation: {{name}}"
+    "motion": "Animation: {{name}}",
+    "importMocap": "Import capture: {{name}}"
   },
   "outliner": {
     "title": "Scene",
@@ -1540,6 +1541,10 @@
       "notHumanoid": "The armature has no recognisable humanoid bones (hips, legs, arms…)",
       "notUnderstood": "Motion not recognised. Try: {{motions}}",
       "done": "{{name}}: {{frames}} frames"
+    },
+    "mocap": {
+      "done": "{{name}}: {{bones}} bones, {{seconds}} s ({{frames}} frames)",
+      "failed": "Could not import {{name}}: {{error}}"
     }
   },
   "render": {

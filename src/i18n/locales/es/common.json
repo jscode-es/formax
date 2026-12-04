@@ -877,7 +877,8 @@
     "addRetopo": "Nueva malla de retopología «{{name}}»",
     "retopoEdit": "Editar retopología",
     "plugin": "Plugin: {{name}}",
-    "motion": "Animación: {{name}}"
+    "motion": "Animación: {{name}}",
+    "importMocap": "Importar captura: {{name}}"
   },
   "outliner": {
     "title": "Escena",
@@ -1540,6 +1541,10 @@
       "notHumanoid": "El esqueleto no tiene huesos humanoides reconocibles (caderas, piernas, brazos…)",
       "notUnderstood": "Movimiento no reconocido. Prueba con: {{motions}}",
       "done": "{{name}}: {{frames}} fotogramas"
+    },
+    "mocap": {
+      "done": "{{name}}: {{bones}} huesos, {{seconds}} s ({{frames}} fotogramas)",
+      "failed": "No se pudo importar {{name}}: {{error}}"
     }
   },
   "render": {

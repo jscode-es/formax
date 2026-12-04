@@ -35,6 +35,7 @@ import { reconstructFromPoints } from '@/lib/retopo/reconstruct'
 import { clearSeams, projectSelectionFromView, seamsFromUvIslands, unwrapBySeams } from '@/lib/uv/seam-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { generateArmatureMotion } from '@/lib/animation/motion'
+import { importMocap } from '@/lib/animation/mocap'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
 import { canvasRedo, canvasUndo, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
@@ -318,3 +319,4 @@ registerCommand('view.commandPalette', () => {
 // ── UV & textures › bake (B7.3) ───────────────────────────────────────────
 registerCommand('uv-textures.bakeMaps', () => void bakeSelection())
 registerCommand('animation.aiAnimation', generateArmatureMotion)
+registerCommand('animation.importMocap', () => void importMocap())

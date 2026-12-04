@@ -8,9 +8,9 @@
  * local rotation P⁻¹·Q·P·L (P: parent's rest rotation, L: the bone's rest local rotation).
  */
 import { canonicalBoneName } from './naming'
+import { eulerFromQuat, qaxis, qinv, qmul, qrot, quatFromEuler, type Quat, type Vec3 } from './quat'
 
-export type Vec3 = [number, number, number]
-type Quat = [number, number, number, number] // x y z w
+export { eulerFromQuat, quatFromEuler, type Vec3 }
 
 export const MOTIONS = ['walk', 'run', 'idle', 'jump', 'wave', 'dance', 'nod', 'shake'] as const
 export type MotionKind = (typeof MOTIONS)[number]
@@ -51,38 +51,6 @@ export interface MotionResult {
   end: number
 }
 
-// ── quaternions ────────────────────────────────────────────────────────────
-const qmul = (a: Quat, b: Quat): Quat => [
-  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
-  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
-  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
-  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
-]
-const qinv = (q: Quat): Quat => [-q[0], -q[1], -q[2], q[3]]
-const qaxis = (axis: Vec3, rad: number): Quat => {
-  const s = Math.sin(rad / 2)
-  return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(rad / 2)]
-}
-const qrot = (q: Quat, v: Vec3): Vec3 => {
-  const r = qmul(qmul(q, [v[0], v[1], v[2], 0]), qinv(q))
-  return [r[0], r[1], r[2]]
-}
-/** Euler XYZ (three.js order) → quaternion. */
-export function quatFromEuler(e: Vec3): Quat {
-  const c1 = Math.cos(e[0] / 2), c2 = Math.cos(e[1] / 2), c3 = Math.cos(e[2] / 2)
-  const s1 = Math.sin(e[0] / 2), s2 = Math.sin(e[1] / 2), s3 = Math.sin(e[2] / 2)
-  return [s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 + s1 * s2 * c3, c1 * c2 * c3 - s1 * s2 * s3]
-}
-/** Quaternion → Euler XYZ (three.js order). */
-export function eulerFromQuat(q: Quat): Vec3 {
-  const [x, y, z, w] = q
-  const m11 = 1 - 2 * (y * y + z * z), m12 = 2 * (x * y - z * w), m13 = 2 * (x * z + y * w)
-  const m22 = 1 - 2 * (x * x + z * z), m23 = 2 * (y * z - x * w)
-  const m32 = 2 * (y * z + x * w), m33 = 1 - 2 * (x * x + y * y)
-  const ey = Math.asin(Math.max(-1, Math.min(1, m13)))
-  if (Math.abs(m13) < 0.9999999) return [Math.atan2(-m23, m33), ey, Math.atan2(-m12, m11)]
-  return [Math.atan2(m32, m22), ey, 0]
-}
 const norm = (v: Vec3): Vec3 => {
   const l = Math.hypot(v[0], v[1], v[2]) || 1
   return [v[0] / l, v[1] / l, v[2] / l]
