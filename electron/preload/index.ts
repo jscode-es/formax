@@ -37,6 +37,7 @@ const api: FormaxApi = {
     showOpenDialog: (options) => ipcRenderer.invoke('fs:open-dialog', options),
     showSaveDialog: (options) => ipcRenderer.invoke('fs:save-dialog', options),
     readFile: (path) => ipcRenderer.invoke('fs:read-file', path),
+    readFileIfExists: (path) => ipcRenderer.invoke('fs:read-file-optional', path),
     writeFile: (path, data) => ipcRenderer.invoke('fs:write-file', path, data),
     deleteFile: (path) => ipcRenderer.invoke('fs:delete', path),
   },

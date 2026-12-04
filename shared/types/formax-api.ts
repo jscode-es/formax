@@ -70,6 +70,8 @@ export interface FormaxApi {
     showOpenDialog: (options: OpenDialogOptions) => Promise<string[]>
     showSaveDialog: (options: SaveDialogOptions) => Promise<string | null>
     readFile: (path: string) => Promise<Uint8Array>
+    /** Like readFile, but null when the file does not exist (no error). */
+    readFileIfExists: (path: string) => Promise<Uint8Array | null>
     writeFile: (path: string, data: Uint8Array) => Promise<void>
     /** Deletes a file inside the app data folder only. */
     deleteFile: (path: string) => Promise<void>

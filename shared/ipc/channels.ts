@@ -9,6 +9,7 @@ export const IpcChannels = {
   fsOpenDialog: 'fs:open-dialog',
   fsSaveDialog: 'fs:save-dialog',
   fsReadFile: 'fs:read-file',
+  fsReadFileOptional: 'fs:read-file-optional',
   fsWriteFile: 'fs:write-file',
   fsDelete: 'fs:delete',
   appGetPaths: 'app:get-paths',

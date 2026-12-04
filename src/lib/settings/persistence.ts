@@ -41,9 +41,11 @@ export async function loadSettings(): Promise<void> {
   let values = DEFAULT_SETTINGS
   try {
     const path = await filePath()
-    if (path) values = parseSettings(JSON.parse(new TextDecoder().decode(await window.formax!.fs.readFile(path))))
-  } catch {
-    // First run or unreadable file: defaults.
+    const bytes = path ? await window.formax!.fs.readFileIfExists(path) : null
+    // First run (no file yet): defaults.
+    if (bytes) values = parseSettings(JSON.parse(new TextDecoder().decode(bytes)))
+  } catch (err) {
+    console.warn('[settings] unreadable settings.json, using defaults', err)
   }
   useSettingsStore.getState().replace(values)
   applyLive(values)

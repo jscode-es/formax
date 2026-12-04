@@ -23,7 +23,8 @@ async function dir(projectId: string): Promise<string> {
 export async function listVersions(projectId: string): Promise<ProjectVersion[]> {
   if (!window.formax) return []
   try {
-    const bytes = await window.formax.fs.readFile(`${await dir(projectId)}/index.json`)
+    const bytes = await window.formax.fs.readFileIfExists(`${await dir(projectId)}/index.json`)
+    if (!bytes) return [] // no versions yet
     return JSON.parse(new TextDecoder().decode(bytes)) as ProjectVersion[]
   } catch {
     return []

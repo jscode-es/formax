@@ -27,7 +27,8 @@ export const hasLibraryStorage = () => typeof window !== 'undefined' && !!window
 
 export async function loadIndex(): Promise<LibraryIndex> {
   try {
-    const bytes = await window.formax!.fs.readFile(`${await root()}/index.json`)
+    const bytes = await window.formax!.fs.readFileIfExists(`${await root()}/index.json`)
+    if (!bytes) return { version: 1, assets: [], collections: [] } // first run
     const index = JSON.parse(new TextDecoder().decode(bytes)) as LibraryIndex
     return { version: 1, assets: index.assets ?? [], collections: index.collections ?? [] }
   } catch {

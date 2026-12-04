@@ -79,6 +79,17 @@ export function registerFsHandlers(): void {
     return new Uint8Array(await fsp.readFile(file))
   })
 
+  // Same rules, but a missing file is a normal answer (null), not an error in the log (first run).
+  ipcMain.handle(IpcChannels.fsReadFileOptional, async (_e, rawPath: unknown) => {
+    const file = assertAllowed(pathSchema.parse(rawPath))
+    try {
+      return new Uint8Array(await fsp.readFile(file))
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null
+      throw err
+    }
+  })
+
   ipcMain.handle(IpcChannels.fsWriteFile, async (_e, rawPath: unknown, rawData: unknown) => {
     const file = assertAllowed(pathSchema.parse(rawPath))
     const data = dataSchema.parse(rawData)
