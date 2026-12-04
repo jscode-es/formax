@@ -704,7 +704,8 @@
     "sculpt": "Sculpt",
     "decimate": "Decimate",
     "lods": "Generate {{count}} LODs",
-    "repair": "Repair mesh"
+    "repair": "Repair mesh",
+    "scaleToSize": "Scale to size"
   },
   "outliner": {
     "title": "Scene",
@@ -768,7 +769,8 @@
       "decimate": "Decimate · {{name}}",
       "lods": "Generate LODs · {{name}}",
       "analyze": "Analyze mesh · {{name}}",
-      "repair": "Repair mesh · {{name}}"
+      "repair": "Repair mesh · {{name}}",
+      "printCheck": "Print check · {{name}}"
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -1067,6 +1069,16 @@
     "toastOk_one": "The mesh is fine",
     "toastOk_other": "All {{count}} meshes are fine",
     "nothingToRepair": "\"{{name}}\" has nothing to repair automatically",
-    "repaired": "\"{{name}}\" repaired: {{holes}} holes closed, {{flipped}} faces turned, {{pieces}} loose pieces and {{removed}} triangles removed"
+    "repaired": "\"{{name}}\" repaired: {{holes}} holes closed, {{flipped}} faces turned, {{pieces}} loose pieces and {{removed}} triangles removed",
+    "printTitle": "Printing",
+    "overhangs": "Overhangs (area)",
+    "thinWalls": "Thin walls (samples)",
+    "thinnest": "Thinnest wall",
+    "overhangHint": "Overhanging areas will need supports, or rotate the part.",
+    "thinHint": "Some walls are thinner than the minimum: they may not print or may break."
+  },
+  "print3d": {
+    "scaled": "Scaled to fit {{size}} mm and placed on the plate",
+    "hollowPending": "Hollowing will come with voxel remeshing"
   }
 }

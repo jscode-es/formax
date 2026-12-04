@@ -12,6 +12,7 @@ import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
 import { analyzeSelection, decimateSelection, repairSelection, runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { runPrintChecks } from '@/lib/print/print-3d'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 
@@ -335,6 +336,14 @@ export const SCENE_TOOLS: SceneTool[] = [
       await repairSelection({ maxHoleEdges: a.max_hole_edges }, a.ids)
       return text(JSON.stringify(await analyzeSelection(a.ids)))
     },
+  ),
+
+  tool(
+    'print_check',
+    'Checks meshes for 3D printing as placed in the scene (metres, Y up): watertightness plus overhang area needing supports and thin walls, using the Print 3D options (minimum thickness in mm, overhang angle).',
+    z.object({ ids: z.array(z.string()).min(1) }),
+    { properties: { ids: idsSchema }, required: ['ids'] },
+    async (a) => text(JSON.stringify(await runPrintChecks(a.ids))),
   ),
 
   tool('select', 'Selects objects in the editor (the user sees the selection).', z.object({ ids: z.array(z.string()) }), { properties: { ids: { type: 'array', items: { type: 'string' } } }, required: ['ids'] }, (a) => {

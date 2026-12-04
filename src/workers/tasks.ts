@@ -1,6 +1,7 @@
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
+import { printChecks, type PrintCheckOptions } from '@/geometry/print/print-checks'
 import { analyzeMesh } from '@/geometry/repair/analyze'
 import { repairMesh, type RepairOptions } from '@/geometry/repair/repair'
 import { packIslands, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
@@ -56,6 +57,9 @@ export const TASKS = {
     const out = repairMesh(payload.mesh, payload.options)
     return { result: { ...out, after: analyzeMesh(out.mesh) }, transfer: meshTransfer(out.mesh) }
   },
+  'print.check': (payload: { mesh: MeshData; options: PrintCheckOptions }, ctx: TaskContext) => ({
+    result: { quality: analyzeMesh(payload.mesh), print: printChecks(payload.mesh, payload.options, ctx.progress) },
+  }),
 } satisfies Record<string, TaskFn>
 
 export type TaskName = keyof typeof TASKS

@@ -704,7 +704,8 @@
     "sculpt": "Esculpir",
     "decimate": "Reducir polígonos",
     "lods": "Generar {{count}} LOD",
-    "repair": "Reparar malla"
+    "repair": "Reparar malla",
+    "scaleToSize": "Escalar al tamaño"
   },
   "outliner": {
     "title": "Escena",
@@ -768,7 +769,8 @@
       "decimate": "Reducir polígonos · {{name}}",
       "lods": "Generar LOD · {{name}}",
       "analyze": "Analizar malla · {{name}}",
-      "repair": "Reparar malla · {{name}}"
+      "repair": "Reparar malla · {{name}}",
+      "printCheck": "Comprobar impresión · {{name}}"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -1067,6 +1069,16 @@
     "toastOk_one": "La malla está bien",
     "toastOk_other": "Las {{count}} mallas están bien",
     "nothingToRepair": "«{{name}}» no tiene nada que reparar automáticamente",
-    "repaired": "«{{name}}» reparada: {{holes}} agujeros cerrados, {{flipped}} caras giradas, {{pieces}} piezas sueltas y {{removed}} triángulos eliminados"
+    "repaired": "«{{name}}» reparada: {{holes}} agujeros cerrados, {{flipped}} caras giradas, {{pieces}} piezas sueltas y {{removed}} triángulos eliminados",
+    "printTitle": "Impresión",
+    "overhangs": "Voladizos (superficie)",
+    "thinWalls": "Paredes finas (muestras)",
+    "thinnest": "Pared más fina",
+    "overhangHint": "Las zonas en voladizo necesitarán soportes, o gira la pieza.",
+    "thinHint": "Hay paredes más finas que el mínimo: puede que no se impriman o se rompan."
+  },
+  "print3d": {
+    "scaled": "Escalado para caber en {{size}} mm y apoyado en la cama",
+    "hollowPending": "Vaciar el interior llegará con el remallado por vóxeles"
   }
 }

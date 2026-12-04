@@ -604,3 +604,5 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .mesh-report-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; color: var(--text-soft); }
 .mesh-report-grid dt { color: var(--muted); }
 .mesh-report-grid dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.mesh-report-subtitle { margin: 4px 0 0; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.mesh-report-grid dd.warn { color: #e8c170; }

@@ -56,6 +56,21 @@ export function MeshReportField() {
           </>
         )}
       </dl>
+      {entry.print && (
+        <>
+          <p className="mesh-report-subtitle">{t('meshReport.printTitle')}</p>
+          <dl className="mesh-report-grid">
+            <dt>{t('meshReport.overhangs')}</dt>
+            <dd className={entry.print.overhangRatio > 0.01 ? 'warn' : undefined}>{(entry.print.overhangRatio * 100).toFixed(1)} %</dd>
+            <dt>{t('meshReport.thinWalls')}</dt>
+            <dd className={entry.print.thinSamples > 0 ? 'warn' : undefined}>{(entry.print.thinRatio * 100).toFixed(1)} %</dd>
+            <dt>{t('meshReport.thinnest')}</dt>
+            <dd>{entry.print.thinnest === null ? '—' : `${(entry.print.thinnest * 1000).toFixed(2)} mm`}</dd>
+          </dl>
+          {entry.print.overhangRatio > 0.01 && <p className="option-note">{t('meshReport.overhangHint')}</p>}
+          {entry.print.thinSamples > 0 && <p className="option-note">{t('meshReport.thinHint')}</p>}
+        </>
+      )}
       {issues.length > 0 && (
         <ul className="compat-issues">
           {issues.map(([k, n]) => (

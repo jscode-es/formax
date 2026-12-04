@@ -1,3 +1,4 @@
+import { toast } from '@kivora/nextjs'
 import { addPrimitive, deleteNodes, duplicateNodes } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
@@ -24,6 +25,7 @@ import { useJobsStore } from '@/stores/jobs-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
 import { editSculptMask, sculptRedo, sculptUndo } from '@/lib/sculpt/sculpt-mode'
+import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 
 /**
  * App-level command registry used by menus, toolbars, shortcuts and (later) the command palette.
@@ -208,5 +210,10 @@ registerCommand('retopology.lods', () => void lodsForSelection(Math.round(retopo
 
 // ── Print 3D › checks and repair (B10.5 / B14.1) ──────────────────────────
 registerCommand('print-3d.checkManifold', () => void analyzeSelection())
-registerCommand('print-3d.runChecks', () => void analyzeSelection())
+registerCommand('print-3d.runChecks', () => void runPrintChecks())
+registerCommand('print-3d.checkThickness', () => void runPrintChecks())
+registerCommand('print-3d.checkOverhangs', () => void runPrintChecks())
 registerCommand('print-3d.autoRepair', () => void repairSelection({}))
+registerCommand('print-3d.makeSolid', () => void makeSolid())
+registerCommand('print-3d.scaleToSize', () => scaleToSize())
+registerCommand('print-3d.hollow', () => void toast.info(i18n.t('print3d.hollowPending')))
