@@ -1057,7 +1057,13 @@
       "download": "Descargar {{model}} ({{size}} GB) para respuestas libres"
     },
     "thinking": "Pensando…",
-    "usingTool": "Usando {{tool}}…"
+    "usingTool": "Usando {{tool}}…",
+    "steps": {
+      "working_one": "Realizando · {{count}} paso ({{tool}})",
+      "working_other": "Realizando · {{count}} pasos ({{tool}})",
+      "done_one": "{{count}} paso realizado",
+      "done_other": "{{count}} pasos realizados"
+    }
   },
   "sculpt": {
     "badge": "Escultura · {{fps}} FPS · {{ms}} ms/pincelada · {{kb}} KB/frame",

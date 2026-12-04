@@ -1,6 +1,6 @@
 'use client'
 
-import { Bot, CircleCheck, CircleStop, Eraser, Info, Lightbulb, Send, Sparkles, TriangleAlert, Wrench } from 'lucide-react'
+import { Bot, ChevronRight, CircleCheck, CircleStop, Eraser, Info, Lightbulb, Send, Sparkles, TriangleAlert, Wrench } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, ScrollArea, Select, Textarea } from '@kivora/nextjs'
@@ -16,7 +16,7 @@ import { cancelAgentSession, refreshAgents, runAgentSession } from '@/lib/agent/
 import { downloadLocalLlm, llmUsable, resetLocalLlmHistory, runLocalLlmTurn } from '@/lib/ai/local-llm'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useAiStore } from '@/stores/ai-store'
-import { useAssistantStore, type AssistantEngine } from '@/stores/assistant-store'
+import { useAssistantStore, type AssistantEngine, type AssistantMessage } from '@/stores/assistant-store'
 import { selectDirty, useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import type { LocalAiProviderId } from '@shared/types/ai'
@@ -148,7 +148,12 @@ export function AssistantPanel() {
           />
           {messages.length === 0 && <p className="option-note">{t(engine === 'local' ? 'assistant.examples' : 'assistant.agent.examples')}</p>}
           <div className="assistant-messages" role="log" aria-live="polite">
-            {messages.map((m) => {
+            {groupTools(messages).map((m, i, all) => {
+              if (Array.isArray(m)) {
+                // Consecutive tool calls: one folded block; the last one stays "in progress" while running.
+                const active = !!running && i === all.length - 1
+                return <ToolSteps key={`steps-${m[0]!.id}`} steps={m} active={active} />
+              }
               switch (m.from) {
                 case 'user':
                   return (
@@ -172,12 +177,6 @@ export function AssistantPanel() {
                       <Markdown text={m.text} />
                     </div>
                   )
-                case 'tool':
-                  return (
-                    <span key={m.id} className="assistant-tool">
-                      <Icon icon={Wrench} size={11} /> {m.name}
-                    </span>
-                  )
                 case 'status':
                   return (
                     <p key={m.id} className={`assistant-status ${m.tone ?? ''}`}>
@@ -186,7 +185,7 @@ export function AssistantPanel() {
                   )
               }
             })}
-            {running && <ThinkingIndicator />}
+            {running && !(messages[messages.length - 1]?.from === 'tool') && <ThinkingIndicator />}
             <div ref={endRef} />
           </div>
         </section>
@@ -249,5 +248,62 @@ function ThinkingIndicator() {
       </span>
       <span>{label}</span>
     </div>
+  )
+}
+
+type ToolMessage = Extract<AssistantMessage, { from: 'tool' }>
+
+/** Folds runs of consecutive tool messages into arrays (rendered as one block). */
+function groupTools(messages: AssistantMessage[]): (AssistantMessage | ToolMessage[])[] {
+  const out: (AssistantMessage | ToolMessage[])[] = []
+  for (const m of messages) {
+    const last = out[out.length - 1]
+    if (m.from === 'tool') {
+      if (Array.isArray(last)) last.push(m)
+      else out.push([m])
+    } else out.push(m)
+  }
+  return out
+}
+
+/** "N steps done" (folded) or "Working · N steps" (live) with the tools used, repeats counted. */
+function ToolSteps({ steps, active }: { steps: ToolMessage[]; active: boolean }) {
+  const { t } = useTranslation()
+  const counts: { name: string; n: number }[] = []
+  for (const s of steps) {
+    const prev = counts[counts.length - 1]
+    if (prev?.name === s.name) prev.n++
+    else counts.push({ name: s.name, n: 1 })
+  }
+  return (
+    <details className={active ? 'assistant-steps active' : 'assistant-steps'}>
+      <summary>
+        <Icon icon={ChevronRight} size={12} className="assistant-steps-chevron" />
+        {active ? (
+          <>
+            <span className="assistant-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            {t('assistant.steps.working', { count: steps.length, tool: steps[steps.length - 1]!.name })}
+          </>
+        ) : (
+          <>
+            <Icon icon={CircleCheck} size={12} className="assistant-steps-done" />
+            {t('assistant.steps.done', { count: steps.length })}
+          </>
+        )}
+      </summary>
+      <ul>
+        {counts.map((c, i) => (
+          <li key={`${c.name}-${i}`}>
+            <Icon icon={Wrench} size={11} />
+            <span className="assistant-steps-name">{c.name}</span>
+            {c.n > 1 && <span className="assistant-steps-count">×{c.n}</span>}
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
