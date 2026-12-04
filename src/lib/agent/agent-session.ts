@@ -93,5 +93,8 @@ export async function runAgentSession(agent: AgentId, prompt: string): Promise<v
 
 export function cancelAgentSession(): void {
   const { running } = useAssistantStore.getState()
-  if (running) window.formax?.agent.cancel(running)
+  if (!running) return
+  // Local model turns stop at the next step (the loop checks `running`).
+  if (running.startsWith('llm_')) useAssistantStore.getState().setRunning(null)
+  else window.formax?.agent.cancel(running)
 }

@@ -1,5 +1,6 @@
 import i18n from '@/i18n'
 import { checkAiHealth } from '@/lib/ai/generate'
+import { checkLocalLlm } from '@/lib/ai/local-llm'
 import { loadSettings } from '@/lib/settings/persistence'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
@@ -49,6 +50,8 @@ export const BOOT_STEPS: BootStep[] = [
     run: async () => {
       // Non-blocking: the server may be off; the status bar shows the result.
       void checkAiHealth()
+      // The assistant's local model: downloaded in the background when missing (job queue).
+      void checkLocalLlm()
       let timer: ReturnType<typeof setTimeout> | undefined
       useOptionsStore.subscribe((s, prev) => {
         const keys = ['ai.aiShapeModel']

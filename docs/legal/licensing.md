@@ -24,6 +24,13 @@ Las versiones posteriores de Hunyuan3D (2.1, Omni) mantienen la misma exclusión
 
 **Eliminación de fondo:** nuestros motores de Hunyuan usan `hy3dgen.rembg` (paquete `rembg`). Hay que confirmar qué pesos descarga (U²-Net, Apache 2.0, sería válido) [hipótesis]. **Ojo:** otros pipelines usan RMBG de BRIA (1.4 y 2.0), que son **no comerciales** [confirmado]; no deben entrar en ninguna receta sin licencia comercial.
 
+### Modelo de lenguaje del asistente
+
+| Componente | Licencia | Notas |
+|---|---|---|
+| **llama.cpp** (`llama-server`, build b11669) | MIT | Binario oficial de GitHub, SHA-256 fijado en `electron/main/ai/llm/llm.ts`; CPU, Vulkan o Metal según el equipo |
+| **Qwen2.5-1.5B-Instruct** (GGUF Q4_K_M, 1,12 GB) | Apache 2.0 | Sin restricciones territoriales ni de uso comercial; se verifica el tamaño y el SHA-256 que publica Hugging Face |
+
 ## 3. Dependencias de la aplicación (producción)
 
 | Paquete | Licencia |

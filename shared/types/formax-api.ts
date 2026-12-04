@@ -1,6 +1,7 @@
 import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
 import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
+import type { LlmChatRequest, LlmChatResponse, LlmProgress, LlmStatus } from './llm'
 
 export interface AppInfo {
   name: string
@@ -66,6 +67,16 @@ export interface FormaxApi {
    * File access. Only paths the user picked in a dialog (or recent projects) and the
    * app data folder can be read or written — enforced in the main process.
    */
+  /** Local language model for the assistant (llama.cpp, downloaded on demand). */
+  llm: {
+    status: () => Promise<LlmStatus>
+    /** Downloads what is missing; progress through onProgress. */
+    ensure: () => Promise<void>
+    cancel: () => void
+    onProgress: (callback: (p: LlmProgress) => void) => () => void
+    chat: (request: LlmChatRequest) => Promise<LlmChatResponse>
+    remove: () => Promise<void>
+  }
   fs: {
     showOpenDialog: (options: OpenDialogOptions) => Promise<string[]>
     showSaveDialog: (options: SaveDialogOptions) => Promise<string | null>

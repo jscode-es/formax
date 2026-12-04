@@ -4,6 +4,7 @@ import type { GenerationEvent } from '../../shared/ai/engine-protocol'
 import type { AgentEvent, AgentToolRequest } from '../../shared/types/agent'
 import type { ModelInstallProgress } from '../../shared/types/ai-models'
 import type { FormaxApi } from '../../shared/types/formax-api'
+import type { LlmProgress } from '../../shared/types/llm'
 
 // Sandboxed preloads cannot require local modules, so channel names are inlined.
 // Keep them in sync with shared/ipc/channels.ts.
@@ -32,6 +33,18 @@ const api: FormaxApi = {
       return () => ipcRenderer.removeListener('window:close-requested', listener)
     },
     confirmClose: () => ipcRenderer.send('window:confirm-close'),
+  },
+  llm: {
+    status: () => ipcRenderer.invoke('llm:status'),
+    ensure: () => ipcRenderer.invoke('llm:ensure'),
+    cancel: () => ipcRenderer.send('llm:cancel'),
+    onProgress: (callback) => {
+      const listener = (_e: IpcRendererEvent, p: LlmProgress) => callback(p)
+      ipcRenderer.on('llm:progress', listener)
+      return () => ipcRenderer.removeListener('llm:progress', listener)
+    },
+    chat: (request) => ipcRenderer.invoke('llm:chat', request),
+    remove: () => ipcRenderer.invoke('llm:remove'),
   },
   fs: {
     showOpenDialog: (options) => ipcRenderer.invoke('fs:open-dialog', options),

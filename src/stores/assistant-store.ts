@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { AssistantReply } from '@/ai/assistant/types'
 import type { AgentId, AgentInfo } from '@shared/types/agent'
+import type { LlmStatus } from '@shared/types/llm'
 
 /** Who answers in the assistant panel: the built-in local assistant or an agent CLI. */
 export type AssistantEngine = 'local' | AgentId
@@ -22,6 +23,9 @@ interface AssistantState {
   agents: AgentInfo[]
   /** Running agent session id. */
   running: string | null
+  /** Local language model for the built-in assistant (null = not checked / browser). */
+  llm: LlmStatus | null
+  setLlm: (llm: LlmStatus | null) => void
   push: (message: NewAssistantMessage) => void
   clear: () => void
   setEngine: (engine: AssistantEngine) => void
@@ -37,6 +41,8 @@ export const useAssistantStore = create<AssistantState>((set) => ({
   engine: 'local',
   agents: [],
   running: null,
+  llm: null,
+  setLlm: (llm) => set({ llm }),
   push: (message) => set((s) => ({ messages: [...s.messages.slice(-199), { ...message, id: ++seq }] })),
   clear: () => set({ messages: [] }),
   setEngine: (engine) => set({ engine }),

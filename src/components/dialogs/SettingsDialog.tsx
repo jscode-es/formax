@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Select, Switch, toast } from '@kivora/nextjs'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { refreshAgents } from '@/lib/agent/agent-session'
+import { downloadLocalLlm, refreshLocalLlm } from '@/lib/ai/local-llm'
 import { KEYMAP } from '@/lib/keymap/keymap'
 import { resetSettings } from '@/lib/settings/persistence'
 import { ACCENTS, SHADING_CHOICES, type SettingKey, type Settings } from '@/lib/settings/schema'
@@ -57,7 +58,7 @@ function SelectSetting<K extends SettingKey>({ k, options }: { k: K; options: { 
   )
 }
 
-function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' }) {
+function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' }) {
   const [value, set] = useSetting(k)
   return <Switch checked={value} onCheckedChange={set} />
 }
@@ -66,6 +67,42 @@ function NumberSetting({ k, min, max, step, unit }: { k: 'sculptUndoMb' | 'sculp
   const { t } = useTranslation()
   const [value, set] = useSetting(k)
   return <NumberInput className="settings-number" value={value} min={min} max={max} step={step} unit={unit} ariaLabel={t(`settings.rows.${k}`)} onCommit={set} />
+}
+
+/** Settings › AI: the assistant's local model (status, download, remove). */
+function LocalLlmControl() {
+  const { t } = useTranslation()
+  const llm = useAssistantStore((s) => s.llm)
+  useEffect(() => {
+    void refreshLocalLlm()
+  }, [])
+  if (!llm) return <span className="settings-value">—</span>
+  const remove = async () => {
+    const ok = await useDialogStore.getState().askConfirm({
+      title: t('settings.llm.remove'),
+      description: t('settings.llm.removeConfirm', { size: (llm.model.sizeBytes / 1e9).toFixed(1) }),
+      confirmLabel: t('settings.llm.remove'),
+      danger: true,
+    })
+    if (!ok) return
+    await window.formax?.llm.remove()
+    await refreshLocalLlm()
+  }
+  return (
+    <div className="settings-inline">
+      <span className="settings-value">{t(`settings.llm.${llm.state}`)}</span>
+      {(llm.state === 'missing' || llm.state === 'error') && (
+        <Button size="sm" variant="outline" onClick={() => void downloadLocalLlm()}>
+          {t('settings.llm.download')}
+        </Button>
+      )}
+      {(llm.state === 'ready' || llm.state === 'running') && (
+        <Button size="sm" variant="ghost" onClick={() => void remove()}>
+          {t('settings.llm.remove')}
+        </Button>
+      )}
+    </div>
+  )
 }
 
 function Shortcuts({ query }: { query: string }) {
@@ -109,6 +146,7 @@ export function SettingsDialog() {
   const [info, setInfo] = useState<AppInfo | null>(null)
   const [dataPath, setDataPath] = useState('')
   const agents = useAssistantStore((s) => s.agents)
+  const llmInfo = useAssistantStore((s) => s.llm)
   const shapeModel = useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d')
 
   useEffect(() => {
@@ -206,6 +244,11 @@ export function SettingsDialog() {
             />
           </div>,
         ),
+        {
+          ...r('localLlm', <LocalLlmControl />),
+          description: llmInfo ? `${llmInfo.model.name} · ${(llmInfo.model.sizeBytes / 1e9).toFixed(1)} GB · ${llmInfo.model.license} · ${llmInfo.backend.toUpperCase()}${llmInfo.error ? ` · ${llmInfo.error}` : ''}` : t('settings.rows.localLlmDesc'),
+        },
+        r('localLlmAuto', <SwitchSetting k="localLlmAuto" />),
         r(
           'models',
           <Button size="sm" variant="outline" onClick={() => useDialogStore.getState().setModelsOpen(true)}>

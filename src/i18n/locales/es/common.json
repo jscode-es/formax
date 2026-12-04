@@ -1035,7 +1035,8 @@
       "label": "Motor del asistente",
       "local": "Local (sin IA, sin conexión)",
       "pending": "pendiente",
-      "notInstalled": "no instalado"
+      "notInstalled": "no instalado",
+      "localLlm": "Asistente local · {{model}}"
     },
     "agent": {
       "examples": "Describe el cambio: «haz una mesa de madera con cuatro patas», «redondea los bordes del cubo», «pon tres esferas en fila y píntalas de rojo». El agente usa las herramientas de ForMax y comprueba el resultado.",
@@ -1046,6 +1047,11 @@
       "error": "Error del agente: {{message}}",
       "stop": "Detener el agente",
       "note": "{{agent}} solo puede usar las herramientas de ForMax (sin terminal, archivos ni web). Usa tu cuenta y tu suscripción de {{agent}}."
+    },
+    "llm": {
+      "note": "Responde {{model}} en tu equipo, sin conexión. Puede editar la escena; todo se deshace con Ctrl+Z.",
+      "downloading": "Descargando {{model}} (mira la cola de procesos). Mientras, responde el asistente básico.",
+      "download": "Descargar {{model}} ({{size}} GB) para respuestas libres"
     }
   },
   "sculpt": {
@@ -1162,7 +1168,11 @@
       "recentDesc": "Vacía la lista de proyectos recientes (los archivos no se borran).",
       "version": "Versión",
       "runtime": "Entorno",
-      "hardware": "Tu equipo"
+      "hardware": "Tu equipo",
+      "localLlm": "Modelo del asistente",
+      "localLlmDesc": "Modelo de lenguaje local para el asistente.",
+      "localLlmAuto": "Descargar automáticamente",
+      "localLlmAutoDesc": "Si falta, se descarga al iniciar (en segundo plano, visible en la cola de procesos)."
     },
     "accents": {
       "violet": "Violeta",
@@ -1189,6 +1199,20 @@
       "everywhere": "Global",
       "editMode": "modo edición",
       "sculptMode": "esculpiendo"
+    },
+    "llm": {
+      "missing": "No descargado",
+      "downloading": "Descargando…",
+      "ready": "Descargado",
+      "running": "En ejecución",
+      "error": "Error",
+      "download": "Descargar",
+      "remove": "Eliminar",
+      "removeConfirm": "Se borrará el modelo del asistente ({{size}} GB). Podrás volver a descargarlo."
     }
+  },
+  "llm": {
+    "jobLabel": "Descargar modelo del asistente · {{name}}",
+    "ready": "{{name}} listo: el asistente ya responde con IA local"
   }
 }

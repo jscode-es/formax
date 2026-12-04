@@ -13,6 +13,7 @@ import type { AssistantAction } from '@/ai/assistant/types'
 import { PROVIDER_MODEL, currentProvider } from '@/lib/ai/generate'
 import { TEXTURE_MODEL } from '@/lib/ai/texture'
 import { cancelAgentSession, refreshAgents, runAgentSession } from '@/lib/agent/agent-session'
+import { downloadLocalLlm, llmUsable, resetLocalLlmHistory, runLocalLlmTurn } from '@/lib/ai/local-llm'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useAiStore } from '@/stores/ai-store'
 import { useAssistantStore, type AssistantEngine } from '@/stores/assistant-store'
@@ -35,13 +36,14 @@ export function AssistantPanel() {
   const engine = useAssistantStore((s) => s.engine)
   const agents = useAssistantStore((s) => s.agents)
   const running = useAssistantStore((s) => s.running)
+  const llm = useAssistantStore((s) => s.llm)
   const [text, setText] = useState('')
 
   useEffect(() => {
     void refreshAgents()
   }, [])
   const engineOptions = [
-    { value: 'local', label: t('assistant.engines.local') },
+    { value: 'local', label: llmUsable(llm) ? t('assistant.engines.localLlm', { model: llm!.model.name }) : t('assistant.engines.local') },
     ...agents.map((a) => ({
       value: a.id,
       label: `${a.name}${!a.supported ? ` — ${t('assistant.engines.pending')}` : !a.available ? ` — ${t('assistant.engines.notInstalled')}` : ''}`,
@@ -81,6 +83,8 @@ export function AssistantPanel() {
     const store = useAssistantStore.getState()
     store.push({ from: 'user', text: value })
     if (store.engine !== 'local') return void runAgentSession(store.engine, value)
+    // Local model ready: it answers and edits the scene with the tools. Otherwise the rule-based assistant.
+    if (llmUsable(store.llm)) return void runLocalLlmTurn(value)
     store.push({ from: 'assistant', ...(await provider.reply(value, ctx)) })
   }
 
@@ -107,7 +111,10 @@ export function AssistantPanel() {
     <aside className="assistant-panel" aria-label={t('assistant.title')}>
       <PanelHeader
         title={t('assistant.title')}
-        actions={messages.length > 0 && <IconButton icon={Eraser} label={t('assistant.clear')} onClick={() => useAssistantStore.getState().clear()} />}
+        actions={messages.length > 0 && <IconButton icon={Eraser} label={t('assistant.clear')} onClick={() => {
+          useAssistantStore.getState().clear()
+          resetLocalLlmHistory()
+        }} />}
       />
       <ScrollArea className="panel-body assistant-body">
         <section className="assistant-section">
@@ -205,7 +212,24 @@ export function AssistantPanel() {
           <IconButton icon={Send} label={t('assistant.send')} disabled={!text.trim()} onClick={() => void submit()} />
         )}
       </form>
-      <p className="assistant-note">{engine === 'local' ? t('assistant.localNote') : t('assistant.agent.note', { agent: agentInfo?.name ?? engine })}</p>
+      <p className="assistant-note">
+        {engine !== 'local' ? (
+          t('assistant.agent.note', { agent: agentInfo?.name ?? engine })
+        ) : llmUsable(llm) ? (
+          t('assistant.llm.note', { model: llm!.model.name })
+        ) : llm?.state === 'downloading' ? (
+          t('assistant.llm.downloading', { model: llm.model.name })
+        ) : llm ? (
+          <>
+            {t('assistant.localNote')}{' '}
+            <button type="button" className="assistant-link" onClick={() => void downloadLocalLlm()}>
+              {t('assistant.llm.download', { model: llm.model.name, size: (llm.model.sizeBytes / 1e9).toFixed(1) })}
+            </button>
+          </>
+        ) : (
+          t('assistant.localNote')
+        )}
+      </p>
     </aside>
   )
 }

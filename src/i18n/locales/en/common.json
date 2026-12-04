@@ -1035,7 +1035,8 @@
       "label": "Assistant engine",
       "local": "Local (no AI, offline)",
       "pending": "pending",
-      "notInstalled": "not installed"
+      "notInstalled": "not installed",
+      "localLlm": "Local assistant · {{model}}"
     },
     "agent": {
       "examples": "Describe the change: “make a wooden table with four legs”, “round the cube's edges”, “put three spheres in a row and paint them red”. The agent uses ForMax tools and checks the result.",
@@ -1046,6 +1047,11 @@
       "error": "Agent error: {{message}}",
       "stop": "Stop the agent",
       "note": "{{agent}} can only use ForMax tools (no shell, files or web). It uses your {{agent}} account and subscription."
+    },
+    "llm": {
+      "note": "{{model}} answers on your computer, offline. It can edit the scene; Ctrl+Z undoes it all.",
+      "downloading": "Downloading {{model}} (see the job queue). Meanwhile the basic assistant answers.",
+      "download": "Download {{model}} ({{size}} GB) for free-form answers"
     }
   },
   "sculpt": {
@@ -1162,7 +1168,11 @@
       "recentDesc": "Clears the recent projects list (files are not deleted).",
       "version": "Version",
       "runtime": "Runtime",
-      "hardware": "Your computer"
+      "hardware": "Your computer",
+      "localLlm": "Assistant model",
+      "localLlmDesc": "Local language model for the assistant.",
+      "localLlmAuto": "Download automatically",
+      "localLlmAutoDesc": "When missing it downloads at startup (in the background, visible in the job queue)."
     },
     "accents": {
       "violet": "Violet",
@@ -1189,6 +1199,20 @@
       "everywhere": "Global",
       "editMode": "edit mode",
       "sculptMode": "sculpting"
+    },
+    "llm": {
+      "missing": "Not downloaded",
+      "downloading": "Downloading…",
+      "ready": "Downloaded",
+      "running": "Running",
+      "error": "Error",
+      "download": "Download",
+      "remove": "Remove",
+      "removeConfirm": "The assistant model ({{size}} GB) will be deleted. You can download it again."
     }
+  },
+  "llm": {
+    "jobLabel": "Download assistant model · {{name}}",
+    "ready": "{{name}} ready: the assistant now answers with local AI"
   }
 }

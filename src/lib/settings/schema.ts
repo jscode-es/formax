@@ -20,6 +20,7 @@ export const settingsSchema = z.object({
   sculptUndoMb: z.number().int().min(32).max(4096).catch(256),
   sculptHeavyMillions: z.number().min(0.5).max(50).catch(5),
   workers: z.number().int().min(0).max(16).catch(0),
+  localLlmAuto: z.boolean().catch(true),
 })
 
 export type Settings = z.infer<typeof settingsSchema>

@@ -4,7 +4,7 @@ import i18n from '@/i18n'
 import { useJobsStore } from '@/stores/jobs-store'
 
 /** App-wide job queue. Heavy work (AI, baking, remeshing…) goes through here. */
-export const jobQueue = new JobQueue(2)
+export const jobQueue = new JobQueue(3) // 3: a long download (local LLM) must not block heavy tasks
 jobQueue.subscribe((jobs) => useJobsStore.setState({ jobs }))
 
 interface RunOptions {

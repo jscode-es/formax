@@ -4,12 +4,14 @@ import type { AppInfo } from '../../../shared/types/formax-api'
 import { registerAgentHandlers } from './agent'
 import { registerAiHandlers } from './ai'
 import { registerFsHandlers } from './fs'
+import { registerLlmHandlers } from './llm'
 import { detectHardware } from '../system/hardware'
 
 export function registerIpcHandlers(): void {
   registerFsHandlers()
   registerAiHandlers()
   registerAgentHandlers()
+  registerLlmHandlers()
 
   ipcMain.handle(IpcChannels.appGetInfo, (): AppInfo => ({
     name: app.getName(),
