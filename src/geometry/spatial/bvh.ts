@@ -158,6 +158,52 @@ export class TriangleBVH {
 
   private readonly stack = new Uint32Array(128)
 
+  /** Triangles whose bounding box touches the sphere (candidates; callers test exactly if needed). */
+  trianglesNearSphere(cx: number, cy: number, cz: number, r: number, out: number[] = []): number[] {
+    out.length = 0
+    if (!this.nodeCount) return out
+    const stack = this.stack
+    let sp = 0
+    stack[sp++] = 0
+    const b = this.bounds
+    const p = this.positions
+    const idx = this.indices
+    while (sp) {
+      const node = stack[--sp]!
+      const o = node * 6
+      // Squared distance from the center to the node box.
+      let d = 0
+      let v = cx < b[o]! ? b[o]! - cx : cx > b[o + 3]! ? cx - b[o + 3]! : 0
+      d += v * v
+      v = cy < b[o + 1]! ? b[o + 1]! - cy : cy > b[o + 4]! ? cy - b[o + 4]! : 0
+      d += v * v
+      v = cz < b[o + 2]! ? b[o + 2]! - cz : cz > b[o + 5]! ? cz - b[o + 5]! : 0
+      d += v * v
+      if (d > r * r) continue
+      const count = this.nodes[node * 2 + 1]!
+      const first = this.nodes[node * 2]!
+      if (count) {
+        for (let i = first; i < first + count; i++) {
+          const t = this.order[i]!
+          // Per-triangle box test.
+          let dd = 0
+          for (let a = 0; a < 3; a++) {
+            const c = a === 0 ? cx : a === 1 ? cy : cz
+            const q0 = p[idx[t * 3]! * 3 + a]!, q1 = p[idx[t * 3 + 1]! * 3 + a]!, q2 = p[idx[t * 3 + 2]! * 3 + a]!
+            const lo = Math.min(q0, q1, q2), hi = Math.max(q0, q1, q2)
+            const w = c < lo ? lo - c : c > hi ? c - hi : 0
+            dd += w * w
+          }
+          if (dd <= r * r) out.push(t)
+        }
+      } else if (sp + 2 <= stack.length) {
+        stack[sp++] = first
+        stack[sp++] = first + 1
+      }
+    }
+    return out
+  }
+
   /** Closest hit with tmin < t < tmax (any = stop at the first hit, for occlusion). */
   raycast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, tmin: number, tmax: number, any = false): RayHit | null {
     if (!this.nodeCount) return null

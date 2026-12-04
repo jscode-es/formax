@@ -107,7 +107,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B8 — Pintado y materiales
 - [x] B8.1 Editor de material PBR enlazado al objeto — hecho: texturas en el documento (`scene.textures`, `TextureAsset` con los bytes de la imagen; mapas albedo/normal/roughness/metallic/AO/emisión en `PbrMaterial.maps`), decodificadas en segundo plano por `SceneSync`, guardadas en `.formax`, exportadas en GLB. **Editor de material** hecho (Pintado y materiales › Material, `src/components/options/MaterialField.tsx`): color base, metálico, rugosidad, emisión e intensidad del material del objeto activo (cada arrastre es un paso de deshacer), aviso si el material es compartido, y los 7 mapas con miniatura, cargar desde imagen (PNG/JPEG/WebP, se comprueba que decodifica; si el material es compartido se copia para este objeto) y quitar
-- [ ] B8.2 Pintado 3D sobre el modelo con capas y máscaras
+- [~] B8.2 Pintado 3D sobre el modelo con capas y máscaras — **núcleo hecho** (`src/geometry/paint/paint-session.ts`, puro, con tests): pincel esférico en espacio del objeto que rasteriza en UV los triángulos cercanos (consulta `trianglesNearSphere` del BVH), cada texel con su posición 3D, cobertura conservadora en costuras UV, opacidad por trazo (sin acumulación), borrar al estado inicial, rellenar, cuentagotas, deshacer por teselas de 64×64 con límite de memoria y exportación con margen de 4 texels en los bordes de las islas (sin tocar texels ajenos). Medido en Node (CPU de la VM): 40 k triángulos y 1024 px → 0,2–3,4 ms por toque según el radio; 640 k y 2048 → 0,2–19 ms; 2 M y 2048 → 0,1–42 ms con pincel muy grande (25 % del objeto). Falta: modo pintar en el visor, sesión y comando «Pintar», capas y máscaras
 
 ### B9 — Escultura
 > Plan aprobado: [evaluación de escultura](specs/sculpting-evaluation.md) · ADR 0007–0011. Cada tarea tiene sus criterios de aceptación en el informe (§11 y §13).
@@ -237,3 +237,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B16.2 completo: tema claro y tema del sistema | ver `git log` |
 | 2026-12-04 | B16.6 modo rayos X del visor (Alt+Z) | ver `git log` |
 | 2026-12-04 | B8.1 editor de material PBR enlazado al objeto, con mapas de textura | ver `git log` |
+| 2026-12-04 | Dominio `formax3d.app`: ADR 0013 y `appId` → `app.formax3d.desktop` | ver `git log` |
