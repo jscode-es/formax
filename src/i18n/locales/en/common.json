@@ -781,7 +781,8 @@
     "mirrorBones": "Mirror bones",
     "bindSkin": "Bind mesh to skeleton",
     "unbindSkin": "Unbind mesh",
-    "resetPose": "Rest pose"
+    "resetPose": "Rest pose",
+    "rescale": "Rescale imported model"
   },
   "outliner": {
     "title": "Scene",
@@ -804,7 +805,9 @@
     "exported": "Scene exported to “{{name}}”",
     "exportedSelection": "Selection exported to “{{name}}”",
     "exportError": "Couldn't export.",
-    "formatNotSupported": "Exporting to {{format}} isn't available yet. Use GLB, GLTF, OBJ, STL or PLY."
+    "formatNotSupported": "Exporting to {{format}} isn't available yet. Use GLB, GLTF, OBJ, STL or PLY.",
+    "oddSize": "“{{name}}” is {{size}} m in size: the file may declare the wrong unit. Rescaled it would be {{after}} m.",
+    "rescale": "Scale ×{{factor}}"
   },
   "versions": {
     "title": "Project versions",

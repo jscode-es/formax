@@ -9,7 +9,8 @@ import { meshTargets } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
 import { worldMatrix } from '@/core/project/world'
 import { invert, transformPositions } from '@/geometry/mesh/transform'
-import { humanoidSpecs, type Box } from '@/geometry/rig/rig'
+import { fitHumanoid } from '@/geometry/rig/fit'
+import type { Box } from '@/geometry/rig/rig'
 import i18n from '@/i18n'
 import { toast } from '@/lib/notify/toast'
 import { useDocumentStore } from '@/stores/document-store'
@@ -18,15 +19,17 @@ import { useOptionsStore } from '@/stores/options-store'
 const t = (k: string, o: Record<string, unknown> = {}) => i18n.t(k, o)
 const doc = () => useDocumentStore.getState()
 
-/** World-space bounds of the selected meshes (groups included). */
-function selectionBounds(scene: Scene, ids: readonly string[]): Box | null {
+/** World-space vertices and bounds of the selected meshes (groups included). */
+function selectionGeometry(scene: Scene, ids: readonly string[]): { box: Box; positions: Float32Array } | null {
   const min: [number, number, number] = [Infinity, Infinity, Infinity]
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity]
+  const parts: Float32Array[] = []
   for (const id of meshTargets(scene, ids)) {
     const node = scene.nodes[id]
     const mesh = node?.kind === 'mesh' ? scene.meshes[node.meshId] : undefined
     if (!mesh) continue
     const p = transformPositions(mesh.positions, worldMatrix(scene, id))
+    parts.push(p)
     for (let i = 0; i < p.length; i += 3) {
       for (let a = 0; a < 3; a++) {
         min[a] = Math.min(min[a]!, p[i + a]!)
@@ -34,7 +37,14 @@ function selectionBounds(scene: Scene, ids: readonly string[]): Box | null {
       }
     }
   }
-  return isFinite(min[0]) ? { min, max } : null
+  if (!isFinite(min[0])) return null
+  const positions = new Float32Array(parts.reduce((n, p) => n + p.length, 0))
+  let o = 0
+  for (const p of parts) {
+    positions.set(p, o)
+    o += p.length
+  }
+  return { box: { min, max }, positions }
 }
 
 /** The armature a node belongs to (itself, or the ancestor armature of a bone). */
@@ -53,10 +63,12 @@ export function autoRig(): void {
   if (type !== 'humanoid') return void toast.info(t('rig.typePending', { type: t(`options.choices.${type}`) }))
   const { history, selection } = doc()
   const scene = history.present.scene
-  const box = selectionBounds(scene, selection.ids)
-  if (!box) return void toast.info(t('rig.selectModel'))
+  const geo = selectionGeometry(scene, selection.ids)
+  if (!geo) return void toast.info(t('rig.selectModel'))
+  const { box, positions } = geo
   if (box.max[1] - box.min[1] < 1e-6) return void toast.info(t('rig.flatModel'))
-  doc().execute(addSkeleton(t('rig.skeletonName'), humanoidSpecs(box)))
+  // The template is fitted to the mesh's cross-sections (joints in the middle of the limbs).
+  doc().execute(addSkeleton(t('rig.skeletonName'), fitHumanoid(positions, box)))
   toast.success(t('rig.autoRigDone'))
 }
 

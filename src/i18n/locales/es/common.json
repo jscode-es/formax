@@ -781,7 +781,8 @@
     "mirrorBones": "Reflejar huesos",
     "bindSkin": "Vincular malla al esqueleto",
     "unbindSkin": "Desvincular malla",
-    "resetPose": "Pose de reposo"
+    "resetPose": "Pose de reposo",
+    "rescale": "Escalar modelo importado"
   },
   "outliner": {
     "title": "Escena",
@@ -804,7 +805,9 @@
     "exported": "Escena exportada a «{{name}}»",
     "exportedSelection": "Selección exportada a «{{name}}»",
     "exportError": "No se pudo exportar.",
-    "formatNotSupported": "La exportación a {{format}} aún no está disponible. Usa GLB, GLTF, OBJ, STL o PLY."
+    "formatNotSupported": "La exportación a {{format}} aún no está disponible. Usa GLB, GLTF, OBJ, STL o PLY.",
+    "oddSize": "«{{name}}» mide {{size}} m: puede que el archivo indique mal su unidad. Escalado quedaría en {{after}} m.",
+    "rescale": "Escalar ×{{factor}}"
   },
   "versions": {
     "title": "Versiones del proyecto",
