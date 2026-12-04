@@ -128,4 +128,6 @@ export interface Project {
   scene: Scene
   createdAt: string
   updatedAt: string
+  /** Timeline settings (B12), written on save; absent in older files. */
+  timeline?: { fps: number; start: number; end: number }
 }

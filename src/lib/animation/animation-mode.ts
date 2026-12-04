@@ -79,9 +79,21 @@ function refresh(): void {
   if (keys.length !== prev.length || keys.some((k, i) => k !== prev[i])) useTimelineStore.setState({ keyframes: keys })
 }
 
+/** A project was opened or created: take its timeline settings (or the defaults). */
+function applyProjectTimeline(): void {
+  const t = doc().history.present.timeline
+  const tl = useTimelineStore.getState()
+  tl.setFps(t?.fps ?? 24)
+  tl.setRange(t?.start ?? 1, t?.end ?? 250)
+  tl.setCurrent(t?.start ?? 1)
+}
+
 /** Mounted once by AppRoot. */
 export function installAnimation(): () => void {
   const unsubs = [
+    useDocumentStore.subscribe((s, prev) => {
+      if (s.history.present.id !== prev.history.present.id) applyProjectTimeline()
+    }),
     useDocumentStore.subscribe((s, prev) => {
       if (s.history.present.scene.animation !== prev.history.present.scene.animation || s.selection !== prev.selection) refresh()
     }),

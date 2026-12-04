@@ -3,6 +3,7 @@ import { FORMAX_EXTENSION, parseProject, serializeProject } from '@/core/project
 import i18n from '@/i18n'
 import { useDialogStore } from '@/stores/dialog-store'
 import { sceneStats } from '@/core/project/scene-ops'
+import { useTimelineStore } from '@/stores/timeline-store'
 import { selectDirty, useDocumentStore } from '@/stores/document-store'
 import { recordVersion } from './versions'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
@@ -61,7 +62,8 @@ async function writeTo(file: string): Promise<boolean> {
   try {
     const name = baseName(file)
     flushPendingEdits()
-    const project = { ...useDocumentStore.getState().history.present, name }
+    const { fps, start, end } = useTimelineStore.getState()
+    const project = { ...useDocumentStore.getState().history.present, name, timeline: { fps, start, end } }
     await api.fs.writeFile(file, serializeProject(project))
     useDocumentStore.getState().markSaved(file, name)
     await api.recent.add(file)
