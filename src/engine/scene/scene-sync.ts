@@ -66,7 +66,8 @@ export class SceneSync {
   private objects = new Map<string, { node: SceneNode; object: THREE.Object3D }>()
   private geometries = new Map<MeshData, THREE.BufferGeometry>()
   private cloudGeometries = new Map<PointCloudData, THREE.BufferGeometry>()
-  private materials = new Map<string, { source: PbrMaterial; material: THREE.MeshStandardMaterial }>()
+  /** `colored`: the same material with vertex colours on, for meshes that have them (made on demand). */
+  private materials = new Map<string, { source: PbrMaterial; material: THREE.MeshStandardMaterial; colored?: THREE.MeshStandardMaterial }>()
   /** Decoded textures per asset and colour space (colour maps are sRGB, data maps linear). */
   private textures = new Map<TextureAsset, { srgb?: THREE.Texture; linear?: THREE.Texture }>()
   private pending = new Set<Promise<void>>()
@@ -199,7 +200,10 @@ export class SceneSync {
       this.disposeObject(object)
     }
     this.objects.clear()
-    for (const { material } of this.materials.values()) material.dispose()
+    for (const { material, colored } of this.materials.values()) {
+      material.dispose()
+      colored?.dispose()
+    }
     this.materials.clear()
     for (const t of this.textures.values()) {
       t.srgb?.dispose()
@@ -260,7 +264,10 @@ export class SceneSync {
       // Skinned meshes deform the base mesh (modifiers would change the vertex count).
       if (base && skin && object instanceof THREE.SkinnedMesh) object.geometry = this.skinnedGeometryFor(base, skin)
       else if (base) object.geometry = this.geometryFor(this.displayMesh(base, node.id, node.modifiers))
-      const material = this.materials.get(node.materialId)?.material
+      const entry = this.materials.get(node.materialId)
+      // Vertex-painted meshes use a copy of the material that multiplies by their colours.
+      const painted = !!(base?.colors && (object.geometry as THREE.BufferGeometry).getAttribute('color'))
+      const material = entry && painted ? this.coloredMaterial(entry) : entry?.material
       if (material) {
         object.userData[ORIGINAL_MATERIAL] = material
         object.material = material
@@ -340,6 +347,7 @@ export class SceneSync {
       geo.setAttribute('position', new THREE.BufferAttribute(data.positions, 3))
       if (data.normals) geo.setAttribute('normal', new THREE.BufferAttribute(data.normals, 3))
       if (data.uvs) geo.setAttribute('uv', new THREE.BufferAttribute(data.uvs, 2))
+      if (data.colors && data.colors.length === data.positions.length) geo.setAttribute('color', new THREE.BufferAttribute(data.colors, 3))
       geo.setIndex(new THREE.BufferAttribute(data.indices, 1))
       if (!data.normals) geo.computeVertexNormals()
       geo.computeBoundingSphere()
@@ -362,10 +370,19 @@ export class SceneSync {
     return geo
   }
 
+  private coloredMaterial(entry: { material: THREE.MeshStandardMaterial; colored?: THREE.MeshStandardMaterial }): THREE.MeshStandardMaterial {
+    if (!entry.colored) {
+      entry.colored = entry.material.clone()
+      entry.colored.vertexColors = true
+    }
+    return entry.colored
+  }
+
   private syncMaterials(scene: Scene): void {
     for (const [id, entry] of this.materials) {
       if (!scene.materials[id]) {
         entry.material.dispose()
+        entry.colored?.dispose()
         this.materials.delete(id)
       }
     }
@@ -388,7 +405,14 @@ export class SceneSync {
         if (!source.emissiveIntensity) material.emissiveIntensity = 1
       }
       material.needsUpdate = true
-      this.materials.set(source.id, { source, material })
+      // Keep the vertex-coloured copy in step (same maps, factors and texture objects).
+      const colored = entry?.colored
+      if (colored) {
+        colored.copy(material)
+        colored.vertexColors = true
+        colored.needsUpdate = true
+      }
+      this.materials.set(source.id, { source, material, ...(colored ? { colored } : {}) })
     }
     // Free textures no material uses any more.
     const live = new Set(Object.values(scene.textures))

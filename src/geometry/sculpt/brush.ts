@@ -17,6 +17,8 @@ export interface BrushParams {
   useMask: boolean
   /** View direction in mesh space: vertices facing away from it are skipped (front faces only). */
   viewDir?: [number, number, number]
+  /** Paint brush: linear RGB 0–1. */
+  color?: [number, number, number]
 }
 
 export interface Dab {
@@ -45,8 +47,9 @@ export interface Brush {
    * position (default): ctx.out holds xyz displacements.
    * mask: ctx.out[i * 3] holds the mask change (the mask itself does not attenuate it).
    * grab: handled by the session (beginGrab / updateGrab); displace is not called.
+   * color: ctx.out[i * 3] holds how much of params.color the vertex takes (0–1).
    */
-  target?: 'position' | 'mask' | 'grab'
+  target?: 'position' | 'mask' | 'grab' | 'color'
   /** Fills ctx.out; must only read the mesh. */
   displace(ctx: DabContext): void
 }
@@ -223,6 +226,15 @@ export const maskBrush: Brush = {
   },
 }
 
+/** Paints vertex colours (B9.5). Ctrl paints white back. */
+export const paintBrush: Brush = {
+  id: 'paint',
+  target: 'color',
+  displace(ctx) {
+    for (let i = 0; i < ctx.count; i++) ctx.out[i * 3] = Math.min(1, ctx.weights[i]!)
+  },
+}
+
 /** Moves the area under the brush with the pointer (selection frozen when the stroke starts). */
 export const grabBrush: Brush = {
   id: 'grab',
@@ -230,6 +242,6 @@ export const grabBrush: Brush = {
   displace() {},
 }
 
-export const BUILTIN_BRUSHES: Brush[] = [drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush, grabBrush, maskBrush]
+export const BUILTIN_BRUSHES: Brush[] = [drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush, grabBrush, maskBrush, paintBrush]
 
 export const brushById = (id: string): Brush | undefined => BUILTIN_BRUSHES.find((b) => b.id === id)

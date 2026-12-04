@@ -128,6 +128,7 @@ export function smartUnwrap(mesh: MeshData, options: UnwrapOptions = {}, progres
   const outPos: number[] = []
   const outNrm: number[] = []
   const outUv: number[] = []
+  const outCol: number[] = []
   const outIdx = new Uint32Array(idx.length)
   islands.forEach((island, i) => {
     island.tris.forEach((t, ti) => {
@@ -140,6 +141,7 @@ export function smartUnwrap(mesh: MeshData, options: UnwrapOptions = {}, progres
           remap.set(key, n)
           outPos.push(p[v * 3]!, p[v * 3 + 1]!, p[v * 3 + 2]!)
           if (mesh.normals) outNrm.push(mesh.normals[v * 3]!, mesh.normals[v * 3 + 1]!, mesh.normals[v * 3 + 2]!)
+          if (mesh.colors) outCol.push(mesh.colors[v * 3]!, mesh.colors[v * 3 + 1]!, mesh.colors[v * 3 + 2]!)
           outUv.push(island.uv[(ti * 3 + k) * 2]!, island.uv[(ti * 3 + k) * 2 + 1]!)
         }
         outIdx[t * 3 + k] = n
@@ -150,6 +152,7 @@ export function smartUnwrap(mesh: MeshData, options: UnwrapOptions = {}, progres
   return {
     positions: Float32Array.from(outPos),
     ...(mesh.normals ? { normals: Float32Array.from(outNrm) } : {}),
+    ...(mesh.colors ? { colors: Float32Array.from(outCol) } : {}),
     uvs: Float32Array.from(outUv),
     indices: outIdx,
   }

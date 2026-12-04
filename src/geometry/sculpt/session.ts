@@ -4,7 +4,7 @@
  */
 import type { Brush, BrushParams, Dab } from './brush'
 import { falloff } from './brush'
-import { buildSculptMesh, toSourceNormals, toSourcePositions, updateNormals, type SculptMesh } from './sculpt-mesh'
+import { buildSculptMesh, toSourceColors, toSourceNormals, toSourcePositions, updateNormals, type SculptMesh } from './sculpt-mesh'
 import { SpatialGrid } from './spatial-grid'
 import { SculptUndo } from './undo'
 
@@ -21,6 +21,8 @@ export interface DabResult {
   normals: number[]
   /** The mask changed (the viewport recolours `verts`). */
   mask?: boolean
+  /** Vertex colours changed (the viewport recolours `verts`). */
+  color?: boolean
 }
 
 interface GrabState {
@@ -45,8 +47,8 @@ export class SculptSession {
   private readonly accum: Float32Array
   private grab: GrabState | null = null
 
-  constructor(positions: Float32Array, indices: Uint32Array, options: { undoBudgetBytes?: number } = {}) {
-    this.mesh = buildSculptMesh(positions, indices)
+  constructor(positions: Float32Array, indices: Uint32Array, options: { undoBudgetBytes?: number; colors?: Float32Array } = {}) {
+    this.mesh = buildSculptMesh(positions, indices, options.colors)
     this.grid = new SpatialGrid(this.mesh.positions, SpatialGrid.suggestedCellSize(this.mesh.positions, this.mesh.indices))
     this.undoStack = new SculptUndo(this.mesh.vertexCount, options.undoBudgetBytes)
     const cap = 4096
@@ -132,13 +134,24 @@ export class SculptSession {
       }
     }
     const verts = Uint32Array.from(touched)
-    this.undoStack.touch(m.positions, m.mask, verts)
+    this.undoStack.touch(m.positions, m.mask, verts, verts.length, m.colors)
     if (brush.target === 'mask') {
       for (let i = 0; i < verts.length; i++) {
         const v = verts[i]!
         m.mask[v] = Math.min(1, Math.max(0, m.mask[v]! + this.accum[v * 3]!))
       }
       return { verts, normals: [], mask: true }
+    }
+    if (brush.target === 'color') {
+      // Ctrl (invert) paints white back.
+      const c = params.invert || !params.color ? [1, 1, 1] : params.color
+      for (let i = 0; i < verts.length; i++) {
+        const v = verts[i]! * 3
+        const k = Math.min(1, this.accum[v]!)
+        for (let a = 0; a < 3; a++) m.colors[v + a] = m.colors[v + a]! + (c[a]! - m.colors[v + a]!) * k
+      }
+      m.hasColors = true
+      return { verts, normals: [], color: true }
     }
     const p = m.positions
     for (let i = 0; i < verts.length; i++) {
@@ -180,7 +193,7 @@ export class SculptSession {
     const t = Uint32Array.from(touched)
     const origin = new Float32Array(t.length * 3)
     for (let i = 0; i < t.length; i++) origin.set(m.positions.subarray(t[i]! * 3, t[i]! * 3 + 3), i * 3)
-    this.undoStack.touch(m.positions, m.mask, t)
+    this.undoStack.touch(m.positions, m.mask, t, t.length, m.colors)
     this.grab = { entries, touched: t, origin }
   }
 
@@ -220,18 +233,18 @@ export class SculptSession {
     const all = new Uint32Array(m.vertexCount)
     for (let i = 0; i < all.length; i++) all[i] = i
     this.undoStack.beginStroke()
-    this.undoStack.touch(m.positions, m.mask, all)
+    this.undoStack.touch(m.positions, m.mask, all, all.length, m.colors)
     for (let v = 0; v < m.vertexCount; v++) m.mask[v] = op === 'clear' ? 0 : op === 'fill' ? 1 : 1 - m.mask[v]!
     this.undoStack.endStroke()
     return all
   }
 
   undo(): Uint32Array | null {
-    return this.refreshAfter(this.undoStack.undo(this.mesh.positions, this.mesh.mask))
+    return this.refreshAfter(this.undoStack.undo(this.mesh.positions, this.mesh.mask, this.mesh.colors))
   }
 
   redo(): Uint32Array | null {
-    return this.refreshAfter(this.undoStack.redo(this.mesh.positions, this.mesh.mask))
+    return this.refreshAfter(this.undoStack.redo(this.mesh.positions, this.mesh.mask, this.mesh.colors))
   }
 
   private refreshAfter(verts: Uint32Array | null): Uint32Array | null {
@@ -248,6 +261,11 @@ export class SculptSession {
 
   toSourceNormals(): Float32Array {
     return toSourceNormals(this.mesh)
+  }
+
+  /** Vertex colours in the original layout, or null when the mesh has none (never painted). */
+  toSourceColors(): Float32Array | null {
+    return this.mesh.hasColors ? toSourceColors(this.mesh) : null
   }
 }
 

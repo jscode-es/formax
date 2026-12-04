@@ -311,7 +311,8 @@
     "useAsTexture": "Use as texture",
     "bindSkin": "Bind mesh (automatic weights)",
     "unbindSkin": "Unbind mesh",
-    "resetPose": "Back to rest pose"
+    "resetPose": "Back to rest pose",
+    "paint": "Paint color"
   },
   "ai": {
     "fromText": "From Text",

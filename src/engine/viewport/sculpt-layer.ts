@@ -100,11 +100,13 @@ export class SculptLayer {
     this.mesh.matrixWorldNeedsUpdate = true
   }
 
+  /** Painted colour, darkened where masked. */
   private recolor(v: number): void {
-    const c = 1 - 0.6 * this.session.mesh.mask[v]!
-    this.colors[v * 3] = c
-    this.colors[v * 3 + 1] = c
-    this.colors[v * 3 + 2] = c
+    const m = this.session.mesh
+    const c = 1 - 0.6 * m.mask[v]!
+    this.colors[v * 3] = m.colors[v * 3]! * c
+    this.colors[v * 3 + 1] = m.colors[v * 3 + 1]! * c
+    this.colors[v * 3 + 2] = m.colors[v * 3 + 2]! * c
   }
 
   /** Mesh-space raycast from normalized device coordinates. */

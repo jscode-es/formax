@@ -4,6 +4,7 @@ import { addPrimitive, setEnvironmentMap } from '@/core/commands/scene-commands'
 import { createProject, createTexture } from '@/core/project/factory'
 import { parseProject, serializeProject } from '@/core/project/serialization'
 import { decodeEnvironment } from '@/engine/viewport/environment-map'
+import { SceneSync } from '@/engine/scene/scene-sync'
 
 /** A 4×2 Radiance .hdr with flat (uncompressed) RGBE scanlines. */
 function tinyHdr(): Uint8Array {
@@ -39,5 +40,30 @@ describe('environment map', () => {
     expect((t.image as { height: number }).height).toBe(2)
     const red = THREE.DataUtils.fromHalfFloat((t.image as { data: Uint16Array }).data[0]!)
     expect(red).toBeCloseTo(1, 1)
+  })
+})
+
+describe('vertex colours in the document', () => {
+  it('are saved with the project and shown with a vertex-coloured copy of the material', () => {
+    const add = addPrimitive('cube', 'Cubo')
+    let scene = add.apply(createProject().scene)
+    const id = add.selectAfter![0]!
+    const node = scene.nodes[id] as { meshId: string; materialId: string }
+    const mesh = scene.meshes[node.meshId]!
+    const colors = new Float32Array(mesh.positions.length).fill(0.25)
+    scene = { ...scene, meshes: { ...scene.meshes, [node.meshId]: { ...mesh, colors } } }
+    const back = parseProject(serializeProject({ ...createProject(), scene }))
+    expect(Array.from(back.scene.meshes[node.meshId]!.colors!)).toEqual(Array.from(colors))
+    const root = new THREE.Group()
+    const sync = new SceneSync(root)
+    sync.update(scene)
+    const obj = sync.objectFor(id) as THREE.Mesh
+    expect((obj.geometry as THREE.BufferGeometry).getAttribute('color').count).toBe(mesh.positions.length / 3)
+    expect((obj.material as THREE.MeshStandardMaterial).vertexColors).toBe(true)
+    // Wrong-sized colours (after a topology change) are ignored rather than drawn garbled.
+    const bad = { ...scene, nodes: { ...scene.nodes, [id]: { ...scene.nodes[id]! } }, meshes: { ...scene.meshes, [node.meshId]: { ...mesh, colors: new Float32Array(3) } } }
+    sync.update(bad)
+    expect((sync.objectFor(id) as THREE.Mesh).geometry.getAttribute('color')).toBeUndefined()
+    expect(((sync.objectFor(id) as THREE.Mesh).material as THREE.MeshStandardMaterial).vertexColors).toBe(false)
   })
 })

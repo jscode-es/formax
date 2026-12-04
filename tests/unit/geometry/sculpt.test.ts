@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createSphere } from '@/geometry/primitives'
-import { drawBrush, falloff, maskBrush, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
+import { drawBrush, falloff, maskBrush, paintBrush, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
 import { SculptSession } from '@/geometry/sculpt/session'
 
 /** UV sphere with single poles and diagonals mirrored across X = 0 (exactly symmetric topology). */
@@ -190,5 +190,47 @@ describe('grab and mask', () => {
     s.undo()
     s.undo()
     expect(s.mesh.mask.every((m) => m === 0)).toBe(true)
+  })
+})
+
+describe('vertex painting', () => {
+  it('paints colours under the brush, mirrored, undoable, and writes them back to the source layout', () => {
+    const { positions, indices } = symmetricSphere()
+    const s = new SculptSession(positions, indices)
+    expect(s.toSourceColors()).toBeNull() // never painted: no colours written
+    s.symmetry = { x: true, y: false, z: false }
+    s.undoStack.beginStroke()
+    const r = dabAt(s, 1, 0, 0, 0.3, paintBrush, { color: [1, 0, 0], hardness: 0.9, strength: 1 })
+    s.undoStack.endStroke()
+    expect(r.color).toBe(true)
+    // Nearest vertex to +X and to −X (mirror) turned red; the top stays white.
+    const nearest = (x: number) => {
+      let best = 0
+      for (let v = 0; v < s.mesh.vertexCount; v++) if (Math.abs(s.mesh.positions[v * 3]! - x) + Math.abs(s.mesh.positions[v * 3 + 1]!) < Math.abs(s.mesh.positions[best * 3]! - x) + Math.abs(s.mesh.positions[best * 3 + 1]!)) best = v
+      return best
+    }
+    for (const v of [nearest(1), nearest(-1)]) {
+      expect(s.mesh.colors[v * 3]).toBeCloseTo(1)
+      expect(s.mesh.colors[v * 3 + 1]).toBeLessThan(0.2)
+    }
+    expect(s.mesh.colors[1]).toBe(1) // vertex 0 is the north pole
+    const out = s.toSourceColors()!
+    expect(out.length).toBe(positions.length)
+    // Positions untouched by the paint brush.
+    expect(Array.from(s.toSourcePositions())).toEqual(Array.from(positions))
+    s.undo()
+    expect(s.mesh.colors[nearest(1) * 3 + 1]).toBe(1)
+    s.redo()
+    expect(s.mesh.colors[nearest(1) * 3 + 1]).toBeLessThan(0.2)
+  })
+
+  it('starts from the mesh colours and paints white back with Ctrl', () => {
+    const { positions, indices } = symmetricSphere()
+    const colors = new Float32Array(positions.length).fill(0.5)
+    const s = new SculptSession(positions, indices, { colors })
+    expect(s.mesh.colors[0]).toBe(0.5)
+    dabAt(s, 0, 1, 0, 0.3, paintBrush, { invert: true, color: [0, 0, 1], hardness: 0.9, strength: 1 })
+    expect(s.mesh.colors[0]).toBeCloseTo(1)
+    expect(s.toSourceColors()).not.toBeNull()
   })
 })

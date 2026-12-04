@@ -12,6 +12,10 @@ export interface SculptMesh {
   normals: Float32Array
   /** 0 = free, 1 = fully protected. */
   mask: Float32Array
+  /** Linear RGB per welded vertex (vertex painting, B9.5); white when the mesh had none. */
+  colors: Float32Array
+  /** The source mesh had colours or the paint brush was used: write them back. */
+  hasColors: boolean
   /** 3 welded vertex indices per triangle. */
   indices: Uint32Array
   /** Vertex → triangles (CSR): triangles of v are vtList[vtOffsets[v] .. vtOffsets[v+1]). */
@@ -28,7 +32,7 @@ export interface SculptMesh {
  * Builds a sculpt mesh. Vertices at exactly the same position (UV or normal seams) are welded so
  * brushes never tear the surface; `sourceToWelded` maps the original vertices back.
  */
-export function buildSculptMesh(sourcePositions: Float32Array, sourceIndices: Uint32Array): SculptMesh {
+export function buildSculptMesh(sourcePositions: Float32Array, sourceIndices: Uint32Array, sourceColors?: Float32Array): SculptMesh {
   const sourceCount = sourcePositions.length / 3
   const sourceToWelded = new Uint32Array(sourceCount)
   // Open-addressing hash on the exact float bits (typed arrays: no per-vertex objects).
@@ -75,7 +79,13 @@ export function buildSculptMesh(sourcePositions: Float32Array, sourceIndices: Ui
       indices[n++] = c
     }
   }
-  return finishSculptMesh(positions, n === indices.length ? indices : indices.slice(0, n), sourceToWelded)
+  const mesh = finishSculptMesh(positions, n === indices.length ? indices : indices.slice(0, n), sourceToWelded)
+  if (sourceColors && sourceColors.length === sourcePositions.length) {
+    // Welded vertices take the colour of the first source vertex at that position.
+    for (let w = 0; w < weldedCount; w++) mesh.colors.set(sourceColors.subarray(weldedFrom[w]! * 3, weldedFrom[w]! * 3 + 3), w * 3)
+    mesh.hasColors = true
+  }
+  return mesh
 }
 
 /** Builds adjacency and normals for already-welded data. */
@@ -130,6 +140,8 @@ export function finishSculptMesh(positions: Float32Array, indices: Uint32Array, 
     positions,
     normals: new Float32Array(positions.length),
     mask: new Float32Array(vertexCount),
+    colors: new Float32Array(vertexCount * 3).fill(1),
+    hasColors: false,
     indices,
     vtOffsets,
     vtList,
@@ -214,6 +226,14 @@ export function toSourcePositions(m: SculptMesh): Float32Array {
     out[i * 3 + 1] = m.positions[w + 1]!
     out[i * 3 + 2] = m.positions[w + 2]!
   }
+  return out
+}
+
+/** Welded colours in the original vertex layout. */
+export function toSourceColors(m: SculptMesh): Float32Array {
+  const map = m.sourceToWelded
+  const out = new Float32Array(map.length * 3)
+  for (let i = 0; i < map.length; i++) out.set(m.colors.subarray(map[i]! * 3, map[i]! * 3 + 3), i * 3)
   return out
 }
 

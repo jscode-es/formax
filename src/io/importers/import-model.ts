@@ -138,12 +138,15 @@ function toMeshData(geometry: THREE.BufferGeometry): MeshData | null {
   }
   const normal = geometry.getAttribute('normal')
   const uv = geometry.getAttribute('uv')
+  // Vertex colours (glTF COLOR_0, PLY, OBJ with colours): kept as linear RGB.
+  const color = geometry.getAttribute('color')
   const index = geometry.getIndex()
   const indices = index ? Uint32Array.from(index.array as ArrayLike<number>) : Uint32Array.from({ length: pos.count }, (_, i) => i)
   return {
     positions: copy(pos, 3),
     ...(normal ? { normals: copy(normal, 3) } : {}),
     ...(uv ? { uvs: copy(uv, 2) } : {}),
+    ...(color && color.itemSize >= 3 ? { colors: copy(color, 3) } : {}),
     indices,
   }
 }

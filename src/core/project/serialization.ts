@@ -26,6 +26,7 @@ interface SerializedMesh {
   positions: BufferView
   normals?: BufferView
   uvs?: BufferView
+  colors?: BufferView
   indices: BufferView
 }
 
@@ -68,6 +69,7 @@ export function serializeProject(project: Project): Uint8Array {
       positions: view(m.positions),
       ...(m.normals ? { normals: view(m.normals) } : {}),
       ...(m.uvs ? { uvs: view(m.uvs) } : {}),
+      ...(m.colors ? { colors: view(m.colors) } : {}),
       indices: view(m.indices),
     }
   }
@@ -141,6 +143,7 @@ export function parseProject(bytes: Uint8Array): Project {
       positions: read(m.positions) as Float32Array,
       ...(m.normals ? { normals: read(m.normals) as Float32Array } : {}),
       ...(m.uvs ? { uvs: read(m.uvs) as Float32Array } : {}),
+      ...(m.colors ? { colors: read(m.colors) as Float32Array } : {}),
       indices: read(m.indices) as Uint32Array,
     }
   }

@@ -44,6 +44,13 @@ function meshOf(nodeId: string | null): MeshData | undefined {
 
 let warnedTool: string | null = null
 
+/** "#rrggbb" (sRGB, as colour pickers give it) → linear RGB 0–1 (how vertex colours are stored). */
+function hexToLinear(hex: string): [number, number, number] {
+  const n = Number.parseInt(hex.replace('#', ''), 16) || 0
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  return [lin(((n >> 16) & 255) / 255), lin(((n >> 8) & 255) / 255), lin((n & 255) / 255)]
+}
+
 function brushState(mods: { shift: boolean; ctrl: boolean }): SculptBrushState | null {
   if (!active) return null
   const tool = mods.shift ? 'smooth' : (useToolStore.getState().active.sculpt ?? 'draw')
@@ -65,6 +72,7 @@ function brushState(mods: { shift: boolean; ctrl: boolean }): SculptBrushState |
       hardness: 1 - opt('falloff', 0.5),
       invert: mods.ctrl,
       useMask: true,
+      ...(tool === 'paint' ? { color: hexToLinear(opt('paintColor', '#c8553d')) } : {}),
     },
   }
 }
@@ -73,7 +81,8 @@ function brushState(mods: { shift: boolean; ctrl: boolean }): SculptBrushState |
 function commit(): void {
   if (!active?.dirty) return
   const { session, nodeId, base } = active
-  const mesh: MeshData = { ...base, positions: session.toSourcePositions(), normals: session.toSourceNormals() }
+  const colors = session.toSourceColors()
+  const mesh: MeshData = { ...base, positions: session.toSourcePositions(), normals: session.toSourceNormals(), ...(colors ? { colors } : {}) }
   active.base = mesh
   active.dirty = false
   doc().execute(replaceNodeMesh(nodeId, mesh, 'history.sculpt'))
@@ -89,7 +98,7 @@ function start(nodeId: string, mesh: MeshData): void {
   const triangles = mesh.indices.length / 3
   // Above the threshold the mesh still loads, with a warning (ADR 0011, Settings › Sculpt).
   if (triangles > setting('sculptHeavyMillions') * 1e6) toast.warning(i18n.t('sculpt.heavy', { count: triangles.toLocaleString() }))
-  const session = new SculptSession(mesh.positions, mesh.indices, { undoBudgetBytes: setting('sculptUndoMb') * 1024 * 1024 })
+  const session = new SculptSession(mesh.positions, mesh.indices, { undoBudgetBytes: setting('sculptUndoMb') * 1024 * 1024, ...(mesh.colors ? { colors: mesh.colors } : {}) })
   const binding: SculptBinding = { nodeId, session, brush: brushState }
   active = { nodeId, base: mesh, session, binding, dirty: false }
   useSculptStore.setState({ binding, triangles, stats: null, changed: null })

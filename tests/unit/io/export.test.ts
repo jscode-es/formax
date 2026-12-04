@@ -45,3 +45,22 @@ describe('exportModel', () => {
     await expect(exportModel(sceneWith('cube'), { format: 'fbx', upAxis: 'y', scale: 1 })).rejects.toBeInstanceOf(ExportError)
   })
 })
+
+describe('vertex colours', () => {
+  // GLB writes them as COLOR_0 too (three's exporter), but needs FileReader (not in Node tests).
+  it('round-trip through OBJ', async () => {
+    const add = addPrimitive('cube', 'cube')
+    let scene = add.apply(createProject().scene)
+    const node = scene.nodes[add.selectAfter![0]!] as { meshId: string }
+    const mesh = scene.meshes[node.meshId]!
+    const colors = new Float32Array(mesh.positions.length)
+    for (let i = 0; i < colors.length; i += 3) colors.set([1, 0.5, 0], i)
+    scene = { ...scene, meshes: { ...scene.meshes, [node.meshId]: { ...mesh, colors } } }
+    const bytes = await exportModel(scene, { format: 'obj', upAxis: 'y', scale: 1 })
+    const content = await importModel(bytes, 'out.obj')
+    const back = Object.values(content.meshes)[0]!
+    expect(back.colors).toBeDefined()
+    expect(back.colors![0]).toBeCloseTo(1, 2)
+    expect(back.colors![1]).toBeCloseTo(0.5, 2)
+  })
+})

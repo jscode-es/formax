@@ -311,7 +311,8 @@
     "useAsTexture": "Usar como textura",
     "bindSkin": "Vincular malla (pesos automáticos)",
     "unbindSkin": "Desvincular malla",
-    "resetPose": "Volver a la pose de reposo"
+    "resetPose": "Volver a la pose de reposo",
+    "paint": "Pintar color"
   },
   "ai": {
     "fromText": "Desde texto",

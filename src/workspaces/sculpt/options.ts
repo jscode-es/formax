@@ -9,6 +9,7 @@ export const sculptOptions: OptionsDefinition = {
         { id: 'strength', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01 },
         { id: 'falloff', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01 },
         { id: 'frontFacesOnly', type: 'switch', default: true },
+        { id: 'paintColor', type: 'color', default: '#c8553d' },
       ],
     },
     {

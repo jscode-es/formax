@@ -9,6 +9,8 @@ export interface MeshData {
   normals?: Float32Array
   /** uv per vertex. */
   uvs?: Float32Array
+  /** Linear RGB per vertex, 0–1 (vertex painting, B9.5; glTF COLOR_0). */
+  colors?: Float32Array
   /** 3 indices per triangle. */
   indices: Uint32Array
 }
