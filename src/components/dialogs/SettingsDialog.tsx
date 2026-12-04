@@ -9,6 +9,7 @@ import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Se
 import { NumberInput } from '@/components/ui/NumberInput'
 import { refreshAgents } from '@/lib/agent/agent-session'
 import { downloadLocalLlm, refreshLocalLlm } from '@/lib/ai/local-llm'
+import { executeCommand } from '@/lib/commands/app-commands'
 import { KEYMAP } from '@/lib/keymap/keymap'
 import { resetSettings } from '@/lib/settings/persistence'
 import { ACCENTS, SHADING_CHOICES, type SettingKey, type Settings } from '@/lib/settings/schema'
@@ -192,7 +193,7 @@ export function SettingsDialog() {
       group: 0,
       rows: [
         r('language', <SelectSetting k="language" options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />),
-        r('startWorkspace', <SelectSetting k="startWorkspace" options={WORKSPACE_IDS.map((w) => ({ value: w, label: t(`workspaces.${w}`) }))} />),
+        r('startWorkspace', <SelectSetting k="startWorkspace" options={[{ value: 'last', label: t('settings.lastWorkspace') }, ...WORKSPACE_IDS.map((w) => ({ value: w, label: t(`workspaces.${w}`) }))]} />),
       ],
     },
     {
@@ -290,6 +291,12 @@ export function SettingsDialog() {
           'recent',
           <Button size="sm" variant="outline" onClick={() => void clearRecent()}>
             {t('settings.data.clear')}
+          </Button>,
+        ),
+        r(
+          'layout',
+          <Button size="sm" variant="outline" onClick={() => executeCommand('layout.reset')}>
+            {t('settings.data.reset')}
           </Button>,
         ),
       ],

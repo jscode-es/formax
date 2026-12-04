@@ -30,7 +30,7 @@ function applyLive(s: Settings, prev?: Settings): void {
 
 /** Settings that only decide how a session starts. */
 function applyStartup(s: Settings): void {
-  useWorkspaceStore.getState().setActive(s.startWorkspace)
+  if (s.startWorkspace !== 'last') useWorkspaceStore.getState().setActive(s.startWorkspace)
   const vs = useViewportStore.getState()
   vs.setShading(s.viewportShading)
   if (vs.grid !== s.viewportGrid) vs.toggleGrid()

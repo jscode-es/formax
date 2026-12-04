@@ -11,6 +11,7 @@
     "library": "Cargando la biblioteca…",
     "ai": "Comprobando la IA local…",
     "settings": "Cargando ajustes…",
+    "layout": "Restaurando la distribución…",
     "conversation": "Recuperando la conversación del asistente…"
   },
   "workspaces": {
@@ -1184,7 +1185,9 @@
       "localLlm": "Modelo del asistente",
       "localLlmDesc": "Modelo de lenguaje local para el asistente.",
       "localLlmAuto": "Descargar automáticamente",
-      "localLlmAutoDesc": "Si falta, se descarga al iniciar (en segundo plano, visible en la cola de procesos)."
+      "localLlmAutoDesc": "Si falta, se descarga al iniciar (en segundo plano, visible en la cola de procesos).",
+      "layout": "Distribución de paneles",
+      "layoutDesc": "Vuelve a la distribución inicial: paneles visibles y tamaños."
     },
     "accents": {
       "violet": "Violeta",
@@ -1202,7 +1205,8 @@
       "clear": "Vaciar",
       "clearRecent": "Vaciar proyectos recientes",
       "clearRecentConfirm": "Se vaciará la lista de proyectos recientes. Los archivos no se borran.",
-      "recentCleared": "Lista de recientes vaciada"
+      "recentCleared": "Lista de recientes vaciada",
+      "reset": "Restablecer"
     },
     "shortcuts": {
       "keys": "Teclas",
@@ -1221,7 +1225,8 @@
       "download": "Descargar",
       "remove": "Eliminar",
       "removeConfirm": "Se borrará el modelo del asistente ({{size}} GB). Podrás volver a descargarlo."
-    }
+    },
+    "lastWorkspace": "El último que usé"
   },
   "llm": {
     "jobLabel": "Descargar modelo del asistente · {{name}}",

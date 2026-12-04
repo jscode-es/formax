@@ -11,6 +11,7 @@
     "library": "Loading library…",
     "ai": "Checking local AI…",
     "settings": "Loading settings…",
+    "layout": "Restoring the layout…",
     "conversation": "Restoring the assistant conversation…"
   },
   "workspaces": {
@@ -1184,7 +1185,9 @@
       "localLlm": "Assistant model",
       "localLlmDesc": "Local language model for the assistant.",
       "localLlmAuto": "Download automatically",
-      "localLlmAutoDesc": "When missing it downloads at startup (in the background, visible in the job queue)."
+      "localLlmAutoDesc": "When missing it downloads at startup (in the background, visible in the job queue).",
+      "layout": "Panel layout",
+      "layoutDesc": "Back to the initial layout: visible panels and sizes."
     },
     "accents": {
       "violet": "Violet",
@@ -1202,7 +1205,8 @@
       "clear": "Clear",
       "clearRecent": "Clear recent projects",
       "clearRecentConfirm": "The recent projects list will be cleared. Files are not deleted.",
-      "recentCleared": "Recent list cleared"
+      "recentCleared": "Recent list cleared",
+      "reset": "Reset"
     },
     "shortcuts": {
       "keys": "Keys",
@@ -1221,7 +1225,8 @@
       "download": "Download",
       "remove": "Remove",
       "removeConfirm": "The assistant model ({{size}} GB) will be deleted. You can download it again."
-    }
+    },
+    "lastWorkspace": "The last one I used"
   },
   "llm": {
     "jobLabel": "Download assistant model · {{name}}",

@@ -10,7 +10,8 @@ export const ACCENTS = { violet: '#8b8fff', blue: '#5aa2ff', teal: '#3cc8b4', am
 
 export const settingsSchema = z.object({
   language: z.enum(['es', 'en']).catch('es'),
-  startWorkspace: z.enum(WORKSPACE_IDS).catch('ai'),
+  /** 'last' reopens the workspace used when the app was closed (lib/layout/ui-state). */
+  startWorkspace: z.enum(['last', ...WORKSPACE_IDS]).catch('last'),
   uiScale: z.enum(['90', '100', '110', '125']).catch('100'),
   accent: z.enum(Object.keys(ACCENTS) as [keyof typeof ACCENTS, ...(keyof typeof ACCENTS)[]]).catch('violet'),
   reduceMotion: z.boolean().catch(false),

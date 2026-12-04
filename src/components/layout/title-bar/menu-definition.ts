@@ -115,7 +115,6 @@ export const MENUS: MenuDefinition[] = [
     labelKey: 'menu.window',
     entries: [
       item('menu.resetLayout', 'layout.reset'),
-      item('menu.saveLayout', 'layout.save'),
       sep,
       item('menu.assetLibrary', 'view.library', 'Ctrl+Shift+L'),
       item('menu.jobQueue', 'jobs.open'),

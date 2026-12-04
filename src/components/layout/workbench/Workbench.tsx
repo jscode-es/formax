@@ -19,6 +19,7 @@ import { SideBar } from './SideBar'
  */
 export function Workbench() {
   const panels = useLayoutStore((s) => s.panels)
+  const epoch = useLayoutStore((s) => s.epoch)
   const workspace = getWorkspace(useWorkspaceStore((s) => s.active))
   const showBottom = Boolean(workspace.bottomPanel) && panels.bottom
 
@@ -26,7 +27,8 @@ export function Workbench() {
     <div className="workbench">
       <ActivityBar />
 
-      <ResizablePanelGroup direction="horizontal" autoSaveId="formax:layout:h" className="workbench-panels">
+      {/* key: "Reset layout" remounts the groups so they take their default sizes again. */}
+      <ResizablePanelGroup key={epoch} direction="horizontal" autoSaveId="formax:layout:h" className="workbench-panels">
         {panels.left && (
           <>
             <ResizablePanel id="side-bar" order={1} defaultSize={18} minSize={12} maxSize={35}>

@@ -3,6 +3,7 @@ import { checkAiHealth } from '@/lib/ai/generate'
 import { checkLocalLlm } from '@/lib/ai/local-llm'
 import { loadConversation } from '@/lib/assistant/conversation-persistence'
 import { loadSettings } from '@/lib/settings/persistence'
+import { loadUiState } from '@/lib/layout/ui-state'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
 
@@ -39,6 +40,11 @@ export const BOOT_STEPS: BootStep[] = [
     id: 'settings',
     labelKey: 'boot.settings',
     run: () => loadSettings(),
+  },
+  {
+    id: 'layout',
+    labelKey: 'boot.layout',
+    run: () => loadUiState(),
   },
   {
     id: 'conversation',
