@@ -351,6 +351,19 @@ export class ViewportEngine {
     this.paint.set(binding)
   }
 
+  /** Puts a node's object back on its document (or animation) transform, e.g. after IK used a drag. */
+  resetObject(id: string): void {
+    this.sync.resetTransform(id)
+    const p = this.pose.get(id)
+    const o = this.sync.objectFor(id)
+    if (p && o) {
+      if (p.position) o.position.fromArray(p.position)
+      if (p.rotation) o.rotation.set(p.rotation[0], p.rotation[1], p.rotation[2])
+      if (p.scale) o.scale.fromArray(p.scale)
+    }
+    this.weights.invalidate()
+  }
+
   /** Weight painting session (null = not painting). */
   setWeightPaint(binding: WeightBinding | null): void {
     this.weights.set(binding)

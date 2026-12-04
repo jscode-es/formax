@@ -497,7 +497,8 @@
       "lightCamera": "Selected light or camera",
       "layers2d": "Layers",
       "boneSettings": "Bone",
-      "weightPainting": "Weight painting"
+      "weightPainting": "Weight painting",
+      "ikSettings": "Inverse kinematics (IK)"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -728,7 +729,8 @@
       "activeUvSource": "Import or generate a model to edit its UVs.",
       "bakeHint": "Select the detailed mesh, then Shift-click the simple one (active, with UVs): maps go into the active mesh material. With a single object it bakes its own ambient occlusion.",
       "paintHint": "Drag on the model to paint · Ctrl erases · Alt + drag orbits · Ctrl+Z undoes strokes",
-      "canvasHint": "Width and height are used when creating a new canvas."
+      "canvasHint": "Width and height are used when creating a new canvas.",
+      "ikHint": "With the IK tool, move a bone with the gizmo (a hand, say) and its parent bones turn to follow it. \"Chain length\" = how many parents turn (2 for an arm or a leg). If the chain is straight, bend it a little first to choose which way it folds."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",

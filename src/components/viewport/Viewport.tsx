@@ -22,6 +22,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import { useSceneStore } from '@/stores/scene-store'
 import { usePaintStore } from '@/stores/paint-store'
 import { useWeightPaintStore } from '@/stores/weight-paint-store'
+import { ikDrag } from '@/lib/rig/ik'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
 import { SHADING_MODES, useViewportStore, type ShadingMode } from '@/stores/viewport-store'
@@ -93,7 +94,11 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     const engine = new ViewportEngine(container, {
       onPick: (id, additive) => useDocumentStore.getState().select(id, additive ? 'toggle' : 'replace'),
       // Through lib/animation: keys the edit on animated nodes or with auto-key.
-      onTransform: (id, transform, dragId) => useDocumentStore.getState().execute(transformCommand([{ id, transform }], `gizmo:${dragId}`)),
+      onTransform: (id, transform, dragId) => {
+        // IK tool: dragging a bone turns its parent chain instead of moving it.
+        if (ikDrag(id, transform, dragId)) engineRef.current?.resetObject(id)
+        else useDocumentStore.getState().execute(transformCommand([{ id, transform }], `gizmo:${dragId}`))
+      },
       onTransformMany: (items, dragId) => useDocumentStore.getState().execute(transformCommand(items, `gizmo:${dragId}`)),
       onEditPick: (id, additive) => selectElement(id, additive),
       onBoxSelect: (ids, additive) => useDocumentStore.getState().selectMany(ids, additive ? 'add' : 'replace'),

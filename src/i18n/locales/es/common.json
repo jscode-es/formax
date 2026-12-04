@@ -497,7 +497,8 @@
       "lightCamera": "Luz o cámara seleccionada",
       "layers2d": "Capas",
       "boneSettings": "Hueso",
-      "weightPainting": "Pintar pesos"
+      "weightPainting": "Pintar pesos",
+      "ikSettings": "Cinemática inversa (IK)"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -728,7 +729,8 @@
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
       "bakeHint": "Selecciona la malla detallada y después, con Shift, la simplificada (activa, con UV): los mapas se guardan en el material de la activa. Con un solo objeto se hornea su propia oclusión ambiental.",
       "paintHint": "Arrastra sobre el modelo para pintar · Ctrl borra · Alt + arrastrar orbita · Ctrl+Z deshace trazos",
-      "canvasHint": "Ancho y alto se usan al crear un lienzo nuevo."
+      "canvasHint": "Ancho y alto se usan al crear un lienzo nuevo.",
+      "ikHint": "Con la herramienta IK, mueve un hueso con el gizmo (por ejemplo, la mano) y sus huesos padre giran para seguirlo. «Longitud de cadena» = cuántos padres giran (2 para brazo o pierna). Si la cadena está recta, dóblala un poco antes para elegir hacia dónde se flexiona."
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",

@@ -34,7 +34,13 @@ export const riggingOptions: OptionsDefinition = {
         { id: 'weightMethod', type: 'select', default: 'envelope', choices: [key('envelope', 'options.choices.envelope'), { ...key('heat', 'options.choices.heat'), disabled: true }, { ...key('ai', 'options.choices.aiWeights'), disabled: true }] },
         { id: 'weightSmooth', type: 'slider', default: 0.3, min: 0, max: 1, step: 0.05 },
         { id: 'bindSkinButton', type: 'button', command: 'rigging.bindSkin', variant: 'primary' },
+      ],
+    },
+    {
+      id: 'ikSettings',
+      fields: [
         { id: 'ikChain', type: 'number', default: 2, min: 1, max: 10 },
+        { id: 'ikHint', type: 'note' },
       ],
     },
   ],
