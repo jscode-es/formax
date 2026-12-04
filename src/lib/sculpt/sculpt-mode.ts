@@ -12,6 +12,7 @@ import { brushById } from '@/geometry/sculpt/brush'
 import { ALPHA_KINDS, alphaFromRgba, proceduralAlpha, type AlphaKind, type BrushAlpha } from '@/geometry/sculpt/alpha'
 import { createTexture } from '@/core/project/factory'
 import { decodeTexture } from '@/lib/paint/texture-io'
+import { polygroupsByAngle, polygroupsByParts, type Polygroups } from '@/geometry/sculpt/polygroups'
 import { SculptSession } from '@/geometry/sculpt/session'
 import type { SculptBinding, SculptBrushState } from '@/engine/viewport/viewport-engine'
 import i18n from '@/i18n'
@@ -99,6 +100,7 @@ function brushState(mods: { shift: boolean; ctrl: boolean }): SculptBrushState |
     return null
   }
   active.session.symmetry = { x: opt('symmetryX', true), y: opt('symmetryY', false), z: opt('symmetryZ', false) }
+  active.session.groupLock = opt('polygroupLock', false)
   return {
     brush,
     radiusPx: opt('radius', 50),
@@ -131,11 +133,16 @@ function stop(): void {
   useSculptStore.setState({ binding: null, stats: null, triangles: 0, changed: null })
 }
 
-function start(nodeId: string, mesh: MeshData): void {
+/** `keep`: polygroups of the previous session of the same mesh (kept when the topology matches). */
+function start(nodeId: string, mesh: MeshData, keep: Polygroups | null = null): void {
   const triangles = mesh.indices.length / 3
   // Above the threshold the mesh still loads, with a warning (ADR 0011, Settings › Sculpt).
   if (triangles > setting('sculptHeavyMillions') * 1e6) toast.warning(i18n.t('sculpt.heavy', { count: triangles.toLocaleString() }))
   const session = new SculptSession(mesh.positions, mesh.indices, { undoBudgetBytes: setting('sculptUndoMb') * 1024 * 1024, ...(mesh.colors ? { colors: mesh.colors } : {}) })
+  if (keep && keep.ids.length === session.mesh.triangleCount) {
+    session.showPolygroups = opt('showPolygroups', true)
+    session.setPolygroups(keep)
+  }
   const binding: SculptBinding = { nodeId, session, brush: brushState }
   active = { nodeId, base: mesh, session, binding, dirty: false }
   useSculptStore.setState({ binding, triangles, stats: null, changed: null })
@@ -154,8 +161,9 @@ function sync(): void {
   if (active && active.nodeId === nodeId) {
     // The document mesh changed without us (undo, agent, modifier applied): rebuild from it.
     if (mesh !== active.base) {
+      const keep = active.session.polygroups
       active = null
-      start(nodeId, mesh)
+      start(nodeId, mesh, keep)
     }
     return
   }
@@ -196,6 +204,46 @@ export function editSculptMask(op: 'clear' | 'invert'): void {
   useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
 }
 
+/** Sculpt › Polygroups: makes them from the current shape (by creases or by parts). */
+export function makeSculptPolygroups(): void {
+  if (!active) return void toast.info(i18n.t('sculpt.selectMesh'))
+  const m = active.session.mesh
+  const groups = opt<string>('polygroupMode', 'angle') === 'parts' ? polygroupsByParts(m) : polygroupsByAngle(m, opt('polygroupAngle', 30))
+  active.session.showPolygroups = opt('showPolygroups', true)
+  const verts = active.session.setPolygroups(groups)
+  useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
+  toast.success(i18n.t('sculpt.polygroupsMade', { count: groups.count }))
+}
+
+export function clearSculptPolygroups(): void {
+  if (!active?.session.polygroups) return
+  const verts = active.session.setPolygroups(null)
+  useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
+}
+
+/** Masks everything outside the group where the last stroke started (one sculpt undo step). */
+export function maskSculptPolygroup(): void {
+  if (!active) return void toast.info(i18n.t('sculpt.selectMesh'))
+  const { session } = active
+  if (!session.polygroups) return void toast.info(i18n.t('sculpt.polygroupsNone'))
+  const verts = session.lastGroup >= 0 ? session.maskOutsideGroup(session.lastGroup) : null
+  if (!verts) return void toast.info(i18n.t('sculpt.polygroupsPick'))
+  useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
+}
+
+/** "Show polygroups" toggled: recolour. */
+function syncPolygroupView(): void {
+  if (!active) return
+  const show = opt('showPolygroups', true)
+  if (active.session.showPolygroups === show) return
+  active.session.showPolygroups = show
+  if (!active.session.polygroups) return
+  const n = active.session.mesh.vertexCount
+  const verts = new Uint32Array(n)
+  for (let i = 0; i < n; i++) verts[i] = i
+  useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
+}
+
 export const isSculpting = () => active !== null
 
 /** Wires the controller to the stores; returns the uninstaller. Mounted once by AppRoot. */
@@ -206,6 +254,7 @@ export function installSculptMode(): () => void {
       if (s.history.present !== prev.history.present || s.selection.activeId !== prev.selection.activeId) sync()
     }),
     registerPendingFlush(commit),
+    useOptionsStore.subscribe(syncPolygroupView),
   ]
   sync()
   return () => {

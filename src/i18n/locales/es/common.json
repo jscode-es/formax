@@ -512,7 +512,8 @@
       "ikSettings": "Cinemática inversa (IK)",
       "imageExport": "Exportar imagen",
       "spriteSheet": "Hoja de sprites",
-      "compareSettings": "Comparar con el original"
+      "compareSettings": "Comparar con el original",
+      "polygroups": "Grupos de polígonos"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -682,7 +683,14 @@
       "loadAlpha": "Cargar alpha…",
       "reconstructVoxel": "Detalle de la superficie (0 = automático)",
       "reconstructApply": "Superficie desde puntos",
-      "retopoSymmetry": "Simetría en X"
+      "retopoSymmetry": "Simetría en X",
+      "polygroupMode": "Crear por",
+      "polygroupAngle": "Ángulo de corte",
+      "makePolygroups": "Crear grupos",
+      "showPolygroups": "Mostrar colores",
+      "polygroupLock": "Pincel limitado al grupo",
+      "maskPolygroup": "Enmascarar fuera del grupo",
+      "clearPolygroups": "Quitar grupos"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -750,7 +758,9 @@
       "alphaStripes": "Rayas",
       "alphaSquare": "Cuadrado",
       "alphaCrosshatch": "Trama cruzada",
-      "alphaCustom": "Imagen cargada"
+      "alphaCustom": "Imagen cargada",
+      "polygroupAngle": "Pliegues (ángulo)",
+      "polygroupParts": "Piezas sueltas"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -769,7 +779,9 @@
       "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño.",
       "environmentLight": "Ilumina con un estudio procedural (sin archivos), también en el modo «Iluminado» del visor.",
       "renderSamples": "Más de 4 renderiza al doble de tamaño y reduce (suavizado de bordes más fino).",
-      "reconstructVoxel": "Tamaño de celda al reconstruir una nube de puntos; con 0 se calcula a partir de la separación entre puntos."
+      "reconstructVoxel": "Tamaño de celda al reconstruir una nube de puntos; con 0 se calcula a partir de la separación entre puntos.",
+      "polygroupLock": "El trazo solo mueve el grupo donde empieza.",
+      "maskPolygroup": "Protege todo menos el grupo donde empezó el último trazo."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1235,7 +1247,10 @@
     "heavy": "Malla de {{count}} triángulos: la escultura puede ir lenta. Prueba a reducir polígonos.",
     "hint": "Arrastra sobre la malla para esculpir · Shift suaviza · Ctrl invierte (o borra la máscara) · Alt + arrastrar orbita",
     "loadAlphaTitle": "Cargar alpha (imagen en escala de grises)",
-    "alphaLoaded": "Alpha «{{name}}» cargado."
+    "alphaLoaded": "Alpha «{{name}}» cargado.",
+    "polygroupsMade": "{{count}} grupos creados",
+    "polygroupsNone": "Crea primero los grupos de polígonos",
+    "polygroupsPick": "Toca el grupo con un trazo y vuelve a pulsar"
   },
   "meshReport": {
     "selectMesh": "Selecciona una malla para comprobarla.",

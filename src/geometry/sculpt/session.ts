@@ -6,6 +6,7 @@ import type { Brush, BrushParams, Dab } from './brush'
 import { falloff } from './brush'
 import { sampleAlpha, tangentFrame } from './alpha'
 import { buildSculptMesh, toSourceColors, toSourceNormals, toSourcePositions, updateNormals, type SculptMesh } from './sculpt-mesh'
+import { verticesOfGroup, type Polygroups } from './polygroups'
 import { SpatialGrid } from './spatial-grid'
 import { SculptUndo } from './undo'
 
@@ -38,6 +39,18 @@ export class SculptSession {
   readonly grid: SpatialGrid
   readonly undoStack: SculptUndo
   symmetry: Symmetry = { x: false, y: false, z: false }
+  /** Polygon groups (B9.4), made on demand; null until generated. */
+  polygroups: Polygroups | null = null
+  /** Limit each stroke to the polygroup under where it starts. */
+  groupLock = false
+  /** Group of the triangle where the last stroke started (-1 = none). */
+  lastGroup = -1
+  /** Tint the viewport by group. */
+  showPolygroups = false
+  /** Group shown at each vertex (one of its triangles'), -1 = none; follows `polygroups`. */
+  vertexGroups: Int32Array | null = null
+  /** Vertices the current stroke may move (group lock), or null. */
+  private allowed: Uint8Array | null = null
 
   private queryVerts: Uint32Array
   private queryDist: Float32Array
@@ -61,11 +74,16 @@ export class SculptSession {
     this.accum = new Float32Array(this.mesh.vertexCount * 3)
   }
 
-  beginStroke(): void {
+  /** `tri`: triangle under the pointer when the stroke starts (polygroup lock). */
+  beginStroke(tri = -1): void {
     this.undoStack.beginStroke()
+    const groups = this.polygroups
+    this.lastGroup = groups && tri >= 0 && tri < groups.ids.length ? groups.ids[tri]! : -1
+    this.allowed = this.groupLock && this.lastGroup >= 0 ? verticesOfGroup(this.mesh, groups!, this.lastGroup, this.allowed ?? undefined) : null
   }
 
   endStroke(): void {
+    this.allowed = null
     this.grab = null
     this.undoStack.endStroke()
   }
@@ -120,7 +138,7 @@ export class SculptSession {
         : null
       for (let i = 0; i < count; i++) {
         const v = this.queryVerts[i]!
-        const mask = params.useMask && brush.target !== 'mask' ? 1 - m.mask[v]! : 1
+        const mask = (params.useMask && brush.target !== 'mask' ? 1 - m.mask[v]! : 1) * (this.allowed ? this.allowed[v]! : 1)
         const facing = view ? m.normals[v * 3]! * view[0]! + m.normals[v * 3 + 1]! * view[1]! + m.normals[v * 3 + 2]! * view[2]! : -1
         let w = facing < 0 ? falloff(this.queryDist[i]! / params.radius, params.hardness) * scale * mask : 0
         if (frame && w > 0) {
@@ -195,7 +213,7 @@ export class SculptSession {
       const weights = new Float32Array(count)
       for (let i = 0; i < count; i++) {
         const v = verts[i]!
-        weights[i] = falloff(this.queryDist[i]! / params.radius, params.hardness) * d.pressure * (params.useMask ? 1 - m.mask[v]! : 1)
+        weights[i] = falloff(this.queryDist[i]! / params.radius, params.hardness) * d.pressure * (params.useMask ? 1 - m.mask[v]! : 1) * (this.allowed ? this.allowed[v]! : 1)
         if (this.stamp[v] !== id) {
           this.stamp[v] = id
           touched.push(v)
@@ -248,6 +266,37 @@ export class SculptSession {
     this.undoStack.beginStroke()
     this.undoStack.touch(m.positions, m.mask, all, all.length, m.colors)
     for (let v = 0; v < m.vertexCount; v++) m.mask[v] = op === 'clear' ? 0 : op === 'fill' ? 1 : 1 - m.mask[v]!
+    this.undoStack.endStroke()
+    return all
+  }
+
+  /** Sets (or clears) the polygroups. Returns every vertex, to recolour. */
+  setPolygroups(groups: Polygroups | null): Uint32Array {
+    const m = this.mesh
+    this.polygroups = groups
+    this.lastGroup = -1
+    this.vertexGroups = null
+    if (groups) {
+      const vg = new Int32Array(m.vertexCount).fill(-1)
+      for (let f = 0; f < groups.ids.length; f++) for (let k = 0; k < 3; k++) vg[m.indices[f * 3 + k]!] = groups.ids[f]!
+      this.vertexGroups = vg
+    }
+    const all = new Uint32Array(m.vertexCount)
+    for (let i = 0; i < all.length; i++) all[i] = i
+    return all
+  }
+
+  /** Masks every vertex outside `group` (one undo step). Vertices on its border stay free. */
+  maskOutsideGroup(group: number): Uint32Array | null {
+    const groups = this.polygroups
+    if (!groups || group < 0 || group >= groups.count) return null
+    const m = this.mesh
+    const inside = verticesOfGroup(m, groups, group)
+    const all = new Uint32Array(m.vertexCount)
+    for (let i = 0; i < all.length; i++) all[i] = i
+    this.undoStack.beginStroke()
+    this.undoStack.touch(m.positions, m.mask, all, all.length, m.colors)
+    for (let v = 0; v < m.vertexCount; v++) m.mask[v] = inside[v] ? 0 : 1
     this.undoStack.endStroke()
     return all
   }

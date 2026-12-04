@@ -512,7 +512,8 @@
       "ikSettings": "Inverse kinematics (IK)",
       "imageExport": "Export image",
       "spriteSheet": "Sprite sheet",
-      "compareSettings": "Compare with the original"
+      "compareSettings": "Compare with the original",
+      "polygroups": "Polygroups"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -682,7 +683,14 @@
       "loadAlpha": "Load alpha…",
       "reconstructVoxel": "Surface detail (0 = automatic)",
       "reconstructApply": "Surface from points",
-      "retopoSymmetry": "X symmetry"
+      "retopoSymmetry": "X symmetry",
+      "polygroupMode": "Make by",
+      "polygroupAngle": "Split angle",
+      "makePolygroups": "Make groups",
+      "showPolygroups": "Show colours",
+      "polygroupLock": "Brush limited to group",
+      "maskPolygroup": "Mask outside group",
+      "clearPolygroups": "Remove groups"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -750,7 +758,9 @@
       "alphaStripes": "Stripes",
       "alphaSquare": "Square",
       "alphaCrosshatch": "Crosshatch",
-      "alphaCustom": "Loaded image"
+      "alphaCustom": "Loaded image",
+      "polygroupAngle": "Creases (angle)",
+      "polygroupParts": "Separate parts"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -769,7 +779,9 @@
       "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size.",
       "environmentLight": "Lights with a procedural studio (no files), also in the viewport's Lit mode.",
       "renderSamples": "More than 4 renders at twice the size and downsamples (finer anti-aliasing).",
-      "reconstructVoxel": "Cell size when rebuilding a point cloud; 0 works it out from the point spacing."
+      "reconstructVoxel": "Cell size when rebuilding a point cloud; 0 works it out from the point spacing.",
+      "polygroupLock": "A stroke only moves the group where it starts.",
+      "maskPolygroup": "Protects everything except the group where the last stroke started."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1235,7 +1247,10 @@
     "heavy": "{{count}}-triangle mesh: sculpting may be slow. Try decimating it.",
     "hint": "Drag on the mesh to sculpt · Shift smooths · Ctrl inverts (or erases the mask) · Alt + drag orbits",
     "loadAlphaTitle": "Load alpha (grayscale image)",
-    "alphaLoaded": "Alpha \"{{name}}\" loaded."
+    "alphaLoaded": "Alpha \"{{name}}\" loaded.",
+    "polygroupsMade": "{{count}} groups made",
+    "polygroupsNone": "Make the polygroups first",
+    "polygroupsPick": "Touch the group with a stroke, then press again"
   },
   "meshReport": {
     "selectMesh": "Select a mesh to check it.",

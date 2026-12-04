@@ -501,7 +501,7 @@ export class ViewportEngine {
     if (!brush) return
     this.controls.enabled = false
     this.renderer.domElement.setPointerCapture(e.pointerId)
-    sc.binding.session.beginStroke()
+    sc.binding.session.beginStroke(hit.tri)
     this.stroke = { last: hit.point.clone(), radius: brush.radius }
     this.strokeHappened = true
     if (brush.state.brush.target === 'grab') {

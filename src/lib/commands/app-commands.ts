@@ -24,7 +24,7 @@ import { useDialogStore } from '@/stores/dialog-store'
 import { useJobsStore } from '@/stores/jobs-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
-import { editSculptMask, sculptRedo, sculptUndo, loadBrushAlpha } from '@/lib/sculpt/sculpt-mode'
+import { editSculptMask, sculptRedo, sculptUndo, loadBrushAlpha, makeSculptPolygroups, clearSculptPolygroups, maskSculptPolygroup } from '@/lib/sculpt/sculpt-mode'
 import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
@@ -269,6 +269,9 @@ registerCommand('paint.undo', () => paintUndo())
 registerCommand('paint.redo', () => paintRedo())
 registerCommand('sculpt.maskInvert', () => editSculptMask('invert'))
 registerCommand('sculpt.maskClear', () => editSculptMask('clear'))
+registerCommand('sculpt.polygroupsMake', makeSculptPolygroups)
+registerCommand('sculpt.polygroupsClear', clearSculptPolygroups)
+registerCommand('sculpt.maskPolygroup', maskSculptPolygroup)
 // Brushes are read from the tool store at each dab; the command only needs to exist.
 for (const brush of ['draw', 'clay', 'smooth', 'flatten', 'pinch', 'inflate', 'grab', 'mask']) {
   registerCommand(`sculpt.tool.${brush}`, () => {})

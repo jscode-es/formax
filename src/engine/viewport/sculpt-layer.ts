@@ -4,6 +4,7 @@
  * cursor. The session itself (src/geometry/sculpt) knows nothing about Three.
  */
 import * as THREE from 'three'
+import { polygroupColor } from '@/geometry/sculpt/polygroups'
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh'
 import type { SculptSession } from '@/geometry/sculpt/session'
 
@@ -38,6 +39,8 @@ export interface SculptHit {
   normal: THREE.Vector3
   /** World-space point (for the cursor and the pixel → world radius). */
   worldPoint: THREE.Vector3
+  /** Triangle hit (sculpt mesh index). */
+  tri: number
 }
 
 export class SculptLayer {
@@ -100,13 +103,28 @@ export class SculptLayer {
     this.mesh.matrixWorldNeedsUpdate = true
   }
 
-  /** Painted colour, darkened where masked. */
+  /** Painted colour (or its polygroup's), darkened where masked. */
   private recolor(v: number): void {
-    const m = this.session.mesh
+    const { mesh: m, showPolygroups, vertexGroups } = this.session
     const c = 1 - 0.6 * m.mask[v]!
+    const g = showPolygroups && vertexGroups ? vertexGroups[v]! : -1
+    if (g >= 0) {
+      const col = this.groupColor(g)
+      this.colors[v * 3] = col[0] * c
+      this.colors[v * 3 + 1] = col[1] * c
+      this.colors[v * 3 + 2] = col[2] * c
+      return
+    }
     this.colors[v * 3] = m.colors[v * 3]! * c
     this.colors[v * 3 + 1] = m.colors[v * 3 + 1]! * c
     this.colors[v * 3 + 2] = m.colors[v * 3 + 2]! * c
+  }
+
+  private readonly groupColors = new Map<number, [number, number, number]>()
+  private groupColor(g: number): [number, number, number] {
+    let c = this.groupColors.get(g)
+    if (!c) this.groupColors.set(g, (c = polygroupColor(g)))
+    return c
   }
 
   /** Mesh-space raycast from normalized device coordinates. */
@@ -115,7 +133,7 @@ export class SculptLayer {
     const hit = this.raycaster.intersectObject(this.mesh, false)[0]
     if (!hit || !hit.face) return null
     const inv = this.mesh.matrixWorld.clone().invert()
-    return { point: hit.point.clone().applyMatrix4(inv), normal: hit.face.normal.clone().normalize(), worldPoint: hit.point.clone() }
+    return { point: hit.point.clone().applyMatrix4(inv), normal: hit.face.normal.clone().normalize(), worldPoint: hit.point.clone(), tri: hit.faceIndex ?? -1 }
   }
 
   /** Vertices changed by a dab: queued for the next upload. */

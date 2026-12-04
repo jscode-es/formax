@@ -23,6 +23,18 @@ export const sculptOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'polygroups',
+      fields: [
+        { id: 'polygroupMode', type: 'select', default: 'angle', choices: [key('angle', 'options.choices.polygroupAngle'), key('parts', 'options.choices.polygroupParts')] },
+        { id: 'polygroupAngle', type: 'slider', default: 30, min: 1, max: 90, unit: '°' },
+        { id: 'makePolygroups', type: 'button', command: 'sculpt.polygroupsMake', variant: 'outline' },
+        { id: 'showPolygroups', type: 'switch', default: true },
+        { id: 'polygroupLock', type: 'switch', default: false, helpKey: 'options.help.polygroupLock' },
+        { id: 'maskPolygroup', type: 'button', command: 'sculpt.maskPolygroup', variant: 'outline', helpKey: 'options.help.maskPolygroup' },
+        { id: 'clearPolygroups', type: 'button', command: 'sculpt.polygroupsClear', variant: 'outline' },
+      ],
+    },
+    {
       id: 'dynamicTopology',
       fields: [
         { id: 'dyntopo', type: 'switch', default: false, helpKey: 'options.help.dyntopo' },
