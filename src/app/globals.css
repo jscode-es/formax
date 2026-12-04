@@ -841,3 +841,17 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .agent-model-input.invalid { border-color: var(--danger); }
 .agent-effort-select { flex: 0 0 150px; }
 .agent-model-picker.compact .agent-effort-select { flex-basis: 130px; }
+
+/* Curve editor (B12.2) */
+.timeline-view-switch { display: flex; gap: 2px; margin-right: 6px; }
+.timeline-view-switch button { height: 24px; font-size: 12px; }
+.curve-editor { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px 1fr; border-top: 1px solid var(--panel-border); }
+.curve-channels { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-right: 1px solid var(--panel-border); overflow-y: auto; font-size: 12px; }
+.curve-channel-group { display: flex; align-items: center; gap: 4px; }
+.curve-channel-group > span { flex: 1; color: var(--text-soft); }
+.curve-channel { width: 22px; height: 20px; padding: 0; border: 1px solid var(--panel-border); border-radius: 4px; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700; cursor: pointer; }
+.curve-channel.on { border-color: currentColor; }
+.curve-key { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--panel-border); }
+.curve-interp { display: flex; gap: 2px; flex-wrap: wrap; }
+.curve-canvas { position: relative; min-width: 0; min-height: 0; }
+.curve-canvas canvas { position: absolute; inset: 0; display: block; }

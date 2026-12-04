@@ -37,6 +37,14 @@ export function TimelineToolbar() {
   return (
     <div className="timeline-toolbar">
       <div className="timeline-group">
+        <div className="timeline-view-switch" role="radiogroup" aria-label={t('curves.viewLabel')}>
+          <Button size="sm" variant={s.view === 'keys' ? 'default' : 'ghost'} role="radio" aria-checked={s.view === 'keys'} onClick={() => s.setView('keys')}>
+            {t('curves.viewKeys')}
+          </Button>
+          <Button size="sm" variant={s.view === 'curves' ? 'default' : 'ghost'} role="radio" aria-checked={s.view === 'curves'} onClick={() => s.setView('curves')}>
+            {t('curves.viewCurves')}
+          </Button>
+        </div>
         <ToolbarMenu label={t('timeline.view')}>
           <MenuItem onSelect={() => window.dispatchEvent(new Event(TIMELINE_FIT_EVENT))}>
             {t('timeline.frameAll')}

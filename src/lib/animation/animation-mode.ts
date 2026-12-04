@@ -62,6 +62,14 @@ export function toggleKeyAtCurrent(): void {
   doc().execute(allKeyed ? deleteKeys(ids, frame) : insertKeys(ids, frame, keyOptions()))
 }
 
+/** Node shown in the curve editor: the active object if it is selected at top level, else the first. */
+export function curveNode(): string | null {
+  const scene = doc().history.present.scene
+  const ids = topSelection(scene)
+  const active = doc().selection.activeId
+  return active && ids.includes(active) ? active : (ids[0] ?? null)
+}
+
 /** Drags a key frame of the selection on the timeline. */
 export function moveSelectionKeys(from: number, to: number, mergeKey: string): void {
   const scene = doc().history.present.scene

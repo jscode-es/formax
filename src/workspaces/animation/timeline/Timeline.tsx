@@ -1,5 +1,7 @@
 'use client'
 
+import { useTimelineStore } from '@/stores/timeline-store'
+import { CurveEditor } from './CurveEditor'
 import { TimelineCanvas } from './TimelineCanvas'
 import { TimelineToolbar } from './TimelineToolbar'
 import { usePlayback } from './use-playback'
@@ -10,10 +12,11 @@ export function Timeline() {
   usePlayback()
   useTimelineShortcuts()
 
+  const view = useTimelineStore((s) => s.view)
   return (
     <div className="timeline">
       <TimelineToolbar />
-      <TimelineCanvas />
+      {view === 'curves' ? <CurveEditor /> : <TimelineCanvas />}
     </div>
   )
 }

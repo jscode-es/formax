@@ -1,4 +1,4 @@
-import { ANIM_PROPERTIES, emptyAnimation, keyFrames, moveKeys, removeKeysAt, setKey, type AnimProperty, type Easing, type Interpolation } from '../animation/animation'
+import { ANIM_PROPERTIES, emptyAnimation, keyFrames, moveKeys, removeKeysAt, setKey, updateKey, type AnimProperty, type Easing, type Interpolation, type Keyframe } from '../animation/animation'
 import { setTransform as setTransformOp } from '../project/scene-ops'
 import type { Scene, Transform } from '../project/types'
 import type { Command } from './command'
@@ -82,6 +82,22 @@ export function transformWithKeys(items: readonly { id: string; transform: Parti
         }
       }
       return { ...s, animation: a }
+    },
+  }
+}
+
+/** Curve editor edits: values or interpolation of individual keys (one undo step per drag with `mergeKey`). */
+export function editKeys(
+  items: readonly { nodeId: string; prop: AnimProperty; frame: number; patch: Partial<Pick<Keyframe, 'value' | 'interp' | 'easing'>> }[],
+  mergeKey?: string,
+): Command {
+  return {
+    labelKey: 'history.editKeyframe',
+    mergeKey,
+    apply: (scene) => {
+      let a = anim(scene)
+      for (const it of items) a = updateKey(a, it.nodeId, it.prop, it.frame, it.patch)
+      return { ...scene, animation: a }
     },
   }
 }

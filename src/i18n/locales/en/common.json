@@ -766,7 +766,8 @@
     "newCanvas": "New canvas “{{name}}”",
     "editCanvas": "Edit canvas “{{name}}”",
     "renameCanvas": "Rename canvas",
-    "deleteCanvas": "Delete canvas"
+    "deleteCanvas": "Delete canvas",
+    "editKeyframe": "Edit key"
   },
   "outliner": {
     "title": "Scene",
@@ -1448,5 +1449,17 @@
     "loading": "Opening the canvas…",
     "empty": "No canvas is open.",
     "hint": "Drag to paint · Ctrl erases · Shift uses the secondary color · Space or middle button pan · Wheel: zoom · Double-click: fit"
+  },
+  "curves": {
+    "empty": "Select an animated object to see its curves.",
+    "props": {
+      "position": "Position",
+      "rotation": "Rotation (°)",
+      "scale": "Scale"
+    },
+    "key": "Key at frame {{frame}}",
+    "viewLabel": "Timeline view",
+    "viewKeys": "Keys",
+    "viewCurves": "Curves"
   }
 }

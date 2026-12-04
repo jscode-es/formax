@@ -136,7 +136,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B12 — Animación
 - [x] B12.1 Fotogramas clave por propiedad/objeto conectados a la línea de tiempo: claves de posición, rotación y escala por objeto en `scene.animation` (`src/core/animation/animation.ts`, puro, con tests; se guardan en `.formax`, se limpian al borrar objetos). K o el rombo de la línea de tiempo insertan/borran la clave de la selección en el fotograma actual; los rombos se arrastran para mover claves (se aplica al soltar, un paso de deshacer). El visor muestra la pose del fotograma actual sin tocar el historial y el panel de transformación sus valores. Decisión: editar un objeto ya animado (gizmo o panel) escribe la clave del fotograma actual, igual que con auto-clave, para que la animación no lo devuelva a su sitio. **Exportación**: GLB/GLTF incluyen la animación como un clip (`src/io/exporters/animation-clip.ts`): cada objeto animado se muestrea una vez por fotograma entre su primera y última clave, con el fps y el inicio de la línea de tiempo, rotación en cuaterniones; así bézier y suavizado llegan exactos a Unity, Unreal o Godot
-- [~] B12.2 Interpolación y editor de curvas — hecha la interpolación por clave: bézier con tangentes automáticas sin sobrepasar extremos, lineal y constante, más suavizado (entrada, salida, ambos) desde Animación › Fotogramas clave. Falta el editor de curvas
+- [x] B12.2 Interpolación y editor de curvas — interpolación por clave: bézier con tangentes automáticas sin sobrepasar extremos, lineal y constante, más suavizado (entrada, salida, ambos). **Editor de curvas** (`CurveEditor.tsx`, vista «Curvas» de la línea de tiempo o herramienta Curvas): cada componente animado como curva con su color (rotación en grados), canales que se ocultan, arrastrar una clave en vertical cambia su valor (un paso de deshacer), y la clave elegida cambia de interpolación y suavizado; clic en vacío mueve el cabezal; doble clic encaja
 - [ ] B12.3 Animación con IA / captura de movimiento
 
 ### B13 — Renderizado
@@ -246,3 +246,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B18.3 integración continua en GitHub Actions | ver `git log` |
 | 2026-12-04 | B15.1 editor de Diseño 2D con capas | ver `git log` |
 | 2026-12-04 | Paleta: máximo 8 resultados y centrada. Modelo y esfuerzo de Claude Code y Copilot CLI elegibles en Ajustes › IA y en el asistente (`--model`, `--effort`, validados en el proceso principal) | ver `git log` |
+| 2026-12-04 | B12.2 editor de curvas de animación | ver `git log` |

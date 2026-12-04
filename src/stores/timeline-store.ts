@@ -12,6 +12,9 @@ interface TimelineState {
   reverse: boolean
   loop: boolean
   autoKey: boolean
+  /** Bottom panel view: key diamonds (dope sheet) or the curve editor. */
+  view: 'keys' | 'curves'
+  setView: (view: 'keys' | 'curves') => void
   /** Sorted, unique frames holding a keyframe of the selection (derived from the document by lib/animation). */
   keyframes: number[]
 
@@ -40,6 +43,8 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
   reverse: false,
   loop: true,
   autoKey: false,
+  view: 'keys',
+  setView: (view) => set({ view }),
   keyframes: [],
 
   setCurrent: (frame) => set({ current: clampFrame(frame) }),

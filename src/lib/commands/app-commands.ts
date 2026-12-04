@@ -16,6 +16,7 @@ import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
 import { analyzeSelection, decimateSelection, lodsForSelection, mergeSelectedByDistance, repairSelection, runMeshTask, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
+import { useTimelineStore } from '@/stores/timeline-store'
 import { exportModels, importModels } from '@/lib/project/import-export'
 import { newProject, openProject, saveProject, saveProjectAs } from '@/lib/project/project-files'
 import { getScene, useDocumentStore } from '@/stores/document-store'
@@ -210,6 +211,8 @@ for (const kind of PRIMITIVES) {
 registerCommand('sculpt.undo', () => sculptUndo())
 registerCommand('sculpt.redo', () => sculptRedo())
 registerCommand('animation.toggleKey', () => toggleKeyAtCurrent())
+registerCommand('animation.tool.curves', () => useTimelineStore.getState().setView('curves'))
+registerCommand('animation.tool.keyframe', () => useTimelineStore.getState().setView('keys'))
 // Rendering (B13)
 registerCommand('add.light', () => addSceneLight('point'))
 registerCommand('add.camera', () => addViewCamera())

@@ -57,6 +57,17 @@ export function setKey(anim: AnimationData, nodeId: string, prop: AnimProperty, 
   return { ...anim, tracks: { ...anim.tracks, [nodeId]: { ...tracks, [prop]: list } } }
 }
 
+/** Changes one key's value or interpolation (no-op when the key does not exist). */
+export function updateKey(anim: AnimationData, nodeId: string, prop: AnimProperty, frame: number, patch: Partial<Pick<Keyframe, 'value' | 'interp' | 'easing'>>): AnimationData {
+  const tracks = anim.tracks[nodeId]
+  const list = tracks?.[prop]
+  const i = list?.findIndex((k) => k.frame === frame) ?? -1
+  if (!tracks || !list || i < 0) return anim
+  const next = list.slice()
+  next[i] = { ...next[i]!, ...patch, ...(patch.value ? { value: [...patch.value] as Vec3 } : {}) }
+  return { ...anim, tracks: { ...anim.tracks, [nodeId]: { ...tracks, [prop]: next } } }
+}
+
 /** Removes every key of the node at `frame` (all properties). */
 export function removeKeysAt(anim: AnimationData, nodeId: string, frame: number): AnimationData {
   const tracks = anim.tracks[nodeId]

@@ -766,7 +766,8 @@
     "newCanvas": "Nuevo lienzo «{{name}}»",
     "editCanvas": "Editar lienzo «{{name}}»",
     "renameCanvas": "Renombrar lienzo",
-    "deleteCanvas": "Eliminar lienzo"
+    "deleteCanvas": "Eliminar lienzo",
+    "editKeyframe": "Editar clave"
   },
   "outliner": {
     "title": "Escena",
@@ -1448,5 +1449,17 @@
     "loading": "Abriendo el lienzo…",
     "empty": "No hay ningún lienzo abierto.",
     "hint": "Arrastra para pintar · Ctrl borra · Mayús usa el color secundario · Espacio o botón central desplazan · Rueda: zoom · Doble clic: encajar"
+  },
+  "curves": {
+    "empty": "Selecciona un objeto animado para ver sus curvas.",
+    "props": {
+      "position": "Posición",
+      "rotation": "Rotación (°)",
+      "scale": "Escala"
+    },
+    "key": "Clave del fotograma {{frame}}",
+    "viewLabel": "Vista de la línea de tiempo",
+    "viewKeys": "Claves",
+    "viewCurves": "Curvas"
   }
 }

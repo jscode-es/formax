@@ -84,3 +84,15 @@ describe('animation commands', () => {
     expect(h.present.scene.animation!.tracks[id]).toBeUndefined()
   })
 })
+
+describe('curve editor edits', () => {
+  it('changes one key value or interpolation and leaves the rest', async () => {
+    const { updateKey } = await import('@/core/animation/animation')
+    let a = setKey(setKey(emptyAnimation(), 'n', 'position', k(1, 0)), 'n', 'position', k(10, 10))
+    a = updateKey(a, 'n', 'position', 10, { value: [3, 1, 2] })
+    a = updateKey(a, 'n', 'position', 1, { interp: 'constant', easing: 'easeIn' })
+    expect(a.tracks.n!.position![1]!.value).toEqual([3, 1, 2])
+    expect(a.tracks.n!.position![0]!.interp).toBe('constant')
+    expect(updateKey(a, 'n', 'position', 99, { interp: 'linear' })).toBe(a)
+  })
+})
