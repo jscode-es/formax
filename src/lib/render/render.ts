@@ -2,7 +2,8 @@
  * Final renders (B13.2) and scene lights/cameras (B13.1) from the app side: builds the request
  * from Render options, asks where to save, runs it as a job (progress, cancel) and writes the file.
  */
-import { addCamera, addLight, addThreePointLights } from '@/core/commands/scene-commands'
+import { addCamera, addLight, addThreePointLights, setEnvironmentMap } from '@/core/commands/scene-commands'
+import { createTexture } from '@/core/project/factory'
 import { coreEvents } from '@/core/events/emitter'
 import type { RenderRequest } from '@/core/render/render-types'
 import i18n from '@/i18n'
@@ -101,4 +102,29 @@ export function addViewCamera(): void {
       doc().execute(addCamera(t('render.camera'), transform, view?.fov ?? 45))
     },
   })
+}
+
+const ENV_MIME: Record<string, string> = { hdr: 'image/vnd.radiance', exr: 'image/x-exr', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
+/** Above this an environment map makes project files slow to save and open. */
+const ENV_WARN_BYTES = 64 * 1024 * 1024
+
+/** Render › Environment › Load: an equirectangular panorama (.hdr/.exr best) lights the scene. */
+export async function loadEnvironmentMap(): Promise<void> {
+  const api = window.formax
+  if (!api) return void toast.error(t('project.desktopOnly'))
+  const [path] = await api.fs.showOpenDialog({ title: t('render.loadHdriTitle'), filters: [{ name: t('render.hdriFiles'), extensions: Object.keys(ENV_MIME) }] })
+  if (!path) return
+  const name = path.split(/[\\/]/).pop() ?? 'environment'
+  const mime = ENV_MIME[name.split('.').pop()?.toLowerCase() ?? '']
+  if (!mime) return void toast.error(t('material.unsupported'))
+  const data = await api.fs.readFile(path)
+  if (data.byteLength > ENV_WARN_BYTES) toast.warning(t('render.hdriLarge', { mb: Math.round(data.byteLength / 1048576) }))
+  doc().execute(setEnvironmentMap(createTexture(name, mime, data)))
+  toast.success(t('render.hdriLoaded', { name }))
+}
+
+/** Back to the built-in studio environment. */
+export function clearEnvironmentMap(): void {
+  if (!doc().history.present.scene.environmentMap) return
+  doc().execute(setEnvironmentMap(null))
 }

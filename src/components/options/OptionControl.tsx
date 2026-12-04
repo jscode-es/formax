@@ -7,6 +7,7 @@ import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
 import { BoneField } from './BoneField'
 import { WeightPaintField } from './WeightPaintField'
+import { EnvironmentField } from './EnvironmentField'
 import { Layers2DField } from './Layers2DField'
 import { LightCameraField } from './LightCameraField'
 import { MaterialField } from './MaterialField'
@@ -84,6 +85,8 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
         <BoneField />
       ) : field.component === 'weightPaint' ? (
         <WeightPaintField />
+      ) : field.component === 'environment' ? (
+        <EnvironmentField />
       ) : null
 
     case 'note':

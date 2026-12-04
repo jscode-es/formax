@@ -3,6 +3,8 @@
 import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import i18n from '@/i18n'
+import { toast } from '@/lib/notify/toast'
 import { Icon } from '@kivora/nextjs'
 import { useSettingsStore } from '@/stores/settings-store'
 import { ACCENTS } from '@/lib/settings/schema'
@@ -106,6 +108,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       onEditTranslate: (delta, dragId) => translateSelection(delta, dragId),
       onSculptStroke: () => markSculptStroke(),
       onSculptStats: (stats) => useSculptStore.setState({ stats }),
+      onEnvironmentError: (name) => toast.error(i18n.t('render.hdriFailed', { name })),
     })
     engineRef.current = engine
 
@@ -122,7 +125,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     engine.setXray(view.xray)
     {
       const o = useOptionsStore.getState().values
-      engine.setEnvironment((o['render.environmentLight'] as boolean | undefined) ?? true, (o['render.environmentIntensity'] as number | undefined) ?? 0.6)
+      engine.setEnvironment((o['render.environmentLight'] as boolean | undefined) ?? true, (o['render.environmentIntensity'] as number | undefined) ?? 0.6, (o['render.environmentRotation'] as number | undefined) ?? 0)
     }
     engine.setOrthographic(view.orthographic)
     engine.setSelectionColor(ACCENTS[useSettingsStore.getState().values.accent])
@@ -183,8 +186,8 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
         })
       }),
       useOptionsStore.subscribe((s, prev) => {
-        const on = s.values['render.environmentLight'], k = s.values['render.environmentIntensity']
-        if (on !== prev.values['render.environmentLight'] || k !== prev.values['render.environmentIntensity']) engine.setEnvironment((on as boolean | undefined) ?? true, (k as number | undefined) ?? 0.6)
+        const on = s.values['render.environmentLight'], k = s.values['render.environmentIntensity'], r = s.values['render.environmentRotation']
+        if (on !== prev.values['render.environmentLight'] || k !== prev.values['render.environmentIntensity'] || r !== prev.values['render.environmentRotation']) engine.setEnvironment((on as boolean | undefined) ?? true, (k as number | undefined) ?? 0.6, (r as number | undefined) ?? 0)
       }),
       coreEvents.on('viewport:capture', ({ resolve }) => {
         // Wait one frame so the latest document / camera change is on screen.

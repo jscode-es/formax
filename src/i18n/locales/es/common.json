@@ -663,7 +663,9 @@
       "spriteTrim": "Recortar transparencia",
       "spritePowerOfTwo": "Tamaño potencia de 2",
       "spriteFps": "FPS de la animación",
-      "exportSpriteSheet": "Crear hoja de sprites"
+      "exportSpriteSheet": "Crear hoja de sprites",
+      "environmentMap": "Mapa de entorno",
+      "environmentRotation": "Rotación del entorno"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -819,7 +821,8 @@
     "resetPose": "Pose de reposo",
     "rescale": "Escalar modelo importado",
     "weightPaint": "Pintar pesos",
-    "cropCanvas": "Recortar lienzo «{{name}}»"
+    "cropCanvas": "Recortar lienzo «{{name}}»",
+    "environment": "Entorno de iluminación"
   },
   "outliner": {
     "title": "Escena",
@@ -1479,7 +1482,16 @@
     "cameraNote": "El render usa «{{name}}» si está seleccionada (o la primera cámara de la escena).",
     "fov": "Ángulo de visión",
     "lightColor": "Color",
-    "intensity": "Intensidad"
+    "intensity": "Intensidad",
+    "loadHdri": "Cargar HDRI…",
+    "clearHdri": "Usar el estudio",
+    "hdriCurrent": "Entorno: {{name}}",
+    "hdriStudio": "Entorno: estudio integrado",
+    "loadHdriTitle": "Cargar mapa de entorno",
+    "hdriFiles": "Panoramas (HDR, EXR, imágenes)",
+    "hdriLarge": "El mapa ocupa {{mb}} MB y se guarda dentro del proyecto: guardar y abrir será más lento.",
+    "hdriLoaded": "Entorno «{{name}}» cargado.",
+    "hdriFailed": "No se pudo leer el mapa de entorno «{{name}}»; se usa el estudio."
   },
   "design2d": {
     "toolPending": "«{{name}}» llegará en una próxima versión.",

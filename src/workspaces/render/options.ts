@@ -14,8 +14,10 @@ export const renderOptions: OptionsDefinition = {
     {
       id: 'environment',
       fields: [
+        { id: 'environmentMap', type: 'custom', component: 'environment' },
         { id: 'environmentLight', type: 'switch', default: true, helpKey: 'options.help.environmentLight' },
         { id: 'environmentIntensity', type: 'slider', default: 0.6, min: 0, max: 3, step: 0.05 },
+        { id: 'environmentRotation', type: 'slider', default: 0, min: -180, max: 180, step: 1, unit: '°' },
         { id: 'background', type: 'select', default: 'hdri', choices: [key('hdri', 'options.choices.hdri'), key('color', 'options.choices.solidColor'), key('transparent', 'options.choices.transparent')] },
         { id: 'backgroundColor', type: 'color', default: '#202228' },
         { id: 'exposure', type: 'slider', default: 0, min: -5, max: 5, step: 0.1, unit: 'EV' },

@@ -137,6 +137,8 @@ export interface Scene {
   skins?: Readonly<Record<string, SkinData>>
   /** 2D canvases of the Design 2D workspace (B15); their layers are PNG textures. */
   canvases?: Readonly<Record<string, Canvas2DDoc>>
+  /** Environment map (B13.1): texture id of an equirectangular .hdr/.exr/image; absent = the built-in studio. */
+  environmentMap?: string
 }
 
 export interface SkinData {

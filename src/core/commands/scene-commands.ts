@@ -396,6 +396,20 @@ export function updateLight(id: string, patch: Partial<Pick<LightNode, 'color' |
   }
 }
 
+/** Lighting environment of the scene (B13.1): an equirectangular map, or null for the built-in studio. */
+export function setEnvironmentMap(texture: import('../project/types').TextureAsset | null): Command {
+  return {
+    labelKey: 'history.environment',
+    apply: (scene) => {
+      if (!texture) {
+        const { environmentMap: _, ...rest } = scene
+        return gc(rest)
+      }
+      return gc({ ...putTexture(scene, texture), environmentMap: texture.id })
+    },
+  }
+}
+
 export function updateCamera(id: string, patch: Partial<Pick<CameraNode, 'fov'>>, mergeKey?: string): Command {
   const fov = patch.fov === undefined ? undefined : Math.min(150, Math.max(5, patch.fov))
   return {

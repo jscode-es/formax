@@ -21,6 +21,7 @@ import { WeightPaintController, type WeightBinding } from './weight-paint-contro
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { canvasPalette } from '../theme/palette'
 import { finalRender, studioEnvironment } from './final-render'
+import { decodeEnvironment, prefilterEnvironment } from './environment-map'
 import type { RenderRequest } from '@/core/render/render-types'
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale' | null
@@ -42,6 +43,8 @@ export interface ViewportCallbacks {
   /** Click selection (null = empty space). */
   onPick: (id: string | null, additive: boolean) => void
   /** Live gizmo edits. `dragId` is stable for the whole drag (use it as merge key). */
+  /** The document's environment map could not be decoded. */
+  onEnvironmentError?: (name: string) => void
   onTransform: (id: string, transform: Transform, dragId: string) => void
   /** Live gizmo edits on a multiple selection (each node's new local transform). */
   onTransformMany?: (items: { id: string; transform: Transform }[], dragId: string) => void
@@ -131,6 +134,10 @@ export class ViewportEngine {
   private env: THREE.Texture | null = null
   private envOn = true
   private envIntensity = 1
+  /** Rotation of the environment around Y (radians). */
+  private envRotation = 0
+  /** The document's environment map (B13.1): its texture id, decoded map and viewport lighting. */
+  private customEnv: { id: string; map: THREE.Texture | null; lit: THREE.Texture | null } | null = null
   /** The document has its own lights: the default ones step aside. */
   private docHasLights = false
   private gizmoMode: GizmoMode = null
@@ -295,6 +302,7 @@ export class ViewportEngine {
   // ── Document ────────────────────────────────────────────────────────────
   setDocument(scene: Scene): void {
     this.sync.update(scene)
+    this.syncEnvironmentMap(scene)
     const hadLights = this.docHasLights
     this.docHasLights = Object.values(scene.nodes).some((n) => n.kind === 'light' && n.visible)
     if (hadLights !== this.docHasLights) this.updateLighting()
@@ -597,19 +605,46 @@ export class ViewportEngine {
   }
 
   /** Studio environment lighting for the "lit" mode and final renders. */
-  setEnvironment(on: boolean, intensity: number): void {
+  setEnvironment(on: boolean, intensity: number, rotationDeg = this.envRotation * (180 / Math.PI)): void {
     this.envOn = on
     this.envIntensity = intensity
+    this.envRotation = (rotationDeg * Math.PI) / 180
     this.updateLighting()
+  }
+
+  /** Decodes the document's environment map when it changes (the studio is used meanwhile). */
+  private syncEnvironmentMap(scene: Scene): void {
+    const id = scene.environmentMap && scene.textures[scene.environmentMap] ? scene.environmentMap : null
+    if ((this.customEnv?.id ?? null) === id) return
+    this.customEnv?.map?.dispose()
+    this.customEnv?.lit?.dispose()
+    this.customEnv = id ? { id, map: null, lit: null } : null
+    this.updateLighting()
+    if (!id) return
+    const asset = scene.textures[id]!
+    decodeEnvironment(asset).then(
+      (map) => {
+        if (this.customEnv?.id !== id) return void map.dispose()
+        this.customEnv.map = map
+        this.customEnv.lit = prefilterEnvironment(this.renderer, map)
+        this.updateLighting()
+      },
+      (err: unknown) => {
+        console.error(err)
+        this.callbacks.onEnvironmentError?.(asset.name)
+      },
+    )
   }
 
   private updateLighting(): void {
     const lit = this.shading === 'lit'
     this.sceneLights.visible = lit && !this.docHasLights
     this.studioLights.visible = this.shading === 'solid'
-    if (lit && this.envOn && !this.env) this.env = studioEnvironment(this.renderer)
-    this.scene.environment = lit && this.envOn ? this.env : null
+    const custom = this.customEnv?.lit ?? null
+    if (lit && this.envOn && !custom && !this.env) this.env = studioEnvironment(this.renderer)
+    this.scene.environment = lit && this.envOn ? (custom ?? this.env) : null
     this.scene.environmentIntensity = this.envIntensity
+    this.scene.environmentRotation.set(0, this.envRotation, 0)
   }
 
   /** Where the viewport camera is (to create a camera node there). */
@@ -634,6 +669,8 @@ export class ViewportEngine {
         camera,
         target: this.controls.target.clone(),
         defaultLights: this.docHasLights ? null : this.sceneLights,
+        environmentMap: this.customEnv?.map ?? null,
+        environmentRotation: this.envRotation,
         litShading: (on) => {
           applyShading(this.content, on ? 'lit' : this.shading, on ? false : this.xray)
           this.paint.install()
@@ -813,6 +850,8 @@ export class ViewportEngine {
     this.helpers.dispose()
     this.outline.dispose()
     this.env?.dispose()
+    this.customEnv?.map?.dispose()
+    this.customEnv?.lit?.dispose()
     this.viewHelper.dispose()
     this.sync.dispose()
     this.renderer.dispose()

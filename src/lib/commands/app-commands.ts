@@ -31,7 +31,7 @@ import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
 import { checkUpdates } from '@/lib/app/updates'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
-import { addSceneLight, addThreePoint, addViewCamera, renderToFile } from '@/lib/render/render'
+import { addSceneLight, addThreePoint, addViewCamera, renderToFile, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
 import { canvasRedo, canvasUndo, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
 import { exportCanvasImage, exportSpriteSheet } from '@/lib/canvas2d/canvas-export'
@@ -249,6 +249,8 @@ registerCommand('design-2d.useAsTexture', () => useCanvasAsTexture())
 registerCommand('canvas2d.undo', () => canvasUndo())
 registerCommand('canvas2d.redo', () => canvasRedo())
 registerCommand('render.renderTurntable', () => void renderToFile(true))
+registerCommand('render.loadHdri', () => void loadEnvironmentMap())
+registerCommand('render.clearHdri', () => clearEnvironmentMap())
 registerCommand('paint.undo', () => paintUndo())
 registerCommand('paint.redo', () => paintRedo())
 registerCommand('sculpt.maskInvert', () => editSculptMask('invert'))

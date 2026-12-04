@@ -663,7 +663,9 @@
       "spriteTrim": "Trim transparency",
       "spritePowerOfTwo": "Power-of-two size",
       "spriteFps": "Animation FPS",
-      "exportSpriteSheet": "Create sprite sheet"
+      "exportSpriteSheet": "Create sprite sheet",
+      "environmentMap": "Environment map",
+      "environmentRotation": "Environment rotation"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -819,7 +821,8 @@
     "resetPose": "Rest pose",
     "rescale": "Rescale imported model",
     "weightPaint": "Paint weights",
-    "cropCanvas": "Crop canvas \"{{name}}\""
+    "cropCanvas": "Crop canvas \"{{name}}\"",
+    "environment": "Lighting environment"
   },
   "outliner": {
     "title": "Scene",
@@ -1479,7 +1482,16 @@
     "cameraNote": "The render uses “{{name}}” when selected (or the scene's first camera).",
     "fov": "Field of view",
     "lightColor": "Color",
-    "intensity": "Intensity"
+    "intensity": "Intensity",
+    "loadHdri": "Load HDRI…",
+    "clearHdri": "Use the studio",
+    "hdriCurrent": "Environment: {{name}}",
+    "hdriStudio": "Environment: built-in studio",
+    "loadHdriTitle": "Load environment map",
+    "hdriFiles": "Panoramas (HDR, EXR, images)",
+    "hdriLarge": "The map is {{mb}} MB and is stored inside the project: saving and opening will be slower.",
+    "hdriLoaded": "Environment \"{{name}}\" loaded.",
+    "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio."
   },
   "design2d": {
     "toolPending": "“{{name}}” is coming in a later version.",

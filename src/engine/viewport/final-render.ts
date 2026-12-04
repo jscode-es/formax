@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { RenderRequest } from '@/core/render/render-types'
+import { prefilterEnvironment } from './environment-map'
 
 /** Studio environment (image-based light) built from three's procedural room: no files, any GPU. */
 export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
@@ -21,6 +22,10 @@ export interface RenderScene {
   target: THREE.Vector3
   /** Default lights to use when the document has none (null = the document has lights). */
   defaultLights: THREE.Object3D | null
+  /** The document's equirectangular environment map (null = the built-in studio). */
+  environmentMap?: THREE.Texture | null
+  /** Its rotation around Y (radians). */
+  environmentRotation?: number
   /** Puts the real materials on (and back afterwards). */
   litShading: (on: boolean) => void
 }
@@ -58,15 +63,23 @@ export async function finalRender(src: RenderScene, req: RenderRequest, onProgre
   const prevBackground = scene.background
   const prevEnv = scene.environment
   const prevEnvIntensity = scene.environmentIntensity
+  const prevEnvRotation = scene.environmentRotation.clone()
+  const prevBgRotation = scene.backgroundRotation.clone()
   const prevDefault = src.defaultLights?.visible
   const shadowState: { o: THREE.Object3D; cast: boolean; receive: boolean }[] = []
-  const env = req.environment || req.background === 'environment' ? studioEnvironment(renderer) : null
+  const custom = src.environmentMap ?? null
+  const needEnv = req.environment || req.background === 'environment'
+  const env = needEnv ? (custom ? prefilterEnvironment(renderer, custom) : studioEnvironment(renderer)) : null
   src.litShading(true)
   try {
     if (src.defaultLights) src.defaultLights.visible = true
     scene.environment = req.environment ? env : null
     scene.environmentIntensity = req.environmentIntensity
-    scene.background = req.background === 'environment' ? env : req.background === 'color' ? new THREE.Color(req.backgroundColor) : null
+    // A loaded panorama is shown sharp behind the scene; the studio shows its prefiltered room.
+    scene.background = req.background === 'environment' ? (custom ?? env) : req.background === 'color' ? new THREE.Color(req.backgroundColor) : null
+    const turn = src.environmentRotation ?? 0
+    scene.environmentRotation.set(0, turn, 0)
+    scene.backgroundRotation.set(0, turn, 0)
     if (req.shadows) {
       const lights = [...(src.defaultLights ? [src.defaultLights] : []), content]
       for (const root of lights) {
@@ -151,6 +164,8 @@ export async function finalRender(src: RenderScene, req: RenderRequest, onProgre
     scene.background = prevBackground
     scene.environment = prevEnv
     scene.environmentIntensity = prevEnvIntensity
+    scene.environmentRotation.copy(prevEnvRotation)
+    scene.backgroundRotation.copy(prevBgRotation)
     if (src.defaultLights && prevDefault !== undefined) src.defaultLights.visible = prevDefault
     src.litShading(false)
     env?.dispose()
