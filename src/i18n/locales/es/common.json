@@ -604,7 +604,9 @@
       "lodLevels": "Niveles de LOD",
       "lodStep": "Cada nivel conserva",
       "lodApply": "Generar LOD",
-      "meshReport": "Informe"
+      "meshReport": "Informe",
+      "voxelRemeshApply": "Remallar con vóxeles",
+      "hollowThickness": "Grosor de pared (vaciado)"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -659,7 +661,9 @@
       "generateTexture": "Hunyuan3D-2 necesita arrancar su servidor con --enable_tex para texturizar.",
       "angleLimit": "Triángulos con normales más separadas que este ángulo van a islas distintas. Menos ángulo = más islas y menos estiramiento.",
       "lockBorder": "No mueve los bordes de agujeros o recortes: útil en mallas abiertas que encajan con otras piezas.",
-      "lodStep": "Porcentaje de triángulos que conserva cada nivel respecto al anterior. Se crean objetos ocultos «_LOD1», «_LOD2»…, el formato que agrupan motores como Unity."
+      "lodStep": "Porcentaje de triángulos que conserva cada nivel respecto al anterior. Se crean objetos ocultos «_LOD1», «_LOD2»…, el formato que agrupan motores como Unity.",
+      "voxelSize": "Tamaño de detalle: cuanto más pequeño, más fino y más lento. Une piezas solapadas y deja triángulos uniformes; se pierden las UV.",
+      "hollow": "«Vaciar» deja la pieza hueca con paredes de este grosor (ahorra material y tiempo). Recuerda añadir agujeros de drenaje en resina."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV."
@@ -705,7 +709,9 @@
     "decimate": "Reducir polígonos",
     "lods": "Generar {{count}} LOD",
     "repair": "Reparar malla",
-    "scaleToSize": "Escalar al tamaño"
+    "scaleToSize": "Escalar al tamaño",
+    "voxelRemesh": "Remallar con vóxeles",
+    "hollow": "Vaciar"
   },
   "outliner": {
     "title": "Escena",
@@ -770,14 +776,19 @@
       "lods": "Generar LOD · {{name}}",
       "analyze": "Analizar malla · {{name}}",
       "repair": "Reparar malla · {{name}}",
-      "printCheck": "Comprobar impresión · {{name}}"
+      "printCheck": "Comprobar impresión · {{name}}",
+      "voxelRemesh": "Remallar con vóxeles · {{name}}",
+      "hollow": "Vaciar · {{name}}"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
     "merged_other": "{{count}} vértices fusionados en «{{name}}»",
     "decimated": "«{{name}}»: {{before}} → {{after}} triángulos",
     "decimateNothing": "«{{name}}» no se puede reducir más con estos ajustes",
-    "lodsDone": "«{{name}}»: {{count}} niveles de LOD creados (ocultos)"
+    "lodsDone": "«{{name}}»: {{count}} niveles de LOD creados (ocultos)",
+    "remeshed": "«{{name}}» remallada: {{tris}} triángulos",
+    "remeshCoarser": "«{{name}}»: el tamaño de vóxel se ha ampliado a {{size}} para no agotar la memoria ({{tris}} triángulos)",
+    "remeshEmpty": "«{{name}}» no ha producido superficie: ¿está cerrada? Repárala primero"
   },
   "edit": {
     "toggle": "Modo edición",
@@ -1078,7 +1089,6 @@
     "thinHint": "Hay paredes más finas que el mínimo: puede que no se impriman o se rompan."
   },
   "print3d": {
-    "scaled": "Escalado para caber en {{size}} mm y apoyado en la cama",
-    "hollowPending": "Vaciar el interior llegará con el remallado por vóxeles"
+    "scaled": "Escalado para caber en {{size}} mm y apoyado en la cama"
   }
 }

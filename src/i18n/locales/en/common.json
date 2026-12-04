@@ -604,7 +604,9 @@
       "lodLevels": "LOD levels",
       "lodStep": "Each level keeps",
       "lodApply": "Generate LODs",
-      "meshReport": "Report"
+      "meshReport": "Report",
+      "voxelRemeshApply": "Voxel remesh",
+      "hollowThickness": "Wall thickness (hollow)"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -659,7 +661,9 @@
       "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture.",
       "angleLimit": "Triangles whose normals differ more than this angle go to separate islands. Lower = more islands, less stretching.",
       "lockBorder": "Does not move the borders of holes or cut-outs: useful for open meshes that join other parts.",
-      "lodStep": "Share of triangles each level keeps from the previous one. Creates hidden \"_LOD1\", \"_LOD2\"… objects, the naming engines such as Unity group on import."
+      "lodStep": "Share of triangles each level keeps from the previous one. Creates hidden \"_LOD1\", \"_LOD2\"… objects, the naming engines such as Unity group on import.",
+      "voxelSize": "Detail size: smaller is finer and slower. Merges overlapping pieces and leaves even triangles; UVs are lost.",
+      "hollow": "\"Hollow\" makes the part hollow with walls this thick (saves material and time). Remember drain holes for resin."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs."
@@ -705,7 +709,9 @@
     "decimate": "Decimate",
     "lods": "Generate {{count}} LODs",
     "repair": "Repair mesh",
-    "scaleToSize": "Scale to size"
+    "scaleToSize": "Scale to size",
+    "voxelRemesh": "Voxel remesh",
+    "hollow": "Hollow"
   },
   "outliner": {
     "title": "Scene",
@@ -770,14 +776,19 @@
       "lods": "Generate LODs · {{name}}",
       "analyze": "Analyze mesh · {{name}}",
       "repair": "Repair mesh · {{name}}",
-      "printCheck": "Print check · {{name}}"
+      "printCheck": "Print check · {{name}}",
+      "voxelRemesh": "Voxel remesh · {{name}}",
+      "hollow": "Hollow · {{name}}"
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
     "merged_other": "{{count}} vertices merged in “{{name}}”",
     "decimated": "\"{{name}}\": {{before}} → {{after}} triangles",
     "decimateNothing": "\"{{name}}\" cannot be reduced further with these settings",
-    "lodsDone": "\"{{name}}\": {{count}} LOD levels created (hidden)"
+    "lodsDone": "\"{{name}}\": {{count}} LOD levels created (hidden)",
+    "remeshed": "\"{{name}}\" remeshed: {{tris}} triangles",
+    "remeshCoarser": "\"{{name}}\": voxel size raised to {{size}} to stay within memory ({{tris}} triangles)",
+    "remeshEmpty": "\"{{name}}\" produced no surface: is it closed? Repair it first"
   },
   "edit": {
     "toggle": "Edit mode",
@@ -1078,7 +1089,6 @@
     "thinHint": "Some walls are thinner than the minimum: they may not print or may break."
   },
   "print3d": {
-    "scaled": "Scaled to fit {{size}} mm and placed on the plate",
-    "hollowPending": "Hollowing will come with voxel remeshing"
+    "scaled": "Scaled to fit {{size}} mm and placed on the plate"
   }
 }

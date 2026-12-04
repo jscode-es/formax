@@ -3,6 +3,7 @@ import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
 import { printChecks, type PrintCheckOptions } from '@/geometry/print/print-checks'
 import { analyzeMesh } from '@/geometry/repair/analyze'
+import { voxelRemesh, type VoxelRemeshOptions } from '@/geometry/remesh/voxel-remesh'
 import { repairMesh, type RepairOptions } from '@/geometry/repair/repair'
 import { packIslands, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
 
@@ -60,6 +61,10 @@ export const TASKS = {
   'print.check': (payload: { mesh: MeshData; options: PrintCheckOptions }, ctx: TaskContext) => ({
     result: { quality: analyzeMesh(payload.mesh), print: printChecks(payload.mesh, payload.options, ctx.progress) },
   }),
+  'mesh.voxelRemesh': (payload: { mesh: MeshData; options: VoxelRemeshOptions }, ctx: TaskContext) => {
+    const out = voxelRemesh(payload.mesh, payload.options, ctx.progress)
+    return { result: out, transfer: meshTransfer(out.mesh) }
+  },
 } satisfies Record<string, TaskFn>
 
 export type TaskName = keyof typeof TASKS

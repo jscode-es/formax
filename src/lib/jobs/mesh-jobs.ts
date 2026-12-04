@@ -3,6 +3,7 @@ import { addLodNodes, replaceNodeMesh } from '@/core/commands/scene-commands'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import i18n from '@/i18n'
 import type { RepairOptions } from '@/geometry/repair/repair'
+import { flushPendingEdits } from '@/lib/document/pending-edits'
 import { useDocumentStore } from '@/stores/document-store'
 import { useMeshReportStore } from '@/stores/mesh-report-store'
 import type { TaskName } from '@/workers/tasks'
@@ -191,6 +192,37 @@ export async function repairSelection(options: RepairOptions, nodeIds?: string[]
       useDocumentStore.getState().execute(replaceNodeMesh(node.id, out.mesh, 'history.repair'))
       useMeshReportStore.getState().set(node.id, out.mesh, out.after)
       toast.success(i18n.t('meshReport.repaired', { name: node.name, holes: r.filledHoles, flipped: r.flippedTriangles, pieces: r.removedComponents, removed: r.removedTriangles }))
+    }),
+  )
+}
+
+/**
+ * Voxel remesh (B9.6): rebuilds each selected mesh on a grid (uniform topology, overlaps merged).
+ * `shellThickness` > 0 hollows it instead (Print 3D). UVs are lost: the topology is new.
+ */
+export async function voxelRemeshSelection(voxelSize: number, options: { shellThickness?: number; nodeIds?: readonly string[]; labelKey?: string } = {}): Promise<void> {
+  flushPendingEdits() // sculpt mode keeps strokes outside the document until now
+  const targets = options.nodeIds ? meshesOf(options.nodeIds) : selectedMeshes()
+  if (!targets.length) {
+    toast.info(i18n.t('jobs.selectMesh'))
+    return
+  }
+  const labelKey = options.labelKey ?? 'history.voxelRemesh'
+  await Promise.all(
+    targets.map(async ({ node, mesh }) => {
+      const out = await runJob({
+        labelKey: options.shellThickness ? 'jobs.tasks.hollow' : 'jobs.tasks.voxelRemesh',
+        labelParams: { name: node.name },
+        run: ({ signal, setProgress }) => {
+          const copy = cloneMesh(mesh)
+          return runInWorker('mesh.voxelRemesh', { mesh: copy, options: { voxelSize, shellThickness: options.shellThickness } }, { signal, onProgress: setProgress, transfer: buffers(copy) })
+        },
+      })
+      if (!out || !out.mesh.indices.length) return void (out && toast.warning(i18n.t('jobs.remeshEmpty', { name: node.name })))
+      useDocumentStore.getState().execute(replaceNodeMesh(node.id, out.mesh, labelKey))
+      const tris = (out.mesh.indices.length / 3).toLocaleString()
+      if (out.voxelSize > voxelSize * 1.01) toast.warning(i18n.t('jobs.remeshCoarser', { name: node.name, size: out.voxelSize.toPrecision(2), tris }))
+      else toast.success(i18n.t('jobs.remeshed', { name: node.name, tris }))
     }),
   )
 }

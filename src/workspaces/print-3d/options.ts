@@ -16,6 +16,7 @@ export const print3dOptions: OptionsDefinition = {
         { id: 'minThickness', type: 'number', default: 0.8, min: 0, step: 0.1, unit: 'mm' },
         { id: 'overhangAngle', type: 'slider', default: 45, min: 0, max: 90, unit: '°' },
         { id: 'targetSize', type: 'vector3', default: [100, 100, 100], step: 1, unit: 'mm' },
+        { id: 'hollowThickness', type: 'number', default: 2, min: 0.4, step: 0.2, unit: 'mm', helpKey: 'options.help.hollow' },
         { id: 'runChecks', type: 'button', command: 'print-3d.runChecks', variant: 'primary' },
         { id: 'meshReport', type: 'custom', component: 'meshReport' },
       ],

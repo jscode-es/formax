@@ -1,4 +1,3 @@
-import { toast } from '@kivora/nextjs'
 import { addPrimitive, deleteNodes, duplicateNodes } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
@@ -15,7 +14,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import { useViewportStore, type ShadingMode } from '@/stores/viewport-store'
 import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { analyzeSelection, decimateSelection, lodsForSelection, mergeSelectedByDistance, repairSelection, runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { analyzeSelection, decimateSelection, lodsForSelection, mergeSelectedByDistance, repairSelection, runMeshTask, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
 import { exportModels, importModels } from '@/lib/project/import-export'
 import { newProject, openProject, saveProject, saveProjectAs } from '@/lib/project/project-files'
@@ -216,4 +215,12 @@ registerCommand('print-3d.checkOverhangs', () => void runPrintChecks())
 registerCommand('print-3d.autoRepair', () => void repairSelection({}))
 registerCommand('print-3d.makeSolid', () => void makeSolid())
 registerCommand('print-3d.scaleToSize', () => scaleToSize())
-registerCommand('print-3d.hollow', () => void toast.info(i18n.t('print3d.hollowPending')))
+registerCommand('print-3d.hollow', () => {
+  // Wall in mm → metres; three voxels across the wall keep it solid.
+  const wall = Number(useOptionsStore.getState().values['print-3d.hollowThickness'] ?? 2) / 1000
+  void voxelRemeshSelection(wall / 3, { shellThickness: wall, labelKey: 'history.hollow' })
+})
+
+// ── Voxel remesh (B9.6) ────────────────────────────────────────────────────
+registerCommand('retopology.voxelRemesh', () => void voxelRemeshSelection(retopo('voxelSize', 0.01)))
+registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptionsStore.getState().values['sculpt.voxelSize'] ?? 0.02)))

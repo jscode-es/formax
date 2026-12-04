@@ -17,6 +17,8 @@ export const retopologyOptions: OptionsDefinition = {
     {
       id: 'remeshSettings',
       fields: [
+        { id: 'voxelSize', type: 'number', default: 0.01, min: 0.0005, step: 0.005, unit: 'm', helpKey: 'options.help.voxelSize' },
+        { id: 'voxelRemeshApply', type: 'button', command: 'retopology.voxelRemesh', variant: 'outline' },
         { id: 'targetFaces', type: 'number', default: 5000, min: 100, step: 500 },
         { id: 'adaptiveDensity', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.05, helpKey: 'options.help.adaptive' },
         { id: 'preserveHardEdges', type: 'switch', default: true },

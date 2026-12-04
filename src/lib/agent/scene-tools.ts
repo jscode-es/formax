@@ -11,7 +11,7 @@ import type { Modifier } from '@/geometry/modifiers'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { analyzeSelection, decimateSelection, repairSelection, runMeshTask } from '@/lib/jobs/mesh-jobs'
+import { analyzeSelection, decimateSelection, repairSelection, runMeshTask, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
 import { runPrintChecks } from '@/lib/print/print-3d'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
@@ -344,6 +344,17 @@ export const SCENE_TOOLS: SceneTool[] = [
     z.object({ ids: z.array(z.string()).min(1) }),
     { properties: { ids: idsSchema }, required: ['ids'] },
     async (a) => text(JSON.stringify(await runPrintChecks(a.ids))),
+  ),
+
+  tool(
+    'voxel_remesh',
+    'Rebuilds meshes on a voxel grid: uniform triangles, overlapping pieces merged, self-intersections removed. voxel_size is the detail size in metres (smaller = finer, slower). UVs are lost. Repair the mesh first if it has holes.',
+    z.object({ ids: z.array(z.string()).min(1), voxel_size: z.number().positive() }),
+    { properties: { ids: idsSchema, voxel_size: { type: 'number', exclusiveMinimum: 0 } }, required: ['ids', 'voxel_size'] },
+    async (a) => {
+      await voxelRemeshSelection(a.voxel_size, { nodeIds: a.ids })
+      return text(JSON.stringify(a.ids.map((id) => ({ id, triangles: triangleCountOf(id) }))))
+    },
   ),
 
   tool('select', 'Selects objects in the editor (the user sees the selection).', z.object({ ids: z.array(z.string()) }), { properties: { ids: { type: 'array', items: { type: 'string' } } }, required: ['ids'] }, (a) => {
