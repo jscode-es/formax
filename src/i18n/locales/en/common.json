@@ -691,7 +691,9 @@
       "showPolygroups": "Show colours",
       "polygroupLock": "Brush limited to group",
       "maskPolygroup": "Mask outside group",
-      "clearPolygroups": "Remove groups"
+      "clearPolygroups": "Remove groups",
+      "motionPrompt": "Description",
+      "motionSpeed": "Speed"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -761,7 +763,10 @@
       "alphaCrosshatch": "Crosshatch",
       "alphaCustom": "Loaded image",
       "polygroupAngle": "Creases (angle)",
-      "polygroupParts": "Separate parts"
+      "polygroupParts": "Separate parts",
+      "wave": "Wave",
+      "nod": "Nod",
+      "shake": "Shake head"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -792,11 +797,15 @@
       "ikHint": "With the IK tool, move a bone with the gizmo (a hand, say) and its parent bones turn to follow it. \"Chain length\" = how many parents turn (2 for an arm or a leg). If the chain is straight, bend it a little first to choose which way it folds.",
       "spriteHint": "Creates a PNG with the frames on a grid and a JSON with their positions (TexturePacker format, read by Phaser, PixiJS and Godot). Unity and Godot can also slice it by grid.",
       "seamHint": "Mark seam: click an edge to mark or unmark it; Shift+click marks the shortest path from the last vertex; Ctrl+click removes. Then \"Unwrap by seams\".",
-      "retopoHint": "Draw quads: 4 clicks on the mesh make a quad (Shift on the 3rd, a triangle); clicks near a vertex reuse it; Ctrl+click drops the corners. Move vertex: drag it, it stays on the surface. Relax: click evens out around the cursor. Snap to surface: click glues the whole new mesh to the reference. With symmetry, every face and vertex has its mirror across X."
+      "retopoHint": "Draw quads: 4 clicks on the mesh make a quad (Shift on the 3rd, a triangle); clicks near a vertex reuse it; Ctrl+click drops the corners. Move vertex: drag it, it stays on the surface. Relax: click evens out around the cursor. Snap to surface: click glues the whole new mesh to the reference. With symmetry, every face and vertex has its mirror across X.",
+      "motionNote": "Procedural motions for humanoid skeletons (auto-rig, Mixamo or Unreal names). The description, if any, picks the motion, speed and duration; otherwise the fields below are used."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",
-    "pending": "pending"
+    "pending": "pending",
+    "placeholders": {
+      "motionPrompt": "e.g. \"walk fast for 4 seconds\""
+    }
   },
   "common": {
     "cancel": "Cancel",
@@ -867,7 +876,8 @@
     "projectFromView": "Project UVs from view",
     "addRetopo": "New retopology mesh \"{{name}}\"",
     "retopoEdit": "Edit retopology",
-    "plugin": "Plugin: {{name}}"
+    "plugin": "Plugin: {{name}}",
+    "motion": "Animation: {{name}}"
   },
   "outliner": {
     "title": "Scene",
@@ -1523,7 +1533,13 @@
     "renameConfirm": "Rename"
   },
   "animation": {
-    "selectObject": "Select an object to set keyframes."
+    "selectObject": "Select an object to set keyframes.",
+    "motion": {
+      "selectArmature": "Select an armature (or a mesh bound to one)",
+      "notHumanoid": "The armature has no recognisable humanoid bones (hips, legs, arms…)",
+      "notUnderstood": "Motion not recognised. Try: {{motions}}",
+      "done": "{{name}}: {{frames}} frames"
+    }
   },
   "render": {
     "pathtracingPending": "Path tracing comes later; this render uses rasterization.",

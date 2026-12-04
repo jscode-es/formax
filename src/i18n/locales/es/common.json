@@ -691,7 +691,9 @@
       "showPolygroups": "Mostrar colores",
       "polygroupLock": "Pincel limitado al grupo",
       "maskPolygroup": "Enmascarar fuera del grupo",
-      "clearPolygroups": "Quitar grupos"
+      "clearPolygroups": "Quitar grupos",
+      "motionPrompt": "Descripción",
+      "motionSpeed": "Velocidad"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -761,7 +763,10 @@
       "alphaCrosshatch": "Trama cruzada",
       "alphaCustom": "Imagen cargada",
       "polygroupAngle": "Pliegues (ángulo)",
-      "polygroupParts": "Piezas sueltas"
+      "polygroupParts": "Piezas sueltas",
+      "wave": "Saludar",
+      "nod": "Asentir",
+      "shake": "Negar con la cabeza"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -792,11 +797,15 @@
       "ikHint": "Con la herramienta IK, mueve un hueso con el gizmo (por ejemplo, la mano) y sus huesos padre giran para seguirlo. «Longitud de cadena» = cuántos padres giran (2 para brazo o pierna). Si la cadena está recta, dóblala un poco antes para elegir hacia dónde se flexiona.",
       "spriteHint": "Genera un PNG con los fotogramas en rejilla y un JSON con sus posiciones (formato TexturePacker, compatible con Phaser, PixiJS y Godot). En Unity o Godot también se puede cortar por rejilla.",
       "seamHint": "Marcar costura: clic en una arista la marca o quita; Mayús+clic marca el camino más corto desde el último vértice; Ctrl+clic borra. Luego «Desplegar por costuras».",
-      "retopoHint": "Dibujar quads: 4 clics sobre la malla crean un quad (Mayús en el 3.º, un triángulo); los clics cerca de un vértice lo reutilizan; Ctrl+clic descarta las esquinas. Mover vértice: arrástralo, se queda pegado a la superficie. Relajar: clic suaviza alrededor del cursor. Ajustar a la superficie: clic pega toda la malla nueva a la referencia. Con simetría, cada cara y cada vértice tienen su reflejo en X."
+      "retopoHint": "Dibujar quads: 4 clics sobre la malla crean un quad (Mayús en el 3.º, un triángulo); los clics cerca de un vértice lo reutilizan; Ctrl+clic descarta las esquinas. Mover vértice: arrástralo, se queda pegado a la superficie. Relajar: clic suaviza alrededor del cursor. Ajustar a la superficie: clic pega toda la malla nueva a la referencia. Con simetría, cada cara y cada vértice tienen su reflejo en X.",
+      "motionNote": "Movimientos procedurales para esqueletos humanoides (auto-rig, Mixamo o Unreal). La descripción, si la hay, elige el movimiento, la velocidad y la duración; si no, se usan los campos de abajo."
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",
-    "pending": "pendiente"
+    "pending": "pendiente",
+    "placeholders": {
+      "motionPrompt": "p. ej. «andar rápido 4 segundos»"
+    }
   },
   "common": {
     "cancel": "Cancelar",
@@ -867,7 +876,8 @@
     "projectFromView": "Proyectar UV desde la vista",
     "addRetopo": "Nueva malla de retopología «{{name}}»",
     "retopoEdit": "Editar retopología",
-    "plugin": "Plugin: {{name}}"
+    "plugin": "Plugin: {{name}}",
+    "motion": "Animación: {{name}}"
   },
   "outliner": {
     "title": "Escena",
@@ -1523,7 +1533,13 @@
     "renameConfirm": "Renombrar"
   },
   "animation": {
-    "selectObject": "Selecciona un objeto para poner fotogramas clave."
+    "selectObject": "Selecciona un objeto para poner fotogramas clave.",
+    "motion": {
+      "selectArmature": "Selecciona un esqueleto (o una malla enlazada a uno)",
+      "notHumanoid": "El esqueleto no tiene huesos humanoides reconocibles (caderas, piernas, brazos…)",
+      "notUnderstood": "Movimiento no reconocido. Prueba con: {{motions}}",
+      "done": "{{name}}: {{frames}} fotogramas"
+    }
   },
   "render": {
     "pathtracingPending": "El trazado de rayos llegará más adelante; este render usa rasterizado.",

@@ -12,9 +12,11 @@ export const animationOptions: OptionsDefinition = {
     {
       id: 'aiAnimationSettings',
       fields: [
-        { id: 'motionStyle', type: 'select', default: 'walk', choices: ['walk', 'run', 'idle', 'jump', 'dance'].map((m) => key(m, `options.choices.${m}`)) },
+        { id: 'motionPrompt', type: 'text', default: '', placeholder: 'options.placeholders.motionPrompt' },
+        { id: 'motionStyle', type: 'select', default: 'walk', choices: ['walk', 'run', 'idle', 'jump', 'wave', 'dance', 'nod', 'shake'].map((m) => key(m, `options.choices.${m}`)) },
         { id: 'durationSeconds', type: 'number', default: 2, min: 0.5, max: 30, step: 0.5, unit: 's' },
-        { id: 'loopable', type: 'switch', default: true },
+        { id: 'motionSpeed', type: 'slider', default: 1, min: 0.25, max: 2, step: 0.05 },
+        { id: 'motionNote', type: 'note' },
         { id: 'generateAnimation', type: 'button', command: 'animation.aiAnimation', variant: 'primary' },
       ],
     },

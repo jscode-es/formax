@@ -101,3 +101,35 @@ export function editKeys(
     },
   }
 }
+
+/**
+ * Replaces the keys of some nodes with generated ones (procedural motions, B12.3): rotation and
+ * position tracks per node; nodes listed in `nodeIds` without new keys lose theirs. One step.
+ */
+export function replaceTracks(
+  nodeIds: readonly string[],
+  keys: { rotation: ReadonlyMap<string, readonly { frame: number; value: [number, number, number] }[]>; position: ReadonlyMap<string, readonly { frame: number; value: [number, number, number] }[]> },
+  opts: KeyOptions,
+  labelParams: Record<string, string | number> = {},
+): Command {
+  return {
+    labelKey: 'history.motion',
+    labelParams,
+    apply: (scene) => {
+      const tracks = { ...anim(scene).tracks }
+      for (const id of nodeIds) {
+        if (!scene.nodes[id]) continue
+        const rot = keys.rotation.get(id)
+        const pos = keys.position.get(id)
+        if (!rot && !pos) {
+          delete tracks[id]
+          continue
+        }
+        const toKeys = (list: readonly { frame: number; value: [number, number, number] }[]): Keyframe[] =>
+          [...list].sort((a, b) => a.frame - b.frame).map((k) => ({ frame: k.frame, value: k.value, ...opts }))
+        tracks[id] = { ...(rot ? { rotation: toKeys(rot) } : {}), ...(pos ? { position: toKeys(pos) } : {}) }
+      }
+      return { ...scene, animation: { ...anim(scene), tracks } }
+    },
+  }
+}

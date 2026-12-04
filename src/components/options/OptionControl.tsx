@@ -180,7 +180,7 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
             key={value}
             size="sm"
             defaultValue={value}
-            placeholder={field.placeholder}
+            placeholder={field.placeholder ? t(field.placeholder) : undefined}
             aria-label={label}
             spellCheck={false}
             onBlur={(e) => e.currentTarget.value.trim() !== value && set(e.currentTarget.value.trim())}

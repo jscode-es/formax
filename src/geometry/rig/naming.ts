@@ -59,3 +59,15 @@ export function boneName(name: string, scheme: BoneNaming): string {
 export function renameBones(specs: readonly BoneSpec[], scheme: BoneNaming): BoneSpec[] {
   return specs.map((s) => ({ ...s, name: boneName(s.name, scheme), parent: s.parent && boneName(s.parent, scheme) }))
 }
+
+const CANONICAL: string[] = [
+  ...Object.keys(CENTRE),
+  ...Object.keys(SIDED).flatMap((b) => [`${b}.L`, `${b}.R`]),
+]
+const CANONICAL_BY_NAME = new Map<string, string>()
+for (const c of CANONICAL) for (const scheme of BONE_NAMINGS) CANONICAL_BY_NAME.set(boneName(c, scheme).toLowerCase(), c)
+
+/** The ForMax name ("UpperArm.L") of a body bone named in any scheme, or null (fingers, others). */
+export function canonicalBoneName(name: string): string | null {
+  return CANONICAL_BY_NAME.get(name.toLowerCase()) ?? null
+}
