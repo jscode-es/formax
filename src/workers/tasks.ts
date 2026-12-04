@@ -1,4 +1,5 @@
 import { compareMeshes } from '@/geometry/analysis/compare'
+import { manifoldBoolean, NotManifoldError, type ManifoldOp } from '@/geometry/boolean/manifold'
 import type { PointCloudData } from '@/geometry/points/point-cloud'
 import { reconstructSurface, type ReconstructOptions } from '@/geometry/points/reconstruct'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
@@ -45,6 +46,16 @@ export const TASKS = {
   'points.reconstruct': (payload: { cloud: PointCloudData; options: ReconstructOptions }, ctx: TaskContext) => {
     const out = reconstructSurface(payload.cloud, payload.options, ctx.progress)
     return { result: out, transfer: meshTransfer(out.mesh) }
+  },
+  /** Manifold boolean (B10.7); `notManifold` names an operand that is not closed (0 = A). */
+  'mesh.boolean': async (payload: { a: MeshData; others: MeshData[]; op: ManifoldOp }) => {
+    try {
+      const out = await manifoldBoolean(payload.a, payload.others, payload.op)
+      return { result: { mesh: out }, transfer: [out.positions.buffer, out.indices.buffer] as Transferable[] }
+    } catch (err) {
+      if (err instanceof NotManifoldError) return { result: { notManifold: err.which } }
+      throw err
+    }
   },
   'mesh.compare': (payload: { original: MeshData; optimized: MeshData }, ctx: TaskContext) => {
     const out = compareMeshes(payload.original, payload.optimized, ctx.progress)

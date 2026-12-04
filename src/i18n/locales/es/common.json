@@ -993,7 +993,8 @@
   },
   "modeling": {
     "booleanSelect": "Selecciona dos o más mallas: la activa (la última que seleccionaste) se combina con las demás.",
-    "booleanEmpty": "La operación booleana no deja ninguna geometría."
+    "booleanEmpty": "La operación booleana no deja ninguna geometría.",
+    "booleanOpen": "«{{name}}» no es un sólido cerrado: se usa el motor aproximado (puede dejar huecos). Repara la malla para un resultado exacto."
   },
   "modifiers": {
     "selectMesh": "Selecciona un objeto de malla para ver sus modificadores.",

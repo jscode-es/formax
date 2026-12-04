@@ -993,7 +993,8 @@
   },
   "modeling": {
     "booleanSelect": "Select two or more meshes: the active one (last selected) is combined with the others.",
-    "booleanEmpty": "The boolean operation leaves no geometry."
+    "booleanEmpty": "The boolean operation leaves no geometry.",
+    "booleanOpen": "\"{{name}}\" is not a closed solid: using the approximate engine (it may leave gaps). Repair the mesh for an exact result."
   },
   "modifiers": {
     "selectMesh": "Select a mesh object to see its modifiers.",
