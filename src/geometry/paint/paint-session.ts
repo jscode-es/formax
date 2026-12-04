@@ -57,7 +57,34 @@ interface StrokeRecord {
 
 const smoothstep = (t: number) => t * t * (3 - 2 * t)
 
-export class PaintSession {
+export interface PaintSessionOptions {
+  /** Undo memory for this session's strokes. */
+  undoBudget?: number
+  /**
+   * 'opaque' (default): texels are always opaque, paint replaces color (base layer, masks).
+   * 'over': a layer with alpha — paint adds coverage, the eraser removes it.
+   */
+  mode?: 'opaque' | 'over'
+  /** Share one BVH / UV coverage between the sessions of a layer stack. */
+  bvh?: TriangleBVH
+  coverage?: () => Uint8Array
+}
+
+/** What the viewport paints on: a single session or a layer stack. */
+export interface PaintTarget {
+  readonly width: number
+  readonly height: number
+  /** Texels to show (RGBA, row 0 = v 0). */
+  readonly display: Uint8ClampedArray
+  raycast(origin: [number, number, number], dir: [number, number, number]): PaintHit | null
+  sampleUv(u: number, v: number): [number, number, number]
+  beginStroke(): void
+  dab(p: DabParams): DirtyRect | null
+  endStroke(): boolean | void
+  fill(color: [number, number, number], opacity?: number): DirtyRect | null
+}
+
+export class PaintSession implements PaintTarget {
   readonly width: number
   readonly height: number
   /** Current RGBA texels (row 0 = v 0, glTF convention). */
@@ -73,6 +100,8 @@ export class PaintSession {
   private coverage: Uint8Array | null = null
   private readonly tris: number[] = []
   private readonly undoBudget: number
+  readonly mode: 'opaque' | 'over'
+  private readonly sharedCoverage: (() => Uint8Array) | null
   /** True once anything was painted since the session started (or since markSaved). */
   changed = false
 
@@ -81,9 +110,12 @@ export class PaintSession {
     width: number,
     height: number,
     initial: Uint8ClampedArray,
-    undoBudget = 256 * 1024 * 1024,
+    options: PaintSessionOptions | number = {},
   ) {
-    this.undoBudget = undoBudget
+    const o: PaintSessionOptions = typeof options === 'number' ? { undoBudget: options } : options
+    this.undoBudget = o.undoBudget ?? 256 * 1024 * 1024
+    this.mode = o.mode ?? 'opaque'
+    this.sharedCoverage = o.coverage ?? null
     if (initial.length !== width * height * 4) throw new Error('paint: texture size mismatch')
     this.mesh = mesh
     this.width = width
@@ -91,7 +123,16 @@ export class PaintSession {
     this.data = initial.slice()
     this.original = initial.slice()
     this.strokeAlpha = new Uint8Array(width * height)
-    this.bvh = new TriangleBVH(mesh.positions, mesh.indices)
+    this.bvh = o.bvh ?? new TriangleBVH(mesh.positions, mesh.indices)
+  }
+
+  get display(): Uint8ClampedArray {
+    return this.data
+  }
+
+  /** The BVH, to share with other sessions on the same mesh. */
+  get sharedBvh(): TriangleBVH {
+    return this.bvh
   }
 
   get canUndo(): boolean {
@@ -100,6 +141,15 @@ export class PaintSession {
 
   get canRedo(): boolean {
     return this.redoStack.length > 0
+  }
+
+  /** Strokes that can be undone (a layer stack uses it to keep one global order). */
+  get undoDepth(): number {
+    return this.undoStack.length
+  }
+
+  clearRedo(): void {
+    this.redoStack = []
   }
 
   beginStroke(): void {
@@ -228,13 +278,7 @@ export class PaintSession {
         if (alpha <= this.strokeAlpha[i]!) return
         this.touch(x, y)
         this.strokeAlpha[i] = alpha
-        const k = alpha / 255
-        for (let ch = 0; ch < 3; ch++) {
-          const before = this.beforeValue(i, ch)
-          const target = p.erase ? this.original[i * 4 + ch]! : p.color[ch]!
-          this.data[i * 4 + ch] = before + (target - before) * k
-        }
-        this.data[i * 4 + 3] = 255
+        this.blend(i, alpha / 255, p.color, !!p.erase)
         rect = rect ? { x0: Math.min(rect.x0, x), y0: Math.min(rect.y0, y), x1: Math.max(rect.x1, x + 1), y1: Math.max(rect.y1, y + 1) } : { x0: x, y0: y, x1: x + 1, y1: y + 1 }
       })
     }
@@ -242,11 +286,34 @@ export class PaintSession {
     return rect
   }
 
-  /** Closes the stroke and records it for undo. */
-  endStroke(): void {
+  /** Writes texel `i` from its pre-stroke value with coverage `k`. */
+  private blend(i: number, k: number, color: readonly number[], erase: boolean): void {
+    const d = this.data
+    if (this.mode === 'opaque') {
+      for (let ch = 0; ch < 3; ch++) {
+        const before = this.beforeValue(i, ch)
+        const target = erase ? this.original[i * 4 + ch]! : color[ch]!
+        d[i * 4 + ch] = before + (target - before) * k
+      }
+      d[i * 4 + 3] = 255
+      return
+    }
+    // Layer with alpha ("over"): paint adds coverage, erasing removes it.
+    const a0 = this.beforeValue(i, 3) / 255
+    if (erase) {
+      d[i * 4 + 3] = a0 * (1 - k) * 255
+      return
+    }
+    const a = k + a0 * (1 - k)
+    for (let ch = 0; ch < 3; ch++) d[i * 4 + ch] = a > 0 ? (color[ch]! * k + this.beforeValue(i, ch) * a0 * (1 - k)) / a : 0
+    d[i * 4 + 3] = a * 255
+  }
+
+  /** Closes the stroke and records it for undo; true when something was recorded. */
+  endStroke(): boolean {
     const tiles = this.strokeTiles
     this.strokeTiles = null
-    if (!tiles || !tiles.size) return
+    if (!tiles || !tiles.size) return false
     const rec: StrokeRecord = { tiles: new Map(), bytes: 0 }
     for (const [t, before] of tiles) {
       rec.tiles.set(t, { before, after: this.readTile(t) })
@@ -256,6 +323,7 @@ export class PaintSession {
     this.undoBytes += rec.bytes
     this.redoStack = []
     while (this.undoBytes > this.undoBudget && this.undoStack.length > 1) this.undoBytes -= this.undoStack.shift()!.bytes
+    return true
   }
 
   undo(): DirtyRect | null {
@@ -282,6 +350,7 @@ export class PaintSession {
   /** Texels covered by the mesh's UV layout (computed once). */
   coverageMask(): Uint8Array {
     if (this.coverage) return this.coverage
+    if (this.sharedCoverage) return (this.coverage = this.sharedCoverage())
     const mask = new Uint8Array(this.width * this.height)
     const tris = this.mesh.indices.length / 3
     for (let t = 0; t < tris; t++) this.rasterTri(t, (i) => (mask[i] = 1))
@@ -299,11 +368,7 @@ export class PaintSession {
       if (!mask[i]) continue
       const x = i % this.width, y = (i / this.width) | 0
       this.touch(x, y)
-      for (let ch = 0; ch < 3; ch++) {
-        const cur = this.data[i * 4 + ch]!
-        this.data[i * 4 + ch] = cur + (color[ch]! - cur) * k
-      }
-      this.data[i * 4 + 3] = 255
+      this.blend(i, k, color, false)
       any = true
     }
     this.endStroke()
@@ -369,7 +434,7 @@ export function growBorders(rgba: Uint8ClampedArray, mask: Uint8Array, w: number
       for (let x = 0; x < w; x++) {
         const i = y * w + x
         if (filled[i]) continue
-        let r = 0, g = 0, b = 0, n = 0
+        let r = 0, g = 0, b = 0, a = 0, n = 0
         for (let dy = -1; dy <= 1; dy++) {
           const yy = y + dy
           if (yy < 0 || yy >= h) continue
@@ -381,6 +446,7 @@ export function growBorders(rgba: Uint8ClampedArray, mask: Uint8Array, w: number
             r += rgba[j * 4]!
             g += rgba[j * 4 + 1]!
             b += rgba[j * 4 + 2]!
+            a += rgba[j * 4 + 3]!
             n++
           }
         }
@@ -388,7 +454,7 @@ export function growBorders(rgba: Uint8ClampedArray, mask: Uint8Array, w: number
         rgba[i * 4] = r / n
         rgba[i * 4 + 1] = g / n
         rgba[i * 4 + 2] = b / n
-        rgba[i * 4 + 3] = 255
+        rgba[i * 4 + 3] = a / n
         next[i] = 1
         grew = true
       }

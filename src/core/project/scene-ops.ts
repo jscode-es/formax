@@ -68,7 +68,12 @@ export function gc(scene: Scene): Scene {
   const meshes = Object.fromEntries(Object.entries(scene.meshes).filter(([id]) => usedMeshes.has(id)))
   const pointClouds = Object.fromEntries(Object.entries(scene.pointClouds).filter(([id]) => usedClouds.has(id)))
   const materials = Object.fromEntries(Object.entries(scene.materials).filter(([id]) => usedMaterials.has(id)))
-  const usedTextures = new Set(Object.values(materials).flatMap((m) => Object.values(m.maps)))
+  const usedTextures = new Set(
+    Object.values(materials).flatMap((m) => [
+      ...Object.values(m.maps),
+      ...Object.values(m.paintLayers ?? {}).flatMap((set) => (set ? [set.base, ...set.layers.flatMap((l) => (l.mask ? [l.texture, l.mask] : [l.texture]))] : [])),
+    ]),
+  )
   const textures = Object.fromEntries(Object.entries(scene.textures).filter(([id]) => usedTextures.has(id)))
   return { ...scene, meshes, pointClouds, materials, textures }
 }

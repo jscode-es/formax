@@ -311,7 +311,9 @@ export function setMaterialMaps(
   maps: { slot: import('../project/types').TextureSlot; texture: import('../project/types').TextureAsset }[],
   labelKey = 'history.bake',
   /** Material values to change in the same step (painting sets the factors its maps assume). */
-  patch: Partial<Omit<PbrMaterial, 'id' | 'maps'>> = {},
+  patch: Partial<Omit<PbrMaterial, 'id' | 'maps' | 'paintLayers'>> = {},
+  /** Paint layers for some of the slots (their textures go in `extraTextures`). Other set slots lose their layers. */
+  layers: { slot: import('../project/types').TextureSlot; set: import('../project/types').PaintLayerSet; extraTextures: import('../project/types').TextureAsset[] }[] = [],
 ): Command {
   const copyId = newId('mat')
   return {
@@ -323,14 +325,20 @@ export function setMaterialMaps(
       const current = scene.materials[node.materialId]
       const shared = Object.values(scene.nodes).some((n) => n.id !== nodeId && n.kind === 'mesh' && n.materialId === node.materialId)
       const base = current ?? createMaterial({ name: `${node.name} material` })
+      // A new map replaces the channel's paint layers unless new layers come with it.
+      const paintLayers = { ...base.paintLayers }
+      for (const m of maps) delete paintLayers[m.slot]
+      for (const l of layers) paintLayers[l.slot] = l.set
       const material: PbrMaterial = {
         ...base,
         ...patch,
         id: shared || !current ? copyId : base.id,
         maps: { ...base.maps, ...Object.fromEntries(maps.map((m) => [m.slot, m.texture.id])) },
+        ...(Object.keys(paintLayers).length ? { paintLayers } : { paintLayers: undefined }),
       }
       let next = putMaterial(scene, material)
       for (const m of maps) next = putTexture(next, m.texture)
+      for (const l of layers) for (const tx of l.extraTextures) next = putTexture(next, tx)
       next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...node, materialId: material.id } } }
       return gc(next)
     },

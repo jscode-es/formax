@@ -5,11 +5,12 @@
  * channel, saving, exporting or running an agent — the same model as sculpting (ADR 0007).
  */
 import { setMaterialMaps } from '@/core/commands/scene-commands'
-import { createTexture } from '@/core/project/factory'
+import { createTexture, newId } from '@/core/project/factory'
 import { primaryMesh } from '@/core/project/scene-ops'
-import type { PbrMaterial } from '@/core/project/types'
+import type { PaintLayerDoc, PbrMaterial, TextureAsset } from '@/core/project/types'
 import type { PaintBinding, PaintBrushState } from '@/engine/viewport/paint-controller'
-import { PaintSession } from '@/geometry/paint/paint-session'
+import { BASE_LAYER, LayerStack, type BlendMode, type LayerInit, type PaintFocus } from '@/geometry/paint/layer-stack'
+import type { DirtyRect } from '@/geometry/paint/paint-session'
 import i18n from '@/i18n'
 import { registerPendingFlush } from '@/lib/document/pending-edits'
 import { toast } from '@/lib/notify/toast'
@@ -26,7 +27,7 @@ interface Active {
   channel: PaintChannel
   /** Material the session was built from, or the one our last commit produced. */
   material: PbrMaterial
-  session: PaintSession
+  session: LayerStack
   binding: PaintBinding
   dirty: boolean
 }
@@ -66,26 +67,44 @@ function brush(mods: { shift: boolean; ctrl: boolean }): PaintBrushState | null 
   }
   const gray = active.channel === 'roughness' || active.channel === 'metallic'
   const v = Math.round(opt('paintValue', 0.5) * 255)
+  // On a mask the brush hides (black); the eraser shows again (back to white).
+  const onMask = active.session.focus.target === 'mask'
   return {
     tool,
     radiusPx: opt('brushSize', 30),
-    color: gray ? [v, v, v] : hexToRgb(opt('paintColor', '#8b8fff')),
+    color: onMask ? [0, 0, 0] : gray ? [v, v, v] : hexToRgb(opt('paintColor', '#8b8fff')),
     opacity: opt('opacity', 100) / 100,
     hardness: opt('brushHardness', 0.5),
   }
 }
 
-/** Writes the painted channel to the document as one undoable command. */
+/** Writes the painted channel (and its layers) to the document as one undoable command. */
 function commit(): void {
   if (!active?.dirty) return
   const { session, nodeId, channel: ch } = active
   const scene = doc().history.present.scene
   const node = scene.nodes[nodeId]
   if (node?.kind !== 'mesh') return
-  const bytes = encodePng(session.exportRgba(4), session.width, session.height)
-  const texture = createTexture(`${node.name} ${ch}.png`, 'image/png', bytes)
+  const { width: w, height: h } = session
+  const out = session.export(4)
+  const png = (data: Uint8ClampedArray, suffix: string) => createTexture(`${node.name} ${ch}${suffix}.png`, 'image/png', encodePng(data, w, h))
+  const flat = png(out.flat, '')
+  const layers: { slot: PaintChannel; set: { base: string; layers: PaintLayerDoc[] }; extraTextures: TextureAsset[] }[] = []
+  if (out.layers.length) {
+    const extra: TextureAsset[] = []
+    const base = png(out.base, ' base')
+    extra.push(base)
+    const docs: PaintLayerDoc[] = out.layers.map((l) => {
+      const tex = png(l.texels, ` ${l.info.name}`)
+      extra.push(tex)
+      const mask = l.mask ? png(l.mask, ` ${l.info.name} mask`) : null
+      if (mask) extra.push(mask)
+      return { id: l.info.id, name: l.info.name, texture: tex.id, ...(mask ? { mask: mask.id } : {}), opacity: l.info.opacity, visible: l.info.visible, blend: l.info.blend }
+    })
+    layers.push({ slot: ch, set: { base: base.id, layers: docs }, extraTextures: extra })
+  }
   active.dirty = false
-  doc().execute(setMaterialMaps(nodeId, [{ slot: ch, texture }], 'history.paint', commitPatch(active.material, ch)))
+  doc().execute(setMaterialMaps(nodeId, [{ slot: ch, texture: flat }], 'history.paint', commitPatch(active.material, ch), layers))
   // Remember what we wrote, so the document change is not taken for an outside edit.
   const after = doc().history.present.scene
   const n = after.nodes[nodeId]
@@ -96,7 +115,7 @@ function stop(): void {
   commit()
   active = null
   token++
-  usePaintStore.setState({ binding: null, loading: false, changed: null })
+  usePaintStore.setState({ binding: null, loading: false, changed: null, layers: [], focus: { layer: BASE_LAYER, target: 'content' } })
 }
 
 async function start(nodeId: string, material: PbrMaterial, ch: PaintChannel): Promise<void> {
@@ -118,23 +137,34 @@ async function start(nodeId: string, material: PbrMaterial, ch: PaintChannel): P
   }
   usePaintStore.setState({ loading: true })
   try {
-    const asset = material.maps[ch] ? scene.textures[material.maps[ch]!] : undefined
+    const set = material.paintLayers?.[ch]
+    const baseAsset = set ? scene.textures[set.base] : material.maps[ch] ? scene.textures[material.maps[ch]!] : undefined
     let size = Number(opt('paintResolution', '2048'))
     let map: Uint8ClampedArray | undefined
-    if (asset) {
-      const decoded = await decodeTexture(asset)
-      size = decoded.width
-      map = decoded.width === decoded.height ? decoded.data : undefined
-      if (!map) {
-        // Non-square maps are resampled to a square (painting keeps one size per channel).
-        const sq = await decodeSquare(asset, Math.max(decoded.width, decoded.height))
-        size = sq.width
-        map = sq.data
-      }
+    if (baseAsset) {
+      const decoded = await decodeTexture(baseAsset)
+      size = Math.min(4096, Math.max(decoded.width, decoded.height))
+      // Painting keeps one square size per channel: non-square maps are resampled.
+      map = decoded.width === size && decoded.height === size ? decoded.data : (await decodeSquare(baseAsset, size)).data
+    }
+    // Saved layers: the base already includes the material factor (it was written with it neutral).
+    const layerInits: LayerInit[] = []
+    for (const l of set?.layers ?? []) {
+      const tex = scene.textures[l.texture]
+      const mask = l.mask ? scene.textures[l.mask] : undefined
+      layerInits.push({
+        id: l.id,
+        name: l.name,
+        opacity: l.opacity,
+        visible: l.visible,
+        blend: l.blend,
+        ...(tex ? { texels: (await decodeSquare(tex, size)).data } : {}),
+        ...(mask ? { mask: (await decodeSquare(mask, size)).data } : {}),
+      })
     }
     if (my !== token) return
     const texels = initialTexels(material, ch, { width: size, height: size }, map)
-    const session = new PaintSession({ positions: mesh.positions, uvs: mesh.uvs, indices: mesh.indices }, size, size, texels)
+    const session = new LayerStack({ positions: mesh.positions, uvs: mesh.uvs, indices: mesh.indices }, size, size, texels, layerInits)
     const binding: PaintBinding = {
       nodeId,
       session,
@@ -151,7 +181,7 @@ async function start(nodeId: string, material: PbrMaterial, ch: PaintChannel): P
       },
     }
     active = { nodeId, channel: ch, material, session, binding, dirty: false }
-    usePaintStore.setState({ binding, loading: false, changed: null })
+    usePaintStore.setState({ binding, loading: false, changed: null, layers: session.info(), focus: session.focus })
   } catch (err) {
     console.error(err)
     if (my === token) {
@@ -215,6 +245,53 @@ export function paintRedo(): void {
     return
   }
   doc().redo()
+}
+
+/** After a layer edit: refresh the UI list and upload what changed. */
+function layersChanged(rect: DirtyRect | null): void {
+  if (!active) return
+  active.dirty = true
+  usePaintStore.setState((s) => ({
+    layers: active!.session.info(),
+    focus: active!.session.focus,
+    ...(rect ? { revision: s.revision + 1, changed: rect } : {}),
+  }))
+}
+
+const layerName = () => i18n.t('paint.layerName', { n: (active?.session.layers.length ?? 0) + 1 })
+
+export function addPaintLayer(): void {
+  if (!active) return void toast.info(i18n.t('paint.notPainting'))
+  active.session.addLayer(newId('lyr'), layerName())
+  layersChanged(null)
+}
+
+export function removePaintLayer(id: string): void {
+  if (active) layersChanged(active.session.removeLayer(id))
+}
+
+export function movePaintLayer(id: string, dir: 1 | -1): void {
+  if (active) layersChanged(active.session.moveLayer(id, dir))
+}
+
+export function setPaintLayer(id: string, patch: { name?: string; opacity?: number; visible?: boolean; blend?: BlendMode }): void {
+  if (active) layersChanged(active.session.setLayer(id, patch))
+}
+
+export function addPaintMask(id: string): void {
+  if (!active) return
+  active.session.addMask(id)
+  layersChanged(null)
+}
+
+export function removePaintMask(id: string): void {
+  if (active) layersChanged(active.session.removeMask(id))
+}
+
+export function focusPaint(focus: PaintFocus): void {
+  if (!active) return
+  active.session.setFocus(focus)
+  usePaintStore.setState({ focus: active.session.focus })
 }
 
 export const isPainting = () => active !== null

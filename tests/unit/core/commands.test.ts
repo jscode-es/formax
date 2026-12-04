@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { addPrimitive, deleteNodes, duplicateNodes, moveNode, renameNode, setTransforms } from '@/core/commands/scene-commands'
+import { addPrimitive, deleteNodes, duplicateNodes, moveNode, renameNode, setMaterialMaps, setTransforms } from '@/core/commands/scene-commands'
+import { createTexture } from '@/core/project/factory'
 import { createHistory, execute, redo, undo } from '@/core/history/history'
 import { createGroupNode, createProject } from '@/core/project/factory'
 import { addNode } from '@/core/project/scene-ops'
@@ -71,4 +72,29 @@ describe('scene commands', () => {
     h = undo(h)
     expect(h.present.scene.nodes[ia]!.transform.position).toEqual(start)
   })
+
+  it('stores paint layers with the flattened map and keeps their textures alive', () => {
+    const add = addPrimitive('cube', 'A')
+    let h = execute(createHistory(createProject()), add)
+    const id = add.selectAfter![0]!
+    const flat = createTexture('flat', 'image/png', new Uint8Array([1]))
+    const base = createTexture('base', 'image/png', new Uint8Array([2]))
+    const layer = createTexture('layer', 'image/png', new Uint8Array([3]))
+    const set = { base: base.id, layers: [{ id: 'l', name: 'L', texture: layer.id, opacity: 1, visible: true, blend: 'normal' as const }] }
+    h = execute(h, setMaterialMaps(id, [{ slot: 'albedo', texture: flat }], 'history.paint', { baseColor: '#ffffff' }, [{ slot: 'albedo', set, extraTextures: [base, layer] }]))
+    const node = h.present.scene.nodes[id]!
+    const mat = node.kind === 'mesh' ? h.present.scene.materials[node.materialId]! : null
+    expect(mat!.maps.albedo).toBe(flat.id)
+    expect(mat!.baseColor).toBe('#ffffff')
+    expect(mat!.paintLayers?.albedo).toEqual(set)
+    expect(Object.keys(h.present.scene.textures).sort()).toEqual([flat.id, base.id, layer.id].sort())
+    // A plain new map for the channel drops its layers (and their textures).
+    const other = createTexture('other', 'image/png', new Uint8Array([4]))
+    h = execute(h, setMaterialMaps(id, [{ slot: 'albedo', texture: other }]))
+    const node2 = h.present.scene.nodes[id]!
+    const mat2 = node2.kind === 'mesh' ? h.present.scene.materials[node2.materialId]! : null
+    expect(mat2!.paintLayers?.albedo).toBeUndefined()
+    expect(Object.keys(h.present.scene.textures)).toEqual([other.id])
+  })
 })
+

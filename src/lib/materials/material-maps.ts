@@ -43,5 +43,7 @@ export function removeMaterialMap(materialId: string, slot: TextureSlot): void {
   if (!material?.maps[slot]) return
   const maps = { ...material.maps }
   delete maps[slot]
-  useDocumentStore.getState().execute(updateMaterial(materialId, { maps }))
+  const paintLayers = { ...material.paintLayers }
+  delete paintLayers[slot]
+  useDocumentStore.getState().execute(updateMaterial(materialId, { maps, paintLayers: Object.keys(paintLayers).length ? paintLayers : undefined }))
 }

@@ -482,7 +482,8 @@
       "meshEditSettings": "Mesh editing",
       "pointCloud": "Point cloud",
       "symmetry": "Symmetry",
-      "decimateSettings": "Decimate and LOD"
+      "decimateSettings": "Decimate and LOD",
+      "paintLayers": "Layers"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -616,7 +617,8 @@
       "material": "Material",
       "paintValue": "Value (roughness / metallic)",
       "brushHardness": "Hardness",
-      "paintResolution": "New resolution"
+      "paintResolution": "New resolution",
+      "paintLayers": "Layers"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1314,6 +1316,32 @@
     "toolPending": "“{{name}}” is coming in a later version; use brush, eraser, fill or eyedropper.",
     "needsUvs": "“{{name}}” has no UVs: unwrap it in the UV & textures workspace to paint.",
     "modifiers": "Painting happens on the original mesh; modifiers can shift the brush from what you see.",
-    "loadFailed": "Could not prepare the texture for painting."
+    "loadFailed": "Could not prepare the texture for painting.",
+    "layersIdle": "Layers appear while painting: select a mesh with UVs in this workspace.",
+    "loading": "Preparing the texture…",
+    "layers": "Layers",
+    "addLayer": "Layer",
+    "layerName": "Layer {{n}}",
+    "base": "Base",
+    "hide": "Hide layer",
+    "show": "Show layer",
+    "rename": "Rename layer",
+    "renameHint": "Click: paint on this layer · double-click: rename",
+    "mask": "Mask",
+    "addMask": "Add mask",
+    "removeMask": "Remove mask",
+    "up": "Move up",
+    "down": "Move down",
+    "removeLayer": "Delete layer",
+    "layerOpacity": "Layer opacity",
+    "blend": "Blend",
+    "blends": {
+      "normal": "Normal",
+      "multiply": "Multiply",
+      "add": "Add"
+    },
+    "maskHint": "Painting the mask: the brush hides the layer and the eraser (or Ctrl) shows it again.",
+    "notPainting": "Select a mesh with UVs in Paint & materials to use layers.",
+    "renameConfirm": "Rename"
   }
 }

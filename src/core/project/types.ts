@@ -32,6 +32,30 @@ export interface PbrMaterial {
   emissiveIntensity: number
   /** Texture asset ids per channel (filled by import / AI texturing / painting). */
   maps: Partial<Record<TextureSlot, string>>
+  /**
+   * Paint layers per channel (B8.2). `maps[slot]` always holds the flattened result, so
+   * rendering and export never need the layers; these are kept to go on painting later.
+   */
+  paintLayers?: Partial<Record<TextureSlot, PaintLayerSet>>
+}
+
+export interface PaintLayerSet {
+  /** Opaque base texture id. */
+  base: string
+  /** Bottom to top. */
+  layers: PaintLayerDoc[]
+}
+
+export interface PaintLayerDoc {
+  id: string
+  name: string
+  /** RGBA texture with alpha. */
+  texture: string
+  /** Grayscale mask texture (R channel; white shows). */
+  mask?: string
+  opacity: number
+  visible: boolean
+  blend: 'normal' | 'multiply' | 'add'
 }
 
 interface NodeBase {

@@ -7,6 +7,7 @@ import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
 import { MaterialField } from './MaterialField'
 import { MeshReportField } from './MeshReportField'
+import { PaintLayersField } from './PaintLayersField'
 import { PointCloudField } from './PointCloudField'
 import { TransformField } from './TransformField'
 import { executeCommand } from '@/lib/commands/app-commands'
@@ -69,6 +70,8 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
         <MeshReportField />
       ) : field.component === 'material' ? (
         <MaterialField />
+      ) : field.component === 'paintLayers' ? (
+        <PaintLayersField />
       ) : null
 
     case 'note':

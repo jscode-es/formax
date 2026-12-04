@@ -799,3 +799,16 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .material-map-thumb.empty { border: 1px dashed var(--border-strong); background: transparent; }
 .material-map-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12px; }
 .material-map-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+
+/* Paint layers (Paint & materials, B8.2) */
+.paint-layers-head { display: flex; align-items: center; justify-content: space-between; }
+.paint-layer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.paint-layer { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border: 1px solid transparent; border-radius: 6px; }
+.paint-layer.focused { border-color: var(--panel-border); background: var(--hover-soft); }
+.paint-layer-eye { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.paint-layer-name { flex: 1; min-width: 0; padding: 3px 4px; border: 0; border-radius: 4px; background: transparent; color: var(--text-soft); font-size: 12px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.paint-layer-name.editing { color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+.paint-mask-chip { display: inline-flex; align-items: center; border: 1px solid var(--panel-border); border-radius: 4px; font-size: 10.5px; }
+.paint-mask-chip button { padding: 1px 4px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.paint-mask-chip.editing { border-color: var(--accent); }
+.paint-mask-chip.editing button:first-child { color: var(--accent); }

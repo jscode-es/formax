@@ -21,5 +21,9 @@ export const paintMaterialsOptions: OptionsDefinition = {
         { id: 'paintHint', type: 'note' },
       ],
     },
+    {
+      id: 'paintLayers',
+      fields: [{ id: 'paintLayers', type: 'custom', component: 'paintLayers' }],
+    },
   ],
 }

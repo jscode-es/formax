@@ -482,7 +482,8 @@
       "meshEditSettings": "Edición de malla",
       "pointCloud": "Nube de puntos",
       "symmetry": "Simetría",
-      "decimateSettings": "Reducir polígonos y LOD"
+      "decimateSettings": "Reducir polígonos y LOD",
+      "paintLayers": "Capas"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -616,7 +617,8 @@
       "material": "Material",
       "paintValue": "Valor (rugosidad / metálico)",
       "brushHardness": "Dureza",
-      "paintResolution": "Resolución nueva"
+      "paintResolution": "Resolución nueva",
+      "paintLayers": "Capas"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -1314,6 +1316,32 @@
     "toolPending": "«{{name}}» llegará en una próxima versión; usa pincel, borrador, relleno o cuentagotas.",
     "needsUvs": "«{{name}}» no tiene UV: despliégalas en el espacio UV y texturas para poder pintar.",
     "modifiers": "Se pinta sobre la malla original; los modificadores pueden desplazar el pincel respecto a lo que ves.",
-    "loadFailed": "No se pudo preparar la textura para pintar."
+    "loadFailed": "No se pudo preparar la textura para pintar.",
+    "layersIdle": "Las capas aparecen al pintar: selecciona una malla con UV en este espacio.",
+    "loading": "Preparando la textura…",
+    "layers": "Capas",
+    "addLayer": "Capa",
+    "layerName": "Capa {{n}}",
+    "base": "Base",
+    "hide": "Ocultar capa",
+    "show": "Mostrar capa",
+    "rename": "Renombrar capa",
+    "renameHint": "Clic: pintar en esta capa · doble clic: renombrar",
+    "mask": "Máscara",
+    "addMask": "Añadir máscara",
+    "removeMask": "Quitar máscara",
+    "up": "Subir",
+    "down": "Bajar",
+    "removeLayer": "Eliminar capa",
+    "layerOpacity": "Opacidad de la capa",
+    "blend": "Fusión",
+    "blends": {
+      "normal": "Normal",
+      "multiply": "Multiplicar",
+      "add": "Sumar"
+    },
+    "maskHint": "Pintando la máscara: el pincel oculta la capa y el borrador (o Ctrl) la vuelve a mostrar.",
+    "notPainting": "Selecciona una malla con UV en Pintado y materiales para usar capas.",
+    "renameConfirm": "Renombrar"
   }
 }

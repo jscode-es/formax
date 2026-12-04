@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { TextureSlot } from '@/core/project/types'
-import type { DirtyRect, PaintHit, PaintSession } from '@/geometry/paint/paint-session'
+import type { DirtyRect, PaintHit, PaintTarget } from '@/geometry/paint/paint-session'
 import { ORIGINAL_MATERIAL } from '../scene/scene-sync'
 
 /** Brush for the next dab, resolved per event (Ctrl = erase). */
@@ -17,7 +17,8 @@ export interface PaintBrushState {
 /** What the app hands the viewport while painting (lib/paint/paint-mode). */
 export interface PaintBinding {
   nodeId: string
-  session: PaintSession
+  /** A layer stack (or a single session): what the brush paints on and what is shown. */
+  session: PaintTarget
   channel: TextureSlot
   brush: (mods: { shift: boolean; ctrl: boolean }) => PaintBrushState | null
   /** A stroke (or fill) changed the texture. */
@@ -97,8 +98,8 @@ export class PaintController {
     if (!binding) return
     const { session, channel } = binding
     const make = () => {
-      // Same memory as the session's texels (a Uint8Array view, the type WebGL uploads).
-      const view = new Uint8Array(session.data.buffer, session.data.byteOffset, session.data.byteLength)
+      // Same memory as the shown texels (a Uint8Array view, the type WebGL uploads).
+      const view = new Uint8Array(session.display.buffer, session.display.byteOffset, session.display.byteLength)
       const t = new THREE.DataTexture(view, session.width, session.height, THREE.RGBAFormat)
       t.flipY = false // glTF UV convention, like every texture of the document
       t.colorSpace = channel === 'albedo' || channel === 'emission' ? THREE.SRGBColorSpace : THREE.NoColorSpace

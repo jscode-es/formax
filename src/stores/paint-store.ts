@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { PaintBinding } from '@/engine/viewport/paint-controller'
+import type { LayerInfo, PaintFocus } from '@/geometry/paint/layer-stack'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 
 /**
@@ -13,6 +14,16 @@ interface PaintState {
   revision: number
   /** Changed texels of the last undo/redo (null = all). */
   changed: DirtyRect | null
+  /** Layers of the painted channel, bottom to top (the base is implicit). */
+  layers: LayerInfo[]
+  focus: PaintFocus
 }
 
-export const usePaintStore = create<PaintState>(() => ({ binding: null, loading: false, revision: 0, changed: null }))
+export const usePaintStore = create<PaintState>(() => ({
+  binding: null,
+  loading: false,
+  revision: 0,
+  changed: null,
+  layers: [],
+  focus: { layer: 'base', target: 'content' },
+}))
