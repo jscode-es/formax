@@ -100,7 +100,8 @@
     "shortcuts": "Atajos de teclado",
     "checkUpdates": "Buscar actualizaciones",
     "about": "Acerca de ForMax",
-    "versions": "Versiones…"
+    "versions": "Versiones…",
+    "toggleXray": "Rayos X"
   },
   "project": {
     "untitled": "Sin título",
@@ -162,7 +163,8 @@
     "orthographic": "Ortográfica",
     "perspective": "Perspectiva",
     "points_one": "{{count}} punto",
-    "points_other": "{{count}} puntos"
+    "points_other": "{{count}} puntos",
+    "xray": "Rayos X (ver a través)"
   },
   "sidebar": {
     "aiRecent": "Generaciones",

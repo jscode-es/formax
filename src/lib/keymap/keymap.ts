@@ -64,6 +64,7 @@ export const KEYMAP: KeyBinding[] = [
   { keys: 'Num7', command: 'view.top' },
   { keys: 'Ctrl+Num7', command: 'view.bottom' },
   { keys: 'Num5', command: 'view.toggleProjection' },
+  { keys: 'Alt+Z', command: 'view.toggleXray' },
 
   // Mesh edit mode (Blender-style)
   { keys: 'Tab', command: 'modeling.toggleEdit', workspace: 'modeling' },

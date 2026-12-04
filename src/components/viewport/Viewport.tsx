@@ -1,11 +1,12 @@
 'use client'
 
-import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, Square, type LucideIcon } from 'lucide-react'
+import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
 import { useSettingsStore } from '@/stores/settings-store'
 import { ACCENTS } from '@/lib/settings/schema'
+import { shortcutFor } from '@/lib/keymap/keymap'
 import { THEME_EVENT } from '@/engine/theme/palette'
 import { IconButton } from '@/components/ui/IconButton'
 import { GenerationOverlay } from './GenerationOverlay'
@@ -66,6 +67,8 @@ export function Viewport() {
   const orthographic = useViewportStore((s) => s.orthographic)
   const setShading = useViewportStore((s) => s.setShading)
   const toggleGrid = useViewportStore((s) => s.toggleGrid)
+  const xray = useViewportStore((s) => s.xray)
+  const toggleXray = useViewportStore((s) => s.toggleXray)
   const editActive = useEditStore((s) => s.active)
   const editMode = useEditStore((s) => s.mode)
   const editCount = useEditStore((s) => s.selection.length)
@@ -97,6 +100,7 @@ export function Viewport() {
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
     engine.setGrid(view.grid)
+    engine.setXray(view.xray)
     engine.setOrthographic(view.orthographic)
     engine.setSelectionColor(ACCENTS[useSettingsStore.getState().values.accent])
     engine.applyTheme()
@@ -121,6 +125,7 @@ export function Viewport() {
       useViewportStore.subscribe((s, prev) => {
         if (s.shading !== prev.shading) engine.setShading(s.shading)
         if (s.grid !== prev.grid) engine.setGrid(s.grid)
+        if (s.xray !== prev.xray) engine.setXray(s.xray)
         if (s.orthographic !== prev.orthographic) engine.setOrthographic(s.orthographic)
       }),
       useEditStore.subscribe(() => engine.setEdit(editState())),
@@ -222,6 +227,7 @@ export function Viewport() {
         <span className="viewport-toolbar-divider" />
         <IconButton icon={Camera} label={t('viewport.screenshot')} onClick={screenshot} />
         <IconButton icon={Grid3x3} label={t('viewport.grid')} active={grid} onClick={toggleGrid} />
+        <IconButton icon={ScanEye} label={t('viewport.xray')} shortcut={shortcutFor('view.toggleXray')} active={xray} onClick={toggleXray} />
 
         <span className="viewport-toolbar-divider" />
 

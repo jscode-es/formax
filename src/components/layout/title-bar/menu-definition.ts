@@ -78,6 +78,7 @@ export const MENUS: MenuDefinition[] = [
       item('menu.viewRight', 'view.right', 'Num 3'),
       item('menu.viewTop', 'view.top', 'Num 7'),
       item('menu.toggleProjection', 'view.toggleProjection', 'Num 5'),
+      item('menu.toggleXray', 'view.toggleXray', 'Alt+Z'),
       sep,
       item('menu.fullscreen', 'view.fullscreen', 'F11'),
     ],

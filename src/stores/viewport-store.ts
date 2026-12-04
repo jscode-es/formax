@@ -19,6 +19,9 @@ interface ViewportState {
   setOrthographic: (ortho: boolean) => void
   setShading: (mode: ShadingMode) => void
   toggleGrid: () => void
+  /** See-through surfaces in the shaded modes (B16.6). */
+  xray: boolean
+  toggleXray: () => void
 }
 
 export const useViewportStore = create<ViewportState>((set) => ({
@@ -28,4 +31,6 @@ export const useViewportStore = create<ViewportState>((set) => ({
   setOrthographic: (orthographic) => set({ orthographic }),
   setShading: (shading) => set({ shading }),
   toggleGrid: () => set((s) => ({ grid: !s.grid })),
+  xray: false,
+  toggleXray: () => set((s) => ({ xray: !s.xray })),
 }))

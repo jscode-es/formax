@@ -50,11 +50,15 @@ function unlitFrom(original: AnyMaterial): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({ color: original.color ?? new THREE.Color(0xffffff), map: original.map ?? null })
 }
 
+/** X-ray opacity: enough to read the silhouette, see-through enough to find hidden parts. */
+const XRAY_OPACITY = 0.3
+
 /**
  * Swaps the material of every mesh in `root` for the given shading mode.
  * The real material is kept in userData and restored for "lit".
+ * `xray` (B16.6) makes the surface see-through in the shaded modes (not in points/wireframe).
  */
-export function applyShading(root: THREE.Object3D, mode: ShadingMode): void {
+export function applyShading(root: THREE.Object3D, mode: ShadingMode, xray = false): void {
   shared.pointsView.size = 3 * (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1)
   const meshes: THREE.Mesh[] = []
   root.traverse((obj) => {
@@ -65,9 +69,10 @@ export function applyShading(root: THREE.Object3D, mode: ShadingMode): void {
     const original = (obj.userData[ORIGINAL] ??= obj.material) as AnyMaterial
     if (!original) return
 
-    // Dispose a previous per-mesh unlit copy before replacing it.
-    if (obj.userData.formaxUnlit && obj.material !== original) (obj.material as THREE.Material).dispose()
+    // Dispose a previous per-mesh copy (unlit or x-ray) before replacing it.
+    if ((obj.userData.formaxUnlit || obj.userData.formaxXray) && obj.material !== original) (obj.material as THREE.Material).dispose()
     obj.userData.formaxUnlit = false
+    obj.userData.formaxXray = false
 
     switch (mode) {
       case 'points':
@@ -86,6 +91,18 @@ export function applyShading(root: THREE.Object3D, mode: ShadingMode): void {
       case 'lit':
         obj.material = original
         break
+    }
+    if (xray && mode !== 'points' && mode !== 'wireframe') {
+      const base = obj.material as THREE.Material
+      const see = base.clone()
+      see.transparent = true
+      see.opacity = XRAY_OPACITY
+      see.depthWrite = false
+      see.side = THREE.DoubleSide
+      if (obj.userData.formaxUnlit) base.dispose() // the clone replaces the unlit copy
+      obj.userData.formaxUnlit = false
+      obj.userData.formaxXray = true
+      obj.material = see
     }
   }
 }

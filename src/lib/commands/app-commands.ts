@@ -94,6 +94,7 @@ for (const preset of ['front', 'back', 'right', 'left', 'top', 'bottom'] as cons
   registerCommand(`view.${preset}`, () => coreEvents.emit('viewport:view', { preset }))
 }
 registerCommand('view.toggleProjection', () => coreEvents.emit('viewport:projection', {}))
+registerCommand('view.toggleXray', () => useViewportStore.getState().toggleXray())
 
 // ── Mesh edit mode (B5) ────────────────────────────────────────────────────
 registerCommand('modeling.toggleEdit', () => toggleEditMode())

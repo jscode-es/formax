@@ -115,6 +115,7 @@ export class ViewportEngine {
   private grid = new THREE.GridHelper(40, 40, 0x3a3d46, 0x24262b)
   private readonly observer: ResizeObserver
   private shading: ShadingMode = 'lit'
+  private xray = false
   private gizmoMode: GizmoMode = null
   private activeId: string | null = null
   private dragId: string | null = null
@@ -251,7 +252,7 @@ export class ViewportEngine {
   // ── Document ────────────────────────────────────────────────────────────
   setDocument(scene: Scene): void {
     this.sync.update(scene)
-    applyShading(this.content, this.shading)
+    applyShading(this.content, this.shading, this.xray)
     this.reattachGizmo()
     if (this.sculpt) this.placeSculpt()
   }
@@ -485,9 +486,16 @@ export class ViewportEngine {
   // ── View state ──────────────────────────────────────────────────────────
   setShading(mode: ShadingMode): void {
     this.shading = mode
-    applyShading(this.content, mode)
+    applyShading(this.content, mode, this.xray)
     this.sceneLights.visible = mode === 'lit'
     this.studioLights.visible = mode === 'solid'
+  }
+
+  /** See-through surfaces (Alt+Z). */
+  setXray(on: boolean): void {
+    if (on === this.xray) return
+    this.xray = on
+    applyShading(this.content, this.shading, on)
   }
 
   setGrid(visible: boolean): void {
