@@ -4,6 +4,8 @@ import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, 
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@kivora/nextjs'
+import { useSettingsStore } from '@/stores/settings-store'
+import { ACCENTS } from '@/lib/settings/schema'
 import { IconButton } from '@/components/ui/IconButton'
 import { GenerationOverlay } from './GenerationOverlay'
 import { setTransform } from '@/core/commands/scene-commands'
@@ -92,6 +94,7 @@ export function Viewport() {
     engine.setShading(view.shading)
     engine.setGrid(view.grid)
     engine.setOrthographic(view.orthographic)
+    engine.setSelectionColor(ACCENTS[useSettingsStore.getState().values.accent])
     const applyGizmo = () => {
       const g = gizmoConfig()
       engine.setGizmo(g.mode, g.space, g.snap)
@@ -114,6 +117,9 @@ export function Viewport() {
         if (s.orthographic !== prev.orthographic) engine.setOrthographic(s.orthographic)
       }),
       useEditStore.subscribe(() => engine.setEdit(editState())),
+      useSettingsStore.subscribe((s, prev) => {
+        if (s.values.accent !== prev.values.accent) engine.setSelectionColor(ACCENTS[s.values.accent])
+      }),
       useSculptStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setSculpt(s.binding)
         else if (s.revision !== prev.revision) engine.sculptRefresh(s.changed)

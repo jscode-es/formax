@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
+import { ViewHelper } from 'three/addons/helpers/ViewHelper.js'
 import type { Scene, Transform } from '@/core/project/types'
 import { selectionCenter, selectionVertices, type Vec3 } from '@/geometry/edit/edit-mesh'
 import type { Brush, BrushParams } from '@/geometry/sculpt/brush'
@@ -13,6 +14,7 @@ import { GenerationPreview } from './generation-preview'
 import { pickNode } from './picking'
 import { SculptLayer, type SculptHit } from './sculpt-layer'
 import { SelectionHelpers } from './selection-helpers'
+import { SelectionOutline } from './selection-outline'
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale' | null
 export type ViewPreset = 'front' | 'back' | 'right' | 'left' | 'top' | 'bottom'
@@ -89,6 +91,10 @@ export class ViewportEngine {
   private readonly content = new THREE.Group()
   private readonly sync = new SceneSync(this.content)
   private readonly helpers = new SelectionHelpers(this.scene)
+  private readonly outline = new SelectionOutline()
+  /** Axes in the corner: shows the view orientation, click an axis to look along it. */
+  private readonly viewHelper: ViewHelper
+  private viewHelperDown = false
   private readonly sceneLights = new THREE.Group()
   private readonly studioLights = new THREE.Group()
   private readonly grid = new THREE.GridHelper(40, 40, 0x3a3d46, 0x24262b)
@@ -126,6 +132,13 @@ export class ViewportEngine {
     this.controls = new OrbitControls(this.camera, canvas)
     this.controls.enableDamping = true
     this.controls.target.set(0, 0.5, 0)
+
+    this.viewHelper = new ViewHelper(this.camera, canvas)
+    // Same vector as the orbit target, so the helper turns the camera around it.
+    this.viewHelper.center = this.controls.target
+    // Top-right, like other 3D tools (the bottom is taken by the toolbar); `top` wins over `bottom`.
+    this.viewHelper.location.top = 8
+    this.viewHelper.location.right = 8
 
     // Lights: scene lights for "lit", a camera-following studio light for "solid".
     this.sceneLights.add(new THREE.HemisphereLight(0xffffff, 0x2a2a35, 1.4))
@@ -182,6 +195,8 @@ export class ViewportEngine {
       )
     })
 
+    // Capture phase, first: a press on the axes helper must not orbit, sculpt or pick.
+    canvas.addEventListener('pointerdown', this.onViewHelperDown, { capture: true })
     canvas.addEventListener('pointerdown', this.onPointerDown)
     canvas.addEventListener('pointerup', this.onPointerUp)
     // Capture phase: runs before OrbitControls' own pointerdown, so a stroke can stop the orbit.
@@ -195,15 +210,18 @@ export class ViewportEngine {
     this.resize()
 
     this.renderer.setAnimationLoop(() => {
-      this.controls.update()
-      this.helpers.refresh()
       this.timer.update()
-      this.preview.update(Math.min(0.1, this.timer.getDelta()))
+      const dt = Math.min(0.1, this.timer.getDelta())
+      if (this.viewHelper.animating) this.viewHelper.update(dt)
+      else this.controls.update()
+      this.helpers.refresh()
+      this.preview.update(dt)
       if (this.sculpt) {
         this.sculpt.layer.flush()
         this.trackPerf(this.sculpt.layer.lastUploadBytes)
       }
       this.renderer.render(this.scene, this.camera)
+      this.renderOverlays()
     })
   }
 
@@ -426,9 +444,18 @@ export class ViewportEngine {
       const o = this.sync.objectFor(id)
       if (o) objects.set(id, o)
     }
-    this.helpers.update(objects, activeId)
+    // Meshes get the real outline; lights, cameras, point clouds… keep a box.
+    this.helpers.update(this.outline.setSelection(objects, activeId), activeId)
     this.activeId = activeId
     this.reattachGizmo()
+  }
+
+  /** Selection color (the app accent); the active object gets a lighter shade. */
+  setSelectionColor(hex: string): void {
+    const base = new THREE.Color(hex)
+    const active = base.clone().lerp(new THREE.Color(0xffffff), 0.55)
+    this.outline.setColors(base.getHex(), active.getHex())
+    this.helpers.setColors(base.getHex(), active.getHex())
   }
 
   // ── View state ──────────────────────────────────────────────────────────
@@ -497,6 +524,8 @@ export class ViewportEngine {
     this.camera.add(this.studioLights)
     this.controls.object = this.camera
     this.gizmo.camera = this.camera
+    // Documented as reassignable; missing from the type definitions.
+    ;(this.viewHelper as ViewHelper & { camera: THREE.Camera }).camera = this.camera
     this.resize()
     this.controls.update()
   }
@@ -532,12 +561,17 @@ export class ViewportEngine {
     return this.preview.active
   }
 
+  /** Current view without the outline or the axes helper (thumbnails, AI captures). */
   screenshot(): string {
-    return this.renderer.domElement.toDataURL('image/png')
+    this.renderer.render(this.scene, this.camera)
+    const url = this.renderer.domElement.toDataURL('image/png')
+    this.renderOverlays()
+    return url
   }
 
   dispose(): void {
     const canvas = this.renderer.domElement
+    canvas.removeEventListener('pointerdown', this.onViewHelperDown, { capture: true })
     canvas.removeEventListener('pointerdown', this.onPointerDown)
     canvas.removeEventListener('pointerup', this.onPointerUp)
     canvas.removeEventListener('pointerdown', this.onSculptDown, { capture: true })
@@ -555,6 +589,8 @@ export class ViewportEngine {
     this.preview.dispose()
     this.timer.dispose()
     this.helpers.dispose()
+    this.outline.dispose()
+    this.viewHelper.dispose()
     this.sync.dispose()
     this.renderer.dispose()
     canvas.remove()
@@ -598,6 +634,7 @@ export class ViewportEngine {
     const { clientWidth: w, clientHeight: h } = this.container
     if (w === 0 || h === 0) return
     this.renderer.setSize(w, h)
+    this.outline.setSize(w, h, this.renderer.getPixelRatio())
     this.preview.setPixelScale(h)
     this.perspective.aspect = w / h
     this.perspective.updateProjectionMatrix()
@@ -609,11 +646,41 @@ export class ViewportEngine {
     }
   }
 
+  /** Selection outline and axes helper, drawn over the frame just rendered. */
+  private renderOverlays(): void {
+    this.outline.render(this.renderer, this.scene, this.camera)
+    const autoClear = this.renderer.autoClear
+    this.renderer.autoClear = false
+    this.renderer.clearDepth()
+    this.viewHelper.render(this.renderer)
+    this.renderer.autoClear = autoClear
+  }
+
+  private inViewHelper(e: PointerEvent): boolean {
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    const size = 128 // ViewHelper's fixed size (px)
+    const { top, right } = this.viewHelper.location
+    const x = e.clientX - (rect.right - (right ?? 0) - size)
+    const y = e.clientY - (rect.top + (top ?? 0))
+    return x >= 0 && y >= 0 && x <= size && y <= size
+  }
+
+  private onViewHelperDown = (e: PointerEvent) => {
+    if (e.button !== 0 || !this.inViewHelper(e)) return
+    this.viewHelperDown = true
+    e.stopImmediatePropagation()
+  }
+
   private onPointerDown = (e: PointerEvent) => {
     if (e.button === 0) this.pointerDown = { x: e.clientX, y: e.clientY }
   }
 
   private onPointerUp = (e: PointerEvent) => {
+    if (this.viewHelperDown) {
+      this.viewHelperDown = false
+      if (e.button === 0 && this.inViewHelper(e)) this.viewHelper.handleClick(e)
+      return
+    }
     const down = this.pointerDown
     this.pointerDown = null
     if (e.button !== 0 || !down) return
