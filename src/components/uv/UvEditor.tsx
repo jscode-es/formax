@@ -1,6 +1,6 @@
 'use client'
 
-import { FlipHorizontal2, FlipVertical2, LayoutGrid, Maximize, RotateCw, WandSparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { FlipHorizontal2, FlipVertical2, Image as ImageIcon, LayoutGrid, Maximize, RotateCw, WandSparkles, ZoomIn, ZoomOut } from 'lucide-react'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +55,33 @@ export function UvEditor() {
     canvasRef.current?.setSelection(selected)
   }, [selected])
 
+  // The material's colour map under the layout.
+  const showTexture = useUvStore((s) => s.showTexture)
+  const albedo = useDocumentStore((s) => {
+    const m = active ? s.history.present.scene.materials[active.materialId] : undefined
+    return m?.maps.albedo ? s.history.present.scene.textures[m.maps.albedo] : undefined
+  })
+  useEffect(() => {
+    if (!showTexture || !albedo) {
+      canvasRef.current?.setBackground(null)
+      return
+    }
+    let cancelled = false
+    let bitmap: ImageBitmap | null = null
+    createImageBitmap(new Blob([albedo.data.slice()], { type: albedo.mime })).then(
+      (b) => {
+        if (cancelled) return void b.close()
+        bitmap = b
+        canvasRef.current?.setBackground(b)
+      },
+      () => canvasRef.current?.setBackground(null),
+    )
+    return () => {
+      cancelled = true
+      bitmap?.close()
+    }
+  }, [albedo, showTexture])
+
   const none = !selected.length
   return (
     <section className="uv-editor" aria-label={t('uvEditor.title')}>
@@ -68,6 +95,7 @@ export function UvEditor() {
             <IconButton icon={ZoomIn} label={t('uvEditor.grow')} disabled={none} onClick={() => apply({ kind: 'scale', factor: 1.1 })} />
             <IconButton icon={ZoomOut} label={t('uvEditor.shrink')} disabled={none} onClick={() => apply({ kind: 'scale', factor: 1 / 1.1 })} />
             <IconButton icon={LayoutGrid} label={t('tools.packIslands')} onClick={() => executeCommand('uv-textures.packIslands')} />
+            <IconButton icon={ImageIcon} label={t('uvEditor.showTexture')} active={showTexture} onClick={() => useUvStore.setState({ showTexture: !showTexture })} />
             <IconButton icon={Maximize} label={t('uvEditor.fit')} onClick={() => canvasRef.current?.fit()} />
           </>
         }

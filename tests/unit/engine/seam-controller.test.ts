@@ -30,8 +30,8 @@ describe('seams in the viewport', () => {
     const ctl = new SeamController({ canvas: canvas as unknown as HTMLCanvasElement, camera: () => camera, objectFor: () => object })
     const seams = Uint32Array.from([0, 1])
     ctl.set({ nodeId: 'n', positions: plane.positions, indices: plane.indices, segments: seamSegments({ ...plane, seams }), marking: () => marking, onClick: (h) => hits.push(h) })
-    expect(object.children).toHaveLength(1)
-    expect((object.children[0] as THREE.LineSegments).geometry.getAttribute('position').count).toBe(2)
+    const lines = object.children.find((c) => c instanceof THREE.LineSegments) as THREE.LineSegments
+    expect(lines.geometry.getAttribute('position').count).toBe(2)
     // Click at the screen centre: the point (0.25, 0, 0), on the grid line z = 0.
     canvas.fire('pointerdown', { clientX: 100, clientY: 100 })
     canvas.fire('pointerup', { clientX: 100, clientY: 100 })
@@ -53,5 +53,17 @@ describe('seams in the viewport', () => {
     canvas.fire('pointerdown', { clientX: 100, clientY: 100 })
     canvas.fire('pointerup', { clientX: 100, clientY: 100 })
     expect(hits).toHaveLength(1)
+  })
+
+  it('tints the triangles of the selected UV islands', () => {
+    const plane = createPlane(2, 2)
+    const object = new THREE.Mesh(new THREE.BufferGeometry())
+    const ctl = new SeamController({ canvas: fakeCanvas() as unknown as HTMLCanvasElement, camera: () => new THREE.PerspectiveCamera(), objectFor: () => object })
+    ctl.set({ nodeId: 'n', positions: plane.positions, indices: plane.indices, segments: new Float32Array(0), marking: () => false, highlight: Uint32Array.from([0, 3]), onClick: () => {} })
+    const tint = object.children.find((c) => c instanceof THREE.Mesh) as THREE.Mesh
+    expect(tint.visible).toBe(true)
+    expect(tint.geometry.getIndex()!.count).toBe(6)
+    ctl.set({ nodeId: 'n', positions: plane.positions, indices: plane.indices, segments: new Float32Array(0), marking: () => false, onClick: () => {} })
+    expect(tint.visible).toBe(false)
   })
 })

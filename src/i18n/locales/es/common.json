@@ -1258,7 +1258,8 @@
     "selectMesh": "Selecciona una malla para ver sus UV.",
     "noUv": "Esta malla no tiene UV.",
     "status": "{{islands}} islas · {{selected}} seleccionadas · {{coverage}} % del espacio",
-    "hint": "Clic: seleccionar · Shift: añadir · Arrastrar: mover (Ctrl ajusta) · Rueda: zoom · Botón derecho o Alt: desplazar"
+    "hint": "Clic: seleccionar · Shift: añadir · Arrastrar: mover (Ctrl ajusta) · Rueda: zoom · Botón derecho o Alt: desplazar",
+    "showTexture": "Ver la textura de color de fondo"
   },
   "settings": {
     "title": "Ajustes",

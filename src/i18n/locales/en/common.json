@@ -1258,7 +1258,8 @@
     "selectMesh": "Select a mesh to see its UVs.",
     "noUv": "This mesh has no UVs.",
     "status": "{{islands}} islands · {{selected}} selected · {{coverage}} % of the space",
-    "hint": "Click: select · Shift: add · Drag: move (Ctrl snaps) · Wheel: zoom · Right button or Alt: pan"
+    "hint": "Click: select · Shift: add · Drag: move (Ctrl snaps) · Wheel: zoom · Right button or Alt: pan",
+    "showTexture": "Show the color texture underneath"
   },
   "settings": {
     "title": "Settings",

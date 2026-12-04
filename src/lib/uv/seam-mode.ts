@@ -22,6 +22,8 @@ import { runInWorker } from '@/lib/jobs/worker-pool'
 import { useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { useSeamStore } from '@/stores/seam-store'
+import { useUvStore } from '@/stores/uv-store'
+import { islandsOf } from './uv-editor'
 import { useToolStore } from '@/stores/tool-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 
@@ -56,6 +58,7 @@ function onClick(hit: SeamHit, mods: { shift: boolean; ctrl: boolean }): void {
 
 /** Mesh data the current binding was built from (a new MeshData = new seams or geometry). */
 let shown: MeshData | null = null
+let shownPick = ''
 
 function sync(): void {
   const tg = useWorkspaceStore.getState().active === 'uv-textures' ? target() : null
@@ -65,8 +68,14 @@ function sync(): void {
     if (current) useSeamStore.setState({ binding: null })
     return
   }
-  if (current?.nodeId === tg.nodeId && shown === tg.mesh) return
+  const uv = useUvStore.getState()
+  const picked = uv.nodeId === tg.nodeId ? uv.selected : []
+  const key = picked.join(',')
+  if (current?.nodeId === tg.nodeId && shown === tg.mesh && shownPick === key) return
   shown = tg.mesh
+  shownPick = key
+  const islands = picked.length ? islandsOf(tg.mesh) : []
+  const highlight = Uint32Array.from(picked.flatMap((i) => islands[i]?.tris ?? []))
   useSeamStore.setState({
     binding: {
       nodeId: tg.nodeId,
@@ -74,6 +83,7 @@ function sync(): void {
       indices: tg.mesh.indices,
       segments: seamSegments(tg.mesh),
       marking: () => useWorkspaceStore.getState().active === 'uv-textures' && useToolStore.getState().active['uv-textures'] === 'markSeam',
+      ...(highlight.length ? { highlight } : {}),
       onClick,
     },
   })
@@ -137,6 +147,7 @@ export function projectSelectionFromView(): void {
 export function installSeamMode(): () => void {
   const unsubs = [
     useWorkspaceStore.subscribe(sync),
+    useUvStore.subscribe(sync),
     useDocumentStore.subscribe((s, prev) => {
       if (s.history.present !== prev.history.present || s.selection.activeId !== prev.selection.activeId) sync()
     }),

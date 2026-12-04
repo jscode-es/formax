@@ -34,6 +34,8 @@ export class UvCanvas {
   private layerDirty = true
   private palette = canvasPalette()
   private raf = 0
+  /** The material's colour map, drawn on the 0..1 tile (null = plain tile). */
+  private background: CanvasImageSource | null = null
 
   constructor(
     private readonly container: HTMLElement,
@@ -69,6 +71,13 @@ export class UvCanvas {
     this.allTris = Uint32Array.from({ length: this.islandOfTri.length }, (_, i) => i)
     this.islands.forEach((is, i) => is.tris.forEach((t) => (this.islandOfTri[t] = i)))
     this.buildPickGrid()
+    this.layerDirty = true
+    this.request()
+  }
+
+  /** Texture shown under the layout (glTF convention: its top row is v = 0). */
+  setBackground(image: CanvasImageSource | null): void {
+    this.background = image
     this.layerDirty = true
     this.request()
   }
@@ -279,6 +288,15 @@ export class UvCanvas {
     const s = this.view.scale
     ctx.fillStyle = this.palette.tile
     ctx.fillRect(x0, y0, s, s)
+    if (this.background) {
+      // v grows upwards here while image rows go down from v = 0: draw it flipped.
+      ctx.save()
+      ctx.globalAlpha = 0.85
+      ctx.translate(x0, y0 + s)
+      ctx.scale(1, -1)
+      ctx.drawImage(this.background, 0, 0, s, s)
+      ctx.restore()
+    }
     ctx.strokeStyle = this.palette.tileGrid
     ctx.lineWidth = 1
     ctx.beginPath()

@@ -18,6 +18,8 @@ export interface SeamBinding {
   segments: Float32Array
   /** Marking is on (the "Mark seam" tool): clicks go to onClick instead of selecting. */
   marking: () => boolean
+  /** Triangles of the UV islands selected in the UV editor, tinted in the viewport. */
+  highlight?: Uint32Array
   onClick: (hit: SeamHit, mods: { shift: boolean; ctrl: boolean }) => void
 }
 
@@ -35,6 +37,7 @@ export class SeamController {
   private binding: SeamBinding | null = null
   private bvh: TriangleBVH | null = null
   private readonly lines: THREE.LineSegments
+  private readonly tint: THREE.Mesh
   private down: { x: number; y: number } | null = null
   private clicked = false
   private readonly host: SeamHost
@@ -46,6 +49,11 @@ export class SeamController {
     this.lines.userData.formaxHelper = true
     this.lines.raycast = () => {}
     this.lines.matrixAutoUpdate = false
+    this.tint = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x8b8fff, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }))
+    this.tint.renderOrder = 998
+    this.tint.userData.formaxHelper = true
+    this.tint.raycast = () => {}
+    this.tint.matrixAutoUpdate = false
     host.canvas.addEventListener('pointerdown', this.onDown, { capture: true })
     host.canvas.addEventListener('pointerup', this.onUp, { capture: true })
   }
@@ -68,7 +76,23 @@ export class SeamController {
     const geo = this.lines.geometry
     geo.setAttribute('position', new THREE.BufferAttribute(binding?.segments ?? new Float32Array(0), 3))
     geo.computeBoundingSphere()
+    // Selected islands: their triangles over the surface.
+    const tg = new THREE.BufferGeometry()
+    if (binding?.highlight?.length) {
+      tg.setAttribute('position', new THREE.BufferAttribute(binding.positions, 3))
+      const tris = binding.highlight
+      const index = new Uint32Array(tris.length * 3)
+      for (let i = 0; i < tris.length; i++) index.set(binding.indices.subarray(tris[i]! * 3, tris[i]! * 3 + 3), i * 3)
+      tg.setIndex(new THREE.BufferAttribute(index, 1))
+    }
+    this.tint.geometry.dispose()
+    this.tint.geometry = tg
     this.install()
+  }
+
+  /** Colour of the island highlight (the theme accent). */
+  setAccent(color: string): void {
+    ;(this.tint.material as THREE.MeshBasicMaterial).color.set(color)
   }
 
   /** Re-attaches the overlay to the target object (again after the document recreated it). */
@@ -77,11 +101,15 @@ export class SeamController {
     const target = b ? this.host.objectFor(b.nodeId) : undefined
     if (!b || !target) {
       this.lines.removeFromParent()
+      this.tint.removeFromParent()
       return
     }
     if (this.lines.parent !== target) target.add(this.lines)
+    if (this.tint.parent !== target) target.add(this.tint)
     this.lines.matrix.identity()
+    this.tint.matrix.identity()
     this.lines.visible = b.segments.length > 0
+    this.tint.visible = !!b.highlight?.length
   }
 
   private hit(e: PointerEvent): SeamHit | null {
@@ -135,5 +163,8 @@ export class SeamController {
     this.lines.removeFromParent()
     this.lines.geometry.dispose()
     ;(this.lines.material as THREE.Material).dispose()
+    this.tint.removeFromParent()
+    this.tint.geometry.dispose()
+    ;(this.tint.material as THREE.Material).dispose()
   }
 }

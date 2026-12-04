@@ -604,6 +604,7 @@ export class ViewportEngine {
     const active = base.clone().lerp(new THREE.Color(0xffffff), 0.55)
     this.outline.setColors(base.getHex(), active.getHex())
     this.helpers.setColors(base.getHex(), active.getHex())
+    this.seams.setAccent(hex)
   }
 
   // ── View state ──────────────────────────────────────────────────────────

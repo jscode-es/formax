@@ -4,6 +4,8 @@ import { create } from 'zustand'
 interface UvState {
   nodeId: string | null
   selected: number[]
+  /** Show the colour map under the layout. */
+  showTexture: boolean
 }
 
-export const useUvStore = create<UvState>(() => ({ nodeId: null, selected: [] }))
+export const useUvStore = create<UvState>(() => ({ nodeId: null, selected: [], showTexture: true }))
