@@ -27,6 +27,9 @@ interface DialogState {
   settingsSection: string | null
   setSettingsOpen: (open: boolean, section?: string | null) => void
   setModelsOpen: (open: boolean) => void
+  /** Command palette (Ctrl+Shift+P). */
+  paletteOpen: boolean
+  setPaletteOpen: (open: boolean) => void
   askConfirm: (req: ConfirmRequest) => Promise<boolean>
   answerConfirm: (ok: boolean) => void
   askPrompt: (req: PromptRequest) => Promise<string | null>
@@ -47,6 +50,8 @@ export const useDialogStore = create<DialogState>((set, get) => ({
   settingsSection: null,
   setSettingsOpen: (settingsOpen, settingsSection = null) => set({ settingsOpen, settingsSection }),
   setModelsOpen: (modelsOpen) => set({ modelsOpen }),
+  paletteOpen: false,
+  setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   askConfirm: (req) =>
     new Promise<boolean>((resolve) => {
       get().confirm?.resolve(false)

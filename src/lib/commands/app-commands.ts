@@ -51,6 +51,13 @@ export function registerArgCommand(prefix: string, handler: ArgHandler): void {
   argHandlers.set(prefix, handler)
 }
 
+/** True when `id` (plain or "prefix:arg") has a handler. */
+export function canExecute(id: string): boolean {
+  if (handlers.has(id)) return true
+  const sep = id.indexOf(':')
+  return sep > 0 && argHandlers.has(id.slice(0, sep))
+}
+
 export function executeCommand(id: string): void {
   const handler = handlers.get(id)
   if (handler) return handler()
@@ -228,6 +235,10 @@ registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptio
 
 // ── Settings (gear in the activity bar, Ctrl+,) ───────────────────────────
 registerCommand('app.preferences', () => useDialogStore.getState().setSettingsOpen(true))
+registerCommand('view.commandPalette', () => {
+  const d = useDialogStore.getState()
+  d.setPaletteOpen(!d.paletteOpen)
+})
 
 // ── UV & textures › bake (B7.3) ───────────────────────────────────────────
 registerCommand('uv-textures.bakeMaps', () => void bakeSelection())

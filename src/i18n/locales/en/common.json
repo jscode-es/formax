@@ -1235,5 +1235,15 @@
     "jobLabel": "Bake maps · {{name}} ({{size}} px)",
     "done": "Maps baked on \"{{name}}\": {{maps}}",
     "lowCoverage": "Only {{coverage}} % of the surface found the detailed mesh: increase the cage distance."
+  },
+  "palette": {
+    "placeholder": "Search for a command, tool or workspace…",
+    "empty": "No command matches your search.",
+    "recent": "Recently used",
+    "workspaces": "Workspaces",
+    "goTo": "Go to: {{name}}",
+    "navigate": "navigate",
+    "run": "run",
+    "close": "close"
   }
 }

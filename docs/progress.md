@@ -152,7 +152,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [ ] B15.2 Hojas de sprites y exportación de imágenes
 
 ### B16 — Experiencia general
-- [ ] B16.1 Paleta de comandos (Ctrl+Shift+P)
+- [x] B16.1 Paleta de comandos (Ctrl+Shift+P o F1, y el buscador de la barra de título): reúne los menús, «Ir a» cada espacio de trabajo, las herramientas y acciones de cada barra lateral y los botones del panel de opciones; solo lista comandos con implementación. Búsqueda difusa propia sin dependencias (`src/lib/commands/fuzzy.ts`, sin acentos ni mayúsculas, por palabras, resalta lo encontrado), orden en `palette-rank.ts` con los usados recientemente primero; atajo de cada comando sacado del keymap; al elegir una herramienta de otro espacio cambia a él
 - [~] B16.2 Preferencias (idioma, tema, atajos, rutas, modelos IA) — modal de Ajustes (engranaje de la barra de actividad, Ctrl+, , menú): buscador, secciones General, Apariencia (tamaño con zoom nativo, color de acento, reducir animaciones), Visor 3D (valores al abrir), Escultura (memoria de deshacer, aviso de malla pesada), IA y agentes, Rendimiento (hilos), Atajos (consulta del keymap), Datos (carpeta, recientes), Acerca de; `userData/settings.json` validado con Zod (`src/lib/settings`). Falta: tema claro y editar atajos
 - [ ] B16.3 Notificaciones y toasts
 - [ ] B16.4 Persistencia de la distribución de paneles y estado de UI
@@ -227,3 +227,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B6.7 modelo de lenguaje local para el asistente (llama.cpp + Qwen2.5 1.5B), descarga automática en la cola, herramientas de escena; lecturas opcionales sin errores en el primer arranque | ver `git log` |
 | 2026-12-04 | B7.3 baking de normales y AO (BVH propio, franjas en paralelo, dilatación, PNG al material) | ver `git log` |
 | 2026-12-04 | Asistente: indicador animado de «pensando», respuestas en el idioma de la interfaz, pasos de herramientas plegados y conversación guardada entre sesiones (`userData/assistant-conversation.json`: mensajes, motor y memoria del modelo local) | ver `git log` |
+| 2026-12-04 | B16.1 paleta de comandos con búsqueda difusa y recientes | ver `git log` |

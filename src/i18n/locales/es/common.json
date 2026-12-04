@@ -1235,5 +1235,15 @@
     "jobLabel": "Hornear mapas · {{name}} ({{size}} px)",
     "done": "Mapas horneados en «{{name}}»: {{maps}}",
     "lowCoverage": "Solo el {{coverage}} % de la superficie encontró la malla detallada: aumenta la distancia de la jaula."
+  },
+  "palette": {
+    "placeholder": "Busca un comando, herramienta o espacio de trabajo…",
+    "empty": "Ningún comando coincide con la búsqueda.",
+    "recent": "Usado recientemente",
+    "workspaces": "Espacios de trabajo",
+    "goTo": "Ir a: {{name}}",
+    "navigate": "moverse",
+    "run": "ejecutar",
+    "close": "cerrar"
   }
 }

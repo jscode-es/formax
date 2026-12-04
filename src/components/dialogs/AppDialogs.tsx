@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input } from '@kivora/nextjs'
 import { useDialogStore } from '@/stores/dialog-store'
+import { CommandPalette } from './CommandPalette'
 import { UnsavedChangesDialog } from './UnsavedChangesDialog'
 import { ModelsDialog } from './ModelsDialog'
 import { SettingsDialog } from './SettingsDialog'
@@ -83,6 +84,7 @@ export function AppDialogs() {
       <VersionsDialog />
       <ModelsDialog />
       <SettingsDialog />
+      <CommandPalette />
     </>
   )
 }

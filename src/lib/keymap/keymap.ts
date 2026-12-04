@@ -33,6 +33,8 @@ export const KEYMAP: KeyBinding[] = [
   { keys: 'Ctrl+O', command: 'project.open' },
   { keys: 'Ctrl+S', command: 'project.save' },
   { keys: 'Ctrl+,', command: 'app.preferences' },
+  { keys: 'Ctrl+Shift+P', command: 'view.commandPalette' },
+  { keys: 'F1', command: 'view.commandPalette' },
   { keys: 'Ctrl+Shift+S', command: 'project.saveAs' },
   { keys: 'Ctrl+I', command: 'io.import' },
   { keys: 'Ctrl+E', command: 'io.export' },

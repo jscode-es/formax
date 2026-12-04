@@ -1,0 +1,136 @@
+/**
+ * Entries of the command palette (Ctrl+Shift+P), built from what already describes
+ * the app: menus, workspaces, each workspace's sidebar tools/actions and the
+ * option-panel buttons. Only commands with a handler are listed, so the palette
+ * never offers something that does nothing.
+ */
+import i18n from '@/i18n'
+import { MENUS } from '@/components/layout/title-bar/menu-definition'
+import { KEYMAP } from '@/lib/keymap/keymap'
+import { useToolStore } from '@/stores/tool-store'
+import { useWorkspaceStore } from '@/stores/workspace-store'
+import { OPTIONS } from '@/workspaces/options'
+import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
+import { SIDEBARS } from '@/workspaces/sidebars'
+import { canExecute, executeCommand } from './app-commands'
+
+export interface PaletteEntry {
+  /** Stable id (used for "recently used"). */
+  id: string
+  label: string
+  /** Where it comes from: menu or workspace name. */
+  group: string
+  shortcut?: string
+  /** Extra searchable text (not shown). */
+  keywords?: string
+  run: () => void
+}
+
+const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
+
+/** Global shortcut of a command (bindings limited to a mode are left out). */
+function shortcutFor(command: string, workspace?: WorkspaceId): string | undefined {
+  const bindings = KEYMAP.filter((b) => b.command === command && !b.when)
+  return (bindings.find((b) => b.workspace === workspace) ?? bindings.find((b) => !b.workspace))?.keys
+}
+
+function inWorkspace(ws: WorkspaceId, fn: () => void): () => void {
+  return () => {
+    const store = useWorkspaceStore.getState()
+    if (store.active !== ws) store.setActive(ws)
+    fn()
+  }
+}
+
+export function buildPaletteEntries(): PaletteEntry[] {
+  const out: PaletteEntry[] = []
+  const seen = new Set<string>()
+  const add = (e: PaletteEntry) => {
+    if (seen.has(e.id)) return
+    seen.add(e.id)
+    out.push(e)
+  }
+
+  for (const menu of MENUS) {
+    const group = t(menu.labelKey)
+    for (const entry of menu.entries) {
+      if (entry.type !== 'item' || entry.command === 'view.commandPalette' || !canExecute(entry.command)) continue
+      add({
+        id: `cmd:${entry.command}`,
+        label: t(entry.labelKey),
+        group,
+        shortcut: shortcutFor(entry.command) ?? entry.shortcut,
+        keywords: entry.command,
+        run: () => executeCommand(entry.command),
+      })
+    }
+  }
+
+  const goGroup = t('palette.workspaces')
+  for (const ws of WORKSPACE_IDS) {
+    add({
+      id: `ws:${ws}`,
+      label: t('palette.goTo', { name: t(`workspaces.${ws}`) }),
+      group: goGroup,
+      keywords: ws,
+      run: () => executeCommand(`workspace:${ws}`),
+    })
+  }
+
+  for (const ws of WORKSPACE_IDS) {
+    const group = t(`workspaces.${ws}`)
+    for (const section of SIDEBARS[ws].sections) {
+      for (const item of section.items) {
+        const command = item.kind === 'tool' ? `${ws}.tool.${item.id}` : `${ws}.${item.id}`
+        // Selecting a tool always works (the tool store); an action needs its handler.
+        if (item.kind === 'action' && !canExecute(command)) continue
+        add({
+          id: `side:${command}`,
+          label: t(`tools.${item.id}`),
+          group,
+          shortcut: shortcutFor(command, ws),
+          keywords: `${t(`sidebar.${section.id}`)} ${command}`,
+          run: inWorkspace(ws, () => {
+            if (item.kind === 'tool') useToolStore.getState().setTool(ws, item.id)
+            executeCommand(command)
+          }),
+        })
+      }
+    }
+    for (const section of OPTIONS[ws].sections) {
+      for (const field of section.fields) {
+        if (field.type !== 'button' || !canExecute(field.command)) continue
+        add({
+          id: `opt:${field.command}`,
+          label: t(`options.fields.${field.id}`),
+          group,
+          shortcut: shortcutFor(field.command, ws),
+          keywords: `${t(`options.sections.${section.id}`)} ${field.command}`,
+          run: inWorkspace(ws, () => executeCommand(field.command)),
+        })
+      }
+    }
+  }
+  return out
+}
+
+// ── Recently used (kept per user in this browser profile; best effort) ──────
+const RECENT_KEY = 'formax.palette.recent'
+const MAX_RECENT = 8
+
+export function recentPaletteIds(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as unknown
+    return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string').slice(0, MAX_RECENT) : []
+  } catch {
+    return []
+  }
+}
+
+export function rememberPaletteEntry(id: string): void {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([id, ...recentPaletteIds().filter((x) => x !== id)].slice(0, MAX_RECENT)))
+  } catch {
+    // Storage unavailable: the palette still works without history.
+  }
+}
