@@ -73,7 +73,7 @@ export function AssistantPanel() {
   // Braces matter: recent Chromium returns a Promise from scrollIntoView, and React would call it as the cleanup.
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' })
-  }, [messages.length])
+  }, [messages.length, running])
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault()
@@ -186,6 +186,7 @@ export function AssistantPanel() {
                   )
               }
             })}
+            {running && <ThinkingIndicator />}
             <div ref={endRef} />
           </div>
         </section>
@@ -231,5 +232,22 @@ export function AssistantPanel() {
         )}
       </p>
     </aside>
+  )
+}
+
+/** Animated "thinking" bubble while the local model or an agent works; names the tool in use. */
+function ThinkingIndicator() {
+  const { t } = useTranslation()
+  const last = useAssistantStore((s) => s.messages[s.messages.length - 1])
+  const label = last?.from === 'tool' ? t('assistant.usingTool', { tool: last.name }) : t('assistant.thinking')
+  return (
+    <div className="assistant-msg assistant assistant-thinking" role="status" aria-live="polite">
+      <span className="assistant-dots" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span>{label}</span>
+    </div>
   )
 }

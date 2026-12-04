@@ -674,3 +674,13 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 .assistant-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .settings-inline { display: flex; align-items: center; gap: 10px; }
+
+/* Assistant › thinking indicator. */
+.assistant-thinking { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.assistant-dots { display: inline-flex; gap: 3px; }
+.assistant-dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.35; animation: assistant-dot 1.2s ease-in-out infinite; }
+.assistant-dots span:nth-child(2) { animation-delay: 0.15s; }
+.assistant-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes assistant-dot { 0%, 80%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+/* With "reduce motion" the dots stay still but visible. */
+.reduce-motion .assistant-dots span { opacity: 0.8; transform: none; }

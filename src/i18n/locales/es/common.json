@@ -1055,7 +1055,9 @@
       "note": "Responde {{model}} en tu equipo, sin conexión. Puede editar la escena; todo se deshace con Ctrl+Z.",
       "downloading": "Descargando {{model}} (mira la cola de procesos). Mientras, responde el asistente básico.",
       "download": "Descargar {{model}} ({{size}} GB) para respuestas libres"
-    }
+    },
+    "thinking": "Pensando…",
+    "usingTool": "Usando {{tool}}…"
   },
   "sculpt": {
     "badge": "Escultura · {{fps}} FPS · {{ms}} ms/pincelada · {{kb}} KB/frame",

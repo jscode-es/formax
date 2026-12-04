@@ -1055,7 +1055,9 @@
       "note": "{{model}} answers on your computer, offline. It can edit the scene; Ctrl+Z undoes it all.",
       "downloading": "Downloading {{model}} (see the job queue). Meanwhile the basic assistant answers.",
       "download": "Download {{model}} ({{size}} GB) for free-form answers"
-    }
+    },
+    "thinking": "Thinking…",
+    "usingTool": "Using {{tool}}…"
   },
   "sculpt": {
     "badge": "Sculpt · {{fps}} FPS · {{ms}} ms/dab · {{kb}} KB/frame",
