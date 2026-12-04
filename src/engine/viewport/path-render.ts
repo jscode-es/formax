@@ -1,26 +1,21 @@
 import * as THREE from 'three'
-import { WebGPURenderer } from 'three/webgpu'
-import { GradientEquirectTexture } from 'three-gpu-pathtracer'
-import { WebGPUPathTracer } from 'three-gpu-pathtracer/webgpu'
+import { GradientEquirectTexture, WebGLPathTracer } from 'three-gpu-pathtracer'
 import type { RenderRequest } from '@/core/render/render-types'
 import type { RenderScene } from './final-render'
-
-/** True when this browser can run the WebGPU path tracer. */
-export const pathTracingSupported = (): boolean => typeof navigator !== 'undefined' && 'gpu' in navigator
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r(null)))
 
 /**
- * Path-traced still (B13.2) with three-gpu-pathtracer (MIT) on its own WebGPU renderer:
- * physically based light transport (soft shadows, bounce light, reflections, refraction),
- * accumulated for `req.samples` samples per pixel. The environment is the document's
- * panorama, or a neutral studio gradient. Editor helpers are hidden while it runs.
+ * Path-traced still (B13.2) with three-gpu-pathtracer 0.0.28 (MIT, WebGL 2; the later versions
+ * are WebGPU-only and need a newer three.js): physically based light transport (soft shadows,
+ * bounce light, reflections, refraction), accumulated for `req.samples` samples per pixel on its
+ * own renderer. The environment is the document's panorama, or a neutral studio gradient.
  */
 export async function pathTraceStill(src: RenderScene, req: RenderRequest, onProgress?: (f: number) => void, signal?: AbortSignal): Promise<Blob | null> {
   const transparent = req.background === 'transparent'
-  const w = Math.max(16, Math.round(req.width)), h = Math.max(16, Math.round(req.height))
-  const renderer = new WebGPURenderer({ antialias: false, alpha: transparent })
-  await renderer.init()
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: transparent, preserveDrawingBuffer: true })
+  const max = renderer.capabilities.maxTextureSize
+  const w = Math.min(max, Math.max(16, Math.round(req.width))), h = Math.min(max, Math.max(16, Math.round(req.height)))
   renderer.setPixelRatio(1)
   renderer.setSize(w, h, false)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -36,7 +31,7 @@ export async function pathTraceStill(src: RenderScene, req: RenderRequest, onPro
   for (const o of hidden) o.visible = false
   const prev = { background: scene.background, environment: scene.environment, intensity: scene.environmentIntensity, envRot: scene.environmentRotation.clone(), bgRot: scene.backgroundRotation.clone() }
   const prevDefault = src.defaultLights?.visible
-  // The studio light of the raster render is a WebGL texture: the path tracer gets a gradient sky.
+  // The raster studio light is a prefiltered cube map; the path tracer needs an equirect: a gradient sky.
   const studio = src.environmentMap ? null : new GradientEquirectTexture(512)
   if (studio) {
     studio.topColor.set(0xffffff)
@@ -45,7 +40,7 @@ export async function pathTraceStill(src: RenderScene, req: RenderRequest, onPro
     studio.update()
   }
   const env = src.environmentMap ?? studio
-  let tracer: WebGPUPathTracer | null = null
+  let tracer: WebGLPathTracer | null = null
   src.litShading(true)
   try {
     if (src.defaultLights) src.defaultLights.visible = true
@@ -68,37 +63,26 @@ export async function pathTraceStill(src: RenderScene, req: RenderRequest, onPro
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
 
-    tracer = new WebGPUPathTracer(renderer)
-    tracer.maxSamples = Math.max(1, req.samples)
+    tracer = new WebGLPathTracer(renderer)
     tracer.minSamples = 0
     tracer.renderDelay = 0
     tracer.fadeDuration = 0
     tracer.dynamicLowRes = false
     tracer.renderScale = 1
     tracer.renderToCanvas = true
-    tracer.synchronizeRenderSize = false
-    tracer.setSize(w, h)
-    await tracer.setScene(scene, cam)
+    tracer.rasterizeScene = false
+    tracer.tiles.set(2, 2)
+    await tracer.setSceneAsync(scene, cam)
 
-    const out = document.createElement('canvas')
-    out.width = w
-    out.height = h
-    const ctx = out.getContext('2d')!
-    let done = 0
-    while (!tracer.complete && !signal?.aborted) {
+    const target = Math.max(1, req.samples)
+    while (tracer.samples < target && !signal?.aborted) {
       tracer.renderSample()
+      onProgress?.(Math.min(1, tracer.samples / target))
       await nextFrame()
-      // Sample counts come back from the GPU asynchronously: check now and then.
-      if (++done % 8 === 0) {
-        const counts = await tracer.getSampleCountsAsync()
-        onProgress?.(Math.min(1, counts.min / tracer.maxSamples))
-      }
     }
     if (signal?.aborted) return null
-    tracer.renderSample()
-    ctx.drawImage(renderer.domElement, 0, 0, w, h)
     onProgress?.(1)
-    return await new Promise<Blob | null>((resolve) => out.toBlob(resolve, 'image/png'))
+    return await new Promise<Blob | null>((resolve) => renderer.domElement.toBlob(resolve, 'image/png'))
   } finally {
     for (const o of hidden) o.visible = true
     scene.background = prev.background
@@ -111,5 +95,6 @@ export async function pathTraceStill(src: RenderScene, req: RenderRequest, onPro
     tracer?.dispose()
     studio?.dispose()
     renderer.dispose()
+    renderer.forceContextLoss()
   }
 }

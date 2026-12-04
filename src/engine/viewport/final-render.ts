@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { RenderRequest } from '@/core/render/render-types'
 import { prefilterEnvironment } from './environment-map'
-import { pathTraceStill, pathTracingSupported } from './path-render'
+import { pathTraceStill } from './path-render'
 
 /** Studio environment (image-based light) built from three's procedural room: no files, any GPU. */
 export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
@@ -40,7 +40,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
  * More than 4 samples renders at twice the size and downsamples (supersampling).
  */
 export async function finalRender(src: RenderScene, req: RenderRequest, onProgress?: (f: number) => void, signal?: AbortSignal): Promise<Blob | null> {
-  if (req.engine === 'pathtracing' && !req.turntableDegrees && pathTracingSupported()) return pathTraceStill(src, req, onProgress, signal)
+  if (req.engine === 'pathtracing' && !req.turntableDegrees) return pathTraceStill(src, req, onProgress, signal)
   const transparent = req.background === 'transparent'
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: transparent, preserveDrawingBuffer: true })
   const max = renderer.capabilities.maxTextureSize

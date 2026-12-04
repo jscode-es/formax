@@ -1593,7 +1593,6 @@
     "hdriLarge": "The map is {{mb}} MB and is stored inside the project: saving and opening will be slower.",
     "hdriLoaded": "Environment \"{{name}}\" loaded.",
     "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio.",
-    "pathtracingNoWebgpu": "This computer has no WebGPU: the render uses rasterisation.",
     "pathtracingStillsOnly": "The 360° turntable renders rasterised (path tracing is for stills only)."
   },
   "design2d": {
