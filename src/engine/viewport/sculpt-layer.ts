@@ -76,7 +76,9 @@ export class SculptLayer {
     this.geometry.setAttribute('color', color)
     this.geometry.setIndex(new THREE.BufferAttribute(m.indices, 1))
     this.geometry.computeBoundingSphere()
-    this.bvh = new MeshBVH(this.geometry)
+    // indirect: the BVH keeps its own triangle order. Without it, MeshBVH reorders the index buffer in
+    // place, which is the session's `indices`, and its vertex → triangle lists stop matching.
+    this.bvh = new MeshBVH(this.geometry, { indirect: true })
     this.geometry.boundsTree = this.bvh
     this.mesh = new THREE.Mesh(this.geometry, new THREE.MeshMatcapMaterial({ matcap: this.matcap, vertexColors: true }))
     this.mesh.raycast = acceleratedRaycast

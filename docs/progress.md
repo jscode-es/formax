@@ -283,3 +283,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B10.2 remallado en quads con Instant Meshes como herramienta nativa gestionada | ver `git log` |
 | 2026-12-04 | Herramientas MCP `quad_remesh` y `animate_armature` para los agentes | ver `git log` |
 | 2026-12-04 | B9.4 pincel para pintar grupos de polígonos a mano | ver `git log` |
+| 2026-12-04 | Corrección probada en la app: el BVH del visor de escultura reordenaba el índice de la sesión (normales y grupos mal calculados); ahora es indirecto | ver `git log` |
