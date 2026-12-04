@@ -19,6 +19,7 @@ import { useDocumentStore } from '@/stores/document-store'
 import { useEditStore } from '@/stores/edit-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { useSceneStore } from '@/stores/scene-store'
+import { usePaintStore } from '@/stores/paint-store'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
 import { SHADING_MODES, useViewportStore, type ShadingMode } from '@/stores/viewport-store'
@@ -97,6 +98,7 @@ export function Viewport() {
     engine.setDocument(doc.history.present.scene)
     engine.setSelection(doc.selection.ids, doc.selection.activeId)
     engine.setSculpt(useSculptStore.getState().binding)
+    engine.setPaint(usePaintStore.getState().binding)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
     engine.setGrid(view.grid)
@@ -131,6 +133,10 @@ export function Viewport() {
       useEditStore.subscribe(() => engine.setEdit(editState())),
       useSettingsStore.subscribe((s, prev) => {
         if (s.values.accent !== prev.values.accent) engine.setSelectionColor(ACCENTS[s.values.accent])
+      }),
+      usePaintStore.subscribe((s, prev) => {
+        if (s.binding !== prev.binding) engine.setPaint(s.binding)
+        else if (s.revision !== prev.revision) engine.paintRefresh(s.changed)
       }),
       useSculptStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setSculpt(s.binding)

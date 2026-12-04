@@ -613,7 +613,10 @@
       "voxelRemeshApply": "Remallar con vóxeles",
       "hollowThickness": "Grosor de pared (vaciado)",
       "bakeApply": "Hornear mapas",
-      "material": "Material"
+      "material": "Material",
+      "paintValue": "Valor (rugosidad / metálico)",
+      "brushHardness": "Dureza",
+      "paintResolution": "Resolución nueva"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -670,11 +673,13 @@
       "lockBorder": "No mueve los bordes de agujeros o recortes: útil en mallas abiertas que encajan con otras piezas.",
       "lodStep": "Porcentaje de triángulos que conserva cada nivel respecto al anterior. Se crean objetos ocultos «_LOD1», «_LOD2»…, el formato que agrupan motores como Unity.",
       "voxelSize": "Tamaño de detalle: cuanto más pequeño, más fino y más lento. Une piezas solapadas y deja triángulos uniformes; se pierden las UV.",
-      "hollow": "«Vaciar» deja la pieza hueca con paredes de este grosor (ahorra material y tiempo). Recuerda añadir agujeros de drenaje en resina."
+      "hollow": "«Vaciar» deja la pieza hueca con paredes de este grosor (ahorra material y tiempo). Recuerda añadir agujeros de drenaje en resina.",
+      "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
-      "bakeHint": "Selecciona la malla detallada y después, con Shift, la simplificada (activa, con UV): los mapas se guardan en el material de la activa. Con un solo objeto se hornea su propia oclusión ambiental."
+      "bakeHint": "Selecciona la malla detallada y después, con Shift, la simplificada (activa, con UV): los mapas se guardan en el material de la activa. Con un solo objeto se hornea su propia oclusión ambiental.",
+      "paintHint": "Arrastra sobre el modelo para pintar · Ctrl borra · Alt + arrastrar orbita · Ctrl+Z deshace trazos"
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",
@@ -721,7 +726,8 @@
     "voxelRemesh": "Remallar con vóxeles",
     "hollow": "Vaciar",
     "uvEdit": "Editar UV",
-    "bake": "Hornear mapas"
+    "bake": "Hornear mapas",
+    "paint": "Pintar"
   },
   "outliner": {
     "title": "Escena",
@@ -1303,5 +1309,11 @@
       "height": "Altura",
       "emission": "Emisión"
     }
+  },
+  "paint": {
+    "toolPending": "«{{name}}» llegará en una próxima versión; usa pincel, borrador, relleno o cuentagotas.",
+    "needsUvs": "«{{name}}» no tiene UV: despliégalas en el espacio UV y texturas para poder pintar.",
+    "modifiers": "Se pinta sobre la malla original; los modificadores pueden desplazar el pincel respecto a lo que ves.",
+    "loadFailed": "No se pudo preparar la textura para pintar."
   }
 }

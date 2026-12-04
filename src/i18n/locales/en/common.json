@@ -613,7 +613,10 @@
       "voxelRemeshApply": "Voxel remesh",
       "hollowThickness": "Wall thickness (hollow)",
       "bakeApply": "Bake maps",
-      "material": "Material"
+      "material": "Material",
+      "paintValue": "Value (roughness / metallic)",
+      "brushHardness": "Hardness",
+      "paintResolution": "New resolution"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -670,11 +673,13 @@
       "lockBorder": "Does not move the borders of holes or cut-outs: useful for open meshes that join other parts.",
       "lodStep": "Share of triangles each level keeps from the previous one. Creates hidden \"_LOD1\", \"_LOD2\"… objects, the naming engines such as Unity group on import.",
       "voxelSize": "Detail size: smaller is finer and slower. Merges overlapping pieces and leaves even triangles; UVs are lost.",
-      "hollow": "\"Hollow\" makes the part hollow with walls this thick (saves material and time). Remember drain holes for resin."
+      "hollow": "\"Hollow\" makes the part hollow with walls this thick (saves material and time). Remember drain holes for resin.",
+      "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
-      "bakeHint": "Select the detailed mesh, then Shift-click the simple one (active, with UVs): maps go into the active mesh material. With a single object it bakes its own ambient occlusion."
+      "bakeHint": "Select the detailed mesh, then Shift-click the simple one (active, with UVs): maps go into the active mesh material. With a single object it bakes its own ambient occlusion.",
+      "paintHint": "Drag on the model to paint · Ctrl erases · Alt + drag orbits · Ctrl+Z undoes strokes"
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",
@@ -721,7 +726,8 @@
     "voxelRemesh": "Voxel remesh",
     "hollow": "Hollow",
     "uvEdit": "Edit UVs",
-    "bake": "Bake maps"
+    "bake": "Bake maps",
+    "paint": "Paint"
   },
   "outliner": {
     "title": "Scene",
@@ -1303,5 +1309,11 @@
       "height": "Height",
       "emission": "Emission"
     }
+  },
+  "paint": {
+    "toolPending": "“{{name}}” is coming in a later version; use brush, eraser, fill or eyedropper.",
+    "needsUvs": "“{{name}}” has no UVs: unwrap it in the UV & textures workspace to paint.",
+    "modifiers": "Painting happens on the original mesh; modifiers can shift the brush from what you see.",
+    "loadFailed": "Could not prepare the texture for painting."
   }
 }

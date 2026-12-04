@@ -85,3 +85,15 @@ describe('paint session', () => {
     expect(rgba[12]).toBe(0)
   })
 })
+
+describe('paint session raycast', () => {
+  it('hits the surface and reports the UV there', () => {
+    const s = quad()
+    const hit = s.raycast([0.25, 0.75, 5], [0, 0, -1])!
+    expect(hit.point[0]).toBeCloseTo(0.25)
+    expect(hit.uv[0]).toBeCloseTo(0.25)
+    expect(hit.uv[1]).toBeCloseTo(0.75)
+    expect(Math.abs(hit.normal[2])).toBeCloseTo(1)
+    expect(s.raycast([3, 3, 5], [0, 0, -1])).toBeNull()
+  })
+})

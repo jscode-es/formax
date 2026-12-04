@@ -306,7 +306,13 @@ export function addLodNodes(sourceId: string, lods: import('@/geometry/mesh/mesh
  * Puts textures into material slots of a mesh node (baking). The node gets its own copy of the
  * material when it is shared, so other objects keep their maps. One undo step.
  */
-export function setMaterialMaps(nodeId: string, maps: { slot: import('../project/types').TextureSlot; texture: import('../project/types').TextureAsset }[], labelKey = 'history.bake'): Command {
+export function setMaterialMaps(
+  nodeId: string,
+  maps: { slot: import('../project/types').TextureSlot; texture: import('../project/types').TextureAsset }[],
+  labelKey = 'history.bake',
+  /** Material values to change in the same step (painting sets the factors its maps assume). */
+  patch: Partial<Omit<PbrMaterial, 'id' | 'maps'>> = {},
+): Command {
   const copyId = newId('mat')
   return {
     labelKey,
@@ -319,6 +325,7 @@ export function setMaterialMaps(nodeId: string, maps: { slot: import('../project
       const base = current ?? createMaterial({ name: `${node.name} material` })
       const material: PbrMaterial = {
         ...base,
+        ...patch,
         id: shared || !current ? copyId : base.id,
         maps: { ...base.maps, ...Object.fromEntries(maps.map((m) => [m.slot, m.texture.id])) },
       }

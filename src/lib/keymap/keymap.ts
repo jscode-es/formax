@@ -11,7 +11,7 @@ export interface KeyBinding {
   command: string
   workspace?: WorkspaceId
   /** Only while mesh edit mode / sculpt mode is active (takes precedence over other bindings of the same keys). */
-  when?: 'editMode' | 'sculptMode'
+  when?: 'editMode' | 'sculptMode' | 'paintMode'
 }
 
 /** State that decides which binding applies. */
@@ -19,6 +19,7 @@ export interface KeyContext {
   workspace: WorkspaceId
   editMode: boolean
   sculptMode?: boolean
+  paintMode?: boolean
 }
 
 export const KEYMAP: KeyBinding[] = [
@@ -28,6 +29,10 @@ export const KEYMAP: KeyBinding[] = [
   { keys: 'Ctrl+Z', command: 'sculpt.undo', workspace: 'sculpt', when: 'sculptMode' },
   { keys: 'Ctrl+Y', command: 'sculpt.redo', workspace: 'sculpt', when: 'sculptMode' },
   { keys: 'Ctrl+Shift+Z', command: 'sculpt.redo', workspace: 'sculpt', when: 'sculptMode' },
+  // Texture painting: strokes first, then the document history.
+  { keys: 'Ctrl+Z', command: 'paint.undo', workspace: 'paint-materials', when: 'paintMode' },
+  { keys: 'Ctrl+Y', command: 'paint.redo', workspace: 'paint-materials', when: 'paintMode' },
+  { keys: 'Ctrl+Shift+Z', command: 'paint.redo', workspace: 'paint-materials', when: 'paintMode' },
   { keys: 'Ctrl+Y', command: 'edit.redo' },
   { keys: 'Ctrl+Shift+Z', command: 'edit.redo' },
   { keys: 'Ctrl+N', command: 'project.new' },
@@ -172,7 +177,7 @@ export const isModifierOnly = (combo: string) => /(^|\+)(Control|Shift|Alt|Meta|
 export function findBinding(combo: string, context: KeyContext | WorkspaceId, keymap: readonly KeyBinding[] = getKeymap()): KeyBinding | undefined {
   const ctx: KeyContext = typeof context === 'string' ? { workspace: context, editMode: false } : context
   const matches = keymap.filter(
-    (b) => b.keys === combo && (!b.when || (b.when === 'editMode' && ctx.editMode) || (b.when === 'sculptMode' && !!ctx.sculptMode)),
+    (b) => b.keys === combo && (!b.when || (b.when === 'editMode' && ctx.editMode) || (b.when === 'sculptMode' && !!ctx.sculptMode) || (b.when === 'paintMode' && !!ctx.paintMode)),
   )
   return (
     matches.find((b) => b.when && b.workspace === ctx.workspace) ??

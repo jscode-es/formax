@@ -26,6 +26,7 @@ import { useToolStore } from '@/stores/tool-store'
 import { editSculptMask, sculptRedo, sculptUndo } from '@/lib/sculpt/sculpt-mode'
 import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 import { bakeSelection } from '@/lib/uv/bake'
+import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { resetLayout } from '@/lib/layout/ui-state'
 import { useNotificationStore } from '@/stores/notification-store'
 
@@ -205,6 +206,8 @@ for (const kind of PRIMITIVES) {
 // ── Sculpt (B9) ────────────────────────────────────────────────────────────
 registerCommand('sculpt.undo', () => sculptUndo())
 registerCommand('sculpt.redo', () => sculptRedo())
+registerCommand('paint.undo', () => paintUndo())
+registerCommand('paint.redo', () => paintRedo())
 registerCommand('sculpt.maskInvert', () => editSculptMask('invert'))
 registerCommand('sculpt.maskClear', () => editSculptMask('clear'))
 // Brushes are read from the tool store at each dab; the command only needs to exist.

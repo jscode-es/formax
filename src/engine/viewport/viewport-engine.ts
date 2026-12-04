@@ -16,6 +16,8 @@ import { pickNode } from './picking'
 import { SculptLayer, type SculptHit } from './sculpt-layer'
 import { SelectionHelpers } from './selection-helpers'
 import { SelectionOutline } from './selection-outline'
+import { PaintController, type PaintBinding } from './paint-controller'
+import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { canvasPalette } from '../theme/palette'
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale' | null
@@ -100,6 +102,7 @@ export class ViewportEngine {
   private readonly sync = new SceneSync(this.content)
   private readonly helpers = new SelectionHelpers(this.scene)
   private readonly outline = new SelectionOutline()
+  private readonly paint: PaintController
   /** Axes in the corner: shows the view orientation, click an axis to look along it. */
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
@@ -228,6 +231,17 @@ export class ViewportEngine {
     canvas.addEventListener('pointermove', this.onSculptMove)
     canvas.addEventListener('pointerup', this.onSculptUp)
     canvas.addEventListener('pointerleave', this.onSculptLeave)
+    // Texture painting (B8.2): its own pointer handling and live texture.
+    this.paint = new PaintController({
+      canvas,
+      renderer: this.renderer,
+      scene: this.scene,
+      camera: () => this.camera,
+      controls: this.controls,
+      objectFor: (id) => this.sync.objectFor(id),
+      worldPerPixel: (p) => this.worldPerPixel(p),
+      reshade: () => applyShading(this.content, this.shading, this.xray),
+    })
 
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(container)
@@ -240,6 +254,7 @@ export class ViewportEngine {
       else this.controls.update()
       this.helpers.refresh()
       this.preview.update(dt)
+      this.paint.flush()
       if (this.sculpt) {
         this.sculpt.layer.flush()
         this.trackPerf(this.sculpt.layer.lastUploadBytes)
@@ -253,6 +268,7 @@ export class ViewportEngine {
   setDocument(scene: Scene): void {
     this.sync.update(scene)
     applyShading(this.content, this.shading, this.xray)
+    this.paint.install()
     this.reattachGizmo()
     if (this.sculpt) this.placeSculpt()
   }
@@ -273,6 +289,16 @@ export class ViewportEngine {
     this.sculpt = { binding, layer, hidden: null }
     this.placeSculpt()
     this.perf.since = performance.now()
+  }
+
+  /** Texture painting session (null = not painting). */
+  setPaint(binding: PaintBinding | null): void {
+    this.paint.set(binding)
+  }
+
+  /** The paint session changed outside a stroke (undo/redo). */
+  paintRefresh(rect: DirtyRect | null): void {
+    this.paint.refresh(rect)
   }
 
   /** The session changed outside a stroke (undo/redo): upload everything. */
@@ -626,6 +652,7 @@ export class ViewportEngine {
     canvas.removeEventListener('pointerup', this.onSculptUp)
     canvas.removeEventListener('pointerleave', this.onSculptLeave)
     this.setSculpt(null)
+    this.paint.dispose()
     this.renderer.setAnimationLoop(null)
     this.observer.disconnect()
     this.gizmo.detach()
@@ -788,7 +815,7 @@ export class ViewportEngine {
 
   // ── Rectangle selection (Ctrl + drag; Shift adds) ───────────────────────
   private onBoxDown = (e: PointerEvent) => {
-    if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || this.sculpt || this.gizmo.axis) return
+    if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || this.sculpt || this.paint.active || this.gizmo.axis) return
     e.stopImmediatePropagation() // no orbit/pan while drawing the rectangle
     const el = document.createElement('div')
     el.className = 'viewport-box-select'
@@ -881,6 +908,8 @@ export class ViewportEngine {
   }
 
   private onPointerDown = (e: PointerEvent) => {
+    // A press that reaches here was not a paint stroke: drop any stale flag from the last one.
+    this.paint.consumeStroke()
     if (e.button === 0) this.pointerDown = { x: e.clientX, y: e.clientY }
   }
 
@@ -893,6 +922,8 @@ export class ViewportEngine {
     const down = this.pointerDown
     this.pointerDown = null
     if (e.button !== 0 || !down) return
+    // Neither is a paint stroke, fill or eyedropper click.
+    if (this.paint.consumeStroke()) return
     // A sculpt stroke is not a click either.
     if (this.strokeHappened) {
       this.strokeHappened = false

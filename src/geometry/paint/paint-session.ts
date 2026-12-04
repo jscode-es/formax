@@ -42,6 +42,14 @@ export interface DabParams {
   erase?: boolean
 }
 
+export interface PaintHit {
+  point: [number, number, number]
+  normal: [number, number, number]
+  uv: [number, number]
+  /** Along the ray (ray direction units). */
+  distance: number
+}
+
 interface StrokeRecord {
   tiles: Map<number, { before: Uint8ClampedArray; after: Uint8ClampedArray }>
   bytes: number
@@ -302,6 +310,30 @@ export class PaintSession {
     if (!any) return null
     this.changed = true
     return { x0: 0, y0: 0, x1: this.width, y1: this.height }
+  }
+
+  /**
+   * Closest surface hit of an object-space ray (the brush cursor), with the UV there.
+   * Uses the session's BVH, so it stays fast on dense meshes.
+   */
+  raycast(origin: [number, number, number], dir: [number, number, number]): PaintHit | null {
+    const h = this.bvh.raycast(origin[0], origin[1], origin[2], dir[0], dir[1], dir[2], 0, Infinity)
+    if (!h) return null
+    const { positions, uvs, indices } = this.mesh
+    const a = indices[h.tri * 3]!, b = indices[h.tri * 3 + 1]!, c = indices[h.tri * 3 + 2]!
+    const w0 = 1 - h.u - h.v
+    const point: [number, number, number] = [0, 1, 2].map((k) => w0 * positions[a * 3 + k]! + h.u * positions[b * 3 + k]! + h.v * positions[c * 3 + k]!) as [number, number, number]
+    // Face normal (orientation follows the winding).
+    const e1 = [0, 1, 2].map((k) => positions[b * 3 + k]! - positions[a * 3 + k]!)
+    const e2 = [0, 1, 2].map((k) => positions[c * 3 + k]! - positions[a * 3 + k]!)
+    const n = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!]
+    const len = Math.hypot(n[0]!, n[1]!, n[2]!) || 1
+    return {
+      point,
+      normal: [n[0]! / len, n[1]! / len, n[2]! / len],
+      uv: [w0 * uvs[a * 2]! + h.u * uvs[b * 2]! + h.v * uvs[c * 2]!, w0 * uvs[a * 2 + 1]! + h.u * uvs[b * 2 + 1]! + h.v * uvs[c * 2 + 1]!],
+      distance: h.t,
+    }
   }
 
   /** Color at a UV coordinate (eyedropper). */
