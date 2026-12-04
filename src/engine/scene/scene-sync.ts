@@ -63,6 +63,11 @@ export class SceneSync {
     return result
   }
 
+  /** Every node's object (rectangle selection). */
+  *entries(): IterableIterator<[string, THREE.Object3D]> {
+    for (const [id, entry] of this.objects) yield [id, entry.object]
+  }
+
   /** Object for a node id (for selection helpers, framing…). */
   objectFor(id: string): THREE.Object3D | undefined {
     return this.objects.get(id)?.object

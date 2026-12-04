@@ -65,6 +65,14 @@ export function selectElement(id: ElementId | null, additive: boolean): void {
   useEditStore.setState({ selection: selection.includes(id) ? selection.filter((x) => x !== id) : [...selection, id] })
 }
 
+/** Rectangle selection of elements: replaces the selection, or adds to it. */
+export function selectElements(ids: ElementId[], additive: boolean): void {
+  const { selection } = edit()
+  if (!additive) return useEditStore.setState({ selection: ids })
+  const set = new Set(selection)
+  useEditStore.setState({ selection: [...selection, ...ids.filter((id) => !set.has(id))] })
+}
+
 export function selectAllElements(): void {
   const { mesh, mode } = edit()
   if (!mesh) return

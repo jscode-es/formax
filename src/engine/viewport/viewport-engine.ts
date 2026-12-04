@@ -4,6 +4,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js'
 import { ViewHelper } from 'three/addons/helpers/ViewHelper.js'
 import type { Scene, Transform } from '@/core/project/types'
 import { selectionCenter, selectionVertices, type Vec3 } from '@/geometry/edit/edit-mesh'
+import { anyPointInRect, elementsInRect, pointInRect, rectFromClient, type NdcRect } from '@/geometry/select/box-select'
 import type { Brush, BrushParams } from '@/geometry/sculpt/brush'
 import type { SculptSession } from '@/geometry/sculpt/session'
 import { NODE_ID, SceneSync } from '../scene/scene-sync'
@@ -36,6 +37,10 @@ export interface ViewportCallbacks {
   onPick: (id: string | null, additive: boolean) => void
   /** Live gizmo edits. `dragId` is stable for the whole drag (use it as merge key). */
   onTransform: (id: string, transform: Transform, dragId: string) => void
+  /** Ctrl+drag rectangle: nodes inside (`additive` = Shift held, add to the selection). */
+  onBoxSelect?: (ids: string[], additive: boolean) => void
+  /** Edit mode Ctrl+drag rectangle: elements inside. */
+  onEditBoxSelect?: (ids: (number | string)[], additive: boolean) => void
   /** Edit mode: element picked (vertex index, edge key or face index; null = empty space). */
   onEditPick: (id: number | string | null, additive: boolean) => void
   /** Edit mode: gizmo moved the element selection by `delta` (object local space) since drag start. */
@@ -95,6 +100,8 @@ export class ViewportEngine {
   /** Axes in the corner: shows the view orientation, click an axis to look along it. */
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
+  /** Rectangle selection in progress (client coordinates). */
+  private box: { x0: number; y0: number; x1: number; y1: number; el: HTMLDivElement } | null = null
   private readonly sceneLights = new THREE.Group()
   private readonly studioLights = new THREE.Group()
   private readonly grid = new THREE.GridHelper(40, 40, 0x3a3d46, 0x24262b)
@@ -197,6 +204,7 @@ export class ViewportEngine {
 
     // Capture phase, first: a press on the axes helper must not orbit, sculpt or pick.
     canvas.addEventListener('pointerdown', this.onViewHelperDown, { capture: true })
+    canvas.addEventListener('pointerdown', this.onBoxDown, { capture: true })
     canvas.addEventListener('pointerdown', this.onPointerDown)
     canvas.addEventListener('pointerup', this.onPointerUp)
     // Capture phase: runs before OrbitControls' own pointerdown, so a stroke can stop the orbit.
@@ -572,6 +580,8 @@ export class ViewportEngine {
   dispose(): void {
     const canvas = this.renderer.domElement
     canvas.removeEventListener('pointerdown', this.onViewHelperDown, { capture: true })
+    canvas.removeEventListener('pointerdown', this.onBoxDown, { capture: true })
+    this.endBox(null)
     canvas.removeEventListener('pointerdown', this.onPointerDown)
     canvas.removeEventListener('pointerup', this.onPointerUp)
     canvas.removeEventListener('pointerdown', this.onSculptDown, { capture: true })
@@ -669,6 +679,100 @@ export class ViewportEngine {
     if (e.button !== 0 || !this.inViewHelper(e)) return
     this.viewHelperDown = true
     e.stopImmediatePropagation()
+  }
+
+  // ── Rectangle selection (Ctrl + drag; Shift adds) ───────────────────────
+  private onBoxDown = (e: PointerEvent) => {
+    if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || this.sculpt || this.gizmo.axis) return
+    e.stopImmediatePropagation() // no orbit/pan while drawing the rectangle
+    const el = document.createElement('div')
+    el.className = 'viewport-box-select'
+    this.container.appendChild(el)
+    this.box = { x0: e.clientX, y0: e.clientY, x1: e.clientX, y1: e.clientY, el }
+    this.placeBox()
+    window.addEventListener('pointermove', this.onBoxMove)
+    window.addEventListener('pointerup', this.onBoxUp)
+  }
+
+  private onBoxMove = (e: PointerEvent) => {
+    if (!this.box) return
+    this.box.x1 = e.clientX
+    this.box.y1 = e.clientY
+    this.placeBox()
+  }
+
+  private onBoxUp = (e: PointerEvent) => this.endBox(e)
+
+  private placeBox(): void {
+    const b = this.box
+    if (!b) return
+    const rect = this.container.getBoundingClientRect()
+    Object.assign(b.el.style, {
+      left: `${Math.min(b.x0, b.x1) - rect.left}px`,
+      top: `${Math.min(b.y0, b.y1) - rect.top}px`,
+      width: `${Math.abs(b.x1 - b.x0)}px`,
+      height: `${Math.abs(b.y1 - b.y0)}px`,
+    })
+  }
+
+  /** Finishes the rectangle (`e` null = cancelled). */
+  private endBox(e: PointerEvent | null): void {
+    const b = this.box
+    window.removeEventListener('pointermove', this.onBoxMove)
+    window.removeEventListener('pointerup', this.onBoxUp)
+    if (!b) return
+    this.box = null
+    b.el.remove()
+    if (!e || Math.hypot(b.x1 - b.x0, b.y1 - b.y0) <= CLICK_TOLERANCE) return
+    const canvas = this.renderer.domElement.getBoundingClientRect()
+    const r = rectFromClient(b.x0 - canvas.left, b.y0 - canvas.top, b.x1 - canvas.left, b.y1 - canvas.top, canvas.width, canvas.height)
+    if (this.edit) this.boxSelectElements(r, e.shiftKey)
+    else this.boxSelectNodes(r, e.shiftKey)
+  }
+
+  private viewProjection(): THREE.Matrix4 {
+    this.camera.updateMatrixWorld()
+    return new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
+  }
+
+  private boxSelectElements(r: NdcRect, additive: boolean): void {
+    const edit = this.edit
+    const target = edit ? this.sync.objectFor(edit.nodeId) : undefined
+    if (!edit || !target) return
+    target.updateWorldMatrix(true, false)
+    const m = this.viewProjection().multiply(target.matrixWorld)
+    this.callbacks.onEditBoxSelect?.(elementsInRect(edit.mesh, edit.mode, m.elements, r), additive)
+  }
+
+  private boxSelectNodes(r: NdcRect, additive: boolean): void {
+    const vp = this.viewProjection()
+    const ids: string[] = []
+    const m = new THREE.Matrix4()
+    const origin = new THREE.Vector3()
+    this.content.updateMatrixWorld()
+    for (const [id, root] of this.sync.entries()) {
+      let shown = true
+      root.traverseAncestors((a) => {
+        if (!a.visible) shown = false
+      })
+      if (!shown || !root.visible) continue
+      // The node's own geometry only: child nodes are tested on their own.
+      const geometry: THREE.Object3D[] = []
+      const walk = (o: THREE.Object3D) => {
+        if (o !== root && o.userData[NODE_ID]) return
+        if (((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints) && o.visible && !o.userData.formaxHelper) geometry.push(o)
+        for (const c of o.children) walk(c)
+      }
+      walk(root)
+      const hit = geometry.length
+        ? geometry.some((g) => {
+            const pos = (g as THREE.Mesh).geometry?.getAttribute('position')
+            return !!pos && anyPointInRect(pos.array, m.multiplyMatrices(vp, g.matrixWorld).elements, r)
+          })
+        : (root.getWorldPosition(origin), pointInRect(vp.elements, origin.x, origin.y, origin.z, r))
+      if (hit) ids.push(id)
+    }
+    this.callbacks.onBoxSelect?.(ids, additive)
   }
 
   private onPointerDown = (e: PointerEvent) => {

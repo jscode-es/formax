@@ -7,7 +7,7 @@ import { createProject } from '@/core/project/factory'
 import { sceneStats } from '@/core/project/scene-ops'
 import type { Project, Scene } from '@/core/project/types'
 import {
-  emptySelection, invertSelection as invertSel, pruneSelection, select as selectOp, selectAll as selectAllOp,
+  emptySelection, invertSelection as invertSel, pruneSelection, select as selectOp, selectAll as selectAllOp, selectMany as selectManyOp,
   type SelectMode, type Selection,
 } from '@/core/selection/selection'
 import i18n from '@/i18n'
@@ -34,6 +34,7 @@ interface DocumentState {
   markSaved: (filePath: string, name: string) => void
 
   select: (id: string | null, mode?: SelectMode) => void
+  selectMany: (ids: readonly string[], mode?: 'replace' | 'add') => void
   selectAll: () => void
   clearSelection: () => void
   invertSelection: () => void
@@ -93,6 +94,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     }),
 
   select: (id, mode) => set((s) => ({ selection: selectOp(s.selection, id, mode) })),
+  selectMany: (ids, mode) => set((s) => ({ selection: selectManyOp(s.selection, ids, mode) })),
   selectAll: () => set((s) => ({ selection: selectAllOp(s.history.present.scene) })),
   clearSelection: () => set({ selection: emptySelection }),
   invertSelection: () => set((s) => ({ selection: invertSel(s.selection, s.history.present.scene) })),

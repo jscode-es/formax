@@ -147,7 +147,7 @@
     "triangles_other": "{{count}} triángulos",
     "screenshot": "Captura del visor",
     "grid": "Cuadrícula",
-    "hint": "Arrastra para orbitar · Rueda para acercar · Botón derecho o Mayús + central para desplazar",
+    "hint": "Arrastra para orbitar · Rueda para acercar · Botón derecho para desplazar · Ctrl + arrastrar selecciona por recuadro (Mayús añade)",
     "shading": {
       "label": "Modo de visualización",
       "points": "Nube de puntos",

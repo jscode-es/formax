@@ -11,7 +11,7 @@ import { GenerationOverlay } from './GenerationOverlay'
 import { setTransform } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { ViewportEngine, type EditState, type GizmoMode } from '@/engine/viewport/viewport-engine'
-import { selectElement, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
+import { selectElement, selectElements, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
 import { markSculptStroke } from '@/lib/sculpt/sculpt-mode'
 import { useDocumentStore } from '@/stores/document-store'
 import { useEditStore } from '@/stores/edit-store'
@@ -80,6 +80,8 @@ export function Viewport() {
       onPick: (id, additive) => useDocumentStore.getState().select(id, additive ? 'toggle' : 'replace'),
       onTransform: (id, transform, dragId) => useDocumentStore.getState().execute(setTransform(id, transform, `gizmo:${dragId}`)),
       onEditPick: (id, additive) => selectElement(id, additive),
+      onBoxSelect: (ids, additive) => useDocumentStore.getState().selectMany(ids, additive ? 'add' : 'replace'),
+      onEditBoxSelect: (ids, additive) => selectElements(ids, additive),
       onEditTranslate: (delta, dragId) => translateSelection(delta, dragId),
       onSculptStroke: () => markSculptStroke(),
       onSculptStats: (stats) => useSculptStore.setState({ stats }),

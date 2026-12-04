@@ -147,7 +147,7 @@
     "triangles_other": "{{count}} triangles",
     "screenshot": "Viewport screenshot",
     "grid": "Grid",
-    "hint": "Drag to orbit · Wheel to zoom · Right button or Shift + middle to pan",
+    "hint": "Drag to orbit · Wheel to zoom · Right button to pan · Ctrl + drag box-selects (Shift adds)",
     "shading": {
       "label": "Shading mode",
       "points": "Point cloud",

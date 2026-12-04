@@ -22,6 +22,14 @@ export function select(sel: Selection, id: string | null, mode: SelectMode = 're
   return { ids: [...sel.ids, id], activeId: id }
 }
 
+/** Several ids at once (rectangle selection): replace, or add to the current selection. Empty + replace clears. */
+export function selectMany(sel: Selection, ids: readonly string[], mode: 'replace' | 'add' = 'replace'): Selection {
+  if (mode === 'replace') return { ids: [...ids], activeId: ids[ids.length - 1] ?? null }
+  const added = ids.filter((id) => !sel.ids.includes(id))
+  if (!added.length) return sel
+  return { ids: [...sel.ids, ...added], activeId: added[added.length - 1]! }
+}
+
 export const selectAll = (scene: Scene): Selection => {
   const ids = Object.keys(scene.nodes)
   return { ids, activeId: ids[ids.length - 1] ?? null }
