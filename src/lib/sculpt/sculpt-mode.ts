@@ -178,6 +178,12 @@ function sync(): void {
 export function markSculptStroke(): void {
   if (!active) return
   active.dirty = true
+  if (active.session.groupsPainted) {
+    // Polygroup strokes go straight to the document history (Ctrl+Z undoes them there).
+    commit()
+    active.session.undoStack.clear()
+    return
+  }
   if (opt('dyntopo', false)) refineAfterStroke()
 }
 

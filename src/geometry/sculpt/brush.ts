@@ -50,8 +50,10 @@ export interface Brush {
    * mask: ctx.out[i * 3] holds the mask change (the mask itself does not attenuate it).
    * grab: handled by the session (beginGrab / updateGrab); displace is not called.
    * color: ctx.out[i * 3] holds how much of params.color the vertex takes (0–1).
+   * group: ctx.out[i * 3] > 0.5 marks the vertex; triangles with all three marked join the
+   *   stroke's polygroup (B9.4).
    */
-  target?: 'position' | 'mask' | 'grab' | 'color'
+  target?: 'position' | 'mask' | 'grab' | 'color' | 'group'
   /** Fills ctx.out; must only read the mesh. */
   displace(ctx: DabContext): void
 }
@@ -335,6 +337,16 @@ export const maskBrush: Brush = {
   },
 }
 
+/** Paints polygroups by hand (B9.4): each stroke makes a new group; Ctrl paints group 0 back. */
+export const polygroupBrush: Brush = {
+  id: 'polygroupPaint',
+  target: 'group',
+  displace(ctx) {
+    // Hard edge: the whole inside of the circle, so groups get clean borders.
+    for (let i = 0; i < ctx.count; i++) ctx.out[i * 3] = ctx.weights[i]! > 0 ? 1 : 0
+  },
+}
+
 /** Paints vertex colours (B9.5). Ctrl paints white back. */
 export const paintBrush: Brush = {
   id: 'paint',
@@ -352,7 +364,7 @@ export const grabBrush: Brush = {
 }
 
 export const BUILTIN_BRUSHES: Brush[] = [
-  drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush, grabBrush, maskBrush, paintBrush,
+  drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush, grabBrush, maskBrush, paintBrush, polygroupBrush,
   scrapeBrush, fillBrush, clayBuildupBrush, creaseBrush, carveBrush, polishBrush,
 ]
 

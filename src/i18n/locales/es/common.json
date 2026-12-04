@@ -323,7 +323,8 @@
     "polish": "Pulir",
     "reconstruct": "Superficie desde puntos",
     "tweak": "Mover vértice",
-    "strip": "Tira de quads"
+    "strip": "Tira de quads",
+    "polygroupPaint": "Pintar grupos"
   },
   "ai": {
     "fromText": "Desde texto",

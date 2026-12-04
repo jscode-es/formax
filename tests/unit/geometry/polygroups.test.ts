@@ -68,4 +68,25 @@ describe('polygroups', () => {
     expect(Array.from(b.polygroups!.ids)).toEqual(Array.from(a.polygroups!.ids))
     expect(b.loadSourcePolygroups(saved.slice(1), cube.indices.length / 3)).toBe(false)
   })
+
+  it('paints a new group by hand and Ctrl paints group 0 back', () => {
+    const sphere = createPrimitive('sphere')
+    const s = new SculptSession(sphere.positions.slice(), sphere.indices)
+    const brush = brushById('polygroupPaint')!
+    const before = s.mesh.positions.slice()
+    s.beginStroke(0)
+    s.applyDab(brush, { center: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 }, { radius: 0.3, strength: 1, hardness: 0.5, invert: false, useMask: true })
+    s.endStroke()
+    expect(s.groupsPainted).toBe(true)
+    expect(s.polygroups!.count).toBe(2)
+    const painted = Array.from(s.polygroups!.ids).filter((g) => g === 1).length
+    expect(painted).toBeGreaterThan(0)
+    expect(painted).toBeLessThan(s.mesh.triangleCount)
+    expect(s.showPolygroups).toBe(true)
+    expect(Array.from(s.mesh.positions)).toEqual(Array.from(before)) // geometry untouched
+    s.beginStroke(0)
+    s.applyDab(brush, { center: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 }, { radius: 0.3, strength: 1, hardness: 0.5, invert: true, useMask: true })
+    s.endStroke()
+    expect(Array.from(s.polygroups!.ids).filter((g) => g === 1).length).toBe(0)
+  })
 })

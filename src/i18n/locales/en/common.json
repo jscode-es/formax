@@ -323,7 +323,8 @@
     "polish": "Polish",
     "reconstruct": "Surface from points",
     "tweak": "Move vertex",
-    "strip": "Quad strip"
+    "strip": "Quad strip",
+    "polygroupPaint": "Paint groups"
   },
   "ai": {
     "fromText": "From Text",

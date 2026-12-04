@@ -53,6 +53,10 @@ export class SculptSession {
   readonly strokeRegion: Uint8Array
   /** Brush radius (mesh units) of the last dab. */
   lastRadius = 0
+  /** Group the current stroke paints (-1 until the stroke's first polygroup dab). */
+  private paintingGroup = -1
+  /** The last stroke painted polygroups (sculpt mode commits it to the document). */
+  groupsPainted = false
   /** Vertices the current stroke may move (group lock), or null. */
   private allowed: Uint8Array | null = null
 
@@ -83,6 +87,8 @@ export class SculptSession {
   beginStroke(tri = -1): void {
     this.undoStack.beginStroke()
     this.strokeRegion.fill(0)
+    this.paintingGroup = -1
+    this.groupsPainted = false
     const groups = this.polygroups
     this.lastGroup = groups && tri >= 0 && tri < groups.ids.length ? groups.ids[tri]! : -1
     this.allowed = this.groupLock && this.lastGroup >= 0 ? verticesOfGroup(this.mesh, groups!, this.lastGroup, this.allowed ?? undefined) : null
@@ -173,7 +179,8 @@ export class SculptSession {
     const verts = Uint32Array.from(touched)
     this.undoStack.touch(m.positions, m.mask, verts, verts.length, m.colors)
     this.lastRadius = params.radius
-    if (brush.target !== 'mask' && brush.target !== 'color') for (let i = 0; i < verts.length; i++) this.strokeRegion[verts[i]!] = 1
+    if (brush.target !== 'mask' && brush.target !== 'color' && brush.target !== 'group') for (let i = 0; i < verts.length; i++) this.strokeRegion[verts[i]!] = 1
+    if (brush.target === 'group') return this.paintGroups(verts, params.invert)
     if (brush.target === 'mask') {
       for (let i = 0; i < verts.length; i++) {
         const v = verts[i]!
@@ -294,6 +301,39 @@ export class SculptSession {
     const all = new Uint32Array(m.vertexCount)
     for (let i = 0; i < all.length; i++) all[i] = i
     return all
+  }
+
+  /** Group painting: triangles whose three vertices were marked by this dab join the stroke's group. */
+  private paintGroups(verts: Uint32Array, invert: boolean): DabResult {
+    const m = this.mesh
+    let all: Uint32Array | null = null
+    if (!this.polygroups) all = this.setPolygroups({ ids: new Uint32Array(m.triangleCount), count: 1 })
+    // Painting groups only makes sense while they are shown.
+    if (!this.showPolygroups) {
+      this.showPolygroups = true
+      all ??= Uint32Array.from({ length: m.vertexCount }, (_, i) => i)
+    }
+    const g = this.polygroups!
+    if (this.paintingGroup < 0) this.paintingGroup = invert ? 0 : g.count++
+    const group = this.paintingGroup
+    const marked = new Set<number>()
+    for (let i = 0; i < verts.length; i++) if (this.accum[verts[i]! * 3]! > 0.5) marked.add(verts[i]!)
+    const recolor: number[] = []
+    for (const v of marked) {
+      for (let k = m.vtOffsets[v]!; k < m.vtOffsets[v + 1]!; k++) {
+        const t = m.vtList[k]!
+        if (g.ids[t] === group) continue
+        if (!marked.has(m.indices[t * 3]!) || !marked.has(m.indices[t * 3 + 1]!) || !marked.has(m.indices[t * 3 + 2]!)) continue
+        g.ids[t] = group
+        this.groupsPainted = true
+        for (let c = 0; c < 3; c++) {
+          const u = m.indices[t * 3 + c]!
+          if (this.vertexGroups) this.vertexGroups[u] = group
+          recolor.push(u)
+        }
+      }
+    }
+    return { verts: all ?? Uint32Array.from(recolor), normals: [], color: true }
   }
 
   /** Polygroups per source triangle (to save with the mesh), or null. */

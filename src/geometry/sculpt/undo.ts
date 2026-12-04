@@ -112,6 +112,13 @@ export class SculptUndo {
     return this.swap(positions, mask, record, colors)
   }
 
+  /** Forgets every stroke (after a step that went straight to the document history). */
+  clear(): void {
+    this.done.length = 0
+    this.undone.length = 0
+    this.bytes = 0
+  }
+
   get canUndo(): boolean {
     return this.done.length > 0
   }
