@@ -1563,7 +1563,6 @@
     }
   },
   "render": {
-    "pathtracingPending": "Path tracing comes later; this render uses rasterization.",
     "videoUnsupported": "This computer cannot record WebM video.",
     "saveImage": "Save render",
     "saveTurntable": "Save 360° turntable",
@@ -1593,7 +1592,9 @@
     "hdriFiles": "Panoramas (HDR, EXR, images)",
     "hdriLarge": "The map is {{mb}} MB and is stored inside the project: saving and opening will be slower.",
     "hdriLoaded": "Environment \"{{name}}\" loaded.",
-    "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio."
+    "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio.",
+    "pathtracingNoWebgpu": "This computer has no WebGPU: the render uses rasterisation.",
+    "pathtracingStillsOnly": "The 360° turntable renders rasterised (path tracing is for stills only)."
   },
   "design2d": {
     "toolPending": "“{{name}}” is coming in a later version.",

@@ -37,6 +37,7 @@ export function renderRequest(turntableDegrees = 0): RenderRequest {
     environment: opt('environmentLight', true),
     environmentIntensity: opt('environmentIntensity', 0.6),
     samples: opt('samples', 128),
+    engine: opt<string>('engine', 'raster') === 'pathtracing' ? 'pathtracing' : 'raster',
     turntableDegrees,
   }
 }
@@ -44,7 +45,10 @@ export function renderRequest(turntableDegrees = 0): RenderRequest {
 export async function renderToFile(turntable: boolean): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
-  if (opt<string>('engine', 'raster') === 'pathtracing') toast.info(t('render.pathtracingPending'))
+  if (opt<string>('engine', 'raster') === 'pathtracing') {
+    if (typeof navigator === 'undefined' || !('gpu' in navigator)) toast.info(t('render.pathtracingNoWebgpu'))
+    else if (turntable) toast.info(t('render.pathtracingStillsOnly'))
+  }
   if (turntable && typeof MediaRecorder === 'undefined') return void toast.error(t('render.videoUnsupported'))
   const ext = turntable ? 'webm' : 'png'
   const base = doc().history.present.name || t('project.untitled')

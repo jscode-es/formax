@@ -12,8 +12,10 @@ export interface RenderRequest {
   /** Studio environment lighting (image-based). */
   environment: boolean
   environmentIntensity: number
-  /** MSAA samples (clamped to what the GPU supports). */
+  /** Raster: more than 4 = supersampling. Path tracing: samples per pixel. */
   samples: number
+  /** Rasterised (WebGL) or path traced (WebGPU, stills only). */
+  engine?: 'raster' | 'pathtracing'
   /** Turntable: rotation around the target, degrees (0 = a single still). */
   turntableDegrees?: number
 }

@@ -1563,7 +1563,6 @@
     }
   },
   "render": {
-    "pathtracingPending": "El trazado de rayos llegará más adelante; este render usa rasterizado.",
     "videoUnsupported": "Este equipo no puede grabar vídeo WebM.",
     "saveImage": "Guardar render",
     "saveTurntable": "Guardar giro 360°",
@@ -1593,7 +1592,9 @@
     "hdriFiles": "Panoramas (HDR, EXR, imágenes)",
     "hdriLarge": "El mapa ocupa {{mb}} MB y se guarda dentro del proyecto: guardar y abrir será más lento.",
     "hdriLoaded": "Entorno «{{name}}» cargado.",
-    "hdriFailed": "No se pudo leer el mapa de entorno «{{name}}»; se usa el estudio."
+    "hdriFailed": "No se pudo leer el mapa de entorno «{{name}}»; se usa el estudio.",
+    "pathtracingNoWebgpu": "Este equipo no tiene WebGPU: el render usa rasterizado.",
+    "pathtracingStillsOnly": "El giro 360° se renderiza con rasterizado (el trazado de rayos es solo para imágenes)."
   },
   "design2d": {
     "toolPending": "«{{name}}» llegará en una próxima versión.",
