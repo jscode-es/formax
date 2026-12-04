@@ -6,6 +6,7 @@ import { registerAiHandlers } from './ai'
 import { registerFsHandlers } from './fs'
 import { registerLlmHandlers } from './llm'
 import { detectHardware } from '../system/hardware'
+import { checkForUpdate } from '../services/update-check'
 
 export function registerIpcHandlers(): void {
   registerFsHandlers()
@@ -25,6 +26,7 @@ export function registerIpcHandlers(): void {
   }))
 
   ipcMain.handle(IpcChannels.appGetHardware, () => detectHardware())
+  ipcMain.handle(IpcChannels.appCheckUpdate, () => checkForUpdate())
 
   ipcMain.on(IpcChannels.windowMinimize, (event) => {
     BrowserWindow.fromWebContents(event.sender)?.minimize()

@@ -1,3 +1,4 @@
+import type { UpdateInfo } from '../update/version'
 import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
 import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
@@ -49,6 +50,8 @@ export interface FormaxApi {
     getPaths: () => Promise<AppPaths>
     /** Detected OS, CPU, RAM, free disk and GPUs (any vendor). */
     getHardware: () => Promise<HardwareProfile>
+    /** Latest published release vs this version (asks GitHub; nothing is downloaded). */
+    checkUpdate: () => Promise<UpdateInfo>
   }
   window: {
     minimize: () => void

@@ -29,6 +29,7 @@ import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
+import { checkUpdates } from '@/lib/app/updates'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
@@ -281,6 +282,7 @@ registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptio
 
 // ── Settings (gear in the activity bar, Ctrl+,) ───────────────────────────
 registerCommand('app.preferences', () => useDialogStore.getState().setSettingsOpen(true))
+registerCommand('app.checkUpdates', () => void checkUpdates(true))
 registerCommand('layout.reset', () => resetLayout())
 registerCommand('notifications.open', () => {
   const n = useNotificationStore.getState()

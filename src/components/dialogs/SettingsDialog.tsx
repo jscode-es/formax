@@ -62,7 +62,7 @@ function SelectSetting<K extends SettingKey>({ k, options }: { k: K; options: { 
   )
 }
 
-function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' | 'systemNotifications' }) {
+function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' | 'systemNotifications' | 'checkUpdatesOnStart' }) {
   const [value, set] = useSetting(k)
   return <Switch checked={value} onCheckedChange={set} />
 }
@@ -289,6 +289,7 @@ export function SettingsDialog() {
         r('language', <SelectSetting k="language" options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />),
         r('startWorkspace', <SelectSetting k="startWorkspace" options={[{ value: 'last', label: t('settings.lastWorkspace') }, ...WORKSPACE_IDS.map((w) => ({ value: w, label: t(`workspaces.${w}`) }))]} />),
         r('systemNotifications', <SwitchSetting k="systemNotifications" />),
+        r('checkUpdatesOnStart', <SwitchSetting k="checkUpdatesOnStart" />),
       ],
     },
     {

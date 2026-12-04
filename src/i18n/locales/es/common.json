@@ -1289,7 +1289,9 @@
       "themeDesc": "Oscuro para trabajar con el visor, claro, o el que use tu sistema.",
       "claudeAgent": "Claude Code: modelo y esfuerzo",
       "copilotAgent": "Copilot CLI: modelo y esfuerzo",
-      "agentModelDesc": "Se usan en la próxima petición a {{name}}. Vacío = lo que tenga configurado la propia CLI. También se cambian desde el asistente."
+      "agentModelDesc": "Se usan en la próxima petición a {{name}}. Vacío = lo que tenga configurado la propia CLI. También se cambian desde el asistente.",
+      "checkUpdatesOnStart": "Buscar actualizaciones al iniciar",
+      "checkUpdatesOnStartDesc": "Consulta en GitHub si hay una versión nueva al abrir ForMax. Desactivado: la app nunca se conecta por su cuenta."
     },
     "accents": {
       "violet": "Violeta",
@@ -1520,5 +1522,12 @@
     "weightPaintIdle": "Elige la herramienta «Pintar pesos» con una malla vinculada (o uno de sus huesos) seleccionada.",
     "weightPaintBone": "Pintando: {{name}}",
     "weightPaintHint": "Selecciona otro hueso o Mayús+clic sobre la malla para tomar el hueso de ese punto. Ctrl quita peso. Azul = 0, rojo = 1."
+  },
+  "updates": {
+    "available": "Hay una versión nueva de ForMax: {{version}} (tienes la {{current}}).",
+    "download": "Ver descarga",
+    "upToDate": "Tienes la última versión ({{version}}).",
+    "failed": "No se ha podido comprobar si hay actualizaciones.",
+    "desktopOnly": "Las actualizaciones se comprueban en la app de escritorio."
   }
 }

@@ -1,6 +1,7 @@
 /** IPC channel names shared by the main process, preload and renderer. */
 export const IpcChannels = {
   appGetInfo: 'app:get-info',
+  appCheckUpdate: 'app:check-update',
   windowMinimize: 'window:minimize',
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',

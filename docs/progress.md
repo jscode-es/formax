@@ -164,7 +164,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B18 — Calidad y distribución
 - [ ] B18.1 Tests E2E (Playwright)
-- [ ] B18.2 Empaquetado (instalador Windows/macOS/Linux) y auto-actualización
+- [~] B18.2 Empaquetado (instalador Windows/macOS/Linux) y auto-actualización — hecho: flujo `.github/workflows/release.yml` (una etiqueta `v*` genera instalador NSIS, DMG y AppImage con la configuración de `package.json` y los adjunta a un borrador de release en GitHub, sin secretos); «Ayuda › Buscar actualizaciones» funciona (consulta la última release en GitHub, compara versiones semánticas y ofrece abrir la página de descarga; no descarga nada; al iniciar solo si se activa en Ajustes, desactivado por defecto para no depender de la red); el protocolo `app://` ya no acepta rutas hermanas de `out/` (`out-old/…`). Guía en [docs/release.md](release.md). Falta: probar `npm run dist` en Windows (aquí la VM corta los procesos largos y no se pudo compilar Next), firma de código (certificados de Windows y Apple) y actualización automática dentro de la app (`electron-updater`, tras la firma)
 - [~] B18.3 CI — flujo de GitHub Actions (`.github/workflows/ci.yml`): lint, comprobación de tipos y tests unitarios en Linux y Windows en cada push a main y en cada pull request, sin secretos ni descarga del binario de Electron. Falta: ver la primera ejecución en GitHub (no se ha hecho push desde aquí) y, más adelante, construir instaladores (B18.2)
 
 ---
@@ -254,3 +254,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | Rig automático con huesos de dedos (15 por mano) y dedos del pie ajustados a la malla; muñeca detectada donde se ensancha la mano; nombres compatibles con Mixamo/Unity y Unreal; los pesos ya no llegan a huesos lejanos | ver `git log` |
 | 2026-12-04 | B11.3 weight painting (añadir/quitar/suavizar, mapa de calor, deformación en vivo, Mayús+clic elige hueso, deshacer por trazos); arreglo del BVH con rayos paralelos a un eje | ver `git log` |
 | 2026-12-04 | B11.3 IK al arrastrar huesos (CCD, cadena configurable, un paso de deshacer, claves si está animado) | ver `git log` |
+| 2026-12-04 | B18.2 flujo de release con instaladores (NSIS/DMG/AppImage, borrador en GitHub), «Buscar actualizaciones» (opcional, sin descargas), guía de publicación; protocolo app:// más estricto | ver `git log` |

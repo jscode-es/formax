@@ -30,6 +30,8 @@ export const settingsSchema = z.object({
   copilotEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
   /** OS notification when a long task ends while the app is in the background. */
   systemNotifications: z.boolean().catch(true),
+  /** Ask GitHub for a newer release at startup (off: ForMax never needs the network). */
+  checkUpdatesOnStart: z.boolean().catch(false),
   /** Shortcut overrides: binding id → keys ('' = disabled). See lib/keymap. */
   keyOverrides: z.record(z.string(), z.string()).catch({}),
 })

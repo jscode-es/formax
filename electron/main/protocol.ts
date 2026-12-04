@@ -19,8 +19,10 @@ export function registerAppProtocol(outDir: string): void {
     if (relative.endsWith('/')) relative += 'index.html'
     else if (!path.extname(relative)) relative += '.html'
 
-    const filePath = path.normalize(path.join(outDir, relative))
-    if (!filePath.startsWith(outDir)) {
+    const root = path.resolve(outDir)
+    const filePath = path.resolve(path.join(root, relative))
+    // Inside out/ only ("out-old/…" must not pass a plain prefix test).
+    if (filePath !== root && !filePath.startsWith(root + path.sep)) {
       return new Response('Forbidden', { status: 403 })
     }
     return net.fetch(pathToFileURL(filePath).toString())

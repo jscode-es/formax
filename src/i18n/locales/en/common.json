@@ -1289,7 +1289,9 @@
       "themeDesc": "Dark for viewport work, light, or whatever your system uses.",
       "claudeAgent": "Claude Code: model and effort",
       "copilotAgent": "Copilot CLI: model and effort",
-      "agentModelDesc": "Used for the next request to {{name}}. Empty = whatever the CLI itself is set to. Also changeable from the assistant."
+      "agentModelDesc": "Used for the next request to {{name}}. Empty = whatever the CLI itself is set to. Also changeable from the assistant.",
+      "checkUpdatesOnStart": "Check for updates at startup",
+      "checkUpdatesOnStartDesc": "Asks GitHub for a newer version when ForMax opens. Off: the app never connects on its own."
     },
     "accents": {
       "violet": "Violet",
@@ -1520,5 +1522,12 @@
     "weightPaintIdle": "Pick the \"Paint weights\" tool with a bound mesh (or one of its bones) selected.",
     "weightPaintBone": "Painting: {{name}}",
     "weightPaintHint": "Select another bone, or Shift+click the mesh to pick the bone at that spot. Ctrl removes weight. Blue = 0, red = 1."
+  },
+  "updates": {
+    "available": "A new ForMax version is out: {{version}} (you have {{current}}).",
+    "download": "See download",
+    "upToDate": "You have the latest version ({{version}}).",
+    "failed": "Could not check for updates.",
+    "desktopOnly": "Updates are checked in the desktop app."
   }
 }
