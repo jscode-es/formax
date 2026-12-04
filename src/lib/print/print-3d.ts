@@ -2,7 +2,7 @@
  * Print 3D workspace actions (B14.1): checks on the part as it sits in the scene (world space),
  * scale-to-size and "make solid". Units: the scene is in metres, the printer options in mm.
  */
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { meshTargets } from '@/core/project/scene-ops'
 import { setTransform } from '@/core/commands/scene-commands'
 import { worldMatrix } from '@/core/project/world'

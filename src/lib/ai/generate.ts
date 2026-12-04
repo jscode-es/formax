@@ -1,4 +1,5 @@
-import { toast } from '@kivora/nextjs'
+import { notifyDesktop } from '@/lib/notify/desktop'
+import { toast } from '@/lib/notify/toast'
 import { importContent } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { createProject } from '@/core/project/factory'
@@ -149,7 +150,7 @@ export async function generateModel(): Promise<void> {
         signal.removeEventListener('abort', onAbort)
       })
     },
-  })
+  }, { desktopOnSuccess: false })
   offEvents()
   if (!glb) return void preview.end()
 
@@ -162,6 +163,7 @@ export async function generateModel(): Promise<void> {
     preview.finish(content.rootIds)
     void addSceneToLibrary(command.apply(createProject().scene), name, 'ai', { format: 'glb', ...(prompt ? { prompt } : {}) })
     toast.success(t('ai.generated', { name }))
+    notifyDesktop(t('ai.generated', { name }))
     // AI › Postprocess › Reduce polygons: generated meshes are often far denser than needed.
     if (opt('autoDecimate', false)) void decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, importedMeshIds())
   } catch (err) {

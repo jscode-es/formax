@@ -1,4 +1,4 @@
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { importContent } from '@/core/commands/scene-commands'
 import { createProject } from '@/core/project/factory'
 import type { Scene } from '@/core/project/types'

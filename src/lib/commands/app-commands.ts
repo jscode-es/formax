@@ -27,6 +27,7 @@ import { editSculptMask, sculptRedo, sculptUndo } from '@/lib/sculpt/sculpt-mode
 import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
 import { bakeSelection } from '@/lib/uv/bake'
 import { resetLayout } from '@/lib/layout/ui-state'
+import { useNotificationStore } from '@/stores/notification-store'
 
 /**
  * App-level command registry used by menus, toolbars, shortcuts and (later) the command palette.
@@ -237,6 +238,10 @@ registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptio
 // ── Settings (gear in the activity bar, Ctrl+,) ───────────────────────────
 registerCommand('app.preferences', () => useDialogStore.getState().setSettingsOpen(true))
 registerCommand('layout.reset', () => resetLayout())
+registerCommand('notifications.open', () => {
+  const n = useNotificationStore.getState()
+  n.setPanelOpen(!n.panelOpen)
+})
 registerCommand('view.commandPalette', () => {
   const d = useDialogStore.getState()
   d.setPaletteOpen(!d.paletteOpen)

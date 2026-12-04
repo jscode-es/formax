@@ -1,4 +1,5 @@
-import { toast } from '@kivora/nextjs'
+import { notifyDesktop } from '@/lib/notify/desktop'
+import { toast } from '@/lib/notify/toast'
 import { applyTexturedMesh } from '@/core/commands/scene-commands'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { emptyScene } from '@/core/project/factory'
@@ -101,7 +102,7 @@ export async function textureSelection(): Promise<void> {
         signal.removeEventListener('abort', onAbort)
       }
     },
-  })
+  }, { desktopOnSuccess: false })
   offEvents()
   preview.end()
   if (!glb) return
@@ -118,6 +119,7 @@ export async function textureSelection(): Promise<void> {
     const textures = (content.textures ?? []).filter((tx) => used.has(tx.id))
     useDocumentStore.getState().execute(applyTexturedMesh(node.id, fitToBounds(textured, target), material, textures))
     toast.success(t('aiTexture.done', { name: node.name }))
+    notifyDesktop(t('aiTexture.done', { name: node.name }))
   } catch (err) {
     console.error(err)
     toast.error(t('aiTexture.importFailed'))

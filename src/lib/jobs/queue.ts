@@ -1,4 +1,5 @@
-import { toast } from '@kivora/nextjs'
+import { notifyDesktop } from '@/lib/notify/desktop'
+import { toast } from '@/lib/notify/toast'
 import { JobCancelledError, JobQueue, type JobSpec } from '@/core/jobs/job-queue'
 import i18n from '@/i18n'
 import { useJobsStore } from '@/stores/jobs-store'
@@ -10,22 +11,32 @@ jobQueue.subscribe((jobs) => useJobsStore.setState({ jobs }))
 interface RunOptions {
   /** Show a toast when the job finishes successfully. */
   notifySuccess?: boolean
+  /** System notification on success for long jobs (off when the caller sends a better one after its own step). */
+  desktopOnSuccess?: boolean
 }
+
+/** Jobs shorter than this do not raise a system notification. */
+const DESKTOP_MIN_MS = 10_000
 
 /**
  * Enqueues a job and reports failures with a toast. Resolves with the result,
  * or `null` when the job was cancelled or failed.
  */
-export async function runJob<T>(spec: JobSpec<T>, { notifySuccess = false }: RunOptions = {}): Promise<T | null> {
+export async function runJob<T>(spec: JobSpec<T>, { notifySuccess = false, desktopOnSuccess = true }: RunOptions = {}): Promise<T | null> {
   const label = i18n.t(spec.labelKey, spec.labelParams ?? {})
+  const started = Date.now()
+  // Long tasks (AI, baking, remeshing…) also tell the OS when the user is in another window.
+  const desktop = (key: string) => Date.now() - started >= DESKTOP_MIN_MS && notifyDesktop(i18n.t(key, { label }))
   try {
     const result = await jobQueue.enqueue(spec).promise
     if (notifySuccess) toast.success(i18n.t('jobs.finished', { label }))
+    if (desktopOnSuccess) desktop('jobs.finished')
     return result
   } catch (err) {
     if (!(err instanceof JobCancelledError)) {
       console.error(err)
       toast.error(i18n.t('jobs.failed', { label }))
+      desktop('jobs.failed')
     }
     return null
   }

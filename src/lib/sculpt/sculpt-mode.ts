@@ -4,7 +4,7 @@
  * ONE command ("Sculpt") when leaving the mode, switching object, saving, exporting or running an
  * agent. Ctrl+Z inside the mode undoes strokes first, then falls back to the document history.
  */
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
 import type { MeshData } from '@/geometry/mesh/mesh-data'

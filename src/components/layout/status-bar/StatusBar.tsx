@@ -4,6 +4,7 @@ import { Bell, BellDot, Box, Cpu, Layers, Monitor, MousePointer2, Sparkles, Tria
 import { useTranslation } from 'react-i18next'
 import { Icon, Popover, PopoverContent, PopoverTrigger, Spinner } from '@kivora/nextjs'
 import { JobsPanel } from '@/components/jobs/JobsPanel'
+import { NotificationsPanel } from '@/components/notifications/NotificationsPanel'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useAiStore } from '@/stores/ai-store'
 import { isActive, useJobsStore } from '@/stores/jobs-store'
@@ -26,6 +27,8 @@ export function StatusBar() {
   const avg = progressed.length ? Math.round((progressed.reduce((a, j) => a + j.progress!, 0) / progressed.length) * 100) : null
   const ai = useAiStore()
   const unread = useNotificationStore((s) => s.items.filter((n) => !n.read).length)
+  const notificationsOpen = useNotificationStore((s) => s.panelOpen)
+  const setNotificationsOpen = useNotificationStore((s) => s.setPanelOpen)
 
   const aiLabel = ai.mode === 'off' ? t('status.aiOff') : `${t(`status.ai.${ai.mode}`)}${ai.model ? ` · ${ai.model}` : ''}`
   const aiTooltip = ai.health === 'ok' ? t('status.aiOnline') : ai.health === 'error' ? t('status.aiOffline', { message: ai.healthMessage ?? '' }) : ai.health === 'checking' ? t('status.aiChecking') : t('menu.aiModels')
@@ -76,13 +79,21 @@ export function StatusBar() {
           WebGL 2
         </StatusItem>
 
-        <StatusItem
-          tooltip={unread > 0 ? t('status.notificationsUnread', { count: unread }) : t('status.notifications')}
-          onClick={() => executeCommand('notifications.open')}
-          aria-label={t('status.notifications')}
-        >
-          <Icon icon={unread > 0 ? BellDot : Bell} size={13} />
-        </StatusItem>
+        <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+          <PopoverTrigger asChild>
+            <StatusItem
+              tooltip={unread > 0 ? t('status.notificationsUnread', { count: unread }) : t('status.notifications')}
+              aria-label={t('status.notifications')}
+              className={unread > 0 ? 'has-unread' : undefined}
+            >
+              <Icon icon={unread > 0 ? BellDot : Bell} size={13} />
+              {unread > 0 && <span className="status-badge">{unread > 99 ? '99+' : unread}</span>}
+            </StatusItem>
+          </PopoverTrigger>
+          <PopoverContent side="top" align="end" sideOffset={6} className="jobs-popover">
+            <NotificationsPanel />
+          </PopoverContent>
+        </Popover>
       </div>
     </footer>
   )

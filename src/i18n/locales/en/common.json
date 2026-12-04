@@ -1187,7 +1187,9 @@
       "localLlmAuto": "Download automatically",
       "localLlmAutoDesc": "When missing it downloads at startup (in the background, visible in the job queue).",
       "layout": "Panel layout",
-      "layoutDesc": "Back to the initial layout: visible panels and sizes."
+      "layoutDesc": "Back to the initial layout: visible panels and sizes.",
+      "systemNotifications": "System notifications",
+      "systemNotificationsDesc": "Lets you know when a long task (AI, baking, remeshing…) ends while you are in another window."
     },
     "accents": {
       "violet": "Violet",
@@ -1250,5 +1252,10 @@
     "navigate": "navigate",
     "run": "run",
     "close": "close"
+  },
+  "notifications": {
+    "clear": "Clear",
+    "empty": "No notifications in this session.",
+    "remove": "Remove notification"
   }
 }

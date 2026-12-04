@@ -22,6 +22,8 @@ export const settingsSchema = z.object({
   sculptHeavyMillions: z.number().min(0.5).max(50).catch(5),
   workers: z.number().int().min(0).max(16).catch(0),
   localLlmAuto: z.boolean().catch(true),
+  /** OS notification when a long task ends while the app is in the background. */
+  systemNotifications: z.boolean().catch(true),
 })
 
 export type Settings = z.infer<typeof settingsSchema>

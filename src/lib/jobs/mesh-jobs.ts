@@ -1,4 +1,4 @@
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { addLodNodes, replaceNodeMesh } from '@/core/commands/scene-commands'
 import { meshTargets } from '@/core/project/scene-ops'
 import type { MeshData } from '@/geometry/mesh/mesh-data'

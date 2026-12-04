@@ -1,4 +1,4 @@
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { edges, fromMeshData, parseEdge, selectionVertices, toMeshData, type EditMesh, type SelectMode, type Vec3 } from '@/geometry/edit/edit-mesh'

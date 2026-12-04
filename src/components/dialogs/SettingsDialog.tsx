@@ -5,7 +5,8 @@ import {
 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Select, Switch, toast } from '@kivora/nextjs'
+import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Select, Switch } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { refreshAgents } from '@/lib/agent/agent-session'
 import { downloadLocalLlm, refreshLocalLlm } from '@/lib/ai/local-llm'
@@ -59,7 +60,7 @@ function SelectSetting<K extends SettingKey>({ k, options }: { k: K; options: { 
   )
 }
 
-function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' }) {
+function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' | 'systemNotifications' }) {
   const [value, set] = useSetting(k)
   return <Switch checked={value} onCheckedChange={set} />
 }
@@ -194,6 +195,7 @@ export function SettingsDialog() {
       rows: [
         r('language', <SelectSetting k="language" options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />),
         r('startWorkspace', <SelectSetting k="startWorkspace" options={[{ value: 'last', label: t('settings.lastWorkspace') }, ...WORKSPACE_IDS.map((w) => ({ value: w, label: t(`workspaces.${w}`) }))]} />),
+        r('systemNotifications', <SwitchSetting k="systemNotifications" />),
       ],
     },
     {

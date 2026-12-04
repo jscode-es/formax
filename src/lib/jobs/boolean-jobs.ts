@@ -1,4 +1,4 @@
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { deleteNodes, replaceNodeMesh } from '@/core/commands/scene-commands'
 import type { Command } from '@/core/commands/command'
 import { booleanNodes, type BooleanOp } from '@/engine/csg/boolean'

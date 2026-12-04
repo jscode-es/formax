@@ -4,7 +4,7 @@
  * the job queue). The assistant then answers with it and edits the scene through the same tools
  * the CLI agents use; the whole conversation turn is one undo step.
  */
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import i18n from '@/i18n'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
 import { mcpToolList, toolByName } from '@/lib/agent/scene-tools'

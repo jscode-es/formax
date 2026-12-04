@@ -1,4 +1,4 @@
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { FORMAX_EXTENSION, parseProject, serializeProject } from '@/core/project/serialization'
 import i18n from '@/i18n'
 import { useDialogStore } from '@/stores/dialog-store'

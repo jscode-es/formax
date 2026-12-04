@@ -4,7 +4,7 @@
  * space. With a single mesh it bakes its own ambient occlusion. Bands of rows bake in parallel
  * workers; the result is dilated, encoded as PNG and put in the material (one undo step).
  */
-import { toast } from '@kivora/nextjs'
+import { toast } from '@/lib/notify/toast'
 import { setMaterialMaps } from '@/core/commands/scene-commands'
 import { createTexture } from '@/core/project/factory'
 import { meshTargets, primaryMesh } from '@/core/project/scene-ops'

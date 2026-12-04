@@ -719,3 +719,12 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 /* Viewport rectangle selection (Ctrl + drag) */
 .viewport-box-select { position: absolute; pointer-events: none; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 2px; }
+
+/* Notifications (status-bar bell, B16.3) */
+.status-badge { min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: #15162a; font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; }
+.notification-row.level-success .job-icon { color: #6ee7a8; }
+.notification-row.level-error .job-icon { color: #ef7b7b; }
+.notification-row.level-warning .job-icon { color: #e8c26f; }
+.notification-row.level-info .job-icon { color: var(--accent); }
+.job-title > span.notification-message { white-space: normal; overflow: visible; }
+.notification-description { margin: 0; font-size: 11px; color: var(--muted); white-space: pre-line; }
