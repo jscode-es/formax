@@ -11,7 +11,8 @@ import { NumberInput } from '@/components/ui/NumberInput'
 import { refreshAgents } from '@/lib/agent/agent-session'
 import { downloadLocalLlm, refreshLocalLlm } from '@/lib/ai/local-llm'
 import { executeCommand } from '@/lib/commands/app-commands'
-import { KEYMAP } from '@/lib/keymap/keymap'
+import { commandLabels } from '@/lib/commands/palette'
+import { comboFromEvent, effectiveKeymap, getKeymapWithDisabled, isModifierOnly, keyConflicts, type EffectiveBinding } from '@/lib/keymap/keymap'
 import { resetSettings } from '@/lib/settings/persistence'
 import { ACCENTS, SHADING_CHOICES, type SettingKey, type Settings } from '@/lib/settings/schema'
 import { useAssistantStore } from '@/stores/assistant-store'
@@ -107,33 +108,124 @@ function LocalLlmControl() {
   )
 }
 
-function Shortcuts({ query }: { query: string }) {
+/** One editable shortcut: click the keys, press the new combination (Esc cancels). */
+function ShortcutKeys({ binding, onChange }: { binding: EffectiveBinding; onChange: (keys: string) => void }) {
   const { t } = useTranslation()
-  const rows = KEYMAP.filter((b) => !query || `${b.keys} ${b.command} ${b.workspace ?? ''}`.toLowerCase().includes(query))
+  const [recording, setRecording] = useState(false)
+
+  useEffect(() => {
+    if (!recording) return
+    // Window capture: runs before the global shortcuts and the dialog's own Escape handling.
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (e.key === 'Escape') return setRecording(false)
+      const combo = comboFromEvent(e)
+      if (isModifierOnly(combo)) return // wait for the actual key
+      setRecording(false)
+      onChange(combo)
+    }
+    const stop = () => setRecording(false)
+    window.addEventListener('keydown', onKey, { capture: true })
+    window.addEventListener('blur', stop)
+    return () => {
+      window.removeEventListener('keydown', onKey, { capture: true })
+      window.removeEventListener('blur', stop)
+    }
+  }, [recording, onChange])
+
   return (
-    <table className="settings-table">
-      <thead>
-        <tr>
-          <th>{t('settings.shortcuts.keys')}</th>
-          <th>{t('settings.shortcuts.command')}</th>
-          <th>{t('settings.shortcuts.where')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((b) => (
-          <tr key={`${b.workspace ?? '*'}:${b.when ?? ''}:${b.keys}`}>
-            <td>
-              <kbd>{b.keys}</kbd>
-            </td>
-            <td className="mono">{b.command}</td>
-            <td>
-              {b.workspace ? t(`workspaces.${b.workspace}`) : t('settings.shortcuts.everywhere')}
-              {b.when ? ` · ${t(`settings.shortcuts.${b.when}`)}` : ''}
-            </td>
+    <button
+      type="button"
+      className={recording ? 'shortcut-keys recording' : binding.disabled ? 'shortcut-keys disabled' : 'shortcut-keys'}
+      title={t('settings.shortcuts.change')}
+      onClick={() => setRecording(true)}
+    >
+      {recording ? t('settings.shortcuts.press') : binding.disabled ? t('settings.shortcuts.none') : <kbd>{binding.keys}</kbd>}
+    </button>
+  )
+}
+
+function Shortcuts({ query }: { query: string }) {
+  const { t, i18n } = useTranslation()
+  const [overrides, setOverrides] = useSetting('keyOverrides')
+  const keymap = useMemo(() => effectiveKeymap(overrides), [overrides])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const labels = useMemo(() => commandLabels(), [i18n.language])
+  const [conflict, setConflict] = useState<{ id: string; keys: string; with: string[] } | null>(null)
+  const label = (b: EffectiveBinding) => labels.get(b.command) ?? b.command
+  const scope = (b: EffectiveBinding) =>
+    `${b.workspace ? t(`workspaces.${b.workspace}`) : t('settings.shortcuts.everywhere')}${b.when ? ` · ${t(`settings.shortcuts.${b.when}`)}` : ''}`
+
+  const write = (id: string, keys: string | null, defaultKeys: string) => {
+    const next = { ...overrides }
+    if (keys === null || keys === defaultKeys) delete next[id]
+    else next[id] = keys
+    setOverrides(next)
+  }
+  const change = (b: EffectiveBinding, keys: string) => {
+    const others = keyConflicts(keymap, b, keys)
+    write(b.id, keys, b.defaultKeys)
+    setConflict(others.length ? { id: b.id, keys, with: others.map((o) => `${label(o)} (${scope(o)})`) } : null)
+  }
+
+  const q = query
+  const rows = keymap.filter((b) => !q || `${b.keys} ${b.defaultKeys} ${b.command} ${label(b)} ${b.workspace ?? ''}`.toLowerCase().includes(q))
+  const modified = Object.keys(overrides).length
+  return (
+    <div className="shortcuts-editor">
+      <div className="shortcuts-toolbar">
+        <span className="settings-value">{t('settings.shortcuts.help')}</span>
+        {modified > 0 && (
+          <Button size="sm" variant="outline" onClick={() => (setOverrides({}), setConflict(null))}>
+            {t('settings.shortcuts.resetAll', { count: modified })}
+          </Button>
+        )}
+      </div>
+      {conflict && (
+        <p className="shortcuts-conflict" role="alert">
+          {t('settings.shortcuts.conflict', { keys: conflict.keys, with: conflict.with.join(', ') })}
+        </p>
+      )}
+      <table className="settings-table">
+        <thead>
+          <tr>
+            <th>{t('settings.shortcuts.command')}</th>
+            <th>{t('settings.shortcuts.keys')}</th>
+            <th>{t('settings.shortcuts.where')}</th>
+            <th aria-label={t('settings.shortcuts.actions')} />
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((b) => {
+            const changed = b.id in overrides
+            return (
+              <tr key={b.id} className={changed ? 'shortcut-changed' : undefined}>
+                <td>
+                  <span title={b.command}>{label(b)}</span>
+                </td>
+                <td>
+                  <ShortcutKeys binding={b} onChange={(keys) => change(b, keys)} />
+                </td>
+                <td>{scope(b)}</td>
+                <td className="shortcut-actions">
+                  {!b.disabled && (
+                    <Button variant="ghost" size="sm" onClick={() => write(b.id, '', b.defaultKeys)}>
+                      {t('settings.shortcuts.disable')}
+                    </Button>
+                  )}
+                  {changed && (
+                    <Button variant="ghost" size="sm" title={t('settings.shortcuts.default', { keys: b.defaultKeys })} onClick={() => write(b.id, null, b.defaultKeys)}>
+                      <Icon icon={RotateCcw} size={12} />
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
@@ -326,7 +418,7 @@ export function SettingsDialog() {
           ...s,
           rows: s.rows.filter((row) => row.block || `${row.label} ${row.description ?? ''} ${t(`settings.sections.${s.id}`)}`.toLowerCase().includes(q)),
         }))
-        .filter((s) => s.rows.some((row) => !row.block) || (s.id === 'shortcuts' && KEYMAP.some((b) => `${b.keys} ${b.command}`.toLowerCase().includes(q))))
+        .filter((s) => s.rows.some((row) => !row.block) || (s.id === 'shortcuts' && getKeymapWithDisabled().some((b) => `${b.keys} ${b.command}`.toLowerCase().includes(q))))
     : sections.filter((s) => s.id === active)
 
   return (

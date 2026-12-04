@@ -3,7 +3,8 @@ import type { WorkspaceId } from '@/workspaces/registry'
 /**
  * Central keymap. Keys are written as "Ctrl+Shift+Z", "Alt+A", "Delete", "F", "Num7"…
  * (modifiers in the order Ctrl, Alt, Shift). `workspace` limits a binding to one workspace.
- * TODO(B16.2): let users override bindings from Preferences.
+ * Users can change or disable any binding from Settings › Shortcuts: overrides are keyed
+ * by `bindingId` and applied with `setKeyOverrides` (see effectiveKeymap).
  */
 export interface KeyBinding {
   keys: string
@@ -95,10 +96,81 @@ export function comboFromEvent(e: KeyboardEvent): string {
   return [...mods, key].join('+')
 }
 
+/** Stable identity of a default binding (a command can have several, e.g. redo). */
+export const bindingId = (b: KeyBinding): string => `${b.command}|${b.workspace ?? ''}|${b.when ?? ''}|${b.keys}`
+
+/** binding id → new keys ('' = disabled). */
+export type KeyOverrides = Readonly<Record<string, string>>
+
+export interface EffectiveBinding extends KeyBinding {
+  id: string
+  /** Keys before the user's override. */
+  defaultKeys: string
+  /** '' when the user disabled it. */
+  disabled: boolean
+}
+
+/** The default keymap with the user's overrides applied (disabled bindings included, flagged). */
+export function effectiveKeymap(overrides: KeyOverrides, base: readonly KeyBinding[] = KEYMAP): EffectiveBinding[] {
+  return base.map((b) => {
+    const id = bindingId(b)
+    const o = overrides[id]
+    return { ...b, id, defaultKeys: b.keys, keys: o ?? b.keys, disabled: o === '' }
+  })
+}
+
+let active: EffectiveBinding[] = effectiveKeymap({})
+
+/** Applies the user's overrides to the keymap used by findBinding (settings load/change). */
+export function setKeyOverrides(overrides: KeyOverrides): void {
+  active = effectiveKeymap(overrides)
+}
+
+/** Keymap in use (overrides applied, disabled bindings left out). */
+export function getKeymap(): EffectiveBinding[] {
+  return active.filter((b) => !b.disabled)
+}
+
+/**
+ * Shortcut to show next to a command (menus, palette): its global binding, or the one of
+ * `workspace`. `fallback` is used only for commands the keymap does not handle at all
+ * (e.g. Alt+F4, handled by the OS), so a binding the user disabled shows nothing.
+ */
+export function shortcutFor(command: string, workspace?: WorkspaceId, fallback?: string): string | undefined {
+  const all = active.filter((b) => b.command === command && !b.when)
+  if (!all.length) return fallback
+  const live = all.filter((b) => !b.disabled)
+  return (live.find((b) => b.workspace === workspace) ?? live.find((b) => !b.workspace))?.keys
+}
+
+/** Every binding with its state, for the settings table. */
+export function getKeymapWithDisabled(): EffectiveBinding[] {
+  return active
+}
+
+/**
+ * Bindings that would fire instead of (or together with) `target` if it used `keys`:
+ * same keys and overlapping scope — global overlaps everything, a workspace only itself,
+ * and mode-specific bindings only the same mode.
+ */
+export function keyConflicts(keymap: readonly EffectiveBinding[], target: EffectiveBinding, keys: string): EffectiveBinding[] {
+  return keymap.filter(
+    (b) =>
+      b.id !== target.id &&
+      !b.disabled &&
+      b.keys === keys &&
+      (b.when ?? '') === (target.when ?? '') &&
+      (!b.workspace || !target.workspace || b.workspace === target.workspace),
+  )
+}
+
+/** Keys that cannot be bound on their own (modifiers alone). */
+export const isModifierOnly = (combo: string) => /(^|\+)(Control|Shift|Alt|Meta|AltGraph|OS)$/.test(combo)
+
 /** Most specific binding first: edit-mode → workspace → global. Accepts a workspace id for convenience. */
-export function findBinding(combo: string, context: KeyContext | WorkspaceId): KeyBinding | undefined {
+export function findBinding(combo: string, context: KeyContext | WorkspaceId, keymap: readonly KeyBinding[] = getKeymap()): KeyBinding | undefined {
   const ctx: KeyContext = typeof context === 'string' ? { workspace: context, editMode: false } : context
-  const matches = KEYMAP.filter(
+  const matches = keymap.filter(
     (b) => b.keys === combo && (!b.when || (b.when === 'editMode' && ctx.editMode) || (b.when === 'sculptMode' && !!ctx.sculptMode)),
   )
   return (

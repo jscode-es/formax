@@ -6,7 +6,7 @@
  */
 import i18n from '@/i18n'
 import { MENUS } from '@/components/layout/title-bar/menu-definition'
-import { KEYMAP } from '@/lib/keymap/keymap'
+import { shortcutFor } from '@/lib/keymap/keymap'
 import { useToolStore } from '@/stores/tool-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { OPTIONS } from '@/workspaces/options'
@@ -27,12 +27,6 @@ export interface PaletteEntry {
 }
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
-
-/** Global shortcut of a command (bindings limited to a mode are left out). */
-function shortcutFor(command: string, workspace?: WorkspaceId): string | undefined {
-  const bindings = KEYMAP.filter((b) => b.command === command && !b.when)
-  return (bindings.find((b) => b.workspace === workspace) ?? bindings.find((b) => !b.workspace))?.keys
-}
 
 function inWorkspace(ws: WorkspaceId, fn: () => void): () => void {
   return () => {
@@ -59,7 +53,7 @@ export function buildPaletteEntries(): PaletteEntry[] {
         id: `cmd:${entry.command}`,
         label: t(entry.labelKey),
         group,
-        shortcut: shortcutFor(entry.command) ?? entry.shortcut,
+        shortcut: shortcutFor(entry.command, undefined, entry.shortcut),
         keywords: entry.command,
         run: () => executeCommand(entry.command),
       })
@@ -112,6 +106,17 @@ export function buildPaletteEntries(): PaletteEntry[] {
     }
   }
   return out
+}
+
+/** Readable name of each command the palette knows (for the shortcuts table). */
+export function commandLabels(): Map<string, string> {
+  const labels = new Map<string, string>()
+  for (const e of buildPaletteEntries()) {
+    const command = e.id.slice(e.id.indexOf(':') + 1)
+    if (e.id.startsWith('ws:') || labels.has(command)) continue
+    labels.set(command, e.group && !e.id.startsWith('cmd:') ? `${e.label} · ${e.group}` : e.label)
+  }
+  return labels
 }
 
 // ── Recently used (kept per user in this browser profile; best effort) ──────

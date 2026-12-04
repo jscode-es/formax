@@ -24,6 +24,8 @@ export const settingsSchema = z.object({
   localLlmAuto: z.boolean().catch(true),
   /** OS notification when a long task ends while the app is in the background. */
   systemNotifications: z.boolean().catch(true),
+  /** Shortcut overrides: binding id → keys ('' = disabled). See lib/keymap. */
+  keyOverrides: z.record(z.string(), z.string()).catch({}),
 })
 
 export type Settings = z.infer<typeof settingsSchema>

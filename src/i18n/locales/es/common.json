@@ -1216,7 +1216,17 @@
       "where": "Dónde",
       "everywhere": "Global",
       "editMode": "modo edición",
-      "sculptMode": "esculpiendo"
+      "sculptMode": "esculpiendo",
+      "change": "Cambiar atajo",
+      "press": "Pulsa la combinación… (Esc cancela)",
+      "none": "Sin atajo",
+      "help": "Haz clic en un atajo y pulsa la nueva combinación.",
+      "resetAll_one": "Restablecer {{count}} cambio",
+      "resetAll_other": "Restablecer {{count}} cambios",
+      "conflict": "{{keys}} también lo usa: {{with}}. En ese contexto gana el más específico; cambia o desactiva uno de los dos si no es lo que quieres.",
+      "actions": "Acciones",
+      "disable": "Desactivar",
+      "default": "Volver a {{keys}}"
     },
     "llm": {
       "missing": "No descargado",

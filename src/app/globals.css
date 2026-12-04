@@ -728,3 +728,14 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .notification-row.level-info .job-icon { color: var(--accent); }
 .job-title > span.notification-message { white-space: normal; overflow: visible; }
 .notification-description { margin: 0; font-size: 11px; color: var(--muted); white-space: pre-line; }
+
+/* Shortcut editor (Settings › Shortcuts) */
+.shortcuts-editor { display: flex; flex-direction: column; gap: 10px; }
+.shortcuts-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shortcuts-conflict { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, #e8c26f 45%, transparent); border-radius: 6px; background: color-mix(in srgb, #e8c26f 10%, transparent); color: var(--text-soft); font-size: 12px; }
+.shortcut-keys { padding: 2px 4px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text-soft); font-size: 11.5px; cursor: pointer; }
+.shortcut-keys:hover { border-color: var(--panel-border); }
+.shortcut-keys.recording { border-color: var(--accent); color: var(--accent); }
+.shortcut-keys.disabled { color: var(--muted); font-style: italic; }
+.shortcut-changed td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.shortcut-actions { text-align: right; white-space: nowrap; }

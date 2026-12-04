@@ -3,6 +3,7 @@
  * userData/settings.json through the file bridge (no new IPC surface).
  */
 import i18n from '@/i18n'
+import { setKeyOverrides } from '@/lib/keymap/keymap'
 import { useSettingsStore } from '@/stores/settings-store'
 import { useViewportStore } from '@/stores/viewport-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -26,6 +27,7 @@ function applyLive(s: Settings, prev?: Settings): void {
   if (!prev || s.accent !== prev.accent) root.style.setProperty('--accent', ACCENTS[s.accent])
   if (!prev || s.reduceMotion !== prev.reduceMotion) root.classList.toggle('reduce-motion', s.reduceMotion)
   if (!prev || s.language !== prev.language) root.lang = s.language
+  if (!prev || s.keyOverrides !== prev.keyOverrides) setKeyOverrides(s.keyOverrides)
 }
 
 /** Settings that only decide how a session starts. */

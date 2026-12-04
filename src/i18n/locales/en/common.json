@@ -1216,7 +1216,17 @@
       "where": "Where",
       "everywhere": "Global",
       "editMode": "edit mode",
-      "sculptMode": "sculpting"
+      "sculptMode": "sculpting",
+      "change": "Change shortcut",
+      "press": "Press the combination… (Esc cancels)",
+      "none": "No shortcut",
+      "help": "Click a shortcut and press the new combination.",
+      "resetAll_one": "Reset {{count}} change",
+      "resetAll_other": "Reset {{count}} changes",
+      "conflict": "{{keys}} is also used by: {{with}}. In that context the most specific one wins; change or disable one of them if that is not what you want.",
+      "actions": "Actions",
+      "disable": "Disable",
+      "default": "Back to {{keys}}"
     },
     "llm": {
       "missing": "Not downloaded",
