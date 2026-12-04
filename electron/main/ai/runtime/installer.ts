@@ -66,6 +66,13 @@ async function download(url: string, dest: string, signal: AbortSignal, onProgre
 }
 
 /** Runs a tool, streaming its last output line to `onLog`. Rejects on non-zero exit or cancel. */
+/** Full output of the running install (userData/ai/logs/install-<id>.log): the UI only shows a tail. */
+const installLogs = new Map<ManagedModelId, ReturnType<typeof createWriteStream>>()
+export const installLogPath = (id: ManagedModelId) => path.join(aiRoot(), 'logs', `install-${id}.log`)
+
+/** Compiler / build lines worth showing when a step fails (nvcc, MSVC, gcc, ninja, pip). */
+const ERROR_LINE = /(\berror\b|fatal|FAILED:|unsupported|not found|No such file|cannot open)/i
+
 function run(
   id: ManagedModelId,
   cmd: string,
@@ -79,9 +86,18 @@ function run(
     const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...process.env, ...opts.env }, windowsHide: true, windowsVerbatimArguments: opts.verbatim ?? false })
     if (state) state.child = child
     let tail = ''
+    let pending = ''
+    const errorLines: string[] = []
+    const sink = installLogs.get(id)
+    sink?.write(`\n$ ${path.basename(cmd)} ${args.join(' ')}\n`)
     const onData = (buf: Buffer) => {
       const text = buf.toString()
+      sink?.write(text)
       tail = (tail + text).slice(-4000)
+      // Keep the first error lines: with ninja the real cause comes long before the final traceback.
+      const lines = (pending + text).split(/\r?\n/)
+      pending = lines.pop() ?? ''
+      for (const l of lines) if (errorLines.length < 25 && ERROR_LINE.test(l) && !/^\s*File "/.test(l)) errorLines.push(l.trim().slice(0, 400))
       const line = text.split(/\r?\n|\r/).filter((l) => l.trim()).pop()
       if (line) onLog(line.slice(0, 300))
     }
@@ -92,7 +108,10 @@ function run(
       if (state) state.child = null
       if (state?.abort.signal.aborted) return reject(new Cancelled())
       if (code === 0) resolve()
-      else reject(new Error(`${path.basename(cmd)} exited with code ${code}\n${tail.slice(-1500)}`))
+      else {
+        const causes = errorLines.length ? `${errorLines.join('\n')}\n…\n` : ''
+        reject(new Error(`${path.basename(cmd)} exited with code ${code}\n${causes}${tail.slice(-800)}\n(full log: ${installLogPath(id)})`))
+      }
     })
   })
 }
@@ -201,6 +220,10 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
   }
   const log = (line: string) => progress({ stepKey: `aiModels.steps.${STEPS[step - 1]}`, step, progress: null, log: line })
 
+  await fsp.mkdir(path.dirname(installLogPath(id)), { recursive: true })
+  const logFile = createWriteStream(installLogPath(id), { flags: 'w' })
+  logFile.write(`ForMax install log · ${id} · ${new Date().toISOString()}\n`)
+  installLogs.set(id, logFile)
   try {
     // Never install something that cannot run here; the variant decides the PyTorch build.
     const compat = await modelCompatibility(id)
@@ -275,9 +298,12 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id, revision: recipe.revision, variant }), 'utf8')
   } catch (err) {
     if (!(err instanceof Cancelled)) errors.set(id, err instanceof Error ? err.message : String(err))
+    logFile.write(`\n[failed] ${err instanceof Error ? err.message : String(err)}\n`)
     throw err
   } finally {
     installs.delete(id)
+    installLogs.delete(id)
+    logFile.end()
   }
 }
 
