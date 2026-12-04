@@ -315,7 +315,12 @@
     "resetPose": "Back to rest pose",
     "paint": "Paint color",
     "seamsFromIslands": "Seams from UV islands",
-    "clearSeams": "Clear seams"
+    "clearSeams": "Clear seams",
+    "scrape": "Scrape",
+    "clayBuildup": "Clay buildup",
+    "crease": "Crease",
+    "carve": "Carve",
+    "polish": "Polish"
   },
   "ai": {
     "fromText": "From Text",

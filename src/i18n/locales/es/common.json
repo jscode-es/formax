@@ -315,7 +315,12 @@
     "resetPose": "Volver a la pose de reposo",
     "paint": "Pintar color",
     "seamsFromIslands": "Costuras desde las islas UV",
-    "clearSeams": "Borrar costuras"
+    "clearSeams": "Borrar costuras",
+    "scrape": "Raspar",
+    "clayBuildup": "Arcilla acumulada",
+    "crease": "Pliegue",
+    "carve": "Tallar",
+    "polish": "Pulir"
   },
   "ai": {
     "fromText": "Desde texto",

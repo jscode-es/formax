@@ -98,8 +98,11 @@ function areaCenter(ctx: DabContext): [number, number, number] {
   return total > 1e-12 ? [x / total, y / total, z / total] : ctx.dab.center
 }
 
-/** Moves vertices towards a plane (n, c + n·offset). `side`: 1 = only those below it, 0 = both sides. */
-function towardsPlane(ctx: DabContext, offset: number, side: 0 | 1): void {
+/**
+ * Moves vertices towards a plane (n, c + n·offset). `side`: 1 = only those below it (towards the
+ * normal side of the offset), -1 = only those above it, 0 = both sides.
+ */
+function towardsPlane(ctx: DabContext, offset: number, side: 0 | 1 | -1): void {
   const [nx, ny, nz] = areaNormal(ctx)
   const [cx, cy, cz] = areaCenter(ctx)
   const p = ctx.mesh.positions
@@ -107,6 +110,7 @@ function towardsPlane(ctx: DabContext, offset: number, side: 0 | 1): void {
     const v = ctx.verts[i]! * 3
     const d = (p[v]! - cx) * nx + (p[v + 1]! - cy) * ny + (p[v + 2]! - cz) * nz - offset
     if (side === 1 && (offset >= 0 ? d >= 0 : d <= 0)) continue
+    if (side === -1 && d <= 0) continue
     const w = -d * Math.min(1, ctx.weights[i]!)
     ctx.out[i * 3] = nx * w
     ctx.out[i * 3 + 1] = ny * w
@@ -216,6 +220,109 @@ export const pinchBrush: Brush = {
   },
 }
 
+/** Scrape: shaves off what sticks out above the area's plane (Ctrl: fill instead). */
+export const scrapeBrush: Brush = {
+  id: 'scrape',
+  displace(ctx) {
+    towardsPlane(ctx, 0, ctx.params.invert ? 1 : -1)
+  },
+}
+
+/** Fill: raises what sinks below the area's plane (Ctrl: scrape instead). */
+export const fillBrush: Brush = {
+  id: 'fill',
+  displace(ctx) {
+    towardsPlane(ctx, 0, ctx.params.invert ? -1 : 1)
+  },
+}
+
+/** Clay buildup: thicker, accumulating clay strips (clay towards a higher plane plus a push). */
+export const clayBuildupBrush: Brush = {
+  id: 'clayBuildup',
+  displace(ctx) {
+    const sign = ctx.params.invert ? -1 : 1
+    towardsPlane(ctx, ctx.params.radius * DAB_SCALE * 1.2 * ctx.params.strength * sign, 1)
+    const [nx, ny, nz] = areaNormal(ctx)
+    const k = ctx.params.radius * DAB_SCALE * 0.25 * sign
+    for (let i = 0; i < ctx.count; i++) {
+      const w = ctx.weights[i]! * k
+      ctx.out[i * 3]! += nx * w
+      ctx.out[i * 3 + 1]! += ny * w
+      ctx.out[i * 3 + 2]! += nz * w
+    }
+  },
+}
+
+/** Crease: a sharp groove — pulls towards the stroke and pushes in (Ctrl: a sharp ridge). */
+export const creaseBrush: Brush = {
+  id: 'crease',
+  displace(ctx) {
+    pinchBrush.displace(ctx)
+    const [nx, ny, nz] = areaNormal(ctx)
+    const k = -ctx.params.radius * DAB_SCALE * 0.6 * (ctx.params.invert ? -1 : 1)
+    for (let i = 0; i < ctx.count; i++) {
+      // Concentrated in the middle: the groove stays narrow.
+      const w = ctx.weights[i]! * ctx.weights[i]! * k
+      ctx.out[i * 3]! += nx * w
+      ctx.out[i * 3 + 1]! += ny * w
+      ctx.out[i * 3 + 2]! += nz * w
+    }
+  },
+}
+
+/** Carve: cuts in with a flat bottom and steep walls (Ctrl: raises a plateau). */
+export const carveBrush: Brush = {
+  id: 'carve',
+  displace(ctx) {
+    const [nx, ny, nz] = areaNormal(ctx)
+    const k = -ctx.params.radius * DAB_SCALE * (ctx.params.invert ? -1 : 1)
+    const s = Math.max(ctx.params.strength, 1e-6)
+    for (let i = 0; i < ctx.count; i++) {
+      // Weights carry strength × falloff; a power below 1 widens the full-depth area.
+      const w = Math.pow(Math.min(1, ctx.weights[i]! / s), 0.35) * s * k
+      ctx.out[i * 3] = nx * w
+      ctx.out[i * 3 + 1] = ny * w
+      ctx.out[i * 3 + 2] = nz * w
+    }
+  },
+}
+
+/** Polish: evens out the surface without shrinking it (tangential relaxation plus a light flatten). */
+export const polishBrush: Brush = {
+  id: 'polish',
+  displace(ctx) {
+    const { positions: p, normals: n, vvOffsets, vvList } = ctx.mesh
+    for (let i = 0; i < ctx.count; i++) {
+      const v = ctx.verts[i]!
+      const a = vvOffsets[v]!, b = vvOffsets[v + 1]!
+      if (b === a) continue
+      let x = 0, y = 0, z = 0
+      for (let j = a; j < b; j++) {
+        const u = vvList[j]! * 3
+        x += p[u]!
+        y += p[u + 1]!
+        z += p[u + 2]!
+      }
+      const inv = 1 / (b - a)
+      let dx = x * inv - p[v * 3]!, dy = y * inv - p[v * 3 + 1]!, dz = z * inv - p[v * 3 + 2]!
+      // Keep only the part along the surface: vertices spread evenly, the shape does not shrink.
+      const d = dx * n[v * 3]! + dy * n[v * 3 + 1]! + dz * n[v * 3 + 2]!
+      dx -= n[v * 3]! * d
+      dy -= n[v * 3 + 1]! * d
+      dz -= n[v * 3 + 2]! * d
+      const w = Math.min(1, ctx.weights[i]!)
+      ctx.out[i * 3] = dx * w
+      ctx.out[i * 3 + 1] = dy * w
+      ctx.out[i * 3 + 2] = dz * w
+    }
+    // A light pull onto the local plane removes small bumps.
+    const keep = Float32Array.from(ctx.out.subarray(0, ctx.count * 3))
+    ctx.out.fill(0, 0, ctx.count * 3)
+    towardsPlane(ctx, 0, 0)
+    for (let i = 0; i < ctx.count * 3; i++) ctx.out[i] = keep[i]! + ctx.out[i]! * 0.25
+  },
+}
+
 /** Paints the protection mask (Ctrl erases). */
 export const maskBrush: Brush = {
   id: 'mask',
@@ -242,6 +349,9 @@ export const grabBrush: Brush = {
   displace() {},
 }
 
-export const BUILTIN_BRUSHES: Brush[] = [drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush, grabBrush, maskBrush, paintBrush]
+export const BUILTIN_BRUSHES: Brush[] = [
+  drawBrush, clayBrush, smoothBrush, flattenBrush, pinchBrush, inflateBrush, grabBrush, maskBrush, paintBrush,
+  scrapeBrush, fillBrush, clayBuildupBrush, creaseBrush, carveBrush, polishBrush,
+]
 
 export const brushById = (id: string): Brush | undefined => BUILTIN_BRUSHES.find((b) => b.id === id)

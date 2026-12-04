@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createSphere } from '@/geometry/primitives'
-import { drawBrush, falloff, maskBrush, paintBrush, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
+import { carveBrush, clayBuildupBrush, creaseBrush, drawBrush, falloff, fillBrush, maskBrush, paintBrush, polishBrush, scrapeBrush, smoothBrush, type BrushParams } from '@/geometry/sculpt/brush'
 import { SculptSession } from '@/geometry/sculpt/session'
 
 /** UV sphere with single poles and diagonals mirrored across X = 0 (exactly symmetric topology). */
@@ -232,5 +232,62 @@ describe('vertex painting', () => {
     dabAt(s, 0, 1, 0, 0.3, paintBrush, { invert: true, color: [0, 0, 1], hardness: 0.9, strength: 1 })
     expect(s.mesh.colors[0]).toBeCloseTo(1)
     expect(s.toSourceColors()).not.toBeNull()
+  })
+})
+
+describe('P1 brushes', () => {
+  /** Flat 41 × 41 grid on XZ (2 × 2), with an optional bump at the centre (height h). */
+  function grid(h = 0) {
+    const n = 41
+    const pos: number[] = []
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = -1 + (2 * i) / (n - 1), z = -1 + (2 * j) / (n - 1)
+      pos.push(x, h * Math.max(0, 1 - Math.hypot(x, z) / 0.3), z)
+    }
+    const idx: number[] = []
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+      const a = j * n + i
+      idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1)
+    }
+    return new SculptSession(Float32Array.from(pos), Uint32Array.from(idx))
+  }
+  const centre = (n = 41) => ((n - 1) / 2) * n + (n - 1) / 2
+  const y = (s: SculptSession, v: number) => s.mesh.positions[v * 3 + 1]!
+  const dab = (s: SculptSession, brush: Parameters<SculptSession['applyDab']>[0], extra: Partial<BrushParams> = {}) => {
+    const up = s.mesh.normals[centre() * 3 + 1]! >= 0 ? 1 : -1
+    return s.applyDab(brush, { center: [0, y(s, centre()), 0], normal: [0, up, 0], pressure: 1 }, params(0.5, { strength: 1, hardness: 0.5, ...extra }))
+  }
+  // The grid's winding decides which side is "up"; brushes follow its normals.
+  const up = (s: SculptSession) => Math.sign(s.mesh.normals[centre() * 3 + 1]!)
+
+  it('scrape shaves a bump and fill raises a dent', () => {
+    const bump = grid(0.2)
+    const before = y(bump, centre())
+    dab(bump, scrapeBrush)
+    expect(y(bump, centre())).toBeLessThan(before)
+    const dent = grid(-0.2)
+    const low = y(dent, centre())
+    dab(dent, fillBrush)
+    expect(y(dent, centre())).toBeGreaterThan(low)
+    // Scrape leaves a dent alone (nothing sticks out above its plane at the centre).
+    const dent2 = grid(-0.2)
+    dab(dent2, scrapeBrush)
+    expect(y(dent2, centre())).toBeCloseTo(-0.2, 5)
+  })
+
+  it('crease and carve cut in, clay buildup raises, polish keeps a flat surface flat', () => {
+    for (const b of [creaseBrush, carveBrush]) {
+      const s = grid()
+      dab(s, b)
+      expect(y(s, centre()) * up(s)).toBeLessThan(0)
+    }
+    const c = grid()
+    dab(c, clayBuildupBrush)
+    expect(y(c, centre()) * up(c)).toBeGreaterThan(0)
+    const p = grid()
+    dab(p, polishBrush)
+    let maxY = 0
+    for (let v = 0; v < p.mesh.vertexCount; v++) maxY = Math.max(maxY, Math.abs(y(p, v)))
+    expect(maxY).toBeLessThan(1e-6)
   })
 })

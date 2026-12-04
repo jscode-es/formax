@@ -1,5 +1,5 @@
 import {
-  Contrast, Eraser, Expand, Grid3x3, Hammer, Hand, Layers, Paintbrush, Pencil, Ruler, Shrink, Theater, Waves,
+  ArrowDownToLine, ArrowUpToLine, Blocks, Contrast, Eraser, Expand, Grid3x3, Hammer, Hand, Layers, Paintbrush, Pencil, Ruler, Scissors, Shrink, Sparkles, Theater, Waves, Slash,
 } from 'lucide-react'
 import { action, tool, type SidebarDefinition } from '../types'
 
@@ -11,6 +11,7 @@ export const sculptSidebar: SidebarDefinition = {
       items: [
         tool('draw', Pencil), tool('clay', Hammer), tool('smooth', Waves), tool('flatten', Ruler),
         tool('pinch', Shrink), tool('inflate', Expand), tool('grab', Hand), tool('mask', Theater), tool('paint', Paintbrush),
+        tool('scrape', ArrowDownToLine), tool('fill', ArrowUpToLine), tool('clayBuildup', Blocks), tool('crease', Slash), tool('carve', Scissors), tool('polish', Sparkles),
       ],
     },
     { id: 'mask', layout: 'list', items: [action('maskInvert', Contrast), action('maskClear', Eraser)] },
