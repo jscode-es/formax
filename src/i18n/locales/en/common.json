@@ -612,7 +612,8 @@
       "meshReport": "Report",
       "voxelRemeshApply": "Voxel remesh",
       "hollowThickness": "Wall thickness (hollow)",
-      "bakeApply": "Bake maps"
+      "bakeApply": "Bake maps",
+      "material": "Material"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1276,5 +1277,31 @@
     "clear": "Clear",
     "empty": "No notifications in this session.",
     "remove": "Remove notification"
+  },
+  "material": {
+    "selectMesh": "Select a mesh to edit its material.",
+    "shared_one": "shared with {{count}} object",
+    "shared_other": "shared with {{count}} objects",
+    "baseColor": "Base color",
+    "metallic": "Metallic",
+    "roughness": "Roughness",
+    "emissive": "Emission color",
+    "emissiveIntensity": "Emission strength",
+    "maps": "Texture maps",
+    "noMap": "No map",
+    "loadMap": "Load {{slot}} map",
+    "removeMap": "Remove map",
+    "images": "Images",
+    "unsupported": "Unsupported image format (PNG, JPEG or WebP).",
+    "loadFailed": "Could not read the image {{name}}.",
+    "slots": {
+      "albedo": "Color (albedo)",
+      "normal": "Normal",
+      "roughness": "Roughness",
+      "metallic": "Metallic",
+      "ao": "Ambient occlusion",
+      "height": "Height",
+      "emission": "Emission"
+    }
   }
 }

@@ -612,7 +612,8 @@
       "meshReport": "Informe",
       "voxelRemeshApply": "Remallar con vóxeles",
       "hollowThickness": "Grosor de pared (vaciado)",
-      "bakeApply": "Hornear mapas"
+      "bakeApply": "Hornear mapas",
+      "material": "Material"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -1276,5 +1277,31 @@
     "clear": "Vaciar",
     "empty": "No hay notificaciones en esta sesión.",
     "remove": "Quitar notificación"
+  },
+  "material": {
+    "selectMesh": "Selecciona una malla para editar su material.",
+    "shared_one": "compartido con {{count}} objeto",
+    "shared_other": "compartido con {{count}} objetos",
+    "baseColor": "Color base",
+    "metallic": "Metálico",
+    "roughness": "Rugosidad",
+    "emissive": "Color de emisión",
+    "emissiveIntensity": "Intensidad de emisión",
+    "maps": "Mapas de textura",
+    "noMap": "Sin mapa",
+    "loadMap": "Cargar mapa de {{slot}}",
+    "removeMap": "Quitar mapa",
+    "images": "Imágenes",
+    "unsupported": "Formato de imagen no admitido (PNG, JPEG o WebP).",
+    "loadFailed": "No se pudo leer la imagen {{name}}.",
+    "slots": {
+      "albedo": "Color (albedo)",
+      "normal": "Normales",
+      "roughness": "Rugosidad",
+      "metallic": "Metálico",
+      "ao": "Oclusión ambiental",
+      "height": "Altura",
+      "emission": "Emisión"
+    }
   }
 }

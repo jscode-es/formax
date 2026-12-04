@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Icon, Input, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
+import { MaterialField } from './MaterialField'
 import { MeshReportField } from './MeshReportField'
 import { PointCloudField } from './PointCloudField'
 import { TransformField } from './TransformField'
@@ -66,6 +67,8 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
         <PointCloudField />
       ) : field.component === 'meshReport' ? (
         <MeshReportField />
+      ) : field.component === 'material' ? (
+        <MaterialField />
       ) : null
 
     case 'note':

@@ -4,14 +4,8 @@ export const paintMaterialsOptions: OptionsDefinition = {
   sections: [
     {
       id: 'pbrMaterial',
-      fields: [
-        { id: 'baseColor', type: 'color', default: '#dedfe6' },
-        { id: 'metallic', type: 'slider', default: 0, min: 0, max: 1, step: 0.01 },
-        { id: 'roughness', type: 'slider', default: 0.6, min: 0, max: 1, step: 0.01 },
-        { id: 'normalStrength', type: 'slider', default: 1, min: 0, max: 2, step: 0.05 },
-        { id: 'emissionColor', type: 'color', default: '#1d1e23' },
-        { id: 'emissionStrength', type: 'number', default: 0, min: 0, step: 0.1 },
-      ],
+      // Bound to the active object's material (not stored options).
+      fields: [{ id: 'material', type: 'custom', component: 'material' }],
     },
     {
       id: 'paintBrush',

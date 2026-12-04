@@ -106,7 +106,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B7.3 Baking (normal, AO…) — mapas de normales (espacio tangente, convención OpenGL) y oclusión ambiental desde la malla detallada a la simplificada con UV («seleccionados a activo»; con un solo objeto, su propia AO): BVH propio `src/geometry/spatial/bvh.ts`, `src/geometry/bake/bake.ts` por franjas en varios workers, dilatación de bordes, PNG al material (copia si está compartido), un paso de deshacer. 1024 px: normales ~3 s, AO 16 muestras ~10 s con 3 workers (VM). Pendiente: curvatura, altura, sustituir `to_glb` de TRELLIS (L3)
 
 ### B8 — Pintado y materiales
-- [~] B8.1 Editor de material PBR enlazado al objeto — hecho: texturas en el documento (`scene.textures`, `TextureAsset` con los bytes de la imagen; mapas albedo/normal/roughness/metallic/AO/emisión en `PbrMaterial.maps`), decodificadas en segundo plano por `SceneSync`, guardadas en `.formax`, exportadas en GLB. Falta: editor de material en la UI y asignar/cambiar mapas
+- [x] B8.1 Editor de material PBR enlazado al objeto — hecho: texturas en el documento (`scene.textures`, `TextureAsset` con los bytes de la imagen; mapas albedo/normal/roughness/metallic/AO/emisión en `PbrMaterial.maps`), decodificadas en segundo plano por `SceneSync`, guardadas en `.formax`, exportadas en GLB. **Editor de material** hecho (Pintado y materiales › Material, `src/components/options/MaterialField.tsx`): color base, metálico, rugosidad, emisión e intensidad del material del objeto activo (cada arrastre es un paso de deshacer), aviso si el material es compartido, y los 7 mapas con miniatura, cargar desde imagen (PNG/JPEG/WebP, se comprueba que decodifica; si el material es compartido se copia para este objeto) y quitar
 - [ ] B8.2 Pintado 3D sobre el modelo con capas y máscaras
 
 ### B9 — Escultura
@@ -236,3 +236,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B16.2 editor de atajos de teclado (cambiar, desactivar, restablecer, avisos de choque) | ver `git log` |
 | 2026-12-04 | B16.2 completo: tema claro y tema del sistema | ver `git log` |
 | 2026-12-04 | B16.6 modo rayos X del visor (Alt+Z) | ver `git log` |
+| 2026-12-04 | B8.1 editor de material PBR enlazado al objeto, con mapas de textura | ver `git log` |

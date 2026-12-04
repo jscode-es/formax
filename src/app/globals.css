@@ -790,3 +790,12 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .shortcut-keys.disabled { color: var(--muted); font-style: italic; }
 .shortcut-changed td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
 .shortcut-actions { text-align: right; white-space: nowrap; }
+
+/* Material editor (Paint & materials, B8.1) */
+.material-maps-title { margin-top: 6px; }
+.material-maps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.material-map { display: flex; align-items: center; gap: 8px; padding: 4px; border: 1px solid var(--panel-border); border-radius: 6px; }
+.material-map-thumb { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 4px; object-fit: cover; background: var(--surface); }
+.material-map-thumb.empty { border: 1px dashed var(--border-strong); background: transparent; }
+.material-map-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12px; }
+.material-map-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
