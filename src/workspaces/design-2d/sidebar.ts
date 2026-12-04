@@ -1,7 +1,9 @@
-import { Brush, Crop, Eraser, FilePlus2, ImagePlus, LayoutGrid, MousePointer2, PaintBucket, Pipette, Shapes, Type } from 'lucide-react'
+import { Brush, Crop, Eraser, FileDown, FilePlus2, ImagePlus, LayoutGrid, MousePointer2, PaintBucket, Pipette, Shapes, Shirt, Type } from 'lucide-react'
+import { CanvasList } from '@/components/canvas2d/CanvasList'
 import { action, tool, type SidebarDefinition } from '../types'
 
 export const design2dSidebar: SidebarDefinition = {
+  custom: CanvasList,
   sections: [
     {
       id: 'drawTools',
@@ -14,7 +16,7 @@ export const design2dSidebar: SidebarDefinition = {
     {
       id: 'canvas',
       layout: 'list',
-      items: [action('newCanvas', FilePlus2), action('importImage', ImagePlus), action('spriteSheet', LayoutGrid)],
+      items: [action('newCanvas', FilePlus2), action('importImage', ImagePlus), action('exportPng', FileDown), action('useAsTexture', Shirt), action('spriteSheet', LayoutGrid)],
     },
   ],
 }

@@ -148,7 +148,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [~] B14.2 Reparación automática, escalado y vaciado; exportar STL/3MF — hechos reparación (B10.5), «Hacer sólido» (cierra todos los agujeros) y «Escalar al tamaño» (mm, uniforme, apoyado en la cama, un paso de deshacer). Exportar 3MF hecho (`src/io/exporters/threemf.ts` + ZIP propio sin dependencias, mallas soldadas, mm, Z arriba; perfil de impresión por defecto). Vaciado hecho con B9.6
 
 ### B15 — Diseño 2D
-- [ ] B15.1 Lienzo 2D con capas y herramientas de dibujo
+- [x] B15.1 Lienzo 2D con capas y herramientas de dibujo: lienzos en el documento (`scene.canvases`, capas como PNG), editor superpuesto al visor (que deja de dibujar), desplazar y zoom, pincel con presión, borrador, relleno con tolerancia, formas (rectángulo, elipse, línea), texto, cuentagotas, capas con opacidad/fusión/orden, Ctrl+Z por trazos, importar imagen, exportar PNG y «Usar como textura» del objeto; un comando «Editar lienzo» al salir o guardar. Pendiente: recortar y validación del usuario
 - [ ] B15.2 Hojas de sprites y exportación de imágenes
 
 ### B16 — Experiencia general
@@ -244,3 +244,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | Exportar la animación en GLB/GLTF | ver `git log` |
 | 2026-12-04 | B13 luces, cámaras, entorno de estudio y render final (PNG y giro 360° WebM) | ver `git log` |
 | 2026-12-04 | B18.3 integración continua en GitHub Actions | ver `git log` |
+| 2026-12-04 | B15.1 editor de Diseño 2D con capas | ver `git log` |

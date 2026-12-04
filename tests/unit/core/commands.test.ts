@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addCamera, addLight, addPrimitive, addThreePointLights, deleteNodes, duplicateNodes, moveNode, renameNode, setMaterialMaps, setTransforms } from '@/core/commands/scene-commands'
 import { createTexture } from '@/core/project/factory'
+import { createCanvas, deleteCanvas, renameCanvas, updateCanvas } from '@/core/commands/canvas-commands'
 import { createHistory, execute, redo, undo } from '@/core/history/history'
 import { createGroupNode, createProject } from '@/core/project/factory'
 import { addNode } from '@/core/project/scene-ops'
@@ -112,6 +113,27 @@ describe('scene commands', () => {
     scene = rig.apply(scene)
     const g = scene.nodes[rig.selectAfter![0]!]!
     expect(g.children.map((id) => scene.nodes[id]!.name)).toEqual(['K', 'F', 'R'])
+  })
+
+  it('keeps 2D canvases and their layer textures through edits', () => {
+    const t1 = createTexture('l1', 'image/png', new Uint8Array([1]))
+    const canvas = { id: 'c', name: 'C', width: 4, height: 4, layers: [{ id: 'l', name: 'L', texture: t1.id, opacity: 1, visible: true, blend: 'normal' as const }] }
+    let h = execute(createHistory(createProject()), createCanvas(canvas, [t1]))
+    expect(h.present.scene.textures[t1.id]).toBeDefined()
+    // Any other command (which collects unused assets) keeps them.
+    h = execute(h, addPrimitive('cube', 'A'))
+    expect(h.present.scene.textures[t1.id]).toBeDefined()
+    const t2 = createTexture('l2', 'image/png', new Uint8Array([2]))
+    h = execute(h, updateCanvas({ ...canvas, layers: [{ ...canvas.layers[0]!, texture: t2.id }] }, [t2]))
+    expect(h.present.scene.textures[t1.id]).toBeUndefined()
+    expect(h.present.scene.textures[t2.id]).toBeDefined()
+    h = execute(h, renameCanvas('c', 'Nuevo'))
+    expect(h.present.scene.canvases!.c!.name).toBe('Nuevo')
+    h = execute(h, deleteCanvas('c'))
+    expect(h.present.scene.canvases!.c).toBeUndefined()
+    expect(h.present.scene.textures[t2.id]).toBeUndefined()
+    h = undo(h)
+    expect(h.present.scene.canvases!.c!.name).toBe('Nuevo')
   })
 })
 

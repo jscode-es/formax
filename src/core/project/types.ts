@@ -118,6 +118,27 @@ export interface Scene {
   textures: Readonly<Record<string, TextureAsset>>
   /** Keyframes of node transforms (B12). Absent in files saved before animation existed. */
   animation?: import('../animation/animation').AnimationData
+  /** 2D canvases of the Design 2D workspace (B15); their layers are PNG textures. */
+  canvases?: Readonly<Record<string, Canvas2DDoc>>
+}
+
+export interface Canvas2DDoc {
+  id: string
+  name: string
+  width: number
+  height: number
+  /** Bottom to top. */
+  layers: Canvas2DLayerDoc[]
+}
+
+export interface Canvas2DLayerDoc {
+  id: string
+  name: string
+  /** RGBA PNG texture id (in scene.textures). */
+  texture: string
+  opacity: number
+  visible: boolean
+  blend: 'normal' | 'multiply' | 'add'
 }
 
 export interface Project {

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { comboFromEvent, findBinding } from '@/lib/keymap/keymap'
 import { useEditStore } from '@/stores/edit-store'
+import { useCanvas2DStore } from '@/stores/canvas2d-store'
 import { usePaintStore } from '@/stores/paint-store'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -19,6 +20,7 @@ export function useGlobalShortcuts() {
         editMode: useEditStore.getState().active,
         sculptMode: useSculptStore.getState().binding !== null,
         paintMode: usePaintStore.getState().binding !== null,
+        canvasMode: useCanvas2DStore.getState().binding !== null,
       })
       if (!binding) return
       e.preventDefault()

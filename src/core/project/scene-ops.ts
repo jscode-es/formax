@@ -75,6 +75,8 @@ export function gc(scene: Scene): Scene {
       ...Object.values(m.paintLayers ?? {}).flatMap((set) => (set ? [set.base, ...set.layers.flatMap((l) => (l.mask ? [l.texture, l.mask] : [l.texture]))] : [])),
     ]),
   )
+  // 2D canvases keep their layer textures too.
+  for (const c of Object.values(scene.canvases ?? {})) for (const l of c.layers) usedTextures.add(l.texture)
   const textures = Object.fromEntries(Object.entries(scene.textures).filter(([id]) => usedTextures.has(id)))
   const animation = scene.animation ? pruneAnimation(scene.animation, new Set(Object.keys(scene.nodes))) : undefined
   return { ...scene, meshes, pointClouds, materials, textures, ...(animation ? { animation } : {}) }

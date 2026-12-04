@@ -59,7 +59,8 @@ function gizmoConfig() {
 }
 
 /** Central 3D viewport. All Three.js work lives in ViewportEngine (src/engine); this wires it to app state. */
-export function Viewport() {
+/** `paused`: another editor covers the 3D view (Design 2D); it stops drawing until shown again. */
+export function Viewport({ paused = false }: { paused?: boolean }) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<ViewportEngine | null>(null)
@@ -192,6 +193,10 @@ export function Viewport() {
       engineRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    engineRef.current?.setPaused(paused)
+  }, [paused])
 
   const screenshot = () => {
     const url = engineRef.current?.screenshot()

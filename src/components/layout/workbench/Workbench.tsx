@@ -2,6 +2,7 @@
 
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@kivora/nextjs'
 import { AssistantPanel } from '@/components/assistant/AssistantPanel'
+import { Canvas2DEditor } from '@/components/canvas2d/Canvas2DEditor'
 import { UvEditor } from '@/components/uv/UvEditor'
 import { Viewport } from '@/components/viewport/Viewport'
 import { useLayoutStore } from '@/stores/layout-store'
@@ -44,7 +45,11 @@ export function Workbench() {
               {/* Same tree in every workspace, so the 3D viewport is never remounted; only the editor beside it comes and goes. */}
               <ResizablePanelGroup direction="horizontal" autoSaveId="formax:layout:side">
                 <ResizablePanel id="viewport-3d" order={1} minSize={25}>
-                  <Viewport />
+                  <div className="viewport-stack">
+                    <Viewport paused={workspace.id === 'design-2d'} />
+                    {/* Design 2D covers the 3D view (kept mounted, not drawing). */}
+                    {workspace.id === 'design-2d' && <Canvas2DEditor />}
+                  </div>
                 </ResizablePanel>
                 {workspace.sidePanel === 'uvEditor' && (
                   <>

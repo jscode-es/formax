@@ -123,6 +123,8 @@ export class ViewportEngine {
   private readonly observer: ResizeObserver
   private shading: ShadingMode = 'lit'
   private xray = false
+  /** Covered by another editor: skip rendering (B15). */
+  private paused = false
   /** Studio environment light in "lit" (B13.1), built on first use. */
   private env: THREE.Texture | null = null
   private envOn = true
@@ -258,6 +260,7 @@ export class ViewportEngine {
     this.resize()
 
     this.renderer.setAnimationLoop(() => {
+      if (this.paused) return
       this.timer.update()
       const dt = Math.min(0.1, this.timer.getDelta())
       if (this.viewHelper.animating) this.viewHelper.update(dt)
@@ -597,6 +600,10 @@ export class ViewportEngine {
       onProgress,
       signal,
     )
+  }
+
+  setPaused(paused: boolean): void {
+    this.paused = paused
   }
 
   /** See-through surfaces (Alt+Z). */

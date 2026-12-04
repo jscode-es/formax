@@ -29,6 +29,7 @@ import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile } from '@/lib/render/render'
+import { canvasRedo, canvasUndo, exportCanvasPng, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
 import { resetLayout } from '@/lib/layout/ui-state'
 import { useNotificationStore } from '@/stores/notification-store'
 
@@ -222,6 +223,13 @@ registerCommand('render.hdri', () => {
   o.setValue('render.environmentLight', !((o.values['render.environmentLight'] as boolean | undefined) ?? true))
 })
 registerCommand('render.renderImage', () => void renderToFile(false))
+// Design 2D (B15)
+registerCommand('design-2d.newCanvas', () => newCanvas())
+registerCommand('design-2d.importImage', () => void importImage())
+registerCommand('design-2d.exportPng', () => void exportCanvasPng())
+registerCommand('design-2d.useAsTexture', () => useCanvasAsTexture())
+registerCommand('canvas2d.undo', () => canvasUndo())
+registerCommand('canvas2d.redo', () => canvasRedo())
 registerCommand('render.renderTurntable', () => void renderToFile(true))
 registerCommand('paint.undo', () => paintUndo())
 registerCommand('paint.redo', () => paintRedo())

@@ -305,7 +305,9 @@
     "maskClear": "Clear mask",
     "addPointLight": "Point light",
     "addSunLight": "Sun",
-    "addSpotLight": "Spot"
+    "addSpotLight": "Spot",
+    "exportPng": "Export PNG",
+    "useAsTexture": "Use as texture"
   },
   "ai": {
     "fromText": "From Text",
@@ -488,7 +490,8 @@
       "decimateSettings": "Decimate and LOD",
       "paintLayers": "Layers",
       "renderOutput": "Output",
-      "lightCamera": "Selected light or camera"
+      "lightCamera": "Selected light or camera",
+      "layers2d": "Layers"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -629,7 +632,14 @@
       "backgroundColor": "Background color",
       "renderImageButton": "Render image",
       "renderTurntableButton": "Render 360° turntable",
-      "lightCamera": "Selected light or camera"
+      "lightCamera": "Selected light or camera",
+      "shapeKind": "Shape",
+      "shapeFilled": "Filled shape",
+      "fillTolerance": "Fill tolerance",
+      "layers2d": "Layers",
+      "canvasHint": "Sizes are used when creating a new canvas.",
+      "exportCanvasPng": "Export PNG",
+      "canvasAsTexture": "Use as the object's texture"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -671,7 +681,10 @@
       "transparent": "Transparent",
       "genericFdm": "Generic FDM",
       "genericResin": "Generic resin",
-      "print3d": "3D Printing"
+      "print3d": "3D Printing",
+      "shapeRect": "Rectangle",
+      "shapeEllipse": "Ellipse",
+      "shapeLine": "Line"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -694,7 +707,8 @@
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
       "bakeHint": "Select the detailed mesh, then Shift-click the simple one (active, with UVs): maps go into the active mesh material. With a single object it bakes its own ambient occlusion.",
-      "paintHint": "Drag on the model to paint · Ctrl erases · Alt + drag orbits · Ctrl+Z undoes strokes"
+      "paintHint": "Drag on the model to paint · Ctrl erases · Alt + drag orbits · Ctrl+Z undoes strokes",
+      "canvasHint": "Width and height are used when creating a new canvas."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",
@@ -748,7 +762,11 @@
     "moveKeyframe": "Move keys",
     "clearAnimation": "Clear animation",
     "light": "Light",
-    "camera": "Camera"
+    "camera": "Camera",
+    "newCanvas": "New canvas “{{name}}”",
+    "editCanvas": "Edit canvas “{{name}}”",
+    "renameCanvas": "Rename canvas",
+    "deleteCanvas": "Delete canvas"
   },
   "outliner": {
     "title": "Scene",
@@ -1389,5 +1407,30 @@
     "fov": "Field of view",
     "lightColor": "Color",
     "intensity": "Intensity"
+  },
+  "design2d": {
+    "toolPending": "“{{name}}” is coming in a later version.",
+    "loadFailed": "Could not open the canvas.",
+    "canvasName": "Canvas {{n}}",
+    "background": "Background",
+    "importTitle": "Import image",
+    "noCanvas": "Open or create a canvas in Design 2D.",
+    "exportTitle": "Export canvas as PNG",
+    "exported": "Canvas exported to {{name}}",
+    "selectMesh": "Select a mesh (in the outliner) to use the canvas as its texture.",
+    "appliedTexture": "Canvas applied as the color texture of “{{name}}”",
+    "textTitle": "Text",
+    "textPlaceholder": "Type the text…",
+    "textConfirm": "Place text",
+    "layerName": "Layer {{n}}",
+    "rename": "Rename canvas",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteDescription": "The canvas and its layers are deleted. Ctrl+Z brings them back.",
+    "delete": "Delete",
+    "canvases": "Canvases",
+    "noCanvases": "This project has no canvases yet.",
+    "loading": "Opening the canvas…",
+    "empty": "No canvas is open.",
+    "hint": "Drag to paint · Ctrl erases · Shift uses the secondary color · Space or middle button pan · Wheel: zoom · Double-click: fit"
   }
 }
