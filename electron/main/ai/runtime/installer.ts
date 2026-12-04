@@ -301,7 +301,7 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
       const script = [
         'from huggingface_hub import snapshot_download',
         `snapshot_download(repo_id=${JSON.stringify(w.repo)}, local_dir=${JSON.stringify(path.join(weightsDir(), w.repo))}` +
-          (w.subfolders.length ? `, allow_patterns=${JSON.stringify(w.subfolders.map((s) => `${s}/*`))}` : '') +
+          ((w.patterns?.length ?? 0) || w.subfolders.length ? `, allow_patterns=${JSON.stringify([...(w.patterns ?? []), ...w.subfolders.map((s) => `${s}/*`)])}` : '') +
           ')',
       ].join('\n')
       await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1' } }, log)

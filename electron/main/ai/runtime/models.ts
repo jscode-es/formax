@@ -37,8 +37,8 @@ export interface Recipe {
    * when `replace` is already there; logged (not fatal) when `find` is missing (upstream changed).
    */
   patches?: { file: string; find: string; replace: string; why: string }[]
-  /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders]. */
-  weights: { repo: string; subfolders: string[] }[]
+  /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders], or explicit file patterns. */
+  weights: { repo: string; subfolders: string[]; patterns?: string[] }[]
   /** ForMax engine script (resources/ai-engines, stdio protocol), its arguments and environment. Runs with cwd = source dir. */
   start: (weightsDir: string, backend: TorchBackend) => { script: string; args: string[]; env: Record<string, string> }
 }
@@ -92,7 +92,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       provider: 'trellis',
       task: 'shape',
       name: 'TRELLIS image large',
-      diskGb: 16,
+      // + text-large (text → 3D) and its CLIP text encoder.
+      diskGb: 21,
       vramGb: 16,
       experimental: true,
       // Custom CUDA extensions (spconv, xformers…): NVIDIA only; official on Linux, experimental on Windows.
@@ -108,21 +109,31 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         experimentalPlatforms: ['win32'],
         minGpuMemoryMb: 16 * 1024,
         minRamMb: 16 * 1024,
-        diskMb: 20 * 1024,
+        diskMb: 26 * 1024,
       },
     },
     python: '3.10',
     sourceZip: 'https://github.com/microsoft/TRELLIS/archive/refs/heads/main.zip',
     sourceDir: 'TRELLIS-main',
-    revision: 3,
+    // 4: text → 3D (TRELLIS-text-large + CLIP weights).
+    revision: 4,
     torchExtras: { cuda: ['xformers'] },
     extraPackages: ['huggingface_hub', 'transformers>=4.46,<5'],
     editable: false,
-    weights: [{ repo: 'microsoft/TRELLIS-image-large', subfolders: [] }],
+    weights: [
+      { repo: 'microsoft/TRELLIS-image-large', subfolders: [] },
+      { repo: 'microsoft/TRELLIS-text-large', subfolders: [] },
+      // Text encoder of TRELLIS-text (MIT): safetensors + tokenizer only (the repo also has TF/Flax copies).
+      { repo: 'openai/clip-vit-large-patch14', subfolders: [], patterns: ['*.json', '*.txt', 'model.safetensors'] },
+    ],
     start: (weightsDir) => ({
       script: 'trellis_engine.py',
       // from_pretrained accepts the local snapshot the installer downloaded (weights/<repo>).
-      args: ['--model_path', path.join(weightsDir, 'microsoft', 'TRELLIS-image-large')],
+      args: [
+        '--model_path', path.join(weightsDir, 'microsoft', 'TRELLIS-image-large'),
+        '--text_model_path', path.join(weightsDir, 'microsoft', 'TRELLIS-text-large'),
+        '--weights_dir', weightsDir,
+      ],
       env: { ATTN_BACKEND: 'xformers', SPCONV_ALGO: 'native' },
     }),
   },

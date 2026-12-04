@@ -46,7 +46,8 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     name: 'TRELLIS',
     kind: 'local',
     available: true,
-    capabilities: { text: false, image: true, multiview: true, texture: true },
+    // Text uses TRELLIS-text-large (installed with the model since recipe revision 4).
+    capabilities: { text: true, image: true, multiview: true, texture: true },
     generation: { stages: ['preprocess', 'condition', 'structure', 'latent', 'decode', 'mesh', 'done'], stepProgress: false, intermediatePoints: ['voxels', 'gaussians'] },
     defaultUrl: 'http://127.0.0.1:7860',
     docsUrl: 'https://github.com/microsoft/TRELLIS',
