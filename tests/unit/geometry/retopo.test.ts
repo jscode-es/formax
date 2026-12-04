@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createSphere } from '@/geometry/primitives'
-import { addFace, borderVertices, closestOnTriangle, projectOnto, ReferenceSurface, relax } from '@/geometry/retopo/retopo'
+import { addFace, borderVertices, closestOnTriangle, mirrorCorners, projectOnto, ReferenceSurface, relax, vertexNear } from '@/geometry/retopo/retopo'
 
 describe('manual retopology', () => {
   it('finds the closest point on triangles and on the reference surface', () => {
@@ -56,5 +56,21 @@ describe('manual retopology', () => {
     for (let v = 0; v < out.positions.length / 3; v++) expect(Math.hypot(out.positions[v * 3]!, out.positions[v * 3 + 1]!, out.positions[v * 3 + 2]!)).toBeCloseTo(1.01, 2)
     const projected = projectOnto(Float32Array.from([0, 3, 0]), ref, 0, 5)
     expect(projected[1]).toBeCloseTo(1, 2)
+  })
+})
+
+describe('symmetric retopology', () => {
+  it('mirrors a face across X, reusing vertices that are already mirrored', () => {
+    const m = addFace(null, [{ position: [0.5, 0, 0] }, { position: [1, 0, 0] }, { position: [1, 0, 1] }, { position: [0.5, 0, 1] }], [0, 1, 0])!
+    const mirrored = mirrorCorners(m, [{ vertex: 0 }, { vertex: 1 }, { vertex: 2 }, { vertex: 3 }], 1e-6)!
+    expect(mirrored.every((c) => 'position' in c)).toBe(true)
+    expect('position' in mirrored[1]! && mirrored[1].position[0]).toBe(-1)
+    const both = addFace(m, mirrored, [0, 1, 0])!
+    expect(both.positions.length / 3).toBe(8)
+    // A face on the plane has no mirror; a vertex at a mirrored spot is reused.
+    expect(mirrorCorners(null, [{ position: [0, 0, 0] }, { position: [0, 1, 0] }, { position: [0, 1, 1] }], 1e-6)).toBeNull()
+    const again = mirrorCorners(both, [{ vertex: 0 }, { vertex: 1 }, { vertex: 2 }], 1e-6)!
+    expect(again.every((c) => 'vertex' in c)).toBe(true)
+    expect(vertexNear(both.positions, [-1, 0, 0], 1e-6)).toBeGreaterThan(3)
   })
 })

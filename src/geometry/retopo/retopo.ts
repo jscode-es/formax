@@ -191,3 +191,31 @@ export function projectOnto(positions: Float32Array, ref: ReferenceSurface, offs
   }
   return out
 }
+
+/** Index of a vertex within `tol` of `p`, or -1. */
+export function vertexNear(positions: Float32Array, p: V3, tol: number): number {
+  let best = -1, bestD = tol
+  for (let v = 0; v < positions.length / 3; v++) {
+    const d = Math.hypot(positions[v * 3]! - p[0], positions[v * 3 + 1]! - p[1], positions[v * 3 + 2]! - p[2])
+    if (d <= bestD) {
+      bestD = d
+      best = v
+    }
+  }
+  return best
+}
+
+/**
+ * The mirror image across X = 0 of a face's corners (symmetric retopology): existing vertices map
+ * to the vertex at the mirrored position when there is one. Null when the face lies on the plane.
+ */
+export function mirrorCorners(mesh: MeshData | null, corners: readonly Corner[], tol: number): Corner[] | null {
+  const pos = (c: Corner): V3 => ('vertex' in c ? [mesh!.positions[c.vertex * 3]!, mesh!.positions[c.vertex * 3 + 1]!, mesh!.positions[c.vertex * 3 + 2]!] : c.position)
+  const pts = corners.map(pos)
+  if (pts.every((p) => Math.abs(p[0]) <= tol)) return null
+  return pts.map((p) => {
+    const m: V3 = [Math.abs(p[0]) <= tol ? p[0] : -p[0], p[1], p[2]]
+    const v = mesh ? vertexNear(mesh.positions, m, tol) : -1
+    return v >= 0 ? { vertex: v } : { position: m }
+  })
+}

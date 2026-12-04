@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { TriangleBVH } from '@/geometry/spatial/bvh'
 
-export type RetopoTool = 'drawQuads' | 'relax' | 'snapToSurface'
+export type RetopoTool = 'drawQuads' | 'relax' | 'snapToSurface' | 'tweak'
 
 /** A click resolved on the reference: point and normal in the reference's local space. */
 export interface RetopoClick {
@@ -27,6 +27,8 @@ export interface RetopoBinding {
   xray: boolean
   radiusPx: () => number
   onClick: (click: RetopoClick, mods: { shift: boolean; ctrl: boolean }) => void
+  /** "Move vertex": a vertex was dragged to a point on the reference (local space). */
+  onMove: (vertex: number, point: [number, number, number], normal: [number, number, number]) => void
 }
 
 export interface RetopoHost {
@@ -52,6 +54,8 @@ export class RetopoController {
   private readonly points: THREE.Points
   private readonly outline: THREE.Line
   private down: { x: number; y: number } | null = null
+  /** Vertex being dragged with "Move vertex" (live positions shown before the commit). */
+  private dragging: { vertex: number; positions: Float32Array; last: { point: [number, number, number]; normal: [number, number, number] } | null } | null = null
   private clicked = false
   private readonly host: RetopoHost
 
@@ -71,6 +75,7 @@ export class RetopoController {
     }
     host.canvas.addEventListener('pointerdown', this.onDown, { capture: true })
     host.canvas.addEventListener('pointerup', this.onUp, { capture: true })
+    host.canvas.addEventListener('pointermove', this.onMoveEvent)
   }
 
   get active(): boolean {
@@ -87,8 +92,24 @@ export class RetopoController {
     const sameRef = binding && this.binding && binding.refPositions === this.binding.refPositions && binding.refIndices === this.binding.refIndices
     this.binding = binding
     if (!sameRef) this.bvh = binding ? new TriangleBVH(binding.refPositions, binding.refIndices) : null
-    const r = binding?.retopo
-    // Wireframe of the new mesh (each triangle edge; quads show their diagonal faintly via the fill).
+    this.drawMesh(binding?.retopo ?? null)
+    const pend = binding?.pending ?? []
+    const pts = new THREE.BufferGeometry()
+    pts.setAttribute('position', new THREE.Float32BufferAttribute(pend.flat(), 3))
+    this.points.geometry.dispose()
+    this.points.geometry = pts
+    const line = new THREE.BufferGeometry()
+    line.setAttribute('position', new THREE.Float32BufferAttribute(pend.length > 1 ? [...pend.flat(), ...(pend.length > 2 ? pend[0]! : [])] : [], 3))
+    this.outline.geometry.dispose()
+    this.outline.geometry = line
+    const depth = binding?.xray ?? true
+    ;(this.wire.material as THREE.LineBasicMaterial).depthTest = !depth
+    ;(this.fill.material as THREE.MeshBasicMaterial).depthTest = !depth
+    this.install()
+  }
+
+  /** Wireframe and translucent fill of the new mesh. */
+  private drawMesh(r: { positions: Float32Array; indices: Uint32Array } | null): void {
     const wire = new THREE.BufferGeometry()
     const fill = new THREE.BufferGeometry()
     if (r && r.indices.length) {
@@ -111,19 +132,6 @@ export class RetopoController {
     this.wire.geometry = wire
     this.fill.geometry.dispose()
     this.fill.geometry = fill
-    const pend = binding?.pending ?? []
-    const pts = new THREE.BufferGeometry()
-    pts.setAttribute('position', new THREE.Float32BufferAttribute(pend.flat(), 3))
-    this.points.geometry.dispose()
-    this.points.geometry = pts
-    const line = new THREE.BufferGeometry()
-    line.setAttribute('position', new THREE.Float32BufferAttribute(pend.length > 1 ? [...pend.flat(), ...(pend.length > 2 ? pend[0]! : [])] : [], 3))
-    this.outline.geometry.dispose()
-    this.outline.geometry = line
-    const depth = binding?.xray ?? true
-    ;(this.wire.material as THREE.LineBasicMaterial).depthTest = !depth
-    ;(this.fill.material as THREE.MeshBasicMaterial).depthTest = !depth
-    this.install()
   }
 
   install(): void {
@@ -137,7 +145,8 @@ export class RetopoController {
     this.group.matrix.identity()
   }
 
-  private resolve(e: PointerEvent): RetopoClick | null {
+  /** `snap`: look for a retopo vertex under the cursor (off while dragging one). */
+  private resolve(e: PointerEvent, snap = true): RetopoClick | null {
     const b = this.binding
     const target = b ? this.host.objectFor(b.refNodeId) : undefined
     if (!b || !target || !this.bvh) return null
@@ -167,7 +176,7 @@ export class RetopoController {
     }
     // Snap to a retopo vertex near the cursor on screen.
     let vertex: number | null = null
-    const r = b.retopo
+    const r = snap ? b.retopo : null
     if (r) {
       let best = SNAP_PX
       const v = new THREE.Vector3()
@@ -188,9 +197,38 @@ export class RetopoController {
 
   private onDown = (e: PointerEvent) => {
     this.down = e.button === 0 && !e.altKey && this.binding?.tool() ? { x: e.clientX, y: e.clientY } : null
+    const b = this.binding
+    if (!this.down || !b?.retopo || b.tool() !== 'tweak') return
+    const hit = this.resolve(e)
+    if (hit?.vertex == null) return
+    // Grab the vertex: no orbit while dragging it.
+    e.stopImmediatePropagation()
+    this.host.canvas.setPointerCapture?.(e.pointerId)
+    this.dragging = { vertex: hit.vertex, positions: Float32Array.from(b.retopo.positions), last: null }
+  }
+
+  private onMoveEvent = (e: PointerEvent) => {
+    const d = this.dragging
+    const b = this.binding
+    if (!d || !b?.retopo) return
+    const hit = this.resolve(e, false)
+    if (!hit?.point || !hit.normal) return
+    d.last = { point: hit.point, normal: hit.normal }
+    d.positions.set(hit.point, d.vertex * 3)
+    this.drawMesh({ positions: d.positions, indices: b.retopo.indices })
   }
 
   private onUp = (e: PointerEvent) => {
+    const drag = this.dragging
+    if (drag) {
+      this.dragging = null
+      this.down = null
+      this.clicked = true
+      if (this.host.canvas.hasPointerCapture?.(e.pointerId)) this.host.canvas.releasePointerCapture(e.pointerId)
+      if (drag.last) this.binding?.onMove(drag.vertex, drag.last.point, drag.last.normal)
+      else this.drawMesh(this.binding?.retopo ?? null)
+      return
+    }
     const d = this.down
     this.down = null
     const b = this.binding
@@ -204,6 +242,7 @@ export class RetopoController {
   dispose(): void {
     this.host.canvas.removeEventListener('pointerdown', this.onDown, { capture: true })
     this.host.canvas.removeEventListener('pointerup', this.onUp, { capture: true })
+    this.host.canvas.removeEventListener('pointermove', this.onMoveEvent)
     this.group.removeFromParent()
     for (const o of [this.wire, this.fill, this.points, this.outline]) {
       o.geometry.dispose()

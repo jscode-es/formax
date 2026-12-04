@@ -12,7 +12,7 @@ import { newId } from '@/core/project/factory'
 import { primaryMesh } from '@/core/project/scene-ops'
 import type { RetopoClick, RetopoTool } from '@/engine/viewport/retopo-controller'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
-import { addFace, projectOnto, ReferenceSurface, relax, type Corner, type V3 } from '@/geometry/retopo/retopo'
+import { addFace, mirrorCorners, projectOnto, ReferenceSurface, relax, vertexNear, type Corner, type V3 } from '@/geometry/retopo/retopo'
 import i18n from '@/i18n'
 import { toast } from '@/lib/notify/toast'
 import { useDocumentStore } from '@/stores/document-store'
@@ -24,7 +24,7 @@ import { useWorkspaceStore } from '@/stores/workspace-store'
 const t = (k: string, o: Record<string, unknown> = {}) => i18n.t(k, o)
 const doc = () => useDocumentStore.getState()
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`retopology.${key}`] as T | undefined) ?? fallback
-const TOOLS: readonly RetopoTool[] = ['drawQuads', 'relax', 'snapToSurface']
+const TOOLS: readonly RetopoTool[] = ['drawQuads', 'relax', 'snapToSurface', 'tweak']
 
 /** Retopo node made for each reference node in this session. */
 const retopoOf = new Map<string, string>()
@@ -60,6 +60,7 @@ function publish(): void {
       xray: opt('xray', true),
       radiusPx: () => 60,
       onClick,
+      onMove,
     },
   })
 }
@@ -151,12 +152,45 @@ function onClick(click: RetopoClick, mods: { shift: boolean; ctrl: boolean }): v
   if (corners.length === 4 || (corners.length === 3 && mods.shift)) {
     const up: V3 = [0, 0, 0]
     for (const c of corners) for (let a = 0; a < 3; a++) up[a] = up[a]! + c.normal[a]!
-    const next = addFace(r?.mesh ?? null, corners.map((c) => c.corner), up)
+    let next = addFace(r?.mesh ?? null, corners.map((c) => c.corner), up)
+    // Symmetry: the mirrored face too (its corners are taken in the grown mesh, so shared edges weld).
+    if (next && opt('retopoSymmetry', false)) {
+      const tol = ref.size * 1e-4
+      const mirrored = mirrorCorners(next, corners.map((c) => remapCorner(c.corner, r?.mesh ?? null, next!)), tol)
+      if (mirrored) next = addFace(next, mirrored, [-up[0], up[1], up[2]]) ?? next
+    }
     corners = []
     if (next) writeRetopo(next)
     else toast.info(t('retopo.repeatedCorner'))
   }
   publish()
+}
+
+/** A corner of the old mesh expressed in the grown mesh (new points became vertices there). */
+function remapCorner(c: Corner, before: MeshData | null, after: MeshData): Corner {
+  if ('vertex' in c) return c
+  const v = vertexNear(after.positions, c.position, 1e-9)
+  return v >= 0 && (!before || v >= before.positions.length / 3) ? { vertex: v } : c
+}
+
+/** "Move vertex": the dragged vertex (and its mirror with symmetry) lands on the surface. */
+function onMove(vertex: number, point: V3, normal: V3): void {
+  const r = retopoMesh()
+  if (!ref || !r) return
+  const offset = Math.max(0, opt('snapOffset', 0.001))
+  const p = Float32Array.from(r.mesh.positions)
+  const old: V3 = [p[vertex * 3]!, p[vertex * 3 + 1]!, p[vertex * 3 + 2]!]
+  const placed: V3 = [point[0] + normal[0] * offset, point[1] + normal[1] * offset, point[2] + normal[2] * offset]
+  p.set(placed, vertex * 3)
+  if (opt('retopoSymmetry', false)) {
+    const tol = ref.size * 1e-4
+    const mirror = Math.abs(old[0]) > tol ? vertexNear(r.mesh.positions, [-old[0], old[1], old[2]], tol) : -1
+    if (mirror >= 0 && mirror !== vertex) p.set([-placed[0], placed[1], placed[2]], mirror * 3)
+    // A vertex on the plane stays on it.
+    if (Math.abs(old[0]) <= tol) p[vertex * 3] = 0
+  }
+  const { normals: _stale, ...rest } = r.mesh
+  writeRetopo({ ...rest, positions: p })
 }
 
 /** Mounted once by AppRoot. */

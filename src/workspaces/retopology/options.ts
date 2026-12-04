@@ -38,6 +38,7 @@ export const retopologyOptions: OptionsDefinition = {
         { id: 'retopoHint', type: 'note' },
         { id: 'snapOffset', type: 'number', default: 0.001, min: 0, step: 0.001, unit: 'm' },
         { id: 'xray', type: 'switch', default: true },
+        { id: 'retopoSymmetry', type: 'switch', default: false },
       ],
     },
   ],

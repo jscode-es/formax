@@ -37,6 +37,7 @@ describe('manual retopology in the viewport', () => {
       xray: true,
       radiusPx: () => 50,
       onClick: (c: RetopoClick) => clicks.push(c),
+      onMove: () => {},
     }
     ctl.set(binding)
     expect(object.children).toHaveLength(1)
@@ -56,5 +57,31 @@ describe('manual retopology in the viewport', () => {
     expect(clicks[1]!.point).not.toBeNull()
     ctl.set(null)
     expect(object.children).toHaveLength(0)
+  })
+
+  it('drags a vertex along the surface with "Move vertex"', () => {
+    const plane = createPlane(2, 4)
+    const object = new THREE.Mesh(new THREE.BufferGeometry())
+    object.updateMatrixWorld()
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100)
+    camera.position.set(0, 5, 0.001)
+    camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    const canvas = fakeCanvas()
+    const moves: [number, number[]][] = []
+    const ctl = new RetopoController({ canvas: canvas as unknown as HTMLCanvasElement, camera: () => camera, objectFor: () => object, worldPerPixel: () => 0.01 })
+    ctl.set({
+      refNodeId: 'ref', refPositions: plane.positions, refIndices: plane.indices,
+      retopo: { positions: Float32Array.from([0, 0.01, 0, 1, 0.01, 0, 1, 0.01, 1]), indices: Uint32Array.from([0, 1, 2]) },
+      pending: [], tool: () => 'tweak' as const, xray: true, radiusPx: () => 50,
+      onClick: () => {}, onMove: (v, p) => moves.push([v, p]),
+    })
+    canvas.fire('pointerdown', { clientX: 100, clientY: 100, pointerId: 1, stopImmediatePropagation: () => {} })
+    canvas.fire('pointermove', { clientX: 120, clientY: 100, pointerId: 1 })
+    canvas.fire('pointerup', { clientX: 120, clientY: 100, pointerId: 1 })
+    expect(moves).toHaveLength(1)
+    expect(moves[0]![0]).toBe(0)
+    expect(moves[0]![1][0]).toBeGreaterThan(0.1) // moved right on screen = +X
+    expect(moves[0]![1][1]).toBeCloseTo(0, 5) // on the surface
   })
 })

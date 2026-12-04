@@ -321,7 +321,8 @@
     "crease": "Crease",
     "carve": "Carve",
     "polish": "Polish",
-    "reconstruct": "Surface from points"
+    "reconstruct": "Surface from points",
+    "tweak": "Move vertex"
   },
   "ai": {
     "fromText": "From Text",
@@ -680,7 +681,8 @@
       "brushAlpha": "Brush alpha",
       "loadAlpha": "Load alpha…",
       "reconstructVoxel": "Surface detail (0 = automatic)",
-      "reconstructApply": "Surface from points"
+      "reconstructApply": "Surface from points",
+      "retopoSymmetry": "X symmetry"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -777,7 +779,7 @@
       "ikHint": "With the IK tool, move a bone with the gizmo (a hand, say) and its parent bones turn to follow it. \"Chain length\" = how many parents turn (2 for an arm or a leg). If the chain is straight, bend it a little first to choose which way it folds.",
       "spriteHint": "Creates a PNG with the frames on a grid and a JSON with their positions (TexturePacker format, read by Phaser, PixiJS and Godot). Unity and Godot can also slice it by grid.",
       "seamHint": "Mark seam: click an edge to mark or unmark it; Shift+click marks the shortest path from the last vertex; Ctrl+click removes. Then \"Unwrap by seams\".",
-      "retopoHint": "Draw quads: 4 clicks on the mesh make a quad (Shift on the 3rd, a triangle); clicks near a vertex reuse it; Ctrl+click drops the corners. Relax: click evens out around the cursor. Snap to surface: click glues the whole new mesh to the reference."
+      "retopoHint": "Draw quads: 4 clicks on the mesh make a quad (Shift on the 3rd, a triangle); clicks near a vertex reuse it; Ctrl+click drops the corners. Move vertex: drag it, it stays on the surface. Relax: click evens out around the cursor. Snap to surface: click glues the whole new mesh to the reference. With symmetry, every face and vertex has its mirror across X."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",
