@@ -5,7 +5,7 @@ import {
   addNode, descendants, gc, putMaterial, putMesh, putPointCloud, putTexture, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
 } from '../project/scene-ops'
-import type { PbrMaterial, PointsNode, Scene, SceneNode, Transform, Vec3 } from '../project/types'
+import type { CameraNode, LightNode, PbrMaterial, PointsNode, Scene, SceneNode, Transform, Vec3 } from '../project/types'
 import type { Command } from './command'
 
 /** Default display names per primitive (localised by the caller). */
@@ -384,5 +384,23 @@ export function addThreePointLights(names: { group: string; key: string; fill: s
       for (const l of [key, fill, rim]) s = addNode(s, l, group.id)
       return s
     },
+  }
+}
+
+/** Light settings (B13.1). The light type cannot change here: a new light of another type is a new object. */
+export function updateLight(id: string, patch: Partial<Pick<LightNode, 'color' | 'intensity'>>, mergeKey?: string): Command {
+  return {
+    labelKey: 'history.light',
+    ...(mergeKey ? { mergeKey } : {}),
+    apply: (scene) => (scene.nodes[id]?.kind === 'light' ? updateNode<LightNode>(scene, id, patch) : scene),
+  }
+}
+
+export function updateCamera(id: string, patch: Partial<Pick<CameraNode, 'fov'>>, mergeKey?: string): Command {
+  const fov = patch.fov === undefined ? undefined : Math.min(150, Math.max(5, patch.fov))
+  return {
+    labelKey: 'history.camera',
+    ...(mergeKey ? { mergeKey } : {}),
+    apply: (scene) => (scene.nodes[id]?.kind === 'camera' && fov !== undefined ? updateNode<CameraNode>(scene, id, { fov }) : scene),
   }
 }

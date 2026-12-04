@@ -23,6 +23,10 @@ export const renderOptions: OptionsDefinition = {
       ],
     },
     {
+      id: 'lightCamera',
+      fields: [{ id: 'lightCamera', type: 'custom', component: 'lightCamera' }],
+    },
+    {
       id: 'renderOutput',
       fields: [
         { id: 'renderImageButton', type: 'button', command: 'render.renderImage', variant: 'primary' },
