@@ -29,6 +29,7 @@ export const retopologyOptions: OptionsDefinition = {
     {
       id: 'manualSettings',
       fields: [
+        { id: 'retopoHint', type: 'note' },
         { id: 'snapOffset', type: 'number', default: 0.001, min: 0, step: 0.001, unit: 'm' },
         { id: 'xray', type: 'switch', default: true },
       ],

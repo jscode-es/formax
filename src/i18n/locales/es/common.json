@@ -771,7 +771,8 @@
       "canvasHint": "Ancho y alto se usan al crear un lienzo nuevo.",
       "ikHint": "Con la herramienta IK, mueve un hueso con el gizmo (por ejemplo, la mano) y sus huesos padre giran para seguirlo. «Longitud de cadena» = cuántos padres giran (2 para brazo o pierna). Si la cadena está recta, dóblala un poco antes para elegir hacia dónde se flexiona.",
       "spriteHint": "Genera un PNG con los fotogramas en rejilla y un JSON con sus posiciones (formato TexturePacker, compatible con Phaser, PixiJS y Godot). En Unity o Godot también se puede cortar por rejilla.",
-      "seamHint": "Marcar costura: clic en una arista la marca o quita; Mayús+clic marca el camino más corto desde el último vértice; Ctrl+clic borra. Luego «Desplegar por costuras»."
+      "seamHint": "Marcar costura: clic en una arista la marca o quita; Mayús+clic marca el camino más corto desde el último vértice; Ctrl+clic borra. Luego «Desplegar por costuras».",
+      "retopoHint": "Dibujar quads: 4 clics sobre la malla crean un quad (Mayús en el 3.º, un triángulo); los clics cerca de un vértice lo reutilizan; Ctrl+clic descarta las esquinas. Relajar: clic suaviza alrededor del cursor. Ajustar a la superficie: clic pega toda la malla nueva a la referencia."
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",
@@ -843,7 +844,9 @@
     "cropCanvas": "Recortar lienzo «{{name}}»",
     "environment": "Entorno de iluminación",
     "seams": "Editar costuras",
-    "projectFromView": "Proyectar UV desde la vista"
+    "projectFromView": "Proyectar UV desde la vista",
+    "addRetopo": "Nueva malla de retopología «{{name}}»",
+    "retopoEdit": "Editar retopología"
   },
   "outliner": {
     "title": "Escena",
@@ -1603,5 +1606,9 @@
     "noUvs": "La malla no tiene UV todavía.",
     "seamsFromIslandsDone": "{{count}} costuras marcadas en los bordes de las islas.",
     "projected": "UV de «{{name}}» proyectadas desde la vista."
+  },
+  "retopo": {
+    "nothingYet": "Aún no hay malla de retopología: dibuja quads primero.",
+    "repeatedCorner": "Una esquina se repetía: no se ha creado la cara."
   }
 }

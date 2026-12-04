@@ -126,7 +126,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 - [x] B10.5 S5 `analyzeMesh` + reparación automática (sirve a B14.1): `src/geometry/repair` (topología soldada por posición, las costuras UV no cuentan como agujeros), agujeros, aristas abiertas/no manifold, caras invertidas, degenerados, piezas sueltas, cerrada, volumen; reparación (degenerados y duplicados, piezas < 1 %, orientación coherente y hacia fuera, cierre de agujeros ≤ 64 aristas). Impresión 3D › Comprobaciones con informe y botón Reparar; herramientas MCP `analyze_mesh` y `repair_mesh`. Pendiente: modo de vista que resalte los errores
 - [x] B10.6 S11 herramientas MCP de procesamiento — `decimate`, `analyze_mesh`, `repair_mesh`, `print_check`, `voxel_remesh`
 - [ ] B10.7 S12 booleanas con Manifold (opción, tras PoC)
-- [ ] B10.3 Retopología manual
+- [~] B10.3 Retopología manual — hecho (`src/geometry/retopo/retopo.ts`, `src/engine/viewport/retopo-controller.ts`, `src/lib/retopo/retopo-mode.ts`, con tests): la malla seleccionada es la referencia y se construye encima una malla nueva «<nombre> retopo» (hermana, misma transformación). «Dibujar quads»: 4 clics sobre la superficie crean un quad (Mayús en el 3.º, un triángulo), los clics a menos de 12 px de un vértice lo reutilizan, Ctrl+clic descarta las esquinas, las caras se orientan como la superficie y quedan separadas por el desfase de ajuste; «Relajar» suaviza los vértices cercanos al cursor y los vuelve a pegar a la superficie (bordes fijos); «Ajustar a la superficie» proyecta toda la malla nueva (punto más cercano con el BVH); malla nueva en alámbrico por encima (rayos X opcional); cada cara o relajado es un paso de deshacer. Falta: tiras de quads arrastrando aristas, simetría y mover vértices
 - [ ] B10.4 Reconstrucción de superficie desde nube de puntos y comparación original/optimizado — relacionado con B6.5
 
 ### B11 — Rigging
@@ -264,3 +264,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B7.1 proyectar UV desde la vista | ver `git log` |
 | 2026-12-04 | B7.2 textura de fondo en el editor UV e islas seleccionadas resaltadas en 3D | ver `git log` |
 | 2026-12-04 | B9.4 alphas de pincel de escultura (integrados e imagen cargada) | ver `git log` |
+| 2026-12-04 | B10.3 retopología manual: dibujar quads sobre la referencia, relajar y ajustar a la superficie | ver `git log` |

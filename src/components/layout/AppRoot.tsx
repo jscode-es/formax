@@ -12,6 +12,7 @@ import { installAnimation } from '@/lib/animation/animation-mode'
 import { installWeightPaintMode } from '@/lib/rig/weight-paint-mode'
 import { checkUpdatesOnStart } from '@/lib/app/updates'
 import { installSeamMode } from '@/lib/uv/seam-mode'
+import { installRetopoMode } from '@/lib/retopo/retopo-mode'
 import { installCanvasMode } from '@/lib/canvas2d/canvas-mode'
 import { runBoot } from '@/lib/boot/run-boot'
 import { handleCloseRequest } from '@/lib/project/project-files'
@@ -36,6 +37,7 @@ export function AppRoot() {
   useEffect(() => installWeightPaintMode(), [])
   useEffect(() => checkUpdatesOnStart(), [])
   useEffect(() => installSeamMode(), [])
+  useEffect(() => installRetopoMode(), [])
   useEffect(() => installCanvasMode(), [])
 
   // Closing the window (title bar, Alt+F4, OS) goes through the unsaved-changes check.

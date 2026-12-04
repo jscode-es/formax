@@ -25,6 +25,7 @@ import { useSceneStore } from '@/stores/scene-store'
 import { usePaintStore } from '@/stores/paint-store'
 import { useWeightPaintStore } from '@/stores/weight-paint-store'
 import { useSeamStore } from '@/stores/seam-store'
+import { useRetopoStore } from '@/stores/retopo-store'
 import { ikDrag } from '@/lib/rig/ik'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
@@ -61,6 +62,8 @@ function gizmoConfig() {
   // posing a bone rotates it; otherwise the last Modeling transform tool (move by default).
   let mode: GizmoMode = workspace === 'modeling' && tool ? (TOOL_GIZMO[tool] ?? null) : null
   const rigTool = useToolStore.getState().active.rigging
+  const retopoTool = useToolStore.getState().active.retopology
+  if (workspace === 'retopology' && (retopoTool === 'drawQuads' || retopoTool === 'relax' || retopoTool === 'snapToSurface')) return { mode: null, space: 'world', snap: null } as const
   if (workspace === 'rigging' && rigTool === 'weightPaint') mode = null // the brush owns the pointer
   else if (workspace === 'rigging' && rigTool === 'poseBone') mode = 'rotate'
   else if (workspace === 'rigging' || workspace === 'animation') mode = (tool && TOOL_GIZMO[tool]) || 'translate'
@@ -120,6 +123,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     engine.setPaint(usePaintStore.getState().binding)
     engine.setWeightPaint(useWeightPaintStore.getState().binding)
     engine.setSeams(useSeamStore.getState().binding)
+    engine.setRetopo(useRetopoStore.getState().binding)
     engine.setPose(useAnimationStore.getState().pose)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
@@ -166,6 +170,9 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       usePaintStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setPaint(s.binding)
         else if (s.revision !== prev.revision) engine.paintRefresh(s.changed)
+      }),
+      useRetopoStore.subscribe((s, prev) => {
+        if (s.binding !== prev.binding) engine.setRetopo(s.binding)
       }),
       useSeamStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setSeams(s.binding)

@@ -19,6 +19,7 @@ import { SelectionOutline } from './selection-outline'
 import { PaintController, type PaintBinding } from './paint-controller'
 import { WeightPaintController, type WeightBinding } from './weight-paint-controller'
 import { SeamController, type SeamBinding } from './seam-controller'
+import { RetopoController, type RetopoBinding } from './retopo-controller'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { canvasPalette } from '../theme/palette'
 import { finalRender, studioEnvironment } from './final-render'
@@ -112,6 +113,7 @@ export class ViewportEngine {
   private readonly paint: PaintController
   private readonly weights: WeightPaintController
   private readonly seams: SeamController
+  private readonly retopo: RetopoController
   /** Axes in the corner: shows the view orientation, click an axis to look along it. */
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
@@ -279,6 +281,8 @@ export class ViewportEngine {
     })
     // UV seams (B7.1): red overlay and edge clicks with the marking tool.
     this.seams = new SeamController({ canvas, camera: () => this.camera, objectFor: (id) => this.sync.objectFor(id) })
+    // Manual retopology (B10.3).
+    this.retopo = new RetopoController({ canvas, camera: () => this.camera, objectFor: (id) => this.sync.objectFor(id), worldPerPixel: (p) => this.worldPerPixel(p) })
 
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(container)
@@ -316,6 +320,7 @@ export class ViewportEngine {
     this.weights.install()
     this.weights.invalidate()
     this.seams.install()
+    this.retopo.install()
     this.reattachGizmo()
     if (this.sculpt) this.placeSculpt()
   }
@@ -375,6 +380,11 @@ export class ViewportEngine {
       if (p.scale) o.scale.fromArray(p.scale)
     }
     this.weights.invalidate()
+  }
+
+  /** Manual retopology session (null = off). */
+  setRetopo(binding: RetopoBinding | null): void {
+    this.retopo.set(binding)
   }
 
   /** UV seams of the active mesh (null = not shown). */
@@ -850,6 +860,7 @@ export class ViewportEngine {
     this.paint.dispose()
     this.weights.dispose()
     this.seams.dispose()
+    this.retopo.dispose()
     this.renderer.setAnimationLoop(null)
     this.observer.disconnect()
     this.gizmo.detach()
@@ -1127,6 +1138,7 @@ export class ViewportEngine {
     if (this.paint.consumeStroke()) return
     if (this.weights.consumeStroke()) return
     if (this.seams.consumeClick()) return
+    if (this.retopo.consumeClick()) return
     // A sculpt stroke is not a click either.
     if (this.strokeHappened) {
       this.strokeHappened = false
