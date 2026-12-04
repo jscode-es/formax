@@ -10,6 +10,7 @@ import type { Scene } from '@/core/project/types'
 import { worldMatrix } from '@/core/project/world'
 import { invert, transformPositions } from '@/geometry/mesh/transform'
 import { fitHumanoid } from '@/geometry/rig/fit'
+import { fitQuadruped } from '@/geometry/rig/quadruped'
 import { BONE_NAMINGS, renameBones, type BoneNaming } from '@/geometry/rig/naming'
 import type { Box } from '@/geometry/rig/rig'
 import i18n from '@/i18n'
@@ -62,7 +63,7 @@ export function armatureOf(scene: Scene, id: string | null): string | null {
 export function autoRig(): void {
   const values = useOptionsStore.getState().values
   const type = (values['rigging.rigType'] as string | undefined) ?? 'humanoid'
-  if (type !== 'humanoid') return void toast.info(t('rig.typePending', { type: t(`options.choices.${type}`) }))
+  if (type !== 'humanoid' && type !== 'quadruped') return void toast.info(t('rig.typePending', { type: t(`options.choices.${type}`) }))
   const { history, selection } = doc()
   const scene = history.present.scene
   const geo = selectionGeometry(scene, selection.ids)
@@ -73,8 +74,10 @@ export function autoRig(): void {
   const fingers = (values['rigging.fingerBones'] as boolean | undefined) ?? true
   const naming = values['rigging.boneNaming'] as BoneNaming | undefined
   const scheme: BoneNaming = naming && BONE_NAMINGS.includes(naming) ? naming : 'formax'
-  doc().execute(addSkeleton(t('rig.skeletonName'), renameBones(fitHumanoid(positions, box, { fingers }), scheme)))
-  toast.success(t('rig.autoRigDone'))
+  // Quadrupeds keep their own names (engines have no standard quadruped rig to match).
+  const specs = type === 'quadruped' ? fitQuadruped(positions, box) : renameBones(fitHumanoid(positions, box, { fingers }), scheme)
+  doc().execute(addSkeleton(t('rig.skeletonName'), specs))
+  toast.success(t(type === 'quadruped' ? 'rig.autoRigDoneQuadruped' : 'rig.autoRigDone'))
 }
 
 /** Child of the selected bone; with an armature selected, a bone at its root; otherwise a new armature. */

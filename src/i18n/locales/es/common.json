@@ -1572,7 +1572,8 @@
     "weightPaintNeedsSkin": "Para pintar pesos, vincula la malla al esqueleto y selecciona la malla o uno de sus huesos.",
     "weightPaintIdle": "Elige la herramienta «Pintar pesos» con una malla vinculada (o uno de sus huesos) seleccionada.",
     "weightPaintBone": "Pintando: {{name}}",
-    "weightPaintHint": "Selecciona otro hueso o Mayús+clic sobre la malla para tomar el hueso de ese punto. Ctrl quita peso. Azul = 0, rojo = 1."
+    "weightPaintHint": "Selecciona otro hueso o Mayús+clic sobre la malla para tomar el hueso de ese punto. Ctrl quita peso. Azul = 0, rojo = 1.",
+    "autoRigDoneQuadruped": "Esqueleto de cuadrúpedo creado (cabeza hacia +Z). Revisa la posición de los huesos antes de vincular la malla."
   },
   "updates": {
     "available": "Hay una versión nueva de ForMax: {{version}} (tienes la {{current}}).",

@@ -1572,7 +1572,8 @@
     "weightPaintNeedsSkin": "To paint weights, bind the mesh to the skeleton and select the mesh or one of its bones.",
     "weightPaintIdle": "Pick the \"Paint weights\" tool with a bound mesh (or one of its bones) selected.",
     "weightPaintBone": "Painting: {{name}}",
-    "weightPaintHint": "Select another bone, or Shift+click the mesh to pick the bone at that spot. Ctrl removes weight. Blue = 0, red = 1."
+    "weightPaintHint": "Select another bone, or Shift+click the mesh to pick the bone at that spot. Ctrl removes weight. Blue = 0, red = 1.",
+    "autoRigDoneQuadruped": "Quadruped skeleton created (head towards +Z). Check the bones before binding the mesh."
   },
   "updates": {
     "available": "A new ForMax version is out: {{version}} (you have {{current}}).",
