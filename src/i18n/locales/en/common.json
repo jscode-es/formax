@@ -833,7 +833,8 @@
     "weightPaint": "Paint weights",
     "cropCanvas": "Crop canvas \"{{name}}\"",
     "environment": "Lighting environment",
-    "seams": "Edit seams"
+    "seams": "Edit seams",
+    "projectFromView": "Project UVs from view"
   },
   "outliner": {
     "title": "Scene",
@@ -1588,6 +1589,7 @@
     "closedPieces_other": "{{count}} pieces had no seams to open them and were unwrapped by angles. Add seams to control them.",
     "seamUnwrapDone": "\"{{name}}\" unwrapped by seams.",
     "noUvs": "The mesh has no UVs yet.",
-    "seamsFromIslandsDone": "{{count}} seams marked along the island borders."
+    "seamsFromIslandsDone": "{{count}} seams marked along the island borders.",
+    "projected": "UVs of \"{{name}}\" projected from the view."
   }
 }

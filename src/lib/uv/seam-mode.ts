@@ -5,7 +5,12 @@
  * step. "Unwrap by seams" cuts and flattens the mesh along them (LSCM, in a worker).
  */
 import { replaceNodeMesh } from '@/core/commands/scene-commands'
+import { coreEvents } from '@/core/events/emitter'
 import { primaryMesh } from '@/core/project/scene-ops'
+import { worldMatrix } from '@/core/project/world'
+import { composeTRS } from '@/geometry/mesh/transform'
+import { projectFromView } from '@/geometry/uv/project'
+import { useViewportStore } from '@/stores/viewport-store'
 import type { SeamHit } from '@/engine/viewport/seam-controller'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { edgePath, editSeams, seamsFromIslands, seamSegments } from '@/geometry/uv/seams'
@@ -110,6 +115,22 @@ export function clearSeams(): void {
   const tg = target()
   if (!tg?.mesh.seams?.length) return
   writeSeams(tg.nodeId, tg.mesh, new Uint32Array(0))
+}
+
+/** UV & textures › Project from view: UVs from where the viewport camera sees each vertex. */
+export function projectSelectionFromView(): void {
+  const tg = target()
+  if (!tg) return void toast.info(t('jobs.selectMesh'))
+  coreEvents.emit('viewport:camera', {
+    resolve: (view) => {
+      if (!view) return
+      const scene = doc().history.present.scene
+      const camera = composeTRS({ position: view.position, rotation: view.rotation, scale: [1, 1, 1] })
+      const mesh = projectFromView(tg.mesh, worldMatrix(scene, tg.nodeId), camera, !useViewportStore.getState().orthographic)
+      doc().execute(replaceNodeMesh(tg.nodeId, mesh, 'history.projectFromView'))
+      toast.success(t('uv.projected', { name: tg.name }))
+    },
+  })
 }
 
 /** Mounted once by AppRoot. */

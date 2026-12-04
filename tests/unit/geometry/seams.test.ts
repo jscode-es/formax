@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { createCube, createPlane, createSphere } from '@/geometry/primitives'
+import { composeTRS } from '@/geometry/mesh/transform'
 import { lscm } from '@/geometry/uv/lscm'
+import { projectFromView } from '@/geometry/uv/project'
 import { edgePath, editSeams, seamsFromIslands, seamSegments, weldIds } from '@/geometry/uv/seams'
 import { seamUnwrap, smartUnwrap, uvIslands } from '@/geometry/uv/unwrap'
 
@@ -85,5 +87,25 @@ describe('seams', () => {
     const again = seamUnwrap({ ...cube, seams: s })
     expect(again.closedPieces).toBe(0)
     expect(uvIslands(again)).toHaveLength(6)
+  })
+})
+
+describe('project from view', () => {
+  it('maps what the camera sees into the UV square, keeping proportions', () => {
+    const plane = createPlane(2, 1) // XZ plane 2 × 2
+    const identity = composeTRS({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] })
+    // Camera straight above, looking down (−Z of the camera = −Y of the world).
+    const cam = composeTRS({ position: [0, 5, 0], rotation: [-Math.PI / 2, 0, 0], scale: [1, 1, 1] })
+    const out = projectFromView(plane, identity, cam, true)
+    const u = out.uvs!
+    for (let i = 0; i < u.length; i++) {
+      expect(u[i]).toBeGreaterThanOrEqual(-1e-6)
+      expect(u[i]).toBeLessThanOrEqual(1 + 1e-6)
+    }
+    // A square seen from straight above stays a square filling the UV square.
+    const us = [0, 1, 2, 3].map((v) => u[v * 2]!), vs = [0, 1, 2, 3].map((v) => u[v * 2 + 1]!)
+    expect(Math.max(...us) - Math.min(...us)).toBeCloseTo(1, 5)
+    expect(Math.max(...vs) - Math.min(...vs)).toBeCloseTo(1, 5)
+    expect(out.indices).toBe(plane.indices)
   })
 })

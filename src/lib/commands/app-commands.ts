@@ -30,7 +30,7 @@ import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
 import { checkUpdates } from '@/lib/app/updates'
-import { clearSeams, seamsFromUvIslands, unwrapBySeams } from '@/lib/uv/seam-mode'
+import { clearSeams, projectSelectionFromView, seamsFromUvIslands, unwrapBySeams } from '@/lib/uv/seam-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
@@ -163,6 +163,7 @@ registerCommand('uv-textures.smartUnwrap', () => void runMeshTask('uv.smartUnwra
 registerCommand('uv-textures.unwrapSeams', () => void unwrapBySeams())
 registerCommand('uv-textures.seamsFromIslands', () => seamsFromUvIslands())
 registerCommand('uv-textures.clearSeams', () => clearSeams())
+registerCommand('uv-textures.projectFromView', () => projectSelectionFromView())
 registerCommand('uv-textures.packIslands', () => void runMeshTask('uv.packIslands', 'jobs.tasks.packIslands', { options: uvOptions() }))
 /** UV checker view: shows how the texture space is laid out (toggles back to the previous mode). */
 let shadingBeforeUv: ShadingMode = 'lit'

@@ -833,7 +833,8 @@
     "weightPaint": "Pintar pesos",
     "cropCanvas": "Recortar lienzo «{{name}}»",
     "environment": "Entorno de iluminación",
-    "seams": "Editar costuras"
+    "seams": "Editar costuras",
+    "projectFromView": "Proyectar UV desde la vista"
   },
   "outliner": {
     "title": "Escena",
@@ -1588,6 +1589,7 @@
     "closedPieces_other": "{{count}} piezas no tenían costuras que las abrieran y se han desplegado por ángulos. Añade costuras para controlarlas.",
     "seamUnwrapDone": "«{{name}}» desplegado por costuras.",
     "noUvs": "La malla no tiene UV todavía.",
-    "seamsFromIslandsDone": "{{count}} costuras marcadas en los bordes de las islas."
+    "seamsFromIslandsDone": "{{count}} costuras marcadas en los bordes de las islas.",
+    "projected": "UV de «{{name}}» proyectadas desde la vista."
   }
 }
