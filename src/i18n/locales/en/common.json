@@ -696,7 +696,7 @@
       "motionPrompt": "Description",
       "motionSpeed": "Speed",
       "mocapToSelected": "Apply to the selected armature",
-      "importMocapButton": "Import BVH…"
+      "importMocapButton": "Import animation…"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1550,7 +1550,8 @@
       "done": "{{name}}: {{bones}} bones, {{seconds}} s ({{frames}} frames)",
       "failed": "Could not import {{name}}: {{error}}",
       "retargeted": "{{name}} applied to the armature: {{matched}} body parts, {{seconds}} s",
-      "noMatch": "No bone of the armature matches the capture (hips, legs, arms…)"
+      "noMatch": "No bone of the armature matches the capture (hips, legs, arms…)",
+      "files": "Animations (BVH, FBX, glTF)"
     }
   },
   "render": {

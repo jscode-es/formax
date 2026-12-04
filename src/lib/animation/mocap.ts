@@ -1,5 +1,6 @@
 /**
- * Animation › Import motion capture (B12.3): a BVH file becomes keys from the timeline start
+ * Animation › Import motion capture (B12.3): a BVH file (or the first animation of an FBX/glTF,
+ * e.g. from Mixamo) becomes keys from the timeline start
  * (resampled to the timeline's fps; units guessed from the skeleton's height). With an armature
  * selected (and "Apply to the selected armature" on) the capture is retargeted onto it; otherwise
  * it comes in as a new armature. One undo step.
@@ -12,7 +13,8 @@ import { armatureOf } from '@/lib/rig/rig'
 import { useOptionsStore } from '@/stores/options-store'
 import { coreEvents } from '@/core/events/emitter'
 import i18n from '@/i18n'
-import { bvhToClip, parseBvh } from '@/io/importers/bvh'
+import { animationClipFromFile } from '@/io/importers/anim-clip'
+import { bvhToClip, parseBvh, type MocapClip } from '@/io/importers/bvh'
 import { toast } from '@/lib/notify/toast'
 import { useDocumentStore } from '@/stores/document-store'
 import { useTimelineStore } from '@/stores/timeline-store'
@@ -22,14 +24,23 @@ const t = (k: string, o: Record<string, unknown> = {}) => i18n.t(k, o)
 export async function importMocap(): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
-  const [file] = await api.fs.showOpenDialog({ title: t('tools.importMocap'), multiple: false, filters: [{ name: 'BVH', extensions: ['bvh'] }] })
+  const [file] = await api.fs.showOpenDialog({ title: t('tools.importMocap'), multiple: false, filters: [{ name: t('animation.mocap.files'), extensions: ['bvh', 'fbx', 'glb', 'gltf'] }] })
   if (!file) return
   const name = file.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, '')
   try {
     const bytes = await api.fs.readFile(file)
-    const bvh = parseBvh(new TextDecoder().decode(bytes))
     const { start, end, fps, setRange } = useTimelineStore.getState()
-    const clip = bvhToClip(bvh, fps)
+    let clip: MocapClip
+    let seconds: number
+    if (/\.bvh$/i.test(file)) {
+      const bvh = parseBvh(new TextDecoder().decode(bytes))
+      clip = bvhToClip(bvh, fps)
+      seconds = bvh.frameCount * bvh.frameTime
+    } else {
+      const anim = await animationClipFromFile(bytes, file, fps)
+      clip = anim
+      seconds = anim.seconds
+    }
     const doc = useDocumentStore.getState()
     const scene = doc.history.present.scene
     const onto = useOptionsStore.getState().values['animation.mocapToSelected'] !== false ? selectedArmature(scene, doc.selection.ids) : null
@@ -42,14 +53,14 @@ export async function importMocap(): Promise<void> {
       doc.execute(replaceTracks(ids, { rotation: toMap(r.rotation), position: toMap(r.position) }, { ...keyOptions(), interp: 'linear' }, { name }))
       const last = start + (clip.frames[clip.frames.length - 1] ?? 0)
       if (last > end) setRange(start, last)
-      return void toast.success(t('animation.mocap.retargeted', { name, matched: r.matched, seconds: (bvh.frameCount * bvh.frameTime).toFixed(1) }))
+      return void toast.success(t('animation.mocap.retargeted', { name, matched: r.matched, seconds: seconds.toFixed(1) }))
     }
     const command = addMocap(name, clip, start)
     useDocumentStore.getState().execute(command)
     const last = start + (clip.frames[clip.frames.length - 1] ?? 0)
     if (last > end) setRange(start, last)
     coreEvents.emit('viewport:frame', { nodeIds: command.selectAfter ?? [] })
-    toast.success(t('animation.mocap.done', { name, bones: clip.bones.length, frames: clip.frames.length, seconds: (bvh.frameCount * bvh.frameTime).toFixed(1) }))
+    toast.success(t('animation.mocap.done', { name, bones: clip.bones.length, frames: clip.frames.length, seconds: seconds.toFixed(1) }))
   } catch (err) {
     console.error(err)
     toast.error(t('animation.mocap.failed', { name, error: err instanceof Error ? err.message : String(err) }))

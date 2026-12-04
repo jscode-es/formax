@@ -696,7 +696,7 @@
       "motionPrompt": "Descripción",
       "motionSpeed": "Velocidad",
       "mocapToSelected": "Aplicar al esqueleto seleccionado",
-      "importMocapButton": "Importar BVH…"
+      "importMocapButton": "Importar animación…"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -1550,7 +1550,8 @@
       "done": "{{name}}: {{bones}} huesos, {{seconds}} s ({{frames}} fotogramas)",
       "failed": "No se pudo importar {{name}}: {{error}}",
       "retargeted": "{{name}} aplicada al esqueleto: {{matched}} partes del cuerpo, {{seconds}} s",
-      "noMatch": "Ningún hueso del esqueleto coincide con la captura (caderas, piernas, brazos…)"
+      "noMatch": "Ningún hueso del esqueleto coincide con la captura (caderas, piernas, brazos…)",
+      "files": "Animaciones (BVH, FBX, glTF)"
     }
   },
   "render": {

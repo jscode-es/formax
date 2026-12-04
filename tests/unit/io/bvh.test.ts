@@ -149,6 +149,7 @@ describe('body part names', () => {
   it('ignores namespace prefixes', async () => {
     const { canonicalBoneName } = await import('@/geometry/rig/naming')
     expect(canonicalBoneName('mixamorig:LeftForeArm')).toBe('LowerArm.L')
+    expect(canonicalBoneName('mixamorigHips')).toBe('Hips')
     expect(canonicalBoneName('upperarm_r')).toBe('UpperArm.R')
     expect(canonicalBoneName('Hand.L')).toBe('Hand.L')
     expect(canonicalBoneName('LeftHandIndex1')).toBeNull()
