@@ -920,7 +920,10 @@
       "confirmIntro": "Este modelo se publica con la licencia «{{license}}», que tiene estas restricciones:",
       "confirmOutro": "Al instalarlo aceptas sus condiciones y confirmas que tu uso las cumple. Consulta el texto completo en el gestor de modelos.",
       "accept": "Aceptar e instalar"
-    }
+    },
+    "details_one": "Detalles · {{count}} aviso",
+    "details_other": "Detalles · {{count}} avisos",
+    "details_zero": "Detalles"
   },
   "pointCloud": {
     "selectCloud": "Selecciona una nube de puntos para ver sus ajustes.",

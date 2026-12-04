@@ -1,6 +1,6 @@
 'use client'
 
-import { Ban, CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Info, Scale, Trash2, TriangleAlert, X } from 'lucide-react'
+import { Ban, ChevronRight, CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Info, Scale, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -58,56 +58,68 @@ export function ModelsDialog() {
                 <div className="model-body">
                   <div className="model-title">
                     <strong>{info.name}</strong>
-                    <Badge variant="secondary">{t(`aiModels.task.${info.task}`)}</Badge>
+                    <Badge variant="secondary" className="model-badge">{t(`aiModels.task.${info.task}`)}</Badge>
                     {info.experimental && (
-                      <Badge variant="outline">
-                        <Icon icon={FlaskConical} size={11} /> {t('aiModels.experimental')}
+                      <Badge variant="outline" className="model-badge">
+                        <Icon icon={FlaskConical} size={11} />
+                        {t('aiModels.experimental')}
                       </Badge>
                     )}
                     {info.license.restrictions.length > 0 && (
-                      <Badge variant="outline" className="compat-badge limited">
-                        <Icon icon={Scale} size={11} /> {t('aiModels.license.restricted')}
+                      <Badge variant="outline" className="model-badge compat-badge limited">
+                        <Icon icon={Scale} size={11} />
+                        {t('aiModels.license.restricted')}
                       </Badge>
                     )}
                     {compat.level !== 'ok' && (
-                      <Badge variant="outline" className={`compat-badge ${compat.level}`}>
-                        <Icon icon={unsupported ? Ban : Info} size={11} /> {t(`aiModels.compat.level.${compat.level}`)}
+                      <Badge variant="outline" className={`model-badge compat-badge ${compat.level}`}>
+                        <Icon icon={unsupported ? Ban : Info} size={11} />
+                        {t(`aiModels.compat.level.${compat.level}`)}
                       </Badge>
                     )}
                     {status.state === 'installed' && (
                       <span className="model-state ok">
-                        <Icon icon={CircleCheck} size={12} /> {status.running ? t('aiModels.running') : t('aiModels.installed')}
+                        <Icon icon={CircleCheck} size={12} />
+                        {status.running ? t('aiModels.running') : t('aiModels.installed')}
                       </span>
                     )}
                   </div>
                   <span className="model-meta">
-                    <Icon icon={HardDrive} size={11} /> ~{info.diskGb} GB · {t('aiModels.vram', { gb: info.vramGb })}
+                    <Icon icon={HardDrive} size={11} />~{info.diskGb} GB · {t('aiModels.vram', { gb: info.vramGb })}
                     {compat.variant && ` · ${t(`aiModels.compat.backends.${compat.variant.backend}`)}${compat.gpu ? ` (${compat.gpu.name})` : ''}`}
                   </span>
-                  <span className="model-meta">
-                    <Icon icon={Scale} size={11} /> {t('aiModels.license.label')}:{' '}
-                    <a href={info.license.url} target="_blank" rel="noreferrer">{info.license.name}</a>
-                  </span>
-                  {info.license.restrictions.length > 0 && (
-                    <ul className="compat-issues">
-                      {info.license.restrictions.map((r) => (
-                        <li key={r} className="warn">
-                          <Icon icon={Scale} size={11} />
-                          {t(`aiModels.license.restriction.${r}`)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {compat.issues.length > 0 && (
-                    <ul className="compat-issues">
-                      {compat.issues.map((issue) => (
-                        <li key={issue.key} className={issue.severity}>
-                          <Icon icon={issue.severity === 'block' ? Ban : TriangleAlert} size={11} />
-                          {t(`aiModels.compat.${issue.key}`, issue.params ?? {})}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  {/* Licence and compatibility notes stay folded; open by default only when the model cannot be installed. */}
+                  <details className="model-details" open={unsupported || undefined}>
+                    <summary>
+                      <Icon icon={ChevronRight} size={12} className="model-details-chevron" />
+                      {t('aiModels.details', { count: info.license.restrictions.length + compat.issues.length })}
+                    </summary>
+                    <span className="model-meta">
+                      <Icon icon={Scale} size={11} />
+                      <span>
+                        {t('aiModels.license.label')}:{' '}
+                        <a href={info.license.url} target="_blank" rel="noreferrer">
+                          {info.license.name}
+                        </a>
+                      </span>
+                    </span>
+                    {(info.license.restrictions.length > 0 || compat.issues.length > 0) && (
+                      <ul className="compat-issues">
+                        {info.license.restrictions.map((r) => (
+                          <li key={r} className="warn">
+                            <Icon icon={Scale} size={11} />
+                            <span>{t(`aiModels.license.restriction.${r}`)}</span>
+                          </li>
+                        ))}
+                        {compat.issues.map((issue) => (
+                          <li key={issue.key} className={issue.severity}>
+                            <Icon icon={issue.severity === 'block' ? Ban : TriangleAlert} size={11} />
+                            <span>{t(`aiModels.compat.${issue.key}`, issue.params ?? {})}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </details>
                   {installing && (
                     <div className="model-progress">
                       <span>
@@ -118,12 +130,16 @@ export function ModelsDialog() {
                   )}
                   {status.state === 'outdated' && (
                     <p className="model-error">
-                      <Icon icon={TriangleAlert} size={12} /> {t('aiModels.outdated')}
+                      <Icon icon={TriangleAlert} size={12} />
+                      {t('aiModels.outdated')}
                     </p>
                   )}
                   {status.state === 'error' && (
                     <p className="model-error">
-                      <Icon icon={TriangleAlert} size={12} /> {t('aiModels.error')}: {status.error?.split('\n')[0]}
+                      <Icon icon={TriangleAlert} size={12} />
+                      <span>
+                        {t('aiModels.error')}: {status.error?.split('\n')[0]}
+                      </span>
                     </p>
                   )}
                 </div>
@@ -164,7 +180,7 @@ export function ModelsDialog() {
               <div className="model-body">
                 <div className="model-title">
                   <strong>{p.name}</strong>
-                  <Badge variant="secondary">{t('aiModels.pending')}</Badge>
+                  <Badge variant="secondary" className="model-badge">{t('aiModels.pending')}</Badge>
                 </div>
                 <span className="model-meta">{t('aiModels.remoteNote')}</span>
               </div>

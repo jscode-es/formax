@@ -920,7 +920,10 @@
       "confirmIntro": "This model is released under the \"{{license}}\" license, with these restrictions:",
       "confirmOutro": "By installing it you accept its terms and confirm your use complies with them. The full text is linked in the model manager.",
       "accept": "Accept and install"
-    }
+    },
+    "details_one": "Details · {{count}} note",
+    "details_other": "Details · {{count}} notes",
+    "details_zero": "Details"
   },
   "pointCloud": {
     "selectCloud": "Select a point cloud to see its settings.",
