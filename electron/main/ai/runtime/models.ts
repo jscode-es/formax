@@ -32,6 +32,11 @@ export interface Recipe {
   editable: boolean
   /** Native extensions compiled after the packages (cwd relative to the source dir), with `python <args>`. */
   buildSteps?: { cwd: string; args: string[] }[]
+  /**
+   * Source fixes applied before building (file relative to the source dir). Idempotent: skipped
+   * when `replace` is already there; logged (not fatal) when `find` is missing (upstream changed).
+   */
+  patches?: { file: string; find: string; replace: string; why: string }[]
   /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders]. */
   weights: { repo: string; subfolders: string[] }[]
   /** ForMax engine script (resources/ai-engines, stdio protocol), its arguments and environment. Runs with cwd = source dir. */
@@ -149,9 +154,20 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     python: '3.10',
     sourceZip: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2/archive/refs/heads/main.zip',
     sourceDir: 'Hunyuan3D-2-main',
-    revision: 1,
+    revision: 2,
     torchExtras: {},
     extraPackages: ['huggingface_hub', 'transformers>=4.46,<5', 'setuptools', 'wheel', 'ninja', 'pybind11'],
+    patches: [
+      {
+        file: path.join('hy3dgen', 'texgen', 'custom_rasterizer', 'lib', 'custom_rasterizer_kernel', 'rasterizer.h'),
+        find: '#include <torch/extension.h>\n',
+        replace:
+          '// ForMax: with nvcc + MSVC, <torch/extension.h> pulls torch/csrc/dynamo/compiled_autograd.h, which fails\n' +
+          "// with C2872 'std' ambiguous symbol. The CUDA kernel only needs tensors and factories.\n" +
+          '#ifdef __CUDACC__\n#include <torch/types.h>\n#else\n#include <torch/extension.h>\n#endif\n',
+        why: 'nvcc/MSVC C2872 in compiled_autograd.h (PyTorch ≥ 2.4 on Windows)',
+      },
+    ],
     editable: true,
     buildSteps: [
       { cwd: path.join('hy3dgen', 'texgen', 'custom_rasterizer'), args: ['setup.py', 'install'] },

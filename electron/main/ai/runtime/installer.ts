@@ -266,6 +266,18 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     if (recipe.editable) await run(id, uv, ['pip', 'install', '--python', py, '-e', srcDir(id)], { env: uvEnv, cwd: srcDir(id) }, log)
 
     begin('build')
+    for (const patch of recipe.patches ?? []) {
+      const file = path.join(srcDir(id), patch.file)
+      const text = (await fsp.readFile(file, 'utf8')).replace(/\r\n/g, '\n')
+      if (text.includes(patch.replace)) continue
+      if (!text.includes(patch.find)) {
+        log(`patch skipped (source changed): ${patch.file}`)
+        installLogs.get(id)?.write(`\n[patch skipped] ${patch.file}: ${patch.why}\n`)
+        continue
+      }
+      await fsp.writeFile(file, text.replace(patch.find, patch.replace))
+      installLogs.get(id)?.write(`\n[patched] ${patch.file}: ${patch.why}\n`)
+    }
     if (recipe.buildSteps?.length) {
       // CUDA/C++ extensions: point the build at the CUDA Toolkit, and on Windows run it inside
       // the Visual Studio environment (nvcc needs cl.exe on PATH).
