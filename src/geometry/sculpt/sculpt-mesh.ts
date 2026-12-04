@@ -26,6 +26,8 @@ export interface SculptMesh {
   vvList: Uint32Array
   /** Source vertex → welded vertex, to write the result back to the original layout (UV seams). */
   sourceToWelded: Uint32Array
+  /** Welded triangle → source triangle (degenerate source triangles are dropped). */
+  triSource: Uint32Array
 }
 
 /**
@@ -68,18 +70,20 @@ export function buildSculptMesh(sourcePositions: Float32Array, sourceIndices: Ui
 
   // Drop triangles that became degenerate after welding.
   const indices = new Uint32Array(sourceIndices.length)
+  const triSource = new Uint32Array(sourceIndices.length / 3)
   let n = 0
   for (let t = 0; t < sourceIndices.length; t += 3) {
     const a = sourceToWelded[sourceIndices[t]!]!
     const b = sourceToWelded[sourceIndices[t + 1]!]!
     const c = sourceToWelded[sourceIndices[t + 2]!]!
     if (a !== b && b !== c && a !== c) {
+      triSource[n / 3] = t / 3
       indices[n++] = a
       indices[n++] = b
       indices[n++] = c
     }
   }
-  const mesh = finishSculptMesh(positions, n === indices.length ? indices : indices.slice(0, n), sourceToWelded)
+  const mesh = finishSculptMesh(positions, n === indices.length ? indices : indices.slice(0, n), sourceToWelded, triSource.slice(0, n / 3))
   if (sourceColors && sourceColors.length === sourcePositions.length) {
     // Welded vertices take the colour of the first source vertex at that position.
     for (let w = 0; w < weldedCount; w++) mesh.colors.set(sourceColors.subarray(weldedFrom[w]! * 3, weldedFrom[w]! * 3 + 3), w * 3)
@@ -89,7 +93,7 @@ export function buildSculptMesh(sourcePositions: Float32Array, sourceIndices: Ui
 }
 
 /** Builds adjacency and normals for already-welded data. */
-export function finishSculptMesh(positions: Float32Array, indices: Uint32Array, sourceToWelded?: Uint32Array): SculptMesh {
+export function finishSculptMesh(positions: Float32Array, indices: Uint32Array, sourceToWelded?: Uint32Array, triSource?: Uint32Array): SculptMesh {
   const vertexCount = positions.length / 3
   const triangleCount = indices.length / 3
 
@@ -148,6 +152,7 @@ export function finishSculptMesh(positions: Float32Array, indices: Uint32Array, 
     vvOffsets,
     vvList,
     sourceToWelded: sourceToWelded ?? identity(vertexCount),
+    triSource: triSource ?? identity(triangleCount),
   }
   updateNormals(mesh, null)
   return mesh

@@ -13,6 +13,8 @@ export interface MeshData {
   colors?: Float32Array
   /** UV seams (B7.1): pairs of vertex indices; each pair is the edge between those positions. */
   seams?: Uint32Array
+  /** Polygon group per triangle (sculpt polygroups, B9.4). Ignored when its length is not the triangle count. */
+  polygroups?: Uint32Array
   /** 3 indices per triangle. */
   indices: Uint32Array
 }

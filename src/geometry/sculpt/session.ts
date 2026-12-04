@@ -296,6 +296,28 @@ export class SculptSession {
     return all
   }
 
+  /** Polygroups per source triangle (to save with the mesh), or null. */
+  toSourcePolygroups(sourceTriangles: number): Uint32Array | null {
+    const g = this.polygroups
+    if (!g) return null
+    const out = new Uint32Array(sourceTriangles)
+    for (let w = 0; w < g.ids.length; w++) out[this.mesh.triSource[w]!] = g.ids[w]!
+    return out
+  }
+
+  /** Polygroups saved with the mesh (one per source triangle); ignored if the count differs. */
+  loadSourcePolygroups(source: Uint32Array, sourceTriangles: number): boolean {
+    if (source.length !== sourceTriangles) return false
+    const ids = new Uint32Array(this.mesh.triangleCount)
+    let count = 0
+    for (let w = 0; w < ids.length; w++) {
+      ids[w] = source[this.mesh.triSource[w]!]!
+      count = Math.max(count, ids[w]! + 1)
+    }
+    this.setPolygroups({ ids, count })
+    return true
+  }
+
   /** Masks every vertex outside `group` (one undo step). Vertices on its border stay free. */
   maskOutsideGroup(group: number): Uint32Array | null {
     const groups = this.polygroups

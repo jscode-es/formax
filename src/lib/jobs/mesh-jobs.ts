@@ -19,11 +19,12 @@ export function cloneMesh(m: MeshData): MeshData {
     ...(m.uvs ? { uvs: m.uvs.slice() } : {}),
     ...(m.colors ? { colors: m.colors.slice() } : {}),
     ...(m.seams ? { seams: m.seams.slice() } : {}),
+    ...(m.polygroups ? { polygroups: m.polygroups.slice() } : {}),
     indices: m.indices.slice(),
   }
 }
 
-export const buffers = (m: MeshData) => [m.positions.buffer, m.normals?.buffer, m.uvs?.buffer, m.colors?.buffer, m.seams?.buffer, m.indices.buffer].filter(Boolean) as ArrayBuffer[]
+export const buffers = (m: MeshData) => [m.positions.buffer, m.normals?.buffer, m.uvs?.buffer, m.colors?.buffer, m.seams?.buffer, m.polygroups?.buffer, m.indices.buffer].filter(Boolean) as ArrayBuffer[]
 
 /** Selected mesh nodes with their mesh data. */
 function selectedMeshes() {

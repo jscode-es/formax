@@ -54,4 +54,18 @@ describe('polygroups', () => {
     s.undo()
     expect(s.mesh.mask.every((x) => x === 0)).toBe(true)
   })
+
+  it('saves groups per source triangle and loads them back on a new session', () => {
+    const cube = createPrimitive('cube')
+    const a = new SculptSession(cube.positions.slice(), cube.indices)
+    a.setPolygroups(polygroupsByAngle(a.mesh, 30))
+    const saved = a.toSourcePolygroups(cube.indices.length / 3)!
+    expect(saved).toHaveLength(cube.indices.length / 3)
+    expect(new Set(saved).size).toBe(6)
+    const b = new SculptSession(cube.positions.slice(), cube.indices)
+    expect(b.loadSourcePolygroups(saved, cube.indices.length / 3)).toBe(true)
+    expect(b.polygroups!.count).toBe(6)
+    expect(Array.from(b.polygroups!.ids)).toEqual(Array.from(a.polygroups!.ids))
+    expect(b.loadSourcePolygroups(saved.slice(1), cube.indices.length / 3)).toBe(false)
+  })
 })

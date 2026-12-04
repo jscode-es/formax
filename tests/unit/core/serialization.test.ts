@@ -30,6 +30,16 @@ describe('.formax serialization', () => {
     expect(parseProject(big.subarray(3)).scene.rootIds).toHaveLength(1)
   })
 
+  it('keeps sculpt polygroups (one per triangle)', () => {
+    let project = createProject('Groups')
+    project = { ...project, scene: addPrimitive('cube', 'Cubo').apply(project.scene) }
+    const [meshId, mesh] = Object.entries(project.scene.meshes)[0]!
+    const polygroups = new Uint32Array(mesh.indices.length / 3).map((_, i) => i % 3)
+    project = { ...project, scene: { ...project.scene, meshes: { ...project.scene.meshes, [meshId]: { ...mesh, polygroups } } } }
+    const back = parseProject(serializeProject(project))
+    expect(Array.from(back.scene.meshes[meshId]!.polygroups!)).toEqual(Array.from(polygroups))
+  })
+
   it('rejects other files', () => {
     expect(() => parseProject(new TextEncoder().encode('hello world'))).toThrow(FormaxFormatError)
   })

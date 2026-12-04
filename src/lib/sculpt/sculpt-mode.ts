@@ -122,7 +122,9 @@ function commit(): void {
   if (!active?.dirty) return
   const { session, nodeId, base } = active
   const colors = session.toSourceColors()
-  const mesh: MeshData = { ...base, positions: session.toSourcePositions(), normals: session.toSourceNormals(), ...(colors ? { colors } : {}) }
+  const groups = session.toSourcePolygroups(base.indices.length / 3)
+  const { polygroups: _old, ...rest } = base
+  const mesh: MeshData = { ...rest, positions: session.toSourcePositions(), normals: session.toSourceNormals(), ...(colors ? { colors } : {}), ...(groups ? { polygroups: groups } : {}) }
   active.base = mesh
   active.dirty = false
   doc().execute(replaceNodeMesh(nodeId, mesh, 'history.sculpt'))
@@ -140,10 +142,10 @@ function start(nodeId: string, mesh: MeshData, keep: Polygroups | null = null): 
   // Above the threshold the mesh still loads, with a warning (ADR 0011, Settings › Sculpt).
   if (triangles > setting('sculptHeavyMillions') * 1e6) toast.warning(i18n.t('sculpt.heavy', { count: triangles.toLocaleString() }))
   const session = new SculptSession(mesh.positions, mesh.indices, { undoBudgetBytes: setting('sculptUndoMb') * 1024 * 1024, ...(mesh.colors ? { colors: mesh.colors } : {}) })
-  if (keep && keep.ids.length === session.mesh.triangleCount) {
-    session.showPolygroups = opt('showPolygroups', true)
-    session.setPolygroups(keep)
-  }
+  session.showPolygroups = opt('showPolygroups', true)
+  // Saved with the mesh (B9.4), else the previous session's when the topology matches.
+  const loaded = mesh.polygroups ? session.loadSourcePolygroups(mesh.polygroups, mesh.indices.length / 3) : false
+  if (!loaded && keep && keep.ids.length === session.mesh.triangleCount) session.setPolygroups(keep)
   const binding: SculptBinding = { nodeId, session, brush: brushState }
   active = { nodeId, base: mesh, session, binding, dirty: false }
   useSculptStore.setState({ binding, triangles, stats: null, changed: null })
@@ -254,6 +256,7 @@ export function makeSculptPolygroups(): void {
   const groups = opt<string>('polygroupMode', 'angle') === 'parts' ? polygroupsByParts(m) : polygroupsByAngle(m, opt('polygroupAngle', 30))
   active.session.showPolygroups = opt('showPolygroups', true)
   const verts = active.session.setPolygroups(groups)
+  active.dirty = true
   useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
   toast.success(i18n.t('sculpt.polygroupsMade', { count: groups.count }))
 }
@@ -261,6 +264,7 @@ export function makeSculptPolygroups(): void {
 export function clearSculptPolygroups(): void {
   if (!active?.session.polygroups) return
   const verts = active.session.setPolygroups(null)
+  active.dirty = true
   useSculptStore.setState((s) => ({ revision: s.revision + 1, changed: verts }))
 }
 

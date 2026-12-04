@@ -28,6 +28,7 @@ interface SerializedMesh {
   uvs?: BufferView
   colors?: BufferView
   seams?: BufferView
+  polygroups?: BufferView
   indices: BufferView
 }
 
@@ -72,6 +73,7 @@ export function serializeProject(project: Project): Uint8Array {
       ...(m.uvs ? { uvs: view(m.uvs) } : {}),
       ...(m.colors ? { colors: view(m.colors) } : {}),
       ...(m.seams ? { seams: view(m.seams) } : {}),
+      ...(m.polygroups && m.polygroups.length * 3 === m.indices.length ? { polygroups: view(m.polygroups) } : {}),
       indices: view(m.indices),
     }
   }
@@ -147,6 +149,7 @@ export function parseProject(bytes: Uint8Array): Project {
       ...(m.uvs ? { uvs: read(m.uvs) as Float32Array } : {}),
       ...(m.colors ? { colors: read(m.colors) as Float32Array } : {}),
       ...(m.seams ? { seams: read(m.seams) as Uint32Array } : {}),
+      ...(m.polygroups ? { polygroups: read(m.polygroups) as Uint32Array } : {}),
       indices: read(m.indices) as Uint32Array,
     }
   }
