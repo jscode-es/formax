@@ -4,6 +4,7 @@ import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
 import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
 import type { LlmChatRequest, LlmChatResponse, LlmProgress, LlmStatus } from './llm'
+import type { QuadRemeshOptions, QuadRemeshStatus } from './quad-remesh'
 
 export interface AppInfo {
   name: string
@@ -58,6 +59,15 @@ export interface FormaxApi {
   plugins: {
     list: () => Promise<PluginScan>
     openFolder: () => Promise<void>
+  }
+  /** Managed quad remesher (Instant Meshes, downloaded on demand). */
+  quadRemesh: {
+    status: () => Promise<QuadRemeshStatus>
+    install: () => Promise<QuadRemeshStatus>
+    cancel: () => void
+    onProgress: (callback: (p: number | null) => void) => () => void
+    /** OBJ in, remeshed OBJ out. */
+    run: (obj: Uint8Array, options: QuadRemeshOptions) => Promise<Uint8Array>
   }
   window: {
     minimize: () => void

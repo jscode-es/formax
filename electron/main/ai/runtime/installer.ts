@@ -49,7 +49,7 @@ async function exists(p: string) {
   }
 }
 
-async function download(url: string, dest: string, signal: AbortSignal, onProgress: (p: number | null) => void) {
+export async function download(url: string, dest: string, signal: AbortSignal, onProgress: (p: number | null) => void) {
   const res = await fetch(url, { signal, redirect: 'follow' })
   if (!res.ok || !res.body) throw new Error(`Download failed (${res.status}): ${url}`)
   const total = Number(res.headers.get('content-length')) || 0
@@ -116,7 +116,7 @@ function run(
   })
 }
 
-async function extract(archive: string, dest: string) {
+export async function extract(archive: string, dest: string) {
   await fsp.mkdir(dest, { recursive: true })
   // bsdtar (bundled with Windows 10+ and macOS) and GNU tar handle .tar.gz; bsdtar also handles .zip.
   await new Promise<void>((resolve, reject) => {

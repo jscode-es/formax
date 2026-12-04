@@ -122,7 +122,7 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 
 ### B10 — Retopología y optimización
 - [x] B10.1 Reducir polígonos (decimate), LOD — S4, meshoptimizer (ADR 0010): `src/geometry/optimization/decimate.ts` en el worker (tareas asíncronas), Retopología › Reducir polígonos y LOD (conservar %, UV, bordes; LOD ocultos «_LODn» que se exportan en glTF/GLB), «Reducir polígonos» automático tras generar con IA, herramienta MCP `decimate`. Dependencia `meshoptimizer` añadida a package.json (ejecutar `npm install` para actualizar el lock)
-- [ ] B10.2 Remallado en quads automático — S9, binario nativo gestionado tras PoC 7
+- [~] B10.2 Remallado en quads automático — S9, binario nativo gestionado tras PoC 7 — hecho: **Instant Meshes** (BSD) como herramienta nativa gestionada (`electron/main/tools/quad-remesh.ts`): se descarga la primera vez tras aceptar un aviso (binario precompilado oficial para Windows, macOS o Linux, en `userData/tools`), se ejecuta en modo por lotes sin ventana y se intercambia la malla en OBJ (`src/geometry/mesh/obj.ts`, con test). Retopología › Remallado en quads: caras objetivo, solo quads o quads con algunos triángulos, conservar aristas marcadas (pliegue de 30°); crea «<nombre> quads» junto al original (un paso de deshacer) e informa del % de quads. ForMax guarda triángulos, así que cada quad se ve y se exporta como dos. Falta: probarlo en el equipo del usuario (la VM no puede descargar el binario: el proxy lo bloquea), guardar y exportar quads de verdad, y simetría
 - [x] B10.5 S5 `analyzeMesh` + reparación automática (sirve a B14.1): `src/geometry/repair` (topología soldada por posición, las costuras UV no cuentan como agujeros), agujeros, aristas abiertas/no manifold, caras invertidas, degenerados, piezas sueltas, cerrada, volumen; reparación (degenerados y duplicados, piezas < 1 %, orientación coherente y hacia fuera, cierre de agujeros ≤ 64 aristas). Impresión 3D › Comprobaciones con informe y botón Reparar; herramientas MCP `analyze_mesh` y `repair_mesh`. Pendiente: modo de vista que resalte los errores
 - [x] B10.6 S11 herramientas MCP de procesamiento — `decimate`, `analyze_mesh`, `repair_mesh`, `print_check`, `voxel_remesh`
 - [ ] B10.7 S12 booleanas con Manifold (opción, tras PoC)
@@ -280,3 +280,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B12.3 retarget de capturas BVH a esqueletos humanoides existentes | ver `git log` |
 | 2026-12-04 | B9.4 los grupos de polígonos se guardan con la malla en el proyecto | ver `git log` |
 | 2026-12-04 | B12.3 importar animaciones FBX/glTF (Mixamo) como captura o retarget | ver `git log` |
+| 2026-12-04 | B10.2 remallado en quads con Instant Meshes como herramienta nativa gestionada | ver `git log` |

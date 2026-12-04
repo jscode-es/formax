@@ -32,6 +32,7 @@ import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
 import { checkUpdates } from '@/lib/app/updates'
 import { compareWithOriginal } from '@/lib/retopo/compare'
 import { reconstructFromPoints } from '@/lib/retopo/reconstruct'
+import { quadRemeshSelection } from '@/lib/retopo/quad-remesh'
 import { clearSeams, projectSelectionFromView, seamsFromUvIslands, unwrapBySeams } from '@/lib/uv/seam-mode'
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { generateArmatureMotion } from '@/lib/animation/motion'
@@ -320,3 +321,4 @@ registerCommand('view.commandPalette', () => {
 registerCommand('uv-textures.bakeMaps', () => void bakeSelection())
 registerCommand('animation.aiAnimation', generateArmatureMotion)
 registerCommand('animation.importMocap', () => void importMocap())
+registerCommand('retopology.quadRemesh', () => void quadRemeshSelection())

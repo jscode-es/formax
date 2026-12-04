@@ -27,7 +27,7 @@ export function cloneMesh(m: MeshData): MeshData {
 export const buffers = (m: MeshData) => [m.positions.buffer, m.normals?.buffer, m.uvs?.buffer, m.colors?.buffer, m.seams?.buffer, m.polygroups?.buffer, m.indices.buffer].filter(Boolean) as ArrayBuffer[]
 
 /** Selected mesh nodes with their mesh data. */
-function selectedMeshes() {
+export function selectedMeshes() {
   return meshesOf(useDocumentStore.getState().selection.ids)
 }
 

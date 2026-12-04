@@ -515,7 +515,8 @@
       "spriteSheet": "Hoja de sprites",
       "compareSettings": "Comparar con el original",
       "polygroups": "Grupos de polígonos",
-      "mocap": "Captura de movimiento"
+      "mocap": "Captura de movimiento",
+      "quadRemeshSettings": "Remallado en quads"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -565,7 +566,7 @@
       "adaptiveDensity": "Densidad adaptativa",
       "preserveHardEdges": "Conservar aristas duras",
       "useSymmetry": "Usar simetría",
-      "applyRetopo": "Aplicar retopología",
+      "applyRetopo": "Remallar en quads",
       "snapOffset": "Desplazamiento de ajuste",
       "xray": "Rayos X",
       "activeUvSource": "Origen activo",
@@ -696,7 +697,8 @@
       "motionPrompt": "Descripción",
       "motionSpeed": "Velocidad",
       "mocapToSelected": "Aplicar al esqueleto seleccionado",
-      "importMocapButton": "Importar animación…"
+      "importMocapButton": "Importar animación…",
+      "pureQuads": "Solo quads"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -791,7 +793,8 @@
       "reconstructVoxel": "Tamaño de celda al reconstruir una nube de puntos; con 0 se calcula a partir de la separación entre puntos.",
       "polygroupLock": "El trazo solo mueve el grupo donde empieza.",
       "maskPolygroup": "Protege todo menos el grupo donde empezó el último trazo.",
-      "mocapToSelected": "Con un esqueleto humanoide seleccionado, la captura se pasa a él emparejando las partes del cuerpo (nombres ForMax, Mixamo o Unreal). Si no, se crea un esqueleto nuevo."
+      "mocapToSelected": "Con un esqueleto humanoide seleccionado, la captura se pasa a él emparejando las partes del cuerpo (nombres ForMax, Mixamo o Unreal). Si no, se crea un esqueleto nuevo.",
+      "pureQuads": "Sin triángulos sueltos. Desactivado, algunas zonas difíciles quedan con triángulos (suele ser más limpio)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -802,7 +805,8 @@
       "spriteHint": "Genera un PNG con los fotogramas en rejilla y un JSON con sus posiciones (formato TexturePacker, compatible con Phaser, PixiJS y Godot). En Unity o Godot también se puede cortar por rejilla.",
       "seamHint": "Marcar costura: clic en una arista la marca o quita; Mayús+clic marca el camino más corto desde el último vértice; Ctrl+clic borra. Luego «Desplegar por costuras».",
       "retopoHint": "Dibujar quads: 4 clics sobre la malla crean un quad (Mayús en el 3.º, un triángulo); los clics cerca de un vértice lo reutilizan; Ctrl+clic descarta las esquinas. Mover vértice: arrástralo, se queda pegado a la superficie. Relajar: clic suaviza alrededor del cursor. Ajustar a la superficie: clic pega toda la malla nueva a la referencia. Con simetría, cada cara y cada vértice tienen su reflejo en X.",
-      "motionNote": "Movimientos procedurales para esqueletos humanoides (auto-rig, Mixamo o Unreal). La descripción, si la hay, elige el movimiento, la velocidad y la duración; si no, se usan los campos de abajo."
+      "motionNote": "Movimientos procedurales para esqueletos humanoides (auto-rig, Mixamo o Unreal). La descripción, si la hay, elige el movimiento, la velocidad y la duración; si no, se usan los campos de abajo.",
+      "quadRemeshNote": "Usa Instant Meshes (BSD), que se descarga la primera vez. Crea «<nombre> quads» junto al original. ForMax guarda triángulos: cada quad se ve como dos."
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",
@@ -882,7 +886,8 @@
     "retopoEdit": "Editar retopología",
     "plugin": "Plugin: {{name}}",
     "motion": "Animación: {{name}}",
-    "importMocap": "Importar captura: {{name}}"
+    "importMocap": "Importar captura: {{name}}",
+    "quadRemesh": "Remallado en quads"
   },
   "outliner": {
     "title": "Escena",
@@ -954,7 +959,8 @@
       "hollow": "Vaciar · {{name}}",
       "seamUnwrap": "Desplegar por costuras «{{name}}»",
       "compare": "Comparar «{{name}}» con el original",
-      "reconstruct": "Superficie desde «{{name}}»"
+      "reconstruct": "Superficie desde «{{name}}»",
+      "quadRemesh": "Remallar en quads {{name}}"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -1720,5 +1726,16 @@
       "error": "Error: {{error}}"
     },
     "runFailed": "{{name}} falló: {{error}}"
+  },
+  "quadRemesh": {
+    "unsupported": "El remallado en quads no está disponible en este sistema",
+    "installing": "Instant Meshes se está descargando…",
+    "installTitle": "Descargar Instant Meshes",
+    "installDescription": "El remallado en quads usa Instant Meshes (Wenzel Jakob y otros, licencia BSD). Se descarga una vez desde los servidores del proyecto y se guarda en la carpeta de datos de ForMax. ¿Descargar ahora?",
+    "install": "Descargar",
+    "downloading": "Descargando Instant Meshes… {{percent}} %",
+    "installed": "Instant Meshes listo",
+    "installFailed": "No se pudo instalar Instant Meshes: {{error}}",
+    "done": "{{name}}: {{faces}} caras, {{quads}} % quads"
   }
 }

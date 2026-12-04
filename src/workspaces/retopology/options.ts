@@ -21,11 +21,16 @@ export const retopologyOptions: OptionsDefinition = {
         { id: 'voxelRemeshApply', type: 'button', command: 'retopology.voxelRemesh', variant: 'outline' },
         { id: 'reconstructVoxel', type: 'number', default: 0, min: 0, step: 0.005, unit: 'm', helpKey: 'options.help.reconstructVoxel' },
         { id: 'reconstructApply', type: 'button', command: 'retopology.reconstruct', variant: 'outline' },
+      ],
+    },
+    {
+      id: 'quadRemeshSettings',
+      fields: [
         { id: 'targetFaces', type: 'number', default: 5000, min: 100, step: 500 },
-        { id: 'adaptiveDensity', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.05, helpKey: 'options.help.adaptive' },
+        { id: 'pureQuads', type: 'switch', default: false, helpKey: 'options.help.pureQuads' },
         { id: 'preserveHardEdges', type: 'switch', default: true },
-        { id: 'useSymmetry', type: 'switch', default: false },
-        { id: 'applyRetopo', type: 'button', command: 'retopology.apply', variant: 'primary' },
+        { id: 'applyRetopo', type: 'button', command: 'retopology.quadRemesh', variant: 'primary' },
+        { id: 'quadRemeshNote', type: 'note' },
       ],
     },
     {

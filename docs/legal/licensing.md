@@ -20,6 +20,7 @@
 | **Hunyuan3D-2 Paint** (texturizado) | Misma licencia comunitaria [confirmado] | Igual | Alto | Aviso + aceptación |
 | **TRELLIS image large** | Código y pesos MIT [confirmado] | `to_glb` usa **nvdiffrast** (NVIDIA Source Code License, solo uso no comercial) [confirmado: debatido en el propio repositorio]. El render de gaussianas usa el rasterizador de Inria (no comercial) [hipótesis: comprobar si nuestro motor lo carga] | Medio: el modelo es libre, el postprocesado no | Aviso + aceptación |
 | **TRELLIS text large** + **CLIP ViT-L/14** (texto → 3D, se instalan con TRELLIS desde la revisión 4) | TRELLIS-text: código y pesos MIT [confirmado]. CLIP: MIT en el repositorio de OpenAI [hipótesis: la ficha de Hugging Face de `openai/clip-vit-large-patch14` no declara licencia; confirmar] | Usa los decodificadores de TRELLIS image y el mismo `to_glb` (nvdiffrast, no comercial) | Medio, como TRELLIS image | Aviso + aceptación (el de TRELLIS) |
+| **Instant Meshes** (remallado en quads, B10.2; herramienta nativa opcional que se descarga al usarla por primera vez) | BSD de 3 cláusulas con un párrafo sobre mejoras (las que se publiquen o se envíen a los autores quedan licenciadas a ellos) [confirmado: LICENSE.txt del repositorio] | No se redistribuye en el instalador; si algún día se incluye, hay que añadir el aviso de copyright y la licencia a los créditos | Bajo | Aviso en la descarga |
 
 Las versiones posteriores de Hunyuan3D (2.1, Omni) mantienen la misma exclusión territorial [confirmado], así que actualizar de versión no lo resuelve.
 

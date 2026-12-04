@@ -46,6 +46,11 @@ export const IpcChannels = {
   recentClear: 'recent:clear',
   windowCloseRequested: 'window:close-requested',
   windowConfirmClose: 'window:confirm-close',
+  quadRemeshStatus: 'quad-remesh:status',
+  quadRemeshInstall: 'quad-remesh:install',
+  quadRemeshCancel: 'quad-remesh:cancel',
+  quadRemeshProgress: 'quad-remesh:progress',
+  quadRemeshRun: 'quad-remesh:run',
 } as const
 
 export type IpcChannel = (typeof IpcChannels)[keyof typeof IpcChannels]

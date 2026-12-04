@@ -51,6 +51,17 @@ const api: FormaxApi = {
     chat: (request) => ipcRenderer.invoke('llm:chat', request),
     remove: () => ipcRenderer.invoke('llm:remove'),
   },
+  quadRemesh: {
+    status: () => ipcRenderer.invoke('quad-remesh:status'),
+    install: () => ipcRenderer.invoke('quad-remesh:install'),
+    cancel: () => ipcRenderer.send('quad-remesh:cancel'),
+    onProgress: (callback) => {
+      const listener = (_e: IpcRendererEvent, p: number | null) => callback(p)
+      ipcRenderer.on('quad-remesh:progress', listener)
+      return () => ipcRenderer.removeListener('quad-remesh:progress', listener)
+    },
+    run: (obj, options) => ipcRenderer.invoke('quad-remesh:run', { obj, ...options }),
+  },
   fs: {
     showOpenDialog: (options) => ipcRenderer.invoke('fs:open-dialog', options),
     showSaveDialog: (options) => ipcRenderer.invoke('fs:save-dialog', options),

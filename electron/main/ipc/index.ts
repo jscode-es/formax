@@ -8,6 +8,7 @@ import { registerLlmHandlers } from './llm'
 import { detectHardware } from '../system/hardware'
 import { checkForUpdate } from '../services/update-check'
 import { registerPluginHandlers } from '../plugins/plugins'
+import { registerQuadRemeshHandlers } from '../tools/quad-remesh'
 
 export function registerIpcHandlers(): void {
   registerFsHandlers()
@@ -15,6 +16,7 @@ export function registerIpcHandlers(): void {
   registerAgentHandlers()
   registerLlmHandlers()
   registerPluginHandlers()
+  registerQuadRemeshHandlers()
 
   ipcMain.handle(IpcChannels.appGetInfo, (): AppInfo => ({
     name: app.getName(),
