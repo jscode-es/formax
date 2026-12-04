@@ -5,6 +5,7 @@
  *   clicks near an existing vertex reuse it; Ctrl + click drops the corners clicked so far.
  * - Relax: a click evens out the new vertices around the cursor and glues them back on.
  * - Snap to surface: a click projects the whole new mesh onto the reference.
+ * - Quad strip: dragging a border edge grows a new quad from it.
  * Every face and every relax is one undo step.
  */
 import { addSiblingMesh, replaceNodeMesh } from '@/core/commands/scene-commands'
@@ -12,7 +13,7 @@ import { newId } from '@/core/project/factory'
 import { primaryMesh } from '@/core/project/scene-ops'
 import type { RetopoClick, RetopoTool } from '@/engine/viewport/retopo-controller'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
-import { addFace, mirrorCorners, projectOnto, ReferenceSurface, relax, vertexNear, type Corner, type V3 } from '@/geometry/retopo/retopo'
+import { addFace, mirrorCorners, projectOnto, ReferenceSurface, relax, stripCorners, vertexNear, type Corner, type V3 } from '@/geometry/retopo/retopo'
 import i18n from '@/i18n'
 import { toast } from '@/lib/notify/toast'
 import { useDocumentStore } from '@/stores/document-store'
@@ -24,7 +25,7 @@ import { useWorkspaceStore } from '@/stores/workspace-store'
 const t = (k: string, o: Record<string, unknown> = {}) => i18n.t(k, o)
 const doc = () => useDocumentStore.getState()
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`retopology.${key}`] as T | undefined) ?? fallback
-const TOOLS: readonly RetopoTool[] = ['drawQuads', 'relax', 'snapToSurface', 'tweak']
+const TOOLS: readonly RetopoTool[] = ['drawQuads', 'strip', 'relax', 'snapToSurface', 'tweak']
 
 /** Retopo node made for each reference node in this session. */
 const retopoOf = new Map<string, string>()
@@ -61,6 +62,7 @@ function publish(): void {
       radiusPx: () => 60,
       onClick,
       onMove,
+      onStrip,
     },
   })
 }
@@ -191,6 +193,23 @@ function onMove(vertex: number, point: V3, normal: V3): void {
   }
   const { normals: _stale, ...rest } = r.mesh
   writeRetopo({ ...rest, positions: p })
+}
+
+/** "Quad strip": a new quad grown from a border edge (and its mirror with symmetry). */
+function onStrip(a: number, b: number, delta: V3): void {
+  const r = retopoMesh()
+  if (!ref || !r) return
+  const offset = Math.max(0, opt('snapOffset', 0.001))
+  const strip = stripCorners(r.mesh, a, b, delta, ref.surface, offset, ref.size)
+  if (!strip) return
+  let next = addFace(r.mesh, strip.corners, strip.up)
+  if (next && opt('retopoSymmetry', false)) {
+    const tol = ref.size * 1e-4
+    const mirrored = mirrorCorners(next, strip.corners.map((c) => remapCorner(c, r.mesh, next!)), tol)
+    if (mirrored) next = addFace(next, mirrored, [-strip.up[0], strip.up[1], strip.up[2]]) ?? next
+  }
+  if (next) writeRetopo(next)
+  else toast.info(t('retopo.repeatedCorner'))
 }
 
 /** Mounted once by AppRoot. */

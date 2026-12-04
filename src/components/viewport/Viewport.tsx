@@ -64,7 +64,7 @@ function gizmoConfig() {
   let mode: GizmoMode = workspace === 'modeling' && tool ? (TOOL_GIZMO[tool] ?? null) : null
   const rigTool = useToolStore.getState().active.rigging
   const retopoTool = useToolStore.getState().active.retopology
-  if (workspace === 'retopology' && (retopoTool === 'drawQuads' || retopoTool === 'tweak' || retopoTool === 'relax' || retopoTool === 'snapToSurface')) return { mode: null, space: 'world', snap: null } as const
+  if (workspace === 'retopology' && (retopoTool === 'drawQuads' || retopoTool === 'strip' || retopoTool === 'tweak' || retopoTool === 'relax' || retopoTool === 'snapToSurface')) return { mode: null, space: 'world', snap: null } as const
   if (workspace === 'rigging' && rigTool === 'weightPaint') mode = null // the brush owns the pointer
   else if (workspace === 'rigging' && rigTool === 'poseBone') mode = 'rotate'
   else if (workspace === 'rigging' || workspace === 'animation') mode = (tool && TOOL_GIZMO[tool]) || 'translate'

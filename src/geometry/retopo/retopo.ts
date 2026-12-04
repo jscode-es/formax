@@ -219,3 +219,51 @@ export function mirrorCorners(mesh: MeshData | null, corners: readonly Corner[],
     return v >= 0 ? { vertex: v } : { position: m }
   })
 }
+
+/** Open-border edges (used by one triangle), in the winding of that triangle. */
+export function borderEdges(mesh: Pick<MeshData, 'indices'>): [number, number][] {
+  const count = new Map<string, [number, number, number]>()
+  const idx = mesh.indices
+  for (let t = 0; t < idx.length; t += 3) {
+    for (let k = 0; k < 3; k++) {
+      const a = idx[t + k]!, b = idx[t + ((k + 1) % 3)]!
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`
+      const e = count.get(key)
+      if (e) e[2]++
+      else count.set(key, [a, b, 1])
+    }
+  }
+  const out: [number, number][] = []
+  for (const [a, b, c] of count.values()) if (c === 1) out.push([a, b])
+  return out
+}
+
+/**
+ * Quad strip (B10.3): the corners of a new quad grown from edge (a, b) moved by `delta`, the new
+ * corners glued on the reference with `offset`. A new corner that lands near an existing vertex
+ * (a quarter of the edge length) reuses it, so strips can close a loop or meet another strip.
+ * Returns the corners and the surface normal to wind the face by, or null for a degenerate edge.
+ */
+export function stripCorners(mesh: MeshData, a: number, b: number, delta: V3, ref: ReferenceSurface, offset: number, maxDist: number): { corners: Corner[]; up: V3 } | null {
+  const p = mesh.positions
+  const P = (i: number): V3 => [p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!]
+  const pa = P(a), pb = P(b)
+  const len = Math.hypot(...sub(pb, pa))
+  if (!(len > 0) || !(Math.hypot(...delta) > len * 0.05)) return null
+  const up: V3 = [0, 0, 0]
+  const place = (q: V3, avoid: number[]): Corner => {
+    const moved: V3 = [q[0] + delta[0], q[1] + delta[1], q[2] + delta[2]]
+    const hit = ref.closest(moved, maxDist)
+    const pos: V3 = hit ? [hit.point[0] + hit.normal[0] * offset, hit.point[1] + hit.normal[1] * offset, hit.point[2] + hit.normal[2] * offset] : moved
+    if (hit) for (let k = 0; k < 3; k++) up[k] = up[k]! + hit.normal[k]!
+    const near = vertexNear(p, pos, len * 0.25)
+    return near >= 0 && !avoid.includes(near) ? { vertex: near } : { position: pos }
+  }
+  const nb = place(pb, [a, b])
+  const na = place(pa, [a, b, 'vertex' in nb ? nb.vertex : -1])
+  for (const q of [pa, pb]) {
+    const hit = ref.closest(q, maxDist)
+    if (hit) for (let k = 0; k < 3; k++) up[k] = up[k]! + hit.normal[k]!
+  }
+  return { corners: [{ vertex: a }, { vertex: b }, nb, na], up }
+}

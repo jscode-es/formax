@@ -322,7 +322,8 @@
     "carve": "Tallar",
     "polish": "Pulir",
     "reconstruct": "Superficie desde puntos",
-    "tweak": "Mover vértice"
+    "tweak": "Mover vértice",
+    "strip": "Tira de quads"
   },
   "ai": {
     "fromText": "Desde texto",

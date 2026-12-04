@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createSphere } from '@/geometry/primitives'
-import { addFace, borderVertices, closestOnTriangle, mirrorCorners, projectOnto, ReferenceSurface, relax, vertexNear } from '@/geometry/retopo/retopo'
+import { addFace, borderEdges, borderVertices, closestOnTriangle, mirrorCorners, projectOnto, ReferenceSurface, relax, stripCorners, vertexNear } from '@/geometry/retopo/retopo'
 
 describe('manual retopology', () => {
   it('finds the closest point on triangles and on the reference surface', () => {
@@ -72,5 +72,25 @@ describe('symmetric retopology', () => {
     const again = mirrorCorners(both, [{ vertex: 0 }, { vertex: 1 }, { vertex: 2 }], 1e-6)!
     expect(again.every((c) => 'vertex' in c)).toBe(true)
     expect(vertexNear(both.positions, [-1, 0, 0], 1e-6)).toBeGreaterThan(3)
+  })
+
+  it('grows quad strips from border edges, on the surface, and closes onto existing vertices', () => {
+    const sphere = createSphere(1, 64, 32)
+    const ref = new ReferenceSurface(sphere.positions, sphere.indices)
+    let m = addFace(null, [{ position: [-0.1, 1, -0.1] }, { position: [0.1, 1, -0.1] }, { position: [0.1, 1, 0.1] }, { position: [-0.1, 1, 0.1] }], [0, 1, 0])!
+    expect(borderEdges(m)).toHaveLength(4)
+    // Drag the +Z edge (2–3) by 0.2 in Z.
+    const s1 = stripCorners(m, 2, 3, [0, 0, 0.2], ref, 0.001, 2)!
+    expect(s1.corners.slice(0, 2)).toEqual([{ vertex: 2 }, { vertex: 3 }])
+    m = addFace(m, s1.corners, s1.up)!
+    expect(m.positions.length / 3).toBe(6)
+    expect(m.indices.length).toBe(12)
+    for (let v = 4; v < 6; v++) expect(Math.hypot(m.positions[v * 3]!, m.positions[v * 3 + 1]!, m.positions[v * 3 + 2]!)).toBeCloseTo(1.001, 2)
+    expect(borderEdges(m)).toHaveLength(6)
+    // Dragging an edge onto existing vertices reuses them (no new vertex).
+    const s2 = stripCorners(m, 1, 2, [-0.2, 0, 0], ref, 0.001, 2)!
+    expect(s2.corners.filter((c) => 'vertex' in c)).toHaveLength(4)
+    // Too short a drag does nothing.
+    expect(stripCorners(m, 2, 3, [0, 0, 0.001], ref, 0.001, 2)).toBeNull()
   })
 })

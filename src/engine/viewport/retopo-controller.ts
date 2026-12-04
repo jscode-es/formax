@@ -1,7 +1,8 @@
 import * as THREE from 'three'
+import { borderEdges } from '@/geometry/retopo/retopo'
 import { TriangleBVH } from '@/geometry/spatial/bvh'
 
-export type RetopoTool = 'drawQuads' | 'relax' | 'snapToSurface' | 'tweak'
+export type RetopoTool = 'drawQuads' | 'strip' | 'relax' | 'snapToSurface' | 'tweak'
 
 /** A click resolved on the reference: point and normal in the reference's local space. */
 export interface RetopoClick {
@@ -29,6 +30,8 @@ export interface RetopoBinding {
   onClick: (click: RetopoClick, mods: { shift: boolean; ctrl: boolean }) => void
   /** "Move vertex": a vertex was dragged to a point on the reference (local space). */
   onMove: (vertex: number, point: [number, number, number], normal: [number, number, number]) => void
+  /** "Quad strip": border edge (a, b) was dragged by `delta` (local space). */
+  onStrip: (a: number, b: number, delta: [number, number, number]) => void
 }
 
 export interface RetopoHost {
@@ -56,6 +59,8 @@ export class RetopoController {
   private down: { x: number; y: number } | null = null
   /** Vertex being dragged with "Move vertex" (live positions shown before the commit). */
   private dragging: { vertex: number; positions: Float32Array; last: { point: [number, number, number]; normal: [number, number, number] } | null } | null = null
+  /** Border edge being dragged with "Quad strip". */
+  private stripping: { a: number; b: number; mid: THREE.Vector3; delta: [number, number, number] | null } | null = null
   private clicked = false
   private readonly host: RetopoHost
 
@@ -198,6 +203,20 @@ export class RetopoController {
   private onDown = (e: PointerEvent) => {
     this.down = e.button === 0 && !e.altKey && this.binding?.tool() ? { x: e.clientX, y: e.clientY } : null
     const b = this.binding
+    if (this.down && b?.retopo && b.tool() === 'strip') {
+      const edge = this.edgeUnder(e)
+      if (!edge) return
+      e.stopImmediatePropagation()
+      this.host.canvas.setPointerCapture?.(e.pointerId)
+      const p = b.retopo.positions
+      const mid = new THREE.Vector3(
+        (p[edge[0] * 3]! + p[edge[1] * 3]!) / 2,
+        (p[edge[0] * 3 + 1]! + p[edge[1] * 3 + 1]!) / 2,
+        (p[edge[0] * 3 + 2]! + p[edge[1] * 3 + 2]!) / 2,
+      )
+      this.stripping = { a: edge[0], b: edge[1], mid, delta: null }
+      return
+    }
     if (!this.down || !b?.retopo || b.tool() !== 'tweak') return
     const hit = this.resolve(e)
     if (hit?.vertex == null) return
@@ -208,6 +227,22 @@ export class RetopoController {
   }
 
   private onMoveEvent = (e: PointerEvent) => {
+    const st = this.stripping
+    if (st && this.binding?.retopo) {
+      const hit = this.resolve(e, false)
+      if (!hit?.point) return
+      st.delta = [hit.point[0] - st.mid.x, hit.point[1] - st.mid.y, hit.point[2] - st.mid.z]
+      const p = this.binding.retopo.positions
+      const A = [p[st.a * 3]!, p[st.a * 3 + 1]!, p[st.a * 3 + 2]!]
+      const B = [p[st.b * 3]!, p[st.b * 3 + 1]!, p[st.b * 3 + 2]!]
+      const d = st.delta
+      const quad = [...A, ...B, B[0]! + d[0], B[1]! + d[1], B[2]! + d[2], A[0]! + d[0], A[1]! + d[1], A[2]! + d[2], ...A]
+      const line = new THREE.BufferGeometry()
+      line.setAttribute('position', new THREE.Float32BufferAttribute(quad, 3))
+      this.outline.geometry.dispose()
+      this.outline.geometry = line
+      return
+    }
     const d = this.dragging
     const b = this.binding
     if (!d || !b?.retopo) return
@@ -219,6 +254,15 @@ export class RetopoController {
   }
 
   private onUp = (e: PointerEvent) => {
+    const st = this.stripping
+    if (st) {
+      this.stripping = null
+      this.down = null
+      this.clicked = true
+      if (this.host.canvas.hasPointerCapture?.(e.pointerId)) this.host.canvas.releasePointerCapture(e.pointerId)
+      if (st.delta) this.binding?.onStrip(st.a, st.b, st.delta)
+      return
+    }
     const drag = this.dragging
     if (drag) {
       this.dragging = null
@@ -237,6 +281,36 @@ export class RetopoController {
     if (!click) return
     this.clicked = true
     b.onClick(click, { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey })
+  }
+
+  /** Open-border edge of the new mesh nearest the cursor on screen (within SNAP_PX). */
+  private edgeUnder(e: PointerEvent): [number, number] | null {
+    const b = this.binding
+    const target = b ? this.host.objectFor(b.refNodeId) : undefined
+    if (!b?.retopo || !target) return null
+    const rect = this.host.canvas.getBoundingClientRect()
+    const px = e.clientX - rect.left, py = e.clientY - rect.top
+    const camera = this.host.camera()
+    target.updateWorldMatrix(true, false)
+    const r = b.retopo
+    const screen = (i: number): [number, number] | null => {
+      const v = new THREE.Vector3(r.positions[i * 3]!, r.positions[i * 3 + 1]!, r.positions[i * 3 + 2]!).applyMatrix4(target.matrixWorld).project(camera)
+      return v.z > 1 ? null : [((v.x + 1) / 2) * rect.width, ((1 - v.y) / 2) * rect.height]
+    }
+    let best: [number, number] | null = null
+    let bestD = SNAP_PX
+    for (const [a, c] of borderEdges(r)) {
+      const sa = screen(a), sc = screen(c)
+      if (!sa || !sc) continue
+      const dx = sc[0] - sa[0], dy = sc[1] - sa[1]
+      const t = Math.max(0, Math.min(1, ((px - sa[0]) * dx + (py - sa[1]) * dy) / (dx * dx + dy * dy || 1)))
+      const d = Math.hypot(sa[0] + dx * t - px, sa[1] + dy * t - py)
+      if (d < bestD) {
+        bestD = d
+        best = [a, c]
+      }
+    }
+    return best
   }
 
   dispose(): void {

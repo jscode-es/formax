@@ -322,7 +322,8 @@
     "carve": "Carve",
     "polish": "Polish",
     "reconstruct": "Surface from points",
-    "tweak": "Move vertex"
+    "tweak": "Move vertex",
+    "strip": "Quad strip"
   },
   "ai": {
     "fromText": "From Text",
