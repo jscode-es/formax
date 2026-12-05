@@ -25,9 +25,9 @@ function Highlighted({ text, indices }: { text: string; indices: number[] }) {
   return <>{parts.map((p, i) => (p.hit ? <mark key={i}>{p.text}</mark> : <span key={i}>{p.text}</span>))}</>
 }
 
-function PaletteBody({ onClose }: { onClose: () => void }) {
+function PaletteBody({ onClose, initialQuery }: { onClose: () => void; initialQuery: string }) {
   const { t, i18n } = useTranslation()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
   // Built when the palette opens (labels follow the current language; handlers registered since boot).
@@ -128,12 +128,13 @@ export function CommandPalette() {
   const { t } = useTranslation()
   const open = useDialogStore((s) => s.paletteOpen)
   const setOpen = useDialogStore((s) => s.setPaletteOpen)
+  const initialQuery = useDialogStore((s) => s.paletteQuery)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="palette-dialog">
         <DialogTitle className="visually-hidden">{t('menu.commandPalette')}</DialogTitle>
         {/* Mounted only while open: query and selection start fresh every time. */}
-        {open && <PaletteBody onClose={() => setOpen(false)} />}
+        {open && <PaletteBody onClose={() => setOpen(false)} initialQuery={initialQuery} />}
       </DialogContent>
     </Dialog>
   )

@@ -1751,5 +1751,14 @@
   },
   "materials": {
     "newMaterialName": "{{name}} material"
+  },
+  "aiPresets": {
+    "fast": "Fast",
+    "balanced": "Balanced",
+    "quality": "Quality",
+    "entry": "AI preset: {{name}}",
+    "search": "AI preset",
+    "keywords": "preset quality speed generation",
+    "applied": "AI preset “{{name}}” applied. You can still change each value in the options."
   }
 }

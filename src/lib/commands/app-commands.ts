@@ -174,7 +174,9 @@ registerCommand('paint-materials.newMaterial', () => {
 })
 registerCommand('uv-textures.exportTemplate', () => void exportUvTemplate())
 // Planned, not built yet: say so instead of doing nothing.
-for (const id of ['ai.aiPresets', 'animation.newClip', 'paint-materials.materialLibrary']) {
+// AI › Presets: the palette, filtered to the presets.
+registerCommand('ai.aiPresets', () => useDialogStore.getState().setPaletteOpen(true, i18n.t('aiPresets.search')))
+for (const id of ['animation.newClip', 'paint-materials.materialLibrary']) {
   registerCommand(id, () => toast.info(i18n.t('common.comingSoon')))
 }
 // Export › Profiles (sidebar): same as choosing the profile in the options.

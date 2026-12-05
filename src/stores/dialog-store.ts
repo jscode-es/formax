@@ -29,7 +29,9 @@ interface DialogState {
   setModelsOpen: (open: boolean) => void
   /** Command palette (Ctrl+Shift+P). */
   paletteOpen: boolean
-  setPaletteOpen: (open: boolean) => void
+  /** Text the palette opens with (e.g. AI › Presets lists only the presets). */
+  paletteQuery: string
+  setPaletteOpen: (open: boolean, query?: string) => void
   askConfirm: (req: ConfirmRequest) => Promise<boolean>
   answerConfirm: (ok: boolean) => void
   askPrompt: (req: PromptRequest) => Promise<string | null>
@@ -51,7 +53,8 @@ export const useDialogStore = create<DialogState>((set, get) => ({
   setSettingsOpen: (settingsOpen, settingsSection = null) => set({ settingsOpen, settingsSection }),
   setModelsOpen: (modelsOpen) => set({ modelsOpen }),
   paletteOpen: false,
-  setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
+  paletteQuery: '',
+  setPaletteOpen: (paletteOpen, paletteQuery = '') => set({ paletteOpen, paletteQuery }),
   askConfirm: (req) =>
     new Promise<boolean>((resolve) => {
       get().confirm?.resolve(false)

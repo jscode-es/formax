@@ -13,6 +13,8 @@ import { OPTIONS } from '@/workspaces/options'
 import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
 import { SIDEBARS } from '@/workspaces/sidebars'
 import { canExecute, executeCommand } from './app-commands'
+import { AI_PRESET_IDS, applyAiPreset } from '@/lib/ai/presets'
+import { toast } from '@/lib/notify/toast'
 
 export interface PaletteEntry {
   /** Stable id (used for "recently used"). */
@@ -112,6 +114,21 @@ export function buildPaletteEntries(): PaletteEntry[] {
         })
       }
     }
+  }
+  // AI › Presets (AI › Presets in the sidebar opens the palette filtered to these).
+  const aiGroup = t('workspaces.ai')
+  for (const id of AI_PRESET_IDS) {
+    const name = t(`aiPresets.${id}`)
+    add({
+      id: `ai.preset:${id}`,
+      label: t('aiPresets.entry', { name }),
+      group: aiGroup,
+      keywords: `${t('aiPresets.keywords')} ${id}`,
+      run: inWorkspace('ai', () => {
+        applyAiPreset(id)
+        toast.success(t('aiPresets.applied', { name }))
+      }),
+    })
   }
   for (const source of sources) for (const e of source()) add(e)
   return out

@@ -1751,5 +1751,14 @@
   },
   "materials": {
     "newMaterialName": "Material de {{name}}"
+  },
+  "aiPresets": {
+    "fast": "Rápido",
+    "balanced": "Equilibrado",
+    "quality": "Calidad",
+    "entry": "Ajuste de IA: {{name}}",
+    "search": "Ajuste de IA",
+    "keywords": "preset predefinido calidad velocidad generación",
+    "applied": "Ajuste de IA «{{name}}» aplicado. Puedes cambiar cada valor en las opciones."
   }
 }
