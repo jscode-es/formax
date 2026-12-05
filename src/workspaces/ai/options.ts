@@ -36,7 +36,7 @@ export const aiOptions: OptionsDefinition = {
     {
       id: 'artDirector',
       fields: [
-        { id: 'reviewAgent', type: 'select', default: 'claude', choices: [lit('claude', 'Claude Code'), lit('copilot', 'GitHub Copilot CLI')], helpKey: 'options.help.reviewAgent' },
+        { id: 'reviewAgent', type: 'select', default: 'claude', choices: [lit('claude', 'Claude Code'), lit('copilot', 'GitHub Copilot CLI'), lit('codex', 'Codex CLI')], helpKey: 'options.help.reviewAgent' },
         { id: 'reviewFocus', type: 'select', default: 'all', choices: [key('all', 'options.choices.reviewAll'), key('shape', 'options.choices.reviewShape'), key('texture', 'options.choices.reviewTexture')] },
         { id: 'reviewAttempts', type: 'number', default: 1, min: 0, max: 3, helpKey: 'options.help.reviewAttempts' },
         { id: 'reviewModel', type: 'button', command: 'ai.review', variant: 'outline' },

@@ -20,7 +20,7 @@
 - [x] Proveedores de IA locales (Hunyuan3D-2, TRELLIS) y servicios remotos opcionales
 - [x] Imagen y multivista → 3D; texturizado con IA; ajustes predefinidos
 - [x] Texto → 3D (HunyuanDiT → Hunyuan3D-2), probado en GPU; los modelos guardan su imagen de referencia y su descripción
-- [x] Agentes externos por MCP (Claude Code, Copilot CLI) con herramientas de escena, edición, render y procesamiento
+- [x] Agentes externos por MCP (Claude Code, Copilot CLI y Codex CLI, ADR 0024) con herramientas de escena, edición, render, procesamiento e IA generativa
 - [~] Nube de puntos y visualización progresiva (B6.5): implementada; falta medirla en el equipo del usuario
 - [~] Estilos de proyecto y generación en lote (B6.7, ADR 0020): fases 1–2 hechas y probadas; falta el estilo desde imágenes
 - [~] Mejorar el pintado con IA (B6.8): evaluación hecha (`docs/specs/ai-texturing-evaluation.md`); falta la prueba técnica
@@ -38,6 +38,6 @@
 
 ## Pendiente
 - Modelo de IA por defecto con licencia sin restricción territorial (la de Hunyuan excluye la UE).
-- Probar los proveedores en la nube (Tripo, Meshy, Rodin; implementados, ADR 0023) con claves reales, y Codex como agente externo.
+- Probar los proveedores en la nube (Tripo, Meshy, Rodin; implementados, ADR 0023) con claves reales, y Codex con el CLI del usuario.
 - Animación desde vídeo y movimientos generados por un modelo.
 - Instaladores firmados y actualización automática (certificados de Windows y Apple).

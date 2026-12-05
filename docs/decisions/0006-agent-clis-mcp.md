@@ -13,7 +13,7 @@ Queremos editar modelos con instrucciones en lenguaje natural y aprovechar los a
 - **Lanzamiento seguro** (`electron/main/agent/runner.ts`): sin shell. Los *shims* `.cmd` de npm se resuelven a `node <script>` o `.exe`. La carpeta de trabajo es temporal y vacía.
   - **Claude Code:** `-p`, `--mcp-config` + `--strict-mcp-config`, `--allowedTools mcp__formax`, terminal/archivos/web en `--disallowedTools`, instrucciones con `--append-system-prompt`, salida `stream-json`.
   - **Copilot CLI:** `-p`, `--additional-mcp-config`, `--allow-tool formax`, `--deny-tool shell` y `write` (las denegaciones tienen prioridad).
-  - **Codex CLI: no se lanza.** En `codex exec` las llamadas MCP se cancelan por falta de aprobación, y la única salida documentada es `--dangerously-bypass-approvals-and-sandbox`, que quitaría el sandbox. Se integrará más adelante con su modo servidor (`codex app-server`), donde ForMax responde a las aprobaciones.
+  - **Codex CLI (sustituido por el ADR 0024):** no se lanza. En `codex exec` las llamadas MCP se cancelan por falta de aprobación, y la única salida documentada es `--dangerously-bypass-approvals-and-sandbox`, que quitaría el sandbox. Se integrará más adelante con su modo servidor (`codex app-server`), donde ForMax responde a las aprobaciones.
 - El panel del asistente permite elegir el motor: local (sin IA) o el agente CLI detectado.
 
 ## Consecuencias

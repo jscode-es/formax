@@ -863,7 +863,7 @@
       "mocapToSelected": "Con un esqueleto humanoide seleccionado, la captura se pasa a él emparejando las partes del cuerpo (nombres ForMax, Mixamo o Unreal). Si no, se crea un esqueleto nuevo.",
       "pureQuads": "Sin triángulos sueltos. Desactivado, algunas zonas difíciles quedan con triángulos (suele ser más limpio).",
       "quadSymmetryX": "Remalla la mitad x ≥ 0 y la refleja: las dos mitades quedan iguales y la costura cae en x = 0 (coordenadas del objeto). La malla tiene que estar cerrada.",
-      "reviewAgent": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code o Copilot CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
+      "reviewAgent": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code, Copilot CLI o Codex CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
       "reviewAttempts": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU."
     },
     "notes": {
@@ -1904,7 +1904,7 @@
   },
   "artDirector": {
     "selectModel": "Selecciona el modelo que quieres revisar.",
-    "noAgent": "No hay ningún agente disponible. Instala Claude Code o GitHub Copilot CLI e inicia sesión; luego pulsa «Actualizar» en el panel del asistente.",
+    "noAgent": "No hay ningún agente disponible. Instala Claude Code, GitHub Copilot CLI o Codex CLI e inicia sesión; luego pulsa «Volver a detectar» en Ajustes › IA.",
     "busy": "El agente ya está trabajando en otra tarea.",
     "aiBusy": "Espera a que termine la tarea de IA en curso.",
     "needIdea": "Escribe primero una idea breve en el cuadro de texto.",

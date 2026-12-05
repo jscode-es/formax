@@ -8,17 +8,18 @@ import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AgentEvent, AgentId, AgentInfo, AgentRunRequest } from '../../../shared/types/agent'
 import { bridgeScript, LONG_TOOL_TIMEOUT_MS, startMcpServer, stopMcpServer } from './mcp-server'
 import { resolveCommand, type ResolvedCommand } from './resolve-command'
+import { CODEX_TOKEN_VAR, codexArgs, codexLine } from './codex'
 
 /**
- * Runs AI agent CLIs (Claude Code, GitHub Copilot CLI) against the open scene.
+ * Runs AI agent CLIs (Claude Code, GitHub Copilot CLI, Codex CLI) against the open scene.
  * Safety: the agent only gets ForMax's MCP tools — shell, file writes and web tools are
- * denied — and runs in an empty temporary folder. Codex is not run: in non-interactive
- * mode it cannot call MCP tools without disabling its sandbox (see ADR 0006).
+ * denied (Codex: read-only sandbox, see codex.ts and ADR 0024) — and runs in an empty
+ * temporary folder.
  */
 const AGENTS: { id: AgentId; name: string; bin: string; supported: boolean }[] = [
   { id: 'claude', name: 'Claude Code', bin: 'claude', supported: true },
   { id: 'copilot', name: 'GitHub Copilot CLI', bin: 'copilot', supported: true },
-  { id: 'codex', name: 'Codex CLI', bin: 'codex', supported: false },
+  { id: 'codex', name: 'Codex CLI', bin: 'codex', supported: true },
 ]
 
 export const AGENT_INSTRUCTIONS = [
@@ -117,6 +118,15 @@ export async function runAgent(req: AgentRunRequest): Promise<void> {
       ...(req.model ? ['--model', req.model] : []),
       ...(req.effort ? ['--effort', req.effort] : []),
     ]
+  } else if (req.agent === 'codex') {
+    // No system-prompt flag either; the token travels in the environment (env_vars), not in argv.
+    args = codexArgs({
+      dir,
+      bridge: { command: server.command, args: server.args },
+      prompt: `${AGENT_INSTRUCTIONS}\n\n${prompt}`,
+      ...(req.model ? { model: req.model } : {}),
+      ...(req.effort ? { effort: req.effort } : {}),
+    })
   } else {
     const cfg = path.join(dir, 'copilot-mcp.json')
     await fsp.writeFile(cfg, JSON.stringify({ mcpServers: { formax: { type: 'local', ...server, tools: ['*'] } } }))
@@ -129,7 +139,7 @@ export async function runAgent(req: AgentRunRequest): Promise<void> {
   const child = spawn(cmd.command, [...cmd.prefix, ...args], {
     cwd: dir, // empty folder: nothing for an agent to read or touch
     // MCP_TOOL_TIMEOUT: Claude Code waits as long as ForMax does for AI tools (generation takes minutes).
-    env: { ...process.env, NO_COLOR: '1', MCP_TOOL_TIMEOUT: String(LONG_TOOL_TIMEOUT_MS) },
+    env: { ...process.env, NO_COLOR: '1', MCP_TOOL_TIMEOUT: String(LONG_TOOL_TIMEOUT_MS), ...(req.agent === 'codex' ? { [CODEX_TOKEN_VAR]: token } : {}) },
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -146,7 +156,11 @@ export async function runAgent(req: AgentRunRequest): Promise<void> {
   out.on('line', (line) => {
     if (!line.trim()) return
     if (req.agent === 'claude') claudeLine(req.sessionId, line, (ok, text) => finish({ sessionId: req.sessionId, kind: 'done', ok, ...(text ? { text } : {}) }))
-    else emit({ sessionId: req.sessionId, kind: 'text', text: line })
+    else if (req.agent === 'codex') {
+      const r = codexLine(req.sessionId, line)
+      r.events.forEach(emit)
+      if (r.end) finish(r.end.ok ? { sessionId: req.sessionId, kind: 'done', ok: true } : { sessionId: req.sessionId, kind: 'error', message: r.end.message ?? 'Codex failed' })
+    } else emit({ sessionId: req.sessionId, kind: 'text', text: line })
   })
   child.stderr?.on('data', (d: Buffer) => (stderrTail = (stderrTail + d.toString()).slice(-2000)))
   child.on('error', (err) => finish({ sessionId: req.sessionId, kind: 'error', message: err.message }))

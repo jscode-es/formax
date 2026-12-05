@@ -5,6 +5,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { handleMcpMessage } from '../../../electron/main/agent/mcp-protocol'
 import { parseCmdShim } from '../../../electron/main/agent/resolve-command'
+import { codexArgs, codexLine, CODEX_TOKEN_VAR } from '../../../electron/main/agent/codex'
 
 const deps = {
   version: '1.0.0',
@@ -87,5 +88,36 @@ describe('MCP stdio bridge', () => {
     const child = spawn(process.execPath, [bridge, sock()], { env: { ...process.env, FORMAX_MCP_TOKEN: 'x' } })
     const code = await new Promise<number | null>((r) => child.on('close', r))
     expect(code).toBe(1)
+  })
+})
+
+describe('Codex CLI (codex exec)', () => {
+  const args = codexArgs({ dir: 'C:\\Temp\\formax-agent-1', bridge: { command: 'C:\\Program Files\\ForMax\\ForMax.exe', args: ['C:\\app\\bridge.cjs', '\\\\.\\pipe\\x'] }, prompt: '-make it red', effort: 'max' })
+  const overrides = args.flatMap((a, i) => (args[i - 1] === '-c' ? [a] : []))
+
+  it('keeps the sandbox, pre-approves only ForMax tools and puts the prompt after --', () => {
+    expect(args.slice(0, 3)).toEqual(['exec', '--json', '--skip-git-repo-check'])
+    expect(args).toContain('read-only')
+    expect(args).not.toContain('--dangerously-bypass-approvals-and-sandbox')
+    expect(overrides).toContain('mcp_servers.formax.default_tools_approval_mode="approve"')
+    expect(overrides).toContain('approval_policy="never"')
+    expect(overrides).toContain('mcp_servers.formax.tool_timeout_sec=1800')
+    expect(overrides).toContain('model_reasoning_effort="xhigh"')
+    expect(args.slice(-2)).toEqual(['--', '-make it red'])
+  })
+
+  it('writes Windows paths as valid TOML and never the token', () => {
+    expect(overrides).toContain('mcp_servers.formax.command="C:\\\\Program Files\\\\ForMax\\\\ForMax.exe"')
+    expect(overrides).toContain('mcp_servers.formax.args=["C:\\\\app\\\\bridge.cjs", "\\\\\\\\.\\\\pipe\\\\x"]')
+    expect(overrides).toContain(`mcp_servers.formax.env_vars=["${CODEX_TOKEN_VAR}"]`)
+    expect(overrides).toContain('mcp_servers.formax.env={ ELECTRON_RUN_AS_NODE = "1" }')
+  })
+
+  it('reads tool calls, messages and the end of the turn', () => {
+    expect(codexLine('s', JSON.stringify({ type: 'item.started', item: { type: 'mcp_tool_call', server: 'formax', tool: 'get_scene' } })).events).toEqual([{ sessionId: 's', kind: 'tool', name: 'get_scene' }])
+    expect(codexLine('s', JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text: 'Hecho' } })).events).toEqual([{ sessionId: 's', kind: 'text', text: 'Hecho' }])
+    expect(codexLine('s', JSON.stringify({ type: 'turn.completed', usage: {} })).end).toEqual({ ok: true })
+    expect(codexLine('s', JSON.stringify({ type: 'turn.failed', error: { message: 'quota' } })).end).toEqual({ ok: false, message: 'quota' })
+    expect(codexLine('s', 'not json')).toEqual({ events: [] })
   })
 })
