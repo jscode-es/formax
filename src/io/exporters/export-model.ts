@@ -1,12 +1,12 @@
 import * as THREE from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
-import { OBJExporter } from 'three/addons/exporters/OBJExporter.js'
 import { PLYExporter } from 'three/addons/exporters/PLYExporter.js'
 import { STLExporter } from 'three/addons/exporters/STLExporter.js'
 import { descendants } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
 import { EDITOR_PROXY, SceneSync } from '@/engine/scene/scene-sync'
 import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-profiles'
+import { writeObj } from './obj-writer'
 import { write3mf, type ThreeMfMesh } from './threemf'
 import { buildAnimationClip, type ClipTiming } from './animation-clip'
 
@@ -97,7 +97,7 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
         return binary ? new Uint8Array(result as ArrayBuffer) : new TextEncoder().encode(JSON.stringify(result, null, 2))
       }
       case 'obj':
-        return new TextEncoder().encode(new OBJExporter().parse(root))
+        return new TextEncoder().encode(writeObj(root)) // keeps quad faces (B10.2)
       case 'stl': {
         const view = new STLExporter().parse(root, { binary: true }) as DataView
         return new Uint8Array(view.buffer, view.byteOffset, view.byteLength)

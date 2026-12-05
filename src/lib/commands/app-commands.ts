@@ -148,6 +148,13 @@ registerCommand('project.versions', () => useDialogStore.getState().setVersionsO
 registerCommand('io.import', () => void importModels())
 registerCommand('io.export', () => void exportModels())
 registerCommand('export.run', () => void exportModels())
+// Export › Formats: export straight away in that format (it also becomes the selected format).
+for (const [id, format] of [['glb', 'glb'], ['fbx', 'fbx'], ['obj', 'obj'], ['stl', 'stl'], ['usd', 'usd'], ['threeMf', '3mf']] as const) {
+  registerCommand(`export.${id}`, () => {
+    useOptionsStore.getState().setValue('export.exportFormat', format)
+    void exportModels()
+  })
+}
 
 registerCommand('ai.generate', () => void generateModel())
 registerCommand('ai.texture', () => void textureSelection())

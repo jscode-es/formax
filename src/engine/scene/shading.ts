@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { polygonEdges } from '@/geometry/mesh/quads'
 import { ORIGINAL_MATERIAL as ORIGINAL } from './scene-sync'
 
 /** Mirrors ShadingMode in the viewport store (kept here so the engine does not depend on UI stores). */
@@ -6,6 +7,8 @@ export type ShadingMode = 'points' | 'wireframe' | 'solid' | 'normals' | 'uv' | 
 
 /** Child Points object that shows a mesh as its vertices (points mode). Shares the mesh geometry. */
 const POINTS_VIEW = 'formaxPointsView'
+/** Child LineSegments that draws a mesh with quad faces as polygons (no diagonals) in wireframe. */
+const QUAD_WIRE = 'formaxQuadWire'
 
 /** Procedural UV checker (8×8 squares with a colour ramp, so orientation and stretching are visible). */
 function checkerTexture(): THREE.DataTexture {
@@ -39,6 +42,7 @@ const shared = {
   hidden: new THREE.MeshBasicMaterial({ visible: false }),
   pointsView: new THREE.PointsMaterial({ color: 0xc9cbd6, size: 3, sizeAttenuation: false }),
   wireframe: new THREE.MeshBasicMaterial({ color: 0xc9cbd6, wireframe: true }),
+  quadWire: new THREE.LineBasicMaterial({ color: 0xc9cbd6 }),
   solid: new THREE.MeshStandardMaterial({ color: 0xbfc1c9, roughness: 0.8, metalness: 0 }),
   normals: new THREE.MeshNormalMaterial(),
 }
@@ -66,6 +70,7 @@ export function applyShading(root: THREE.Object3D, mode: ShadingMode, xray = fal
   })
   for (const obj of meshes) {
     syncPointsView(obj, mode === 'points')
+    const quadWire = syncQuadWire(obj, mode === 'wireframe')
     const original = (obj.userData[ORIGINAL] ??= obj.material) as AnyMaterial
     if (!original) return
 
@@ -79,6 +84,8 @@ export function applyShading(root: THREE.Object3D, mode: ShadingMode, xray = fal
         obj.material = shared.hidden
         break
       case 'wireframe':
+        obj.material = quadWire ? shared.hidden : shared.wireframe
+        break
       case 'solid':
       case 'normals':
       case 'uv':
@@ -105,6 +112,48 @@ export function applyShading(root: THREE.Object3D, mode: ShadingMode, xray = fal
       obj.material = see
     }
   }
+}
+
+/** Polygon edges per geometry (built once: a few hundred ms for a million triangles). */
+const quadEdgeGeometries = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>()
+
+function quadEdgesFor(geo: THREE.BufferGeometry): THREE.BufferGeometry | null {
+  const quads = geo.userData.quads
+  const index = geo.getIndex()
+  if (!(quads instanceof Uint8Array) || !index || !quads.includes(1)) return null
+  let edges = quadEdgeGeometries.get(geo)
+  if (!edges) {
+    edges = new THREE.BufferGeometry()
+    edges.setAttribute('position', geo.getAttribute('position')) // shared: follows edits of positions
+    edges.setIndex(new THREE.BufferAttribute(polygonEdges({ indices: Uint32Array.from(index.array), quads }), 1))
+    quadEdgeGeometries.set(geo, edges)
+  }
+  return edges
+}
+
+/**
+ * Wireframe of a mesh with quad faces (B10.2): its polygon edges as a child LineSegments, so the
+ * hidden diagonal of each quad is not drawn. Returns whether the mesh uses it.
+ */
+function syncQuadWire(mesh: THREE.Mesh, on: boolean): boolean {
+  let view = mesh.userData[QUAD_WIRE] as THREE.LineSegments | undefined
+  const edges = on ? quadEdgesFor(mesh.geometry as THREE.BufferGeometry) : null
+  if (!edges) {
+    if (view) {
+      view.removeFromParent()
+      delete mesh.userData[QUAD_WIRE]
+    }
+    return false
+  }
+  if (!view) {
+    view = new THREE.LineSegments(edges, shared.quadWire)
+    view.userData.formaxHelper = true
+    view.raycast = () => {} // picking goes through the (hidden) mesh
+    mesh.userData[QUAD_WIRE] = view
+    mesh.add(view)
+  }
+  view.geometry = edges
+  return true
 }
 
 /** Adds / updates / removes the vertex-points view of a mesh. Point cloud objects keep their own look. */

@@ -11,6 +11,8 @@ class Builder {
   normals: number[] = []
   uvs: number[] = []
   indices: number[] = []
+  /** One per triangle: 1 on the first half of a quad (MeshData.quads). */
+  quadFlags: number[] = []
 
   vertex(p: [number, number, number], n: [number, number, number], uv: [number, number]): number {
     this.positions.push(...p)
@@ -21,10 +23,13 @@ class Builder {
 
   tri(a: number, b: number, c: number) {
     this.indices.push(a, b, c)
+    this.quadFlags.push(0)
   }
 
-  quad(a: number, b: number, c: number, d: number) {
+  /** Two triangles (a, b, c) and (a, c, d); kept as one quad face unless `asQuad` is false. */
+  quad(a: number, b: number, c: number, d: number, asQuad = true) {
     this.indices.push(a, b, c, a, c, d)
+    this.quadFlags.push(asQuad ? 1 : 0, 0)
   }
 
   build(): MeshData {
@@ -33,6 +38,7 @@ class Builder {
       normals: new Float32Array(this.normals),
       uvs: new Float32Array(this.uvs),
       indices: new Uint32Array(this.indices),
+      ...(this.quadFlags.includes(1) ? { quads: Uint8Array.from(this.quadFlags) } : {}),
     }
   }
 }
@@ -99,8 +105,10 @@ export function createSphere(radius = 0.5, widthSegments = 32, heightSegments = 
   for (let y = 0; y < heightSegments; y++) {
     for (let x = 0; x < widthSegments; x++) {
       const a = y * row + x, c = a + row
-      if (y !== 0) b.tri(a, c, a + 1)
-      if (y !== heightSegments - 1) b.tri(a + 1, c, c + 1)
+      // Pole rows are triangle fans; the rows between are quads (same two triangles).
+      if (y !== 0 && y !== heightSegments - 1) b.quad(a + 1, a, c, c + 1)
+      else if (y !== 0) b.tri(a, c, a + 1)
+      else if (y !== heightSegments - 1) b.tri(a + 1, c, c + 1)
     }
   }
   return b.build()
@@ -124,7 +132,8 @@ export function createCylinder(radiusTop = 0.5, radiusBottom = 0.5, height = 1, 
     }
   }
   const row = radialSegments + 1
-  for (let x = 0; x < radialSegments; x++) b.quad(x, x + row, x + row + 1, x + 1)
+  // A cone's side meets at the apex: those are triangles, not quads.
+  for (let x = 0; x < radialSegments; x++) b.quad(x, x + row, x + row + 1, x + 1, radiusTop > 0 && radiusBottom > 0)
   // Caps
   for (const top of [true, false]) {
     const r = top ? radiusTop : radiusBottom
@@ -164,8 +173,7 @@ export function createTorus(radius = 0.5, tube = 0.2, radialSegments = 16, tubul
     for (let i = 1; i <= tubularSegments; i++) {
       const a = row * j + i - 1, bb = row * (j - 1) + i - 1, c = row * (j - 1) + i, d = row * j + i
       // Counter-clockwise seen from outside (front faces point the way the normals do).
-      b.tri(a, d, bb)
-      b.tri(bb, d, c)
+      b.quad(bb, a, d, c) // triangles (bb, a, d) and (bb, d, c)
     }
   }
   return b.build()

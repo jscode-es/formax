@@ -85,7 +85,7 @@ export async function quadRemeshMeshes(opts: { nodeIds?: readonly string[]; face
       toast.warning(t('jobs.remeshEmpty', { name: node.name }))
       continue
     }
-    const result = { positions: out.positions, indices: out.indices }
+    const result = { positions: out.positions, indices: out.indices, quads: out.quadFlags }
     const { selectAfter, ...command } = addSiblingMesh(node.id, { ...result, normals: computeNormals(result) }, `${node.name} quads`)
     useDocumentStore.getState().execute({ ...command, labelKey: 'history.quadRemesh' })
     const faces = out.quads + out.triangles + out.others

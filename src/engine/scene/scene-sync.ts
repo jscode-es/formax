@@ -349,6 +349,8 @@ export class SceneSync {
       if (data.uvs) geo.setAttribute('uv', new THREE.BufferAttribute(data.uvs, 2))
       if (data.colors && data.colors.length === data.positions.length) geo.setAttribute('color', new THREE.BufferAttribute(data.colors, 3))
       geo.setIndex(new THREE.BufferAttribute(data.indices, 1))
+      // Quad faces (B10.2) for the wireframe and the OBJ export.
+      if (data.quads) geo.userData.quads = data.quads
       if (!data.normals) geo.computeVertexNormals()
       geo.computeBoundingSphere()
       this.geometries.set(data, geo)

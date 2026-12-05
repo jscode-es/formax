@@ -17,6 +17,8 @@ export interface ObjMesh {
   positions: Float32Array
   /** Triangles (polygons fan-split). */
   indices: Uint32Array
+  /** MeshData.quads for the file's quads (each one became two consecutive triangles). */
+  quadFlags: Uint8Array
   /** Faces in the file by vertex count (e.g. how many quads). */
   quads: number
   triangles: number
@@ -28,6 +30,7 @@ export function objToMesh(bytes: Uint8Array): ObjMesh {
   const text = new TextDecoder().decode(bytes)
   const pos: number[] = []
   const idx: number[] = []
+  const flags: number[] = []
   let quads = 0, triangles = 0, others = 0
   for (const raw of text.split('\n')) {
     const line = raw.trim()
@@ -44,8 +47,11 @@ export function objToMesh(bytes: Uint8Array): ObjMesh {
       if (vs.length === 3) triangles++
       else if (vs.length === 4) quads++
       else others++
-      for (let k = 1; k + 1 < vs.length; k++) idx.push(vs[0]!, vs[k]!, vs[k + 1]!)
+      for (let k = 1; k + 1 < vs.length; k++) {
+        idx.push(vs[0]!, vs[k]!, vs[k + 1]!)
+        flags.push(vs.length === 4 && k === 1 ? 1 : 0)
+      }
     }
   }
-  return { positions: Float32Array.from(pos), indices: Uint32Array.from(idx), quads, triangles, others }
+  return { positions: Float32Array.from(pos), indices: Uint32Array.from(idx), quadFlags: Uint8Array.from(flags), quads, triangles, others }
 }

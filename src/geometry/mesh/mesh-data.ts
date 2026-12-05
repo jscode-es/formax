@@ -15,6 +15,11 @@ export interface MeshData {
   seams?: Uint32Array
   /** Polygon group per triangle (sculpt polygroups, B9.4). Ignored when its length is not the triangle count. */
   polygroups?: Uint32Array
+  /**
+   * Quad faces (B10.2): 1 at triangle t when triangles t and t + 1 are one quad. Ignored when its
+   * length is not the triangle count or a pair is not a quad (see geometry/mesh/quads.ts).
+   */
+  quads?: Uint8Array
   /** 3 indices per triangle. */
   indices: Uint32Array
 }

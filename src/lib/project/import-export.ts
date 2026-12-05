@@ -6,7 +6,7 @@ import { coreEvents } from '@/core/events/emitter'
 import i18n from '@/i18n'
 import { IMPORT_EXTENSIONS, importModel } from '@/io/importers/import-model'
 import { ExportError, exportModel } from '@/io/exporters/export-model'
-import { EXPORT_PROFILES, type ExportFormat, type ExportProfileId } from '@/io/profiles/export-profiles'
+import { EXPORT_PROFILES, SUPPORTED_EXPORT_FORMATS, type ExportFormat, type ExportProfileId } from '@/io/profiles/export-profiles'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { useTimelineStore } from '@/stores/timeline-store'
 import { setTransforms } from '@/core/commands/scene-commands'
@@ -132,6 +132,8 @@ export async function exportModels(source?: { name: string; scene: Scene }): Pro
   const { history, selection: docSelection } = useDocumentStore.getState()
   const selection = source ? { ids: [] as string[] } : docSelection
   const settings = exportSettings()
+  // Say so before the save dialog rather than after choosing a file.
+  if (!SUPPORTED_EXPORT_FORMATS.includes(settings.format)) return void toast.error(t('io.formatNotSupported', { format: settings.format.toUpperCase() }))
   const base = source?.name ?? (history.present.name || t('project.untitled'))
   const file = await api.fs.showSaveDialog({
     title: t('menu.export'),

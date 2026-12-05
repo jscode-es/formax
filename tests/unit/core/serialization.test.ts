@@ -30,6 +30,15 @@ describe('.formax serialization', () => {
     expect(parseProject(big.subarray(3)).scene.rootIds).toHaveLength(1)
   })
 
+  it('keeps quad faces (B10.2)', () => {
+    let project = createProject('Quads')
+    project = { ...project, scene: addPrimitive('torus', 'Toroide').apply(project.scene) }
+    const [meshId, mesh] = Object.entries(project.scene.meshes)[0]!
+    expect(mesh.quads).toBeDefined()
+    const back = parseProject(serializeProject(project))
+    expect(Array.from(back.scene.meshes[meshId]!.quads!)).toEqual(Array.from(mesh.quads!))
+  })
+
   it('keeps sculpt polygroups (one per triangle)', () => {
     let project = createProject('Groups')
     project = { ...project, scene: addPrimitive('cube', 'Cubo').apply(project.scene) }
