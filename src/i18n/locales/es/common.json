@@ -410,7 +410,7 @@
     "previewVisualHint": "Representación decorativa: este modelo no envía geometría intermedia.",
     "previewGeometry": "Geometría intermedia real",
     "cloud": {
-      "noKey": "Para usar {{name}} guarda tu clave de API en Ajustes › IA › Servicios en la nube.",
+      "noKey": "Para usar {{name}} guarda tu clave de API en IA › Gestionar modelos.",
       "failed": "{{name}} no pudo generar el modelo: {{reason}}",
       "errors": {
         "no-key": "falta la clave de API",
@@ -1481,8 +1481,8 @@
       "sculptHeavyMillionsDesc": "Millones de triángulos a partir de los cuales se avisa de que la escultura puede ir lenta.",
       "shapeModel": "Modelo de forma por defecto",
       "shapeModelDesc": "Modelo que se usa para generar 3D: uno local o un servicio en la nube con tu clave.",
-      "models": "Modelos de IA locales",
-      "modelsDesc": "Descargar, actualizar o eliminar los modelos que se ejecutan en tu equipo.",
+      "models": "Modelos de IA locales y en la nube",
+      "modelsDesc": "Descargar, actualizar o eliminar los modelos locales, y configurar la clave de API de los servicios en la nube.",
       "agents": "Agentes CLI",
       "agentsDesc": "Claude Code, Copilot CLI y Codex instalados en tu equipo.",
       "workers": "Hilos de cálculo",
@@ -1568,8 +1568,6 @@
       "system": "Como el sistema"
     },
     "cloud": {
-      "title": "Servicios en la nube (opcionales)",
-      "note": "Tripo, Meshy y Rodin generan en sus servidores con tu propia cuenta: las imágenes o la descripción se envían a ese servicio y cada generación consume tus créditos. La clave se cifra con el llavero del sistema y la app no la vuelve a mostrar. Sin clave, todo sigue funcionando en local.",
       "configured": "Clave guardada",
       "missing": "Sin clave",
       "placeholder": "Pega tu clave de API",

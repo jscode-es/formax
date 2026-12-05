@@ -13,7 +13,7 @@ export interface CloudKeyStatus {
 }
 
 /**
- * API keys of the cloud services (ADR 0023), shared by Settings › AI and AI › Manage models.
+ * API keys of the cloud services (ADR 0023), edited in AI › Manage models.
  * Keys go once to the main process, which encrypts them; this hook only learns which exist.
  */
 export function useCloudKeys(active = true) {

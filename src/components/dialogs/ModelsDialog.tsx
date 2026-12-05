@@ -18,8 +18,7 @@ import { useAiStore } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
 import type { RemoteAiProviderId } from '@shared/types/ai'
 import type { ManagedModelEntry, ModelInstallProgress } from '@shared/types/ai-models'
-import { CloudKeyForm } from './CloudKeysSettings'
-import { HardwareSummary } from './HardwareSummary'
+import { CloudKeyForm } from './CloudKeyForm'
 
 const PAGE_SIZE = 4
 
@@ -76,6 +75,15 @@ export function ModelsDialog() {
     goTo(1)
   }
 
+  // Each time it opens it starts from the full list.
+  const onOpenChange = (next: boolean) => {
+    setOpen(next)
+    if (next) return
+    setQuery('')
+    setFilter('all')
+    goTo(1)
+  }
+
   const remove = async (id: ManagedModelEntry['info']['id'], name: string) => {
     const ok = await useDialogStore.getState().askConfirm({
       title: t('aiModels.removeTitle', { name }),
@@ -89,7 +97,7 @@ export function ModelsDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="models-dialog">
         <DialogHeader>
           <DialogTitle>{t('aiModels.title')}</DialogTitle>
@@ -128,8 +136,6 @@ export function ModelsDialog() {
 
         <ScrollArea className="models-list">
           {!api && <p className="option-note">{t('project.desktopOnly')}</p>}
-          {/* What the local models are checked against; on the first page only, so pages keep their height. */}
-          {filter !== 'cloud' && shown.page === 1 && <HardwareSummary refreshKey={open} />}
           {shown.items.map((row) =>
             row.local ? (
               <LocalModelRow key={row.id} entry={row.local} progress={progress[row.local.info.id]} onRemove={remove} />

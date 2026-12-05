@@ -82,10 +82,9 @@ export async function providerRefusal(provider: AiProviderInfo): Promise<AiRefus
   return state === 'installed' ? null : { key: state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', params: { name: provider.name } }
 }
 
-/** Opens what fixes a refusal: the models dialog, or Settings › AI for a cloud key. */
+/** Opens what fixes a refusal: the models dialog (install a model or save a cloud API key). */
 function openFix(refusal: AiRefusal): void {
-  if (refusal.key === 'ai.cloud.noKey') useDialogStore.getState().setSettingsOpen(true, 'ai')
-  else if (refusal.key.startsWith('aiModels.')) useDialogStore.getState().setModelsOpen(true)
+  if (refusal.key === 'ai.cloud.noKey' || refusal.key.startsWith('aiModels.')) useDialogStore.getState().setModelsOpen(true)
 }
 
 /** Readable reason of a failed cloud generation (the main process sends a short code or the service's message). */

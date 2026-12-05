@@ -410,7 +410,7 @@
     "previewVisualHint": "Decorative only: this model streams no intermediate geometry.",
     "previewGeometry": "Real intermediate geometry",
     "cloud": {
-      "noKey": "To use {{name}}, save your API key in Settings › AI › Cloud services.",
+      "noKey": "To use {{name}}, save your API key in AI › Manage models.",
       "failed": "{{name}} could not generate the model: {{reason}}",
       "errors": {
         "no-key": "the API key is missing",
@@ -1481,8 +1481,8 @@
       "sculptHeavyMillionsDesc": "Millions of triangles above which you are warned that sculpting may be slow.",
       "shapeModel": "Default shape model",
       "shapeModelDesc": "Model used to generate 3D: a local one or a cloud service with your key.",
-      "models": "Local AI models",
-      "modelsDesc": "Download, update or remove the models that run on your computer.",
+      "models": "Local and cloud AI models",
+      "modelsDesc": "Download, update or remove local models, and set the API key of cloud services.",
       "agents": "CLI agents",
       "agentsDesc": "Claude Code, Copilot CLI and Codex installed on your computer.",
       "workers": "Compute threads",
@@ -1568,8 +1568,6 @@
       "system": "Match system"
     },
     "cloud": {
-      "title": "Cloud services (optional)",
-      "note": "Tripo, Meshy and Rodin generate on their servers with your own account: the images or description are sent to that service and each generation uses your credits. The key is encrypted with the system keychain and the app never shows it again. Without a key everything keeps working locally.",
       "configured": "Key saved",
       "missing": "No key",
       "placeholder": "Paste your API key",

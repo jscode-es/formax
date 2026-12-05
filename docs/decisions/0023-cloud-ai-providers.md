@@ -28,9 +28,9 @@ Restricciones:
   - El renderer puede guardarlas o borrarlas y saber cuáles existen, pero nunca leerlas.
   - Si no hay llavero, la clave se rechaza en vez de guardarse en claro.
 - **Interfaz:**
-  - Ajustes › IA › Servicios en la nube: una fila por servicio y un aviso de que las imágenes o la descripción se envían al servicio y consumen créditos.
+  - IA › Gestionar modelos: cada servicio tiene «Configurar API» con el campo de la clave en su propia fila, un enlace para conseguirla y el aviso de que las imágenes o la descripción se envían al servicio y consumen créditos. (Al principio estaba en Ajustes › IA; se quitó de ahí para que solo haya un sitio.)
   - Los proveedores en la nube se eligen en el mismo selector que los locales.
-  - Sin clave, generar avisa y abre Ajustes.
+  - Sin clave, generar avisa y abre Gestionar modelos.
   - El agente director de arte (ADR 0022) también puede usarlos.
 
 ## Pendiente
