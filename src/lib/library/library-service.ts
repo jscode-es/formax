@@ -1,8 +1,9 @@
 import { toast } from '@/lib/notify/toast'
-import { importContent, sceneToContent } from '@/core/commands/scene-commands'
+import { applyLibraryMaterial, cloneMaterialWithTextures, importContent, sceneToContent } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
-import { createProject, newId } from '@/core/project/factory'
-import { extractSubscene, sceneStats } from '@/core/project/scene-ops'
+import { createMeshNode, createProject, newId } from '@/core/project/factory'
+import { addNode, extractSubscene, putMaterial, putMesh, putTexture, sceneStats } from '@/core/project/scene-ops'
+import { createPrimitive } from '@/geometry/primitives'
 import type { Scene } from '@/core/project/types'
 import { renderThumbnail } from '@/engine/thumbnails/render-thumbnail'
 import i18n from '@/i18n'
@@ -74,10 +75,48 @@ async function loadAssetScene(id: string): Promise<{ asset: LibraryAsset; scene:
   }
 }
 
-/** Inserts an asset into the current scene (one undo step) and frames it. */
+/**
+ * Paint & materials › Save material: stores the active mesh's material (with its textures) in the
+ * library, on a preview sphere that gives it its thumbnail.
+ */
+export async function addMaterialToLibrary(): Promise<void> {
+  const { history, selection } = useDocumentStore.getState()
+  const scene = history.present.scene
+  const node = selection.activeId ? scene.nodes[selection.activeId] : undefined
+  if (node?.kind !== 'mesh') return void toast.info(t('jobs.selectMesh'))
+  const source = scene.materials[node.materialId]
+  if (!source) return
+  const { material, textures } = cloneMaterialWithTextures(source, scene.textures)
+  const meshId = newId('mesh')
+  let preview = putMaterial(putMesh(createProject().scene, meshId, createPrimitive('sphere')), material)
+  for (const tex of textures) preview = putTexture(preview, tex)
+  preview = addNode(preview, createMeshNode(material.name, meshId, material.id))
+  try {
+    const asset = await addSceneToLibrary(preview, material.name, 'modeled', { kind: 'material', textures: textures.length })
+    if (asset) toast.success(t('library.materialAdded', { name: asset.name }))
+  } catch (err) {
+    console.error(err)
+    toast.error(t('library.addError'))
+  }
+}
+
+/**
+ * Opens an asset: a model is inserted into the current scene (one undo step) and framed; a
+ * material goes onto the selected meshes (or, with none selected, comes in on its preview sphere).
+ */
 export async function openAsset(id: string): Promise<void> {
   const loaded = await loadAssetScene(id)
   if (!loaded) return
+  if (loaded.asset.kind === 'material') {
+    const doc = useDocumentStore.getState()
+    const targets = doc.selection.ids.filter((n) => doc.history.present.scene.nodes[n]?.kind === 'mesh')
+    const material = Object.values(loaded.scene.materials)[0]
+    if (targets.length && material) {
+      doc.execute(applyLibraryMaterial(material, loaded.scene.textures, targets))
+      toast.success(t('library.materialApplied', { name: loaded.asset.name, count: targets.length }))
+      return
+    }
+  }
   const content = sceneToContent(loaded.scene)
   useDocumentStore.getState().execute(importContent(content, loaded.asset.name))
   coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })

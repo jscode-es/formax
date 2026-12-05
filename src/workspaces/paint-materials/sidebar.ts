@@ -1,4 +1,4 @@
-import { Brush, CirclePlus, Copy, Eraser, Fingerprint, Library, PaintBucket, Pipette, Sparkles } from 'lucide-react'
+import { BookmarkPlus, Brush, CirclePlus, Copy, Eraser, Fingerprint, Library, PaintBucket, Pipette, Sparkles } from 'lucide-react'
 import { action, tool, type SidebarDefinition } from '../types'
 
 export const paintMaterialsSidebar: SidebarDefinition = {
@@ -14,7 +14,7 @@ export const paintMaterialsSidebar: SidebarDefinition = {
     {
       id: 'materials',
       layout: 'list',
-      items: [action('newMaterial', CirclePlus), action('materialLibrary', Library), action('aiTexture', Sparkles)],
+      items: [action('newMaterial', CirclePlus), action('saveMaterial', BookmarkPlus), action('materialLibrary', Library), action('aiTexture', Sparkles)],
     },
   ],
 }

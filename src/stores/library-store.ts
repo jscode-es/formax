@@ -135,7 +135,7 @@ export function filterAssets(assets: LibraryAsset[], query: string, origin: Libr
   const q = query.trim().toLowerCase()
   const result = assets.filter(
     (a) =>
-      (origin === 'all' || a.origin === origin) &&
+      (origin === 'all' || (origin === 'material' ? a.kind === 'material' : a.origin === origin)) &&
       (!q || a.name.toLowerCase().includes(q) || a.prompt?.toLowerCase().includes(q) || a.format.includes(q)),
   )
   return result.sort((a, b) =>

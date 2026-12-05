@@ -17,7 +17,7 @@ import { CollectionCard } from './CollectionCard'
 import { CollectionDialog } from './CollectionDialog'
 import { LibraryBreadcrumb } from './LibraryBreadcrumb'
 
-const ORIGINS: LibraryOriginFilter[] = ['all', 'ai', 'modeled', 'imported']
+const ORIGINS: LibraryOriginFilter[] = ['all', 'ai', 'modeled', 'imported', 'material']
 const SORTS: LibrarySort[] = ['recent', 'name', 'triangles']
 
 /** Asset library: every model created, imported or generated, with search, filters and preview. */

@@ -2,7 +2,7 @@ import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes } from '@
 import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
-import { addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
+import { addMaterialToLibrary, addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
 import {
   deleteSelection as deleteEditSelection, bevel, extrude, inset, knife, loopCutSelected, selectAllElements, selectElement, setSelectMode,
   toggleEditMode,
@@ -176,7 +176,13 @@ registerCommand('uv-textures.exportTemplate', () => void exportUvTemplate())
 // Planned, not built yet: say so instead of doing nothing.
 // AI › Presets: the palette, filtered to the presets.
 registerCommand('ai.aiPresets', () => useDialogStore.getState().setPaletteOpen(true, i18n.t('aiPresets.search')))
-for (const id of ['animation.newClip', 'paint-materials.materialLibrary']) {
+// Paint & materials › Material library: the library, showing only materials.
+registerCommand('paint-materials.materialLibrary', () => {
+  useLibraryStore.getState().setOrigin('material')
+  executeCommand('view.library')
+})
+registerCommand('paint-materials.saveMaterial', () => void addMaterialToLibrary())
+for (const id of ['animation.newClip']) {
   registerCommand(id, () => toast.info(i18n.t('common.comingSoon')))
 }
 // Export › Profiles (sidebar): same as choosing the profile in the options.

@@ -21,6 +21,8 @@ export interface LibraryAsset {
   tint?: string
   /** Collection (folder) the asset lives in; null = library root. */
   collectionId: string | null
+  /** What it holds: a model (default) or a material, stored on a preview sphere. */
+  kind?: 'model' | 'material'
 }
 
 /** Folder used to organise the library. Collections can be nested. */
@@ -40,4 +42,5 @@ export const COLLECTION_COLORS = [
 ] as const
 
 export type LibrarySort = 'recent' | 'name' | 'triangles'
-export type LibraryOriginFilter = 'all' | AssetOrigin
+/** Filter chips of the library: by origin, or only materials. */
+export type LibraryOriginFilter = 'all' | AssetOrigin | 'material'

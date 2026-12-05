@@ -34,6 +34,63 @@ export function deleteNodes(ids: readonly string[]): Command {
   return { labelKey: 'history.delete', labelParams: { count: ids.length }, selectAfter: [], apply: (scene) => removeNodes(scene, ids) }
 }
 
+/** Texture ids a material uses (maps and paint layers). */
+export function materialTextureIds(material: PbrMaterial): string[] {
+  const ids = new Set<string>(Object.values(material.maps).filter((x): x is string => !!x))
+  for (const set of Object.values(material.paintLayers ?? {})) {
+    if (!set) continue
+    ids.add(set.base)
+    for (const l of set.layers) {
+      ids.add(l.texture)
+      if (l.mask) ids.add(l.mask)
+    }
+  }
+  return [...ids]
+}
+
+/** Copy of a material with new ids for it and its textures (to move it between scenes). */
+export function cloneMaterialWithTextures(material: PbrMaterial, textures: Readonly<Record<string, import('../project/types').TextureAsset>>): { material: PbrMaterial; textures: import('../project/types').TextureAsset[] } {
+  const remap = new Map<string, string>()
+  const copies: import('../project/types').TextureAsset[] = []
+  for (const id of materialTextureIds(material)) {
+    const tex = textures[id]
+    if (!tex) continue
+    const copy = { ...tex, id: newId('tex') }
+    remap.set(id, copy.id)
+    copies.push(copy)
+  }
+  const map = (id: string) => remap.get(id) ?? id
+  const maps = Object.fromEntries(Object.entries(material.maps).map(([slot, id]) => [slot, id ? map(id) : id])) as PbrMaterial['maps']
+  const paintLayers = material.paintLayers
+    ? (Object.fromEntries(
+        Object.entries(material.paintLayers).map(([slot, set]) => [
+          slot,
+          set && { ...set, base: map(set.base), layers: set.layers.map((l) => ({ ...l, texture: map(l.texture), ...(l.mask ? { mask: map(l.mask) } : {}) })) },
+        ]),
+      ) as PbrMaterial['paintLayers'])
+    : undefined
+  return { material: { ...material, id: newId('mat'), maps, ...(paintLayers ? { paintLayers } : {}) }, textures: copies }
+}
+
+/**
+ * Library › material asset: puts a copy of the material (and its textures) on the given meshes.
+ * Each mesh gets the same new material; the previous ones are dropped if nothing else uses them.
+ */
+export function applyLibraryMaterial(material: PbrMaterial, textures: Readonly<Record<string, import('../project/types').TextureAsset>>, nodeIds: readonly string[]): Command {
+  const copy = cloneMaterialWithTextures(material, textures) // ids made once, so redo is identical
+  return {
+    labelKey: 'history.applyMaterial',
+    labelParams: { name: material.name },
+    apply: (scene) => {
+      const meshes = nodeIds.filter((id) => scene.nodes[id]?.kind === 'mesh')
+      if (!meshes.length) return scene
+      let next = copy.textures.reduce((acc, tex) => putTexture(acc, tex), putMaterial(scene, copy.material))
+      for (const id of meshes) next = updateNode<import('../project/types').MeshNode>(next, id, { materialId: copy.material.id })
+      return gc(next)
+    },
+  }
+}
+
 /**
  * Paint & materials › New material: each mesh node gets its own new default material (duplicates
  * share their material until then). Materials no node uses any more are dropped.

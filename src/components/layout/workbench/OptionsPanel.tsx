@@ -36,7 +36,7 @@ function LibraryDetails() {
       <AssetPreview asset={asset} />
       <Button size="sm" className="option-button" onClick={() => executeCommand(`library.open:${asset.id}`)}>
         <Icon icon={FolderOpen} size={14} />
-        {t('library.actions.open')}
+        {t(asset.kind === 'material' ? 'library.actions.applyMaterial' : 'library.actions.open')}
       </Button>
     </div>
   )
