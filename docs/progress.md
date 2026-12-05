@@ -11,8 +11,8 @@
 
 ## ▶ Punto de reanudación
 
-- **Bloque en curso:** validación en el equipo del usuario (todo el plan está implementado: 63 hechos, 13 a falta de prueba o remate)
-- **Siguiente tarea:** CI en verde tras el push del 2026-12-05. Probar en su equipo la generación con IA con GPU (B6.2, B6.5.4).  Después, las ampliaciones opcionales que elija el usuario (ver «Falta» de cada punto [~])
+- **Bloque en curso:** validación en el equipo del usuario y remates (70 hechos, 6 a falta de prueba o de una decisión del usuario, 1 pendiente de aprobación: B6.5)
+- **Siguiente tarea:** con el usuario delante: (1) probar en la app la simetría del remallado en quads (Retopología › Simetría en X), (2) generación con IA con GPU (B6.2; descarga de varios GB, pedir permiso), (3) decisión legal sobre los pesos de CLIP (texto → 3D, ver licensing.md), (4) `npm run dist` en Windows y certificados de firma (B18.2), (5) si quiere Codex: integración vía `codex app-server` probándola con su Codex. Sin el usuario: catálogo de plugins o mover herramientas internas a plugins (B17.1). B6.5 solo tras aprobar su propuesta técnica
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
@@ -305,3 +305,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-05 | B10.2 simetría en X para el remallado en quads: corte con Manifold, remallado de la mitad, espejo y soldadura de la costura (tests: malla cerrada, quads, volumen). Sin probar en la app: la sesión de uso del equipo caducó y la pantalla estaba bloqueada | ver `git log` |
 | 2026-12-05 | B6.6 herramienta `edit_mesh` para agentes (caras por dirección: extruir, insertar, borrar, biselar aristas vivas). El modo edición conserva los quads al entrar y salir (`fromMeshData`/`toMeshData` usan `MeshData.quads`). Suite completa con vitest en verde: 85 archivos, 387 tests | ver `git log` |
 | 2026-12-05 | B17.1 firma de plugins (Ed25519, ADR 0018) y herramienta de firma; comprobado que la firma del script y la del proceso principal coinciden y que un byte cambiado la invalida. Vitest: 86 archivos, 391 tests | ver `git log` |
+| 2026-12-05 | roadmap.md al día (estaba sin marcar) y punto de reanudación con lo que queda: pruebas y decisiones que necesitan al usuario | ver `git log` |
