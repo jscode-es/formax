@@ -11,8 +11,8 @@
 
 ## ▶ Punto de reanudación
 
-- **Bloque en curso:** B9 — Escultura (F0) y revisión de licencias
-- **Siguiente tarea:** validar la escultura en el equipo del usuario (FPS y ms/pincelada en el visor con 100k–5M) Siguiente: B7.3 baking (normal/AO desde alta a baja con rayos) o B10.2 quads. `npm install` pendiente en Windows por la dependencia nueva `meshoptimizer`. La parte CPU de B9.0 está hecha (`src/geometry/sculpt`, [resultados](specs/sculpting-poc-results.md)); bancos con `node --import ./scripts/bench/register.mjs scripts/bench/sculpt-bench.mts <tris>`. Licencias: política y avisos hechos ([licensing.md](legal/licensing.md), ADR 0012); pendientes L2–L7 (proveedor por defecto sin restricciones, horneado propio sin nvdiffrast, licencia de Kivora, créditos, revisión legal). Pendiente de validar por el usuario en Windows: Copilot CLI (Claude Code ya probado), Hunyuan actualizado y Hunyuan Paint. B6.5.4 (rendimiento/VRAM) requiere su GPU. Después: B7.2 editor UV, B7.3 baking.
+- **Bloque en curso:** validación en el equipo del usuario (todo el plan está implementado: 63 hechos, 13 a falta de prueba o remate)
+- **Siguiente tarea:** que el usuario haga `npm install` (nuevas dependencias `manifold-3d`, `three-gpu-pathtracer` 0.0.28) y push; revisar la CI (el fallo de Windows del test del puente MCP está corregido en `f76b219`); probar en su equipo: escultura con mallas grandes (B9.0–B9.3), remallado en quads con Instant Meshes (B10.2), trazado de rayos (B13.2), `npm run test:e2e` (B18.1), generación con IA con GPU (B6.2, B6.5.4). Después, las ampliaciones opcionales que elija el usuario (ver «Falta» de cada punto [~])
 - **Notas para retomar:**
   - El núcleo (B1) está hecho: documento inmutable en `src/core/project`, comandos en `src/core/commands/scene-commands.ts`, historial en `src/core/history`, selección en `src/core/selection`. La UI accede vía `useDocumentStore` (`src/stores/document-store.ts`).
   - Toda acción de UI pasa por `executeCommand(id)`; los handlers se registran con `registerCommand` en `src/lib/commands/app-commands.ts`. Lo no implementado se registra en consola como "not implemented yet".
