@@ -46,7 +46,7 @@ export function Workbench() {
               <ResizablePanelGroup direction="horizontal" autoSaveId="formax:layout:side">
                 <ResizablePanel id="viewport-3d" order={1} minSize={25}>
                   <div className="viewport-stack">
-                    <Viewport paused={workspace.id === 'design-2d'} />
+                    <Viewport paused={Boolean(workspace.coversViewport)} />
                     {/* Design 2D covers the 3D view (kept mounted, not drawing). */}
                     {workspace.id === 'design-2d' && <Canvas2DEditor />}
                   </div>

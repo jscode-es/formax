@@ -18,13 +18,15 @@ export interface WorkspaceDefinition {
   bottomPanel?: 'timeline'
   /** Second editor next to the 3D viewport (e.g. the UV editor). */
   sidePanel?: 'uvEditor'
+  /** The workspace's own editor covers the 3D viewport (Design 2D): 3D content added there is not visible. */
+  coversViewport?: boolean
 }
 
 export const WORKSPACES: readonly WorkspaceDefinition[] = [
   { id: 'ai', icon: Sparkles },
   { id: 'modeling', icon: Box },
   { id: 'sculpt', icon: Hammer },
-  { id: 'design-2d', icon: Palette },
+  { id: 'design-2d', icon: Palette, coversViewport: true },
   { id: 'retopology', icon: Grid3x3 },
   { id: 'uv-textures', icon: Layers, sidePanel: 'uvEditor' },
   { id: 'paint-materials', icon: Brush },

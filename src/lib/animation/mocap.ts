@@ -17,6 +17,7 @@ import { animationClipFromFile } from '@/io/importers/anim-clip'
 import { bvhToClip, parseBvh, type MocapClip } from '@/io/importers/bvh'
 import { toast } from '@/lib/notify/toast'
 import { useDocumentStore } from '@/stores/document-store'
+import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useTimelineStore } from '@/stores/timeline-store'
 
 const t = (k: string, o: Record<string, unknown> = {}) => i18n.t(k, o)
@@ -41,6 +42,7 @@ export async function importMocap(): Promise<void> {
       clip = anim
       seconds = anim.seconds
     }
+    useWorkspaceStore.getState().revealViewport()
     const doc = useDocumentStore.getState()
     const scene = doc.history.present.scene
     const onto = useOptionsStore.getState().values['animation.mocapToSelected'] !== false ? selectedArmature(scene, doc.selection.ids) : null

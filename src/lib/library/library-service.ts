@@ -11,6 +11,7 @@ import { deleteAssetFile, hasLibraryStorage, readAsset, writeAsset } from '@/lib
 import type { AssetOrigin, LibraryAsset } from '@/library/types'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
+import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useLibraryStore } from '@/stores/library-store'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
@@ -107,6 +108,8 @@ export async function addMaterialToLibrary(): Promise<void> {
 export async function openAsset(id: string): Promise<void> {
   const loaded = await loadAssetScene(id)
   if (!loaded) return
+  // From Design 2D the model would land behind the canvas: show the 3D view first.
+  useWorkspaceStore.getState().revealViewport()
   if (loaded.asset.kind === 'material') {
     const doc = useDocumentStore.getState()
     const targets = doc.selection.ids.filter((n) => doc.history.present.scene.nodes[n]?.kind === 'mesh')

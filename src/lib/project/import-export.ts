@@ -14,6 +14,7 @@ import { meshTargets } from '@/core/project/scene-ops'
 import { worldMatrix } from '@/core/project/world'
 import { transformPositions } from '@/geometry/mesh/transform'
 import { useDocumentStore } from '@/stores/document-store'
+import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
 
@@ -77,6 +78,7 @@ export async function importModels(): Promise<void> {
     multiple: true,
     filters: [{ name: t('io.models'), extensions: [...IMPORT_EXTENSIONS] }],
   })
+  if (files.length) useWorkspaceStore.getState().revealViewport()
   for (const file of files) {
     const name = fileName(file)
     const id = toast.loading(t('io.importing', { name }))

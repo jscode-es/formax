@@ -271,9 +271,15 @@ registerCommand('edit.duplicate', () => {
   if (ids.length) doc().execute(duplicateNodes(getScene(), ids))
 })
 
+/** Wraps a command that adds 3D content, so from Design 2D (which covers the viewport) it is shown. */
+const in3d = (run: () => void) => () => {
+  useWorkspaceStore.getState().revealViewport()
+  run()
+}
+
 const PRIMITIVES: PrimitiveKind[] = ['cube', 'sphere', 'cylinder', 'cone', 'torus', 'plane']
 for (const kind of PRIMITIVES) {
-  const add = () => doc().execute(addPrimitive(kind, i18n.t(`tools.${kind}`)))
+  const add = in3d(() => doc().execute(addPrimitive(kind, i18n.t(`tools.${kind}`))))
   registerCommand(`add.mesh.${kind}`, add) // menu Añadir
   registerCommand(`modeling.${kind}`, add) // side bar of Modeling
 }
@@ -285,8 +291,8 @@ registerCommand('animation.toggleKey', () => toggleKeyAtCurrent())
 registerCommand('animation.tool.curves', () => useTimelineStore.getState().setView('curves'))
 registerCommand('animation.tool.keyframe', () => useTimelineStore.getState().setView('keys'))
 // Rendering (B13)
-registerCommand('add.light', () => addSceneLight('point'))
-registerCommand('add.camera', () => addViewCamera())
+registerCommand('add.light', in3d(() => addSceneLight('point')))
+registerCommand('add.camera', in3d(() => addViewCamera()))
 registerCommand('render.addCamera', () => addViewCamera())
 registerCommand('render.threePointLight', () => addThreePoint())
 registerCommand('render.addPointLight', () => addSceneLight('point'))
@@ -306,7 +312,7 @@ registerCommand('rigging.unbindSkin', () => unbindSelection())
 registerCommand('rigging.resetPose', () => resetSelectedPose())
 registerCommand('rigging.weightUndo', () => weightUndo())
 registerCommand('rigging.weightRedo', () => weightRedo())
-registerCommand('add.armature', () => addBone())
+registerCommand('add.armature', in3d(() => addBone()))
 // Design 2D (B15)
 registerCommand('design-2d.newCanvas', () => newCanvas())
 registerCommand('design-2d.importImage', () => void importImage())
