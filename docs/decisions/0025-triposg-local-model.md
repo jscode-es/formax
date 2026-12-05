@@ -1,6 +1,6 @@
 # 0025 — TripoSG como modelo local sin restricción territorial
 
-- **Estado:** propuesta (implementada; falta instalarla y medirla en la GPU del usuario, y que el usuario apruebe si pasa a ser el modelo por defecto)
+- **Estado:** implementada y probada en el equipo del usuario; falta que el usuario decida si pasa a ser el modelo por defecto
 - **Fecha:** 2026-12-05
 
 ## Contexto
@@ -18,8 +18,16 @@ Se añade **TripoSG** (VAST-AI) como modelo gestionado:
 - **Motor** (`resources/ai-engines/triposg_engine.py`): genera desde una sola imagen y da progreso real paso a paso (`callback_on_step_end`). Solo crea la forma: la textura se añade después con «Texturizar con IA».
 - **Proveedor:** `triposg`, solo con imagen (sin texto ni multivista).
 
+## Medido (2026-12-05, RTX 5070 de 11,9 GB, Windows)
+- **Instalación:** sin compilar nada; el parche de `diso` se aplicó.
+- **Prueba:** casa estilizada de los ejemplos del repositorio (MIT), con 30 pasos y un límite de 40 000 caras.
+  - Primera vez: unos 4 min 30 s, de los que unos 2 min 15 s son la importación y la carga del modelo.
+  - Con el modelo ya cargado: unos 2 min 15 s (33 s de difusión y alrededor de 1 min 40 s para extraer la malla con marching cubes en CPU).
+- **Calidad:** forma muy fiel a la imagen (puerta, ventanas, escalones y tejado curvo), sin agujeros visibles.
+- **Sin medir:** VRAM. La extracción de la malla en CPU es el cuello de botella; el decodificador rápido (`diso`) lo reduciría, pero necesita compilarse.
+
 ## Pendiente
-- **Instalarlo y medirlo** en la RTX 5070: tiempo, VRAM y calidad frente a Hunyuan3D-2 mini con las mismas imágenes. No se promete nada sin esas medidas.
+- **Comparar con Hunyuan3D-2 mini** usando las mismas imágenes.
 - **Si cumple, el usuario decide** si pasa a ser el modelo por defecto en la UE.
 - **Texto → 3D sin Hunyuan:** necesita un modelo de texto → imagen con licencia compatible (por ejemplo, SDXL con OpenRAIL++, sin restricción territorial) delante de TripoSG.
 - **Textura sin Hunyuan Paint:** sigue abierto (B6.8).

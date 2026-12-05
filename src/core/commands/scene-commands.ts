@@ -348,11 +348,15 @@ export function restOnGround(content: ImportedContent): ImportedContent {
 
 /** World-space bounding box of imported content (meshes only); null when it has no geometry. */
 export function contentBounds(content: ImportedContent): { min: Vec3; max: Vec3 } | null {
-  const scene = importContent(content, '').apply(createProject().scene)
+  return sceneBounds(importContent(content, '').apply(createProject().scene))
+}
+
+/** World-space bounds of a scene's meshes (hidden ones skipped), or null when it has none. */
+export function sceneBounds(scene: Scene, opts: { visibleOnly?: boolean } = {}): { min: Vec3; max: Vec3 } | null {
   const min: Vec3 = [Infinity, Infinity, Infinity]
   const max: Vec3 = [-Infinity, -Infinity, -Infinity]
   for (const node of Object.values(scene.nodes)) {
-    if (node.kind !== 'mesh') continue
+    if (node.kind !== 'mesh' || (opts.visibleOnly && !node.visible)) continue
     const mesh = scene.meshes[node.meshId]
     if (!mesh) continue
     const p = transformPositions(mesh.positions, worldMatrix(scene, node.id))

@@ -1,6 +1,6 @@
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
-import { clayUntextured, deleteNodes, importContent, placeContent, setTransform, withAiReference } from '@/core/commands/scene-commands'
+import { clayUntextured, deleteNodes, importContent, placeContent, sceneBounds, setTransform, withAiReference } from '@/core/commands/scene-commands'
 import { composeNegative, composePrompt, planBatch, rowGap, type AiStyle } from '@/core/ai/style'
 import type { Vec3 } from '@/core/project/types'
 import { coreEvents } from '@/core/events/emitter'
@@ -135,6 +135,14 @@ export function generateModel(): Promise<void> {
   return exclusiveAiTask('generate', runGeneration)
 }
 
+/** Left edge for a new model: to the right of what the scene already shows, so it never lands inside it. */
+function nextFreeX(): number | null {
+  const b = sceneBounds(getScene(), { visibleOnly: true })
+  if (!b) return null
+  const width = b.max[0] - b.min[0]
+  return b.max[0] + rowGap(width, width)
+}
+
 /** The project's active AI style (B6.7), if it still exists in the library. */
 export function activeStyle(): AiStyle | null {
   const id = getScene().aiStyleId
@@ -183,7 +191,7 @@ async function runGeneration(): Promise<void> {
     ...(inputs.mode === 'text' && negative ? { negative } : {}),
     seed: style ? style.seed : opt('seed', 42),
     height: style?.height ?? null,
-    minX: null,
+    minX: nextFreeX(),
     frame: true,
   })
 }
@@ -264,7 +272,8 @@ export async function generateForAgent(opts: { prompt: string; seed?: number; re
     ...(negative ? { negative } : {}),
     seed: opts.seed ?? (style ? style.seed : opt('seed', 42)),
     height: style?.height ?? null,
-    minX: null,
+    // A replacement takes the old object's place afterwards; anything else goes beside the scene.
+    minX: old ? null : nextFreeX(),
     frame: false,
   })
   if (!result) return { cancelled: true }
@@ -322,7 +331,12 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
     labelParams: { provider: provider.name, label },
     run: ({ signal, setProgress }) => {
       preview.start() // when the job really starts, not while queued
-      const off = api.ai.onProgress((p) => p.jobId === jobId && setProgress(p.progress))
+      const off = api.ai.onProgress((p) => {
+        if (p.jobId !== jobId) return
+        setProgress(p.progress)
+        // Cloud services send no stage events: the overlay shows "generating in the cloud" and their percentage.
+        if (provider.kind === 'remote' && useAiStore.getState().generation?.jobId === jobId) useAiStore.getState().patchGeneration({ stage: 'cloud', progress: p.progress })
+      })
       const onAbort = () => api.ai.cancel(jobId)
       signal.addEventListener('abort', onAbort, { once: true })
       // Cloud services report why they failed (key, credits…): tell the user, the job fails as usual.

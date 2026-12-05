@@ -420,7 +420,9 @@
         "timeout": "el servicio tardó más de 30 minutos",
         "network": "no hay conexión con el servicio"
       }
-    }
+    },
+    "textNoteCloud": "{{name}} crea el modelo en sus servidores a partir de la descripción, con tu cuenta.",
+    "textNoteDirect": "{{name}} crea el modelo directamente a partir de la descripción."
   },
   "timeline": {
     "view": "Vista",

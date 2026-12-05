@@ -420,7 +420,9 @@
         "timeout": "the service took more than 30 minutes",
         "network": "cannot reach the service"
       }
-    }
+    },
+    "textNoteCloud": "{{name}} builds the model on its servers from the description, with your account.",
+    "textNoteDirect": "{{name}} builds the model directly from the description."
   },
   "timeline": {
     "view": "View",

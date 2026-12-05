@@ -13,7 +13,8 @@ export type AiTask = 'generate' | 'texture'
 export interface GenerationStatus {
   jobId: string
   provider: string
-  stage: GenerationStage | null
+  /** 'cloud' = waiting for a cloud service (it reports a percentage at most, no stages). */
+  stage: GenerationStage | 'cloud' | null
   /** Real fraction of the current stage, or null when the model cannot report it. */
   progress: number | null
   /** `visual` = decorative particles; `geometry` = real data from the model. */

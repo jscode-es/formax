@@ -10,6 +10,7 @@ Real progress: one step per denoising step (callback_on_step_end). Geometry only
 the app textures it afterwards if the user asks.
 """
 import argparse
+import faulthandler
 import os
 import sys
 import tempfile
@@ -24,12 +25,22 @@ parser.add_argument("--model_path", required=True)
 parser.add_argument("--device", default="cuda")
 args = parser.parse_args()
 
+# Import order matters on Windows: SciPy extensions (pulled in by scikit-image in TripoSG's
+# pipeline) hang inside their DLL load when imported after onnxruntime (rembg) is up — the same
+# deadlock seen with Hunyuan3D-2 (see hunyuan_engine.py). So the pipeline goes first, rembg last.
+# faulthandler prints where it is stuck if an import ever takes more than five minutes.
+faulthandler.dump_traceback_later(300, repeat=True, file=sys.stderr)
+log("Importing TripoSG")
+from triposg.pipelines.pipeline_triposg import TripoSGPipeline  # noqa: E402
+from image_process import prepare_image  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import trimesh  # noqa: E402
+
+log("Importing rembg")
 from rembg import new_session, remove  # noqa: E402
-from triposg.pipelines.pipeline_triposg import TripoSGPipeline  # noqa: E402
-from image_process import prepare_image  # noqa: E402
+
+faulthandler.cancel_dump_traceback_later()
 
 log(f"Loading {args.model_path}")
 dtype = torch.float16 if args.device == "cuda" else torch.float32
