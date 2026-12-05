@@ -1,0 +1,18 @@
+{
+  "id": "formax.shading",
+  "name": { "es": "Sombreado", "en": "Shading" },
+  "version": "1.0.0",
+  "description": {
+    "es": "Herramienta del núcleo escrita como plugin: sombreado suave y plano, conservando UV y colores.",
+    "en": "Core tool written as a plugin: smooth and flat shading, keeping UVs and colors."
+  },
+  "author": "ForMax",
+  "main": "main.js",
+  "permissions": ["scene:read", "scene:write"],
+  "contributes": {
+    "commands": [
+      { "id": "smooth", "title": { "es": "Sombreado suave", "en": "Smooth shading" } },
+      { "id": "flat", "title": { "es": "Sombreado plano", "en": "Flat shading" } }
+    ]
+  }
+}

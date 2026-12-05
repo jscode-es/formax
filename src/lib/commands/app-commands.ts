@@ -199,8 +199,14 @@ registerCommand('ai.models', () => {
 
 // ── Library ────────────────────────────────────────────────────────────────
 registerCommand('jobs.open', () => useJobsStore.getState().setPanelOpen(true))
-registerCommand('modeling.smoothNormals', () => void runMeshTask('mesh.smoothNormals', 'jobs.tasks.smoothNormals'))
-registerCommand('modeling.flatNormals', () => void runMeshTask('mesh.flatNormals', 'jobs.tasks.flatNormals'))
+// Smooth / flat shading live in the built-in plugin formax.shading (B17.1); the internal job
+// stays as the fallback for when plugins are turned off in Settings.
+registerCommand('modeling.smoothNormals', () =>
+  hasCommand('plugin.formax.shading.smooth') ? executeCommand('plugin.formax.shading.smooth') : void runMeshTask('mesh.smoothNormals', 'jobs.tasks.smoothNormals'),
+)
+registerCommand('modeling.flatNormals', () =>
+  hasCommand('plugin.formax.shading.flat') ? executeCommand('plugin.formax.shading.flat') : void runMeshTask('mesh.flatNormals', 'jobs.tasks.flatNormals'),
+)
 registerCommand('modeling.mergeByDistance', () => void mergeSelectedByDistance())
 for (const op of ['union', 'difference', 'intersect'] as const) registerCommand(`modeling.${op}`, () => void runBoolean(op))
 registerCommand('library.addSelection', () => void addSelectionToLibrary())

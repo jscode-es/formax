@@ -34,12 +34,21 @@ mi-plugin/
 | --- | --- | --- |
 | `formax.commands.register(id, async () => {})` | — | — |
 | `formax.scene.selection()` | `scene:read` | ids de los nodos seleccionados |
-| `formax.scene.getMesh(nodeId)` | `scene:read` | `{ positions: Float32Array, indices: Uint32Array }` (espacio local) o `null` |
+| `formax.scene.getMesh(nodeId)` | `scene:read` | `{ positions, indices, normals?, uvs?, colors? }` (`Float32Array`/`Uint32Array`, espacio local) o `null` |
 | `formax.scene.replaceMesh(nodeId, mesh)` | `scene:write` | `true` si se aplicó |
 | `formax.scene.addMesh(nombre, mesh)` | `scene:write` | id del nodo nuevo |
 | `formax.ui.toast(texto, 'info' \| 'success' \| 'error')` | — | — |
 
-Todo es asíncrono. Lo que hace un comando en la escena es **un solo paso de deshacer**. Las normales se recalculan; UV y colores no se conservan al reemplazar.
+Todo es asíncrono. Lo que hace un comando en la escena es **un solo paso de deshacer**.
+
+Atributos opcionales al reemplazar (`normals` 3 por vértice, `uvs` 2, `colors` 3; números finitos o se rechaza la malla):
+- Si el plugin los envía, se usan tal cual.
+- Si no los envía y el número de vértices no cambia, se **conservan** los UV, colores y costuras del original; si además los índices son idénticos, también los grupos y los quads.
+- Las normales que falten se recalculan.
+
+## Herramientas del núcleo como plugins
+
+Las funciones del núcleo se escriben como plugins integrados cuando la API basta (principio 6). Ejemplo: `resources/plugins/formax.shading/` (sombreado suave y plano). Los comandos de la app (`modeling.smoothNormals`, `modeling.flatNormals`) llaman al plugin si está activo y, si no, a la implementación interna en un worker: desactivar un plugin integrado nunca deja una herramienta sin funcionar. Lo pesado (remallado, booleanas, IA) sigue en `electron/workers`.
 
 ## Límites
 - El plugin corre en un worker aislado: sin red, sin archivos, sin acceso a la interfaz.

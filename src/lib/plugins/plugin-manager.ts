@@ -6,7 +6,7 @@
  */
 import i18n from '@/i18n'
 import { addMeshNode, replaceNodeMesh } from '@/core/commands/scene-commands'
-import { withNormals } from '@/geometry/mesh/mesh-data'
+import { meshForPlugin, mergePluginMesh } from '@/plugins/mesh-merge'
 import { executeCommand, registerCommand, unregisterCommand } from '@/lib/commands/app-commands'
 import { registerPaletteSource } from '@/lib/commands/palette'
 import { toast } from '@/lib/notify/toast'
@@ -38,16 +38,16 @@ function bridgeFor(manifest: PluginManifest): PluginBridge {
       const node = scene.nodes[nodeId]
       if (!node || node.kind !== 'mesh') return null
       const mesh = scene.meshes[node.meshId]
-      return mesh ? { positions: mesh.positions, indices: mesh.indices } : null
+      return mesh ? meshForPlugin(mesh) : null
     },
     replaceMesh: (nodeId, mesh) => {
       const node = getScene().nodes[nodeId]
       if (!node || node.kind !== 'mesh') return false
-      doc().execute(replaceNodeMesh(nodeId, withNormals(mesh)))
+      doc().execute(replaceNodeMesh(nodeId, mergePluginMesh(getScene().meshes[node.meshId], mesh)))
       return true
     },
     addMesh: (name, mesh) => {
-      const command = addMeshNode(withNormals(mesh), name)
+      const command = addMeshNode(mergePluginMesh(undefined, mesh), name)
       doc().execute(command)
       return command.selectAfter?.[0] ?? ''
     },

@@ -15,10 +15,18 @@ export type PluginResponse = { type: 'result'; id: number; value?: unknown; erro
 
 export type PluginMethod = 'scene.selection' | 'scene.getMesh' | 'scene.replaceMesh' | 'scene.addMesh' | 'ui.toast'
 
-/** A mesh as plugins see it (local space of its node). */
+/**
+ * A mesh as plugins see it (local space of its node). Normals, UVs and colours are optional:
+ * what a plugin leaves out of replaceMesh is kept from the mesh it replaces when the vertex count
+ * is the same (see mesh-merge.ts), and normals are computed when missing.
+ */
 export interface PluginMesh {
   positions: Float32Array
   indices: Uint32Array
+  normals?: Float32Array
+  uvs?: Float32Array
+  /** Linear RGB per vertex, 0–1. */
+  colors?: Float32Array
 }
 
 /**
@@ -86,5 +94,15 @@ export function validMesh(value: unknown, maxVertices = 5_000_000): PluginMesh |
   for (let i = 0; i < positions.length; i++) if (!Number.isFinite(positions[i]!)) return null
   const n = positions.length / 3
   for (let i = 0; i < indices.length; i++) if (indices[i]! >= n) return null
-  return { positions, indices }
+  const out: PluginMesh = { positions, indices }
+  const attrs = m as { normals?: unknown; uvs?: unknown; colors?: unknown }
+  // Optional attributes: Float32Array of the right length and finite, or the whole mesh is refused.
+  for (const [key, per] of [['normals', 3], ['uvs', 2], ['colors', 3]] as const) {
+    const v = attrs[key]
+    if (v === undefined || v === null) continue
+    if (!(v instanceof Float32Array) || v.length !== n * per) return null
+    for (let i = 0; i < v.length; i++) if (!Number.isFinite(v[i]!)) return null
+    out[key] = v
+  }
+  return out
 }
