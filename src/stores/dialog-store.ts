@@ -14,6 +14,8 @@ export interface PromptRequest {
   initialValue?: string
   placeholder?: string
   confirmLabel: string
+  /** Longest answer (default 120, enough for names). */
+  maxLength?: number
 }
 
 interface DialogState {

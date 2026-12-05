@@ -1,6 +1,8 @@
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
-import { clayUntextured, importContent, restOnGround, withAiReference } from '@/core/commands/scene-commands'
+import { clayUntextured, importContent, placeContent, withAiReference } from '@/core/commands/scene-commands'
+import { composeNegative, composePrompt, planBatch, rowGap, type AiStyle } from '@/core/ai/style'
+import type { Vec3 } from '@/core/project/types'
 import { coreEvents } from '@/core/events/emitter'
 import { createProject } from '@/core/project/factory'
 import { getProvider } from '@/ai/providers/registry'
@@ -15,7 +17,8 @@ import { exclusiveAiTask } from './busy'
 import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 import type { AiProviderInfo } from '@/ai/providers/registry'
 import { useDialogStore } from '@/stores/dialog-store'
-import { useDocumentStore } from '@/stores/document-store'
+import { getScene, useDocumentStore } from '@/stores/document-store'
+import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
 import type { AiGenerateRequest, AiImageInput, LocalAiProviderId } from '@shared/types/ai'
 import type { ManagedModelId } from '@shared/types/ai-models'
@@ -97,6 +100,28 @@ export function generateModel(): Promise<void> {
   return exclusiveAiTask('generate', runGeneration)
 }
 
+/** The project's active AI style (B6.7), if it still exists in the library. */
+export function activeStyle(): AiStyle | null {
+  const id = getScene().aiStyleId
+  return id ? (useLibraryStore.getState().styles.find((s) => s.id === id) ?? null) : null
+}
+
+/** One piece to generate: inputs as sent to the model, plus how to place and record it. */
+interface PieceSpec {
+  inputs: { mode: AiGenerateRequest['mode']; images: AiImageInput[]; prompt?: string }
+  /** What the piece is, without the style (names it). */
+  description?: string
+  negative?: string
+  seed: number
+  height: number | null
+  /** Left side of the piece in a row (batches); null = where the model puts it. */
+  minX: number | null
+  collectionId?: string | null
+  frame: boolean
+}
+
+type PieceResult = { bounds: { min: Vec3; max: Vec3 } | null; rootIds: string[] } | null
+
 async function runGeneration(): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
@@ -111,19 +136,93 @@ async function runGeneration(): Promise<void> {
     return
   }
 
+  const ai = useAiStore.getState()
+  const style = activeStyle()
+  const tab = effectiveTab(ai.tab, provider)
+  if (tab === 'text' && ai.batchMode) return runBatch(provider, style)
+
   const inputs = collectInputs()
   if (!inputs) return void toast.info(t('ai.needInput'))
   if (inputs.mode === 'text' && !provider.capabilities.text) return void toast.info(t('ai.textNotSupported', { name: provider.name }))
+  const description = inputs.prompt
+  const negative = composeNegative(style)
+  await generatePiece(provider, {
+    inputs: description ? { ...inputs, prompt: composePrompt(description, style) } : inputs,
+    ...(description ? { description } : {}),
+    ...(inputs.mode === 'text' && negative ? { negative } : {}),
+    seed: style ? style.seed : opt('seed', 42),
+    height: style?.height ?? null,
+    minX: null,
+    frame: true,
+  })
+}
 
+/** Text tab in batch mode: one piece per line (× variants), in a row, with the active style. */
+async function runBatch(provider: AiProviderInfo, style: AiStyle | null): Promise<void> {
+  if (!provider.capabilities.text) return void toast.info(t('ai.textNotSupported', { name: provider.name }))
+  const ai = useAiStore.getState()
+  const items = planBatch(ai.prompt, ai.variants, style, opt('seed', 42))
+  if (!items.length) return void toast.info(t('ai.needInput'))
+  const negative = composeNegative(style)
+  const library = useLibraryStore.getState()
+  const collectionId =
+    items.length > 1
+      ? library.createCollection({ name: t('ai.batchCollection', { style: style?.name ?? t('ai.noStyle'), time: new Date().toLocaleTimeString() }) }, library.currentId)
+      : null
+  const placed: string[] = []
+  let cursor: number | null = null
+  let lastWidth = 0
+  let done = 0
+  try {
+    for (const [index, item] of items.entries()) {
+      useAiStore.getState().setBatch({ index: index + 1, total: items.length })
+      const minX: number | null = cursor === null ? null : cursor + rowGap(lastWidth, lastWidth)
+      const result = await generatePiece(provider, {
+        inputs: { mode: 'text', images: [], prompt: composePrompt(item.description, style) },
+        description: item.description,
+        ...(negative ? { negative } : {}),
+        seed: item.seed,
+        height: item.height,
+        minX,
+        collectionId,
+        frame: false,
+      })
+      if (!result) break // cancelled or failed: keep what is done
+      done++
+      placed.push(...result.rootIds)
+      if (result.bounds) {
+        cursor = result.bounds.max[0]
+        lastWidth = result.bounds.max[0] - result.bounds.min[0]
+      }
+    }
+  } finally {
+    useAiStore.getState().setBatch(null)
+  }
+  if (placed.length) {
+    useDocumentStore.getState().selectMany(placed)
+    coreEvents.emit('viewport:frame', { nodeIds: placed })
+  }
+  if (items.length > 1) {
+    toast.success(t('ai.batchDone', { done, total: items.length }))
+    notifyDesktop(t('ai.batchDone', { done, total: items.length }))
+  }
+}
+
+/** Runs one generation as a background job and puts the result in the scene. Null if it did not finish. */
+async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise<PieceResult> {
+  const api = window.formax
+  if (!api) return null
+  const { inputs, description } = spec
   const jobId = `ai_${Date.now().toString(36)}`
   const prompt = inputs.prompt
-  const label = prompt ? prompt.slice(0, 40) : inputs.images.length > 1 ? t('ai.multiview') : t('ai.singleView')
+  const label = description ? description.slice(0, 40) : inputs.images.length > 1 ? t('ai.multiview') : t('ai.singleView')
   const request: AiGenerateRequest = {
     jobId,
     provider: provider.id as LocalAiProviderId,
     ...inputs,
+    ...(spec.negative ? { negative: spec.negative } : {}),
     params: {
-      seed: opt('seed', 42),
+      seed: spec.seed,
       steps: opt('steps', 30),
       guidance: opt('guidance', 5),
       octreeResolution: Number(opt('octree', '384')),
@@ -134,9 +233,9 @@ async function runGeneration(): Promise<void> {
   }
 
   const preview = new GenerationPreviewController(jobId, provider.name, provider.generation)
-  // The preview is a pure observer: any failure inside it must never affect the job.
   // The image the model is built from: the user's reference, or the one drawn from the prompt.
   let reference: { mime: string; data: Uint8Array } | null = inputs.images[0] ? { mime: inputs.images[0].mime, data: inputs.images[0].data } : null
+  // The preview is a pure observer: any failure inside it must never affect the job.
   const offEvents = api.ai.onEvent((ev) => {
     if (ev.type === 'image' && ev.jobId === jobId) reference = { mime: ev.mime, data: ev.data }
     try {
@@ -161,26 +260,37 @@ async function runGeneration(): Promise<void> {
     },
   }, { desktopOnSuccess: false })
   offEvents()
-  if (!glb) return void preview.end()
+  if (!glb) {
+    preview.end()
+    return null
+  }
 
   try {
-    const name = prompt ? prompt.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
-    // Rest the model on the grid: generators centre it on the origin.
-    const imported = clayUntextured(restOnGround(await importModel(glb, `${name}.glb`)))
-    const content = withAiReference(imported, reference, t('ai.referenceName', { name }), prompt)
+    const name = description ? description.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
+    // Rest the model on the grid (generators centre it on the origin), at the style's height and row place.
+    const placed = placeContent(clayUntextured(await importModel(glb, `${name}.glb`)), { height: spec.height, minX: spec.minX })
+    const content = withAiReference(placed.content, reference, t('ai.referenceName', { name }), prompt)
     const command = importContent(content, name)
     useDocumentStore.getState().execute(command)
-    coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
+    if (spec.frame) coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
     preview.finish(content.rootIds)
-    void addSceneToLibrary(command.apply(createProject().scene), name, 'ai', { format: 'glb', ...(prompt ? { prompt } : {}) })
-    toast.success(t('ai.generated', { name }))
-    notifyDesktop(t('ai.generated', { name }))
+    void addSceneToLibrary(command.apply(createProject().scene), name, 'ai', {
+      format: 'glb',
+      ...(prompt ? { prompt } : {}),
+      ...(spec.collectionId !== undefined ? { collectionId: spec.collectionId } : {}),
+    })
+    if (spec.frame) {
+      toast.success(t('ai.generated', { name }))
+      notifyDesktop(t('ai.generated', { name }))
+    }
     // AI › Postprocess › Reduce polygons: generated meshes are often far denser than needed.
     if (opt('autoDecimate', false)) void decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, importedMeshIds())
+    return { bounds: placed.bounds, rootIds: content.rootIds }
   } catch (err) {
     console.error(err)
     preview.end()
     toast.error(t('ai.importFailed'))
+    return null
   }
 }
 

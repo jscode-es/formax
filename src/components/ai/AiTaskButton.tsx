@@ -24,6 +24,8 @@ export function AiTaskButton({ task, onClick, className, size, variant, children
   const busy = useAiStore((s) => s.busy)
   const stage = useAiStore((s) => s.generation?.stage ?? null)
   const progress = useAiStore((s) => s.generation?.progress ?? null)
+  const batchIndex = useAiStore((s) => s.batch?.index ?? 0)
+  const batchTotal = useAiStore((s) => s.batch?.total ?? 0)
   const running = busy === task
   const pct = progress != null ? Math.round(progress * 100) : null
   const classes = ['ai-task-button', running ? 'running' : '', className ?? ''].filter(Boolean).join(' ')
@@ -39,6 +41,7 @@ export function AiTaskButton({ task, onClick, className, size, variant, children
           />
           <span className="ai-task-label" role="status" aria-live="polite">
             {t('ai.processing')}
+            {batchTotal > 1 && <span className="ai-task-count"> {t('ai.batchCount', { index: batchIndex, total: batchTotal })}</span>}
             {stage && <span className="ai-task-stage"> · {t(`ai.stages.${stage}`)}</span>}
             {pct != null && <span className="ai-task-pct"> {pct}%</span>}
           </span>

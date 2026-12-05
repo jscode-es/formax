@@ -346,6 +346,64 @@ export function restOnGround(content: ImportedContent): ImportedContent {
   }
 }
 
+/** World-space bounding box of imported content (meshes only); null when it has no geometry. */
+export function contentBounds(content: ImportedContent): { min: Vec3; max: Vec3 } | null {
+  const scene = importContent(content, '').apply(createProject().scene)
+  const min: Vec3 = [Infinity, Infinity, Infinity]
+  const max: Vec3 = [-Infinity, -Infinity, -Infinity]
+  for (const node of Object.values(scene.nodes)) {
+    if (node.kind !== 'mesh') continue
+    const mesh = scene.meshes[node.meshId]
+    if (!mesh) continue
+    const p = transformPositions(mesh.positions, worldMatrix(scene, node.id))
+    for (let i = 0; i < p.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        const v = p[i + k]!
+        if (v < min[k]!) min[k] = v
+        if (v > max[k]!) max[k] = v
+      }
+    }
+  }
+  return Number.isFinite(min[0]) ? { min, max } : null
+}
+
+/**
+ * Places generated content for a style or a batch (B6.7): scales it uniformly (about the origin)
+ * to `height` metres, rests it on the ground and, with `minX`, moves it so its left side starts
+ * there (pieces of a batch go in a row). Returns the placed content and its final bounds.
+ */
+export function placeContent(content: ImportedContent, opts: { height: number | null; minX: number | null }): { content: ImportedContent; bounds: { min: Vec3; max: Vec3 } | null } {
+  const b = contentBounds(content)
+  if (!b) return { content, bounds: null }
+  const h = b.max[1] - b.min[1]
+  const s = opts.height && h > 1e-6 ? opts.height / h : 1
+  const dx = opts.minX === null ? 0 : opts.minX - b.min[0] * s
+  const dy = -b.min[1] * s
+  const nodes = content.nodes.map((n) => {
+    if (n.parentId) return n
+    const [x, y, z] = n.transform.position
+    const [sx, sy, sz] = n.transform.scale
+    return { ...n, transform: { ...n.transform, position: [x * s + dx, y * s + dy, z * s] as Vec3, scale: [sx * s, sy * s, sz * s] as Vec3 } }
+  })
+  const bounds = {
+    min: [b.min[0] * s + dx, 0, b.min[2] * s] as Vec3,
+    max: [b.max[0] * s + dx, (b.max[1] - b.min[1]) * s, b.max[2] * s] as Vec3,
+  }
+  return { content: { ...content, nodes }, bounds }
+}
+
+/** Project style (B6.7): which library style new AI generations use; null = none. */
+export function setAiStyle(styleId: string | null): Command {
+  return {
+    labelKey: 'history.aiStyle',
+    apply: (scene) => {
+      if ((scene.aiStyleId ?? null) === styleId) return scene
+      const { aiStyleId: _old, ...rest } = scene
+      return styleId ? { ...rest, aiStyleId: styleId } : rest
+    },
+  }
+}
+
 /**
  * Turns a whole scene into importable content with fresh ids for nodes, meshes and
  * materials, so the same asset can be inserted many times without collisions.

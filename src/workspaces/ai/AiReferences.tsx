@@ -2,11 +2,14 @@
 
 import { ImagePlus, Sparkles, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Icon, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
+import { Icon, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { getProvider } from '@/ai/providers/registry'
 import { AiTaskButton } from '@/components/ai/AiTaskButton'
+import { NumberInput } from '@/components/ui/NumberInput'
+import { planBatch } from '@/core/ai/style'
 import { effectiveTab, pickReference, supportedTabs } from '@/lib/ai/generate'
+import { AiStylePicker } from './AiStylePicker'
 import { useOptionsStore } from '@/stores/options-store'
 import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 
@@ -37,7 +40,7 @@ function DropSlot({ label, image, onPick, onClear, tall }: { label: string; imag
 /** "References" block of the AI workspace: text, single image or multiview input. */
 export function AiReferences() {
   const { t } = useTranslation()
-  const { tab: chosenTab, prompt, single, views, setTab, setPrompt, setSingle, setView } = useAiStore()
+  const { tab: chosenTab, prompt, single, views, setTab, setPrompt, setSingle, setView, batchMode, setBatchMode, variants, setVariants } = useAiStore()
   // The inputs follow the selected model: a tab it can't use is disabled and falls back.
   const provider = getProvider(useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d'))
   const tabs = supportedTabs(provider)
@@ -48,8 +51,11 @@ export function AiReferences() {
     </TabsTrigger>
   )
 
+  const batchCount = tab === 'text' && batchMode ? planBatch(prompt, variants, null, 0).length : 0
+
   return (
     <div className="ai-references">
+      <AiStylePicker />
       <Tabs value={tab} onValueChange={(v) => setTab(v as AiInputTab)}>
         <TabsList fullWidth size="sm">
           {trigger('text', t('ai.fromText'))}
@@ -61,13 +67,23 @@ export function AiReferences() {
           <Textarea
             value={prompt}
             onChange={(e) => setPrompt(e.currentTarget.value)}
-            placeholder={t('ai.promptPlaceholder')}
+            placeholder={t(batchMode ? 'ai.batchPlaceholder' : 'ai.promptPlaceholder')}
             minRows={5}
             autoResize
             showCount
             maxLength={1000}
           />
-          <p className="option-note">{t('ai.textNote')}</p>
+          <label className="option-row">
+            <span className="option-label">{t('ai.batchMode')}</span>
+            <Switch checked={batchMode} onCheckedChange={setBatchMode} aria-label={t('ai.batchMode')} />
+          </label>
+          {batchMode && (
+            <div className="option-row">
+              <span className="option-label">{t('ai.variants')}</span>
+              <NumberInput className="option-number" value={variants} min={1} max={8} step={1} ariaLabel={t('ai.variants')} onCommit={setVariants} />
+            </div>
+          )}
+          <p className="option-note">{t(batchMode ? 'ai.batchNote' : 'ai.textNote')}</p>
         </TabsContent>
 
         <TabsContent value="single" className="ai-tab">
@@ -91,7 +107,7 @@ export function AiReferences() {
 
       <AiTaskButton task="generate" className="ai-generate" onClick={() => executeCommand('ai.generate')}>
         <Icon icon={Sparkles} size={14} />
-        {t('ai.generate')}
+        {batchCount > 1 ? t('ai.generateBatch', { count: batchCount }) : t('ai.generate')}
       </AiTaskButton>
     </div>
   )

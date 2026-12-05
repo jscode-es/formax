@@ -1,0 +1,85 @@
+/**
+ * Project styles (B6.7, docs/specs/style-kits.md): what a set of AI models shares so they look
+ * like pieces of the same kit. Pure TypeScript: prompt composition and batch planning.
+ */
+
+export interface AiStyle {
+  id: string
+  name: string
+  /** Added to every description before the image is drawn (text → image → 3D). */
+  prompt: string
+  /** Things to avoid, added to the negative prompt. */
+  negative: string
+  /** fixed = every piece starts from the same seed (more alike); vary = one seed per piece. */
+  seedMode: 'fixed' | 'vary'
+  seed: number
+  /** Height in metres every piece is scaled to (null = keep the generated size). */
+  height: number | null
+  createdAt: string
+}
+
+/** Longest description sent to the image model (its text encoder reads ~256 tokens). */
+export const MAX_PROMPT_CHARS = 400
+
+export function createStyle(id: string, name: string, createdAt: string): AiStyle {
+  return { id, name, prompt: '', negative: '', seedMode: 'fixed', seed: 42, height: null, createdAt }
+}
+
+/** Description + style text, the description first (it is what the piece is). */
+export function composePrompt(description: string, style: AiStyle | null): string {
+  const parts = [description.trim(), style?.prompt.trim() ?? ''].filter(Boolean)
+  return parts.join(', ').slice(0, MAX_PROMPT_CHARS)
+}
+
+/** The style's things to avoid, or undefined when there are none. */
+export function composeNegative(style: AiStyle | null): string | undefined {
+  const text = style?.negative.trim()
+  return text ? text.slice(0, MAX_PROMPT_CHARS) : undefined
+}
+
+export interface BatchItem {
+  /** What the piece is (one line of the list), without the style. */
+  description: string
+  seed: number
+  /** Height for this piece in metres (from "description | 1.5"), else the style's. */
+  height: number | null
+}
+
+/**
+ * Plans a batch from a list (one description per line, optionally "description | height in m")
+ * and a number of variants per line. Seeds: with a fixed seed, every line starts from it and its
+ * variants count up from there (same seed would give the same result); with "vary", each piece
+ * gets its own seed.
+ */
+export function planBatch(text: string, variants: number, style: AiStyle | null, baseSeed: number): BatchItem[] {
+  const count = Math.max(1, Math.min(8, Math.floor(variants) || 1))
+  const seed0 = style ? style.seed : baseSeed
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+  const items: BatchItem[] = []
+  lines.forEach((line, li) => {
+    const m = /^(.*?)\s*\|\s*(\d+(?:[.,]\d+)?)\s*m?$/i.exec(line)
+    const description = (m ? m[1]! : line).trim()
+    if (!description) return
+    const own = m ? Number(m[2]!.replace(',', '.')) : NaN
+    const height = Number.isFinite(own) && own > 0 ? own : (style?.height ?? null)
+    for (let v = 0; v < count; v++) {
+      const seed = style?.seedMode === 'fixed' ? seed0 + v : seed0 + li * count + v
+      items.push({ description, seed, height })
+    }
+  })
+  return items
+}
+
+/** Uniform scale that brings a model of `currentHeight` to `target` (1 when either is unknown). */
+export function heightScale(currentHeight: number, target: number | null): number {
+  if (!target || !(currentHeight > 1e-6)) return 1
+  return target / currentHeight
+}
+
+/** Gap between pieces placed in a row (fraction of the larger neighbour's width, at least 0.2 m). */
+export function rowGap(widthA: number, widthB: number): number {
+  return Math.max(0.2, 0.25 * Math.max(widthA, widthB))
+}

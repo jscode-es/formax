@@ -65,7 +65,7 @@ T2I_NEGATIVE = (
 T2I_STEPS = 25
 
 
-def text_to_image(job, prompt, seed):
+def text_to_image(job, prompt, seed, negative=None):
     global _t2i
     if not args.t2i_model_path:
         raise ValueError("Text to 3D needs the text-to-image weights: repair Hunyuan3D-2 in AI › Manage models")
@@ -90,8 +90,9 @@ def text_to_image(job, prompt, seed):
     generator = torch.Generator(device="cpu").manual_seed(int(seed))
     with torch.inference_mode():
         image = _t2i(
-            prompt=prompt[:120] + T2I_POSITIVE,
-            negative_prompt=T2I_NEGATIVE,
+            # Up to 400 characters: room for a style after the description (mT5 reads 256 tokens).
+            prompt=prompt[:400] + T2I_POSITIVE,
+            negative_prompt=T2I_NEGATIVE + ("," + negative[:400] if negative else ""),
             num_inference_steps=T2I_STEPS,
             pag_scale=1.3,
             width=1024,
@@ -123,7 +124,7 @@ def draw_reference(job):
     if not prompt:
         raise ValueError("Write how the model should look")
     job.stage("preprocess", 0)
-    image = text_to_image(job, prompt, req["params"]["seed"])
+    image = text_to_image(job, prompt, req["params"]["seed"], req.get("negative"))
     job.check()
     buf = io.BytesIO()
     image.convert("RGB").save(buf, format="PNG")
@@ -141,7 +142,7 @@ def generate(job):
         if not prompt:
             raise ValueError("Write what to generate")
         job.stage("preprocess", 0)
-        drawn = text_to_image(job, prompt, p["seed"])
+        drawn = text_to_image(job, prompt, p["seed"], req.get("negative"))
         job.reference(drawn)  # kept with the model: AI texturing needs a reference image
         images = [drawn.convert("RGBA")]
     if not images:

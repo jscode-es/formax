@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { DEMO_ASSETS, DEMO_COLLECTIONS } from '@/library/demo-assets'
 import { hasLibraryStorage, loadIndex, saveIndex } from '@/library/storage'
+import type { AiStyle } from '@/core/ai/style'
 import { COLLECTION_COLORS, type LibraryAsset, type LibraryCollection, type LibraryOriginFilter, type LibrarySort } from '@/library/types'
 const newId = () => `col-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 
@@ -9,6 +10,11 @@ interface LibraryState {
   loaded: boolean
   assets: LibraryAsset[]
   collections: LibraryCollection[]
+  /** AI styles (B6.7), reusable across projects. */
+  styles: AiStyle[]
+  /** Adds the style or replaces the one with the same id. */
+  saveStyle: (style: AiStyle) => void
+  deleteStyle: (id: string) => void
   /** Open collection; null = library root. */
   currentId: string | null
   query: string
@@ -41,6 +47,10 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   loaded: false,
   assets: [],
   collections: [],
+  styles: [],
+  saveStyle: (style) =>
+    set((s) => ({ styles: s.styles.some((x) => x.id === style.id) ? s.styles.map((x) => (x.id === style.id ? style : x)) : [...s.styles, style] })),
+  deleteStyle: (id) => set((s) => ({ styles: s.styles.filter((x) => x.id !== id) })),
   currentId: null,
   query: '',
   origin: 'all',
@@ -84,7 +94,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       return
     }
     const index = await loadIndex()
-    set({ assets: index.assets, collections: index.collections, loaded: true })
+    set({ assets: index.assets, collections: index.collections, styles: index.styles ?? [], loaded: true })
   },
   addAsset: (asset) => set((s) => ({ assets: [asset, ...s.assets], selectedId: asset.id })),
   updateAsset: (id, patch) => set((s) => ({ assets: s.assets.map((a) => (a.id === id ? { ...a, ...patch } : a)) })),
@@ -143,13 +153,13 @@ export function filterAssets(assets: LibraryAsset[], query: string, origin: Libr
   )
 }
 
-// Persist the index (debounced) whenever assets or collections change.
+// Persist the index (debounced) whenever assets, collections or styles change.
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 useLibraryStore.subscribe((s, prev) => {
-  if (!s.loaded || !hasLibraryStorage() || (s.assets === prev.assets && s.collections === prev.collections)) return
+  if (!s.loaded || !hasLibraryStorage() || (s.assets === prev.assets && s.collections === prev.collections && s.styles === prev.styles)) return
   clearTimeout(saveTimer)
   saveTimer = setTimeout(() => {
-    const { assets, collections } = useLibraryStore.getState()
-    void saveIndex({ version: 1, assets, collections }).catch((err) => console.error('[library] save failed', err))
+    const { assets, collections, styles } = useLibraryStore.getState()
+    void saveIndex({ version: 1, assets, collections, styles }).catch((err) => console.error('[library] save failed', err))
   }, 300)
 })

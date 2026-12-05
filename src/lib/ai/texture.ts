@@ -20,6 +20,8 @@ import { useOptionsStore } from '@/stores/options-store'
 import type { ManagedModelId } from '@shared/types/ai-models'
 import { GenerationPreviewController } from './preview-controller'
 import { exclusiveAiTask } from './busy'
+import { activeStyle } from './generate'
+import { composeNegative, composePrompt } from '@/core/ai/style'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
@@ -56,7 +58,7 @@ async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
 const DRAW_MODEL: ManagedModelId = 'hunyuan3d-2mini'
 
 /** Draws a reference image from a description with the local engine, as a background job. */
-async function drawReference(prompt: string, name: string): Promise<{ mime: string; data: Uint8Array } | null> {
+async function drawReference(prompt: string, name: string, negative?: string): Promise<{ mime: string; data: Uint8Array } | null> {
   const api = window.formax
   if (!api) return null
   const jobId = `img_${Date.now().toString(36)}`
@@ -78,7 +80,7 @@ async function drawReference(prompt: string, name: string): Promise<{ mime: stri
         const onAbort = () => api.ai.cancel(jobId)
         signal.addEventListener('abort', onAbort, { once: true })
         try {
-          return await whileInferring(() => api.ai.image({ jobId, prompt, seed: opt('seed', 42) }))
+          return await whileInferring(() => api.ai.image({ jobId, prompt, ...(negative ? { negative } : {}), seed: activeStyle()?.seed ?? opt('seed', 42) }))
         } finally {
           off()
           signal.removeEventListener('abort', onAbort)
@@ -129,14 +131,18 @@ async function runTexturing(): Promise<void> {
         initialValue: aiPromptOf(scene, node.id) ?? '',
         placeholder: t('aiTexture.describePlaceholder'),
         confirmLabel: t('aiTexture.describeConfirm'),
+        maxLength: 400,
       })
     )?.trim()
     if (!prompt) return
     if (!ready(DRAW_MODEL, 'Hunyuan3D-2 mini')) return
-    image = await drawReference(prompt, node.name)
+    // The project's style (B6.7) unless the description already carries it (one generated with it).
+    const style = activeStyle()
+    const full = style?.prompt.trim() && !prompt.includes(style.prompt.trim()) ? composePrompt(prompt, style) : prompt
+    image = await drawReference(full, node.name, composeNegative(style))
     if (!image) return
     const tex = { id: newId('tex'), name: t('ai.referenceName', { name: node.name }), mime: image.mime, data: image.data }
-    useDocumentStore.getState().execute(setAiReference(node.id, tex, prompt))
+    useDocumentStore.getState().execute(setAiReference(node.id, tex, full))
   }
 
   const display = node.modifiers?.some((m) => m.enabled) ? evaluateModifiers(base, node.modifiers) : base

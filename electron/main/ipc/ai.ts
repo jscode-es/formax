@@ -25,6 +25,7 @@ const requestSchema = z.object({
     .array(z.object({ view: z.enum(['front', 'back', 'left', 'right', 'top']), mime: z.string().max(50), data: z.instanceof(Uint8Array) }))
     .max(8),
   prompt: z.string().max(2000).optional(),
+  negative: z.string().max(2000).optional(),
   params: z.object({
     seed: z.number().int().min(0),
     steps: z.number().int().min(1).max(200),
@@ -46,6 +47,7 @@ const textureSchema = z.object({
 const imageSchema = z.object({
   jobId: z.string().min(1).max(100),
   prompt: z.string().trim().min(1).max(2000),
+  negative: z.string().max(2000).optional(),
   seed: z.number().int().min(0),
 })
 

@@ -143,6 +143,8 @@ export interface Scene {
   canvases?: Readonly<Record<string, Canvas2DDoc>>
   /** Environment map (B13.1): texture id of an equirectangular .hdr/.exr/image; absent = the built-in studio. */
   environmentMap?: string
+  /** Active AI style (B6.7): id of a style in the library, applied to new generations. */
+  aiStyleId?: string
 }
 
 export interface SkinData {

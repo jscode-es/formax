@@ -24,6 +24,8 @@ export interface AiGenerateRequest {
   mode: 'single' | 'multiview' | 'text'
   images: AiImageInput[]
   prompt?: string
+  /** Things to avoid (a style's) for text → 3D, added to the image model's negative prompt. */
+  negative?: string
   params: AiGenerateParams
 }
 
@@ -38,6 +40,8 @@ export interface AiProgress {
 export interface AiImageRequest {
   jobId: string
   prompt: string
+  /** Things to avoid (a style's), added to the model's own negative prompt. */
+  negative?: string
   seed: number
 }
 

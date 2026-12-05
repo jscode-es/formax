@@ -1,16 +1,19 @@
 import { parseProject, serializeProject } from '@/core/project/serialization'
 import type { Project } from '@/core/project/types'
+import type { AiStyle } from '@/core/ai/style'
 import type { LibraryAsset, LibraryCollection } from './types'
 
 /**
  * On-disk library (Electron only):
- *   <userData>/library/index.json        assets + collections metadata (thumbnails inline)
+ *   <userData>/library/index.json        assets + collections metadata (thumbnails inline) + AI styles
  *   <userData>/library/assets/<id>.formax  one project file per asset
  */
 export interface LibraryIndex {
   version: 1
   assets: LibraryAsset[]
   collections: LibraryCollection[]
+  /** AI styles (B6.7), reusable across projects. Absent in indexes written before them. */
+  styles?: AiStyle[]
 }
 
 let rootPromise: Promise<string> | null = null
@@ -28,11 +31,11 @@ export const hasLibraryStorage = () => typeof window !== 'undefined' && !!window
 export async function loadIndex(): Promise<LibraryIndex> {
   try {
     const bytes = await window.formax!.fs.readFileIfExists(`${await root()}/index.json`)
-    if (!bytes) return { version: 1, assets: [], collections: [] } // first run
+    if (!bytes) return { version: 1, assets: [], collections: [], styles: [] } // first run
     const index = JSON.parse(new TextDecoder().decode(bytes)) as LibraryIndex
-    return { version: 1, assets: index.assets ?? [], collections: index.collections ?? [] }
+    return { version: 1, assets: index.assets ?? [], collections: index.collections ?? [], styles: index.styles ?? [] }
   } catch {
-    return { version: 1, assets: [], collections: [] } // first run
+    return { version: 1, assets: [], collections: [], styles: [] } // first run
   }
 }
 

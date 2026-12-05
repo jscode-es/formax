@@ -57,7 +57,7 @@ function PromptDialog() {
             placeholder={req?.placeholder}
             aria-label={req?.title}
             autoFocus
-            maxLength={120}
+            maxLength={req?.maxLength ?? 120}
             className="collection-dialog-input"
           />
           <DialogFooter>

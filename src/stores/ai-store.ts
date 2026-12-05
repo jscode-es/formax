@@ -43,6 +43,15 @@ interface AiState {
   /** The AI task in progress, from the click until its result is in the scene (or it fails). */
   busy: AiTask | null
   setBusy: (busy: AiTask | null) => void
+  /** Text tab: one description per line, generated in a row (B6.7). */
+  batchMode: boolean
+  setBatchMode: (on: boolean) => void
+  /** Variants per description in batch mode (1–8). */
+  variants: number
+  setVariants: (n: number) => void
+  /** Piece of the running batch (1-based). */
+  batch: { index: number; total: number } | null
+  setBatch: (batch: { index: number; total: number } | null) => void
 
   generation: GenerationStatus | null
   setGeneration: (g: GenerationStatus | null) => void
@@ -77,6 +86,12 @@ export const useAiStore = create<AiState>((set, get) => ({
     }),
   busy: null,
   setBusy: (busy) => set({ busy }),
+  batchMode: false,
+  setBatchMode: (batchMode) => set({ batchMode }),
+  variants: 1,
+  setVariants: (n) => set({ variants: Math.max(1, Math.min(8, Math.round(n) || 1)) }),
+  batch: null,
+  setBatch: (batch) => set({ batch }),
   generation: null,
   setGeneration: (generation) => set({ generation }),
   patchGeneration: (patch) => set((s) => (s.generation ? { generation: { ...s.generation, ...patch } } : {})),
