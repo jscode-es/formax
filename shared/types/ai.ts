@@ -1,7 +1,7 @@
 import type { RemoteAiProviderId } from '../ai/remote-providers'
 
 /** Shared AI generation types (renderer ⇄ main). */
-export type LocalAiProviderId = 'hunyuan3d' | 'trellis'
+export type LocalAiProviderId = 'hunyuan3d' | 'trellis' | 'triposg'
 export type { RemoteAiProviderId } from '../ai/remote-providers'
 
 export interface AiImageInput {

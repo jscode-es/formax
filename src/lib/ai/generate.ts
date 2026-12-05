@@ -48,7 +48,7 @@ export function effectiveTab(tab: AiInputTab, provider: AiProviderInfo): AiInput
 }
 
 /** Managed model that runs each local provider. */
-export const PROVIDER_MODEL: Record<LocalAiProviderId, ManagedModelId> = { hunyuan3d: 'hunyuan3d-2mini', trellis: 'trellis-image-large' }
+export const PROVIDER_MODEL: Record<LocalAiProviderId, ManagedModelId> = { hunyuan3d: 'hunyuan3d-2mini', trellis: 'trellis-image-large', triposg: 'triposg' }
 
 /** Picks an image file for a reference slot. */
 export async function pickReference(): Promise<ReferenceImage | null> {

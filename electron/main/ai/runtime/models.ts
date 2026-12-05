@@ -26,6 +26,8 @@ export interface Recipe {
   sourceDir: string
   /** Extra packages installed with torch from its index, per backend (their builds must match torch). */
   torchExtras: Partial<Record<TorchBackend, string[]>>
+  /** Skip the source's requirements.txt (when it pins something that cannot install everywhere); list packages in extraPackages. */
+  skipRequirements?: boolean
   /** Extra pip packages after requirements.txt. */
   extraPackages: string[]
   /** Install the source as a package (pip install -e). */
@@ -199,6 +201,54 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       script: 'hunyuan_paint_engine.py',
       args: ['--model_path', 'tencent/Hunyuan3D-2', '--subfolder', 'hunyuan3d-paint-v2-0-turbo'],
       env: { HY3DGEN_MODELS: weightsDir },
+    }),
+  },
+  triposg: {
+    info: {
+      id: 'triposg',
+      provider: 'triposg',
+      task: 'shape',
+      name: 'TripoSG',
+      diskGb: 9,
+      vramGb: 8,
+      experimental: true,
+      // Code and weights MIT. Background removal with rembg/U²-Net (Apache-2.0) instead of the repo's
+      // RMBG-1.4 (non-commercial); marching cubes instead of the diso CUDA extension (ADR 0025).
+      license: { name: 'MIT', url: 'https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE', restrictions: [] },
+      requirements: {
+        // Its image preprocessing calls .cuda(): NVIDIA only.
+        backends: ['cuda'],
+        platforms: ['win32', 'linux'],
+        minGpuMemoryMb: 8 * 1024,
+        minRamMb: 16 * 1024,
+        diskMb: 12 * 1024,
+      },
+    },
+    python: '3.10',
+    sourceZip: 'https://github.com/VAST-AI-Research/TripoSG/archive/refs/heads/main.zip',
+    sourceDir: 'TripoSG-main',
+    revision: 1,
+    torchExtras: {},
+    // requirements.txt pins numpy==1.22.3 and needs diso (a CUDA build): the same set without them.
+    skipRequirements: true,
+    extraPackages: [
+      'huggingface_hub', 'diffusers', 'transformers>=4.46,<5', 'einops', 'opencv-python', 'trimesh', 'omegaconf',
+      'scikit-image', 'numpy<2', 'peft', 'jaxtyping', 'typeguard', 'pymeshlab', 'rembg', 'onnxruntime',
+    ],
+    editable: false,
+    patches: [
+      {
+        file: path.join('triposg', 'inference_utils.py'),
+        find: 'from diso import DiffDMC\n',
+        replace: 'try:\n    from diso import DiffDMC  # optional CUDA build: only the flash decoder needs it\nexcept ImportError:  # ForMax uses use_flash_decoder=False (marching cubes)\n    DiffDMC = None\n',
+        why: 'diso needs a CUDA compiler on Windows; the hierarchical decoder does not use it',
+      },
+    ],
+    weights: [{ repo: 'VAST-AI/TripoSG', subfolders: [] }],
+    start: (weightsDir) => ({
+      script: 'triposg_engine.py',
+      args: ['--model_path', path.join(weightsDir, 'VAST-AI', 'TripoSG')],
+      env: {},
     }),
   },
 }

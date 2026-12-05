@@ -5,7 +5,7 @@
  */
 import type { GenerationStage } from '@shared/ai/engine-protocol'
 
-export type AiProviderId = 'hunyuan3d' | 'trellis' | 'tripo' | 'meshy' | 'rodin'
+export type AiProviderId = 'hunyuan3d' | 'trellis' | 'triposg' | 'tripo' | 'meshy' | 'rodin'
 
 /** What a provider can report while generating — the preview adapts to this (no invented progress). */
 export interface ProviderCapabilities {
@@ -52,6 +52,16 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     generation: { stages: ['preprocess', 'condition', 'structure', 'latent', 'decode', 'mesh', 'done'], stepProgress: false, intermediatePoints: ['voxels', 'gaussians'] },
     defaultUrl: 'http://127.0.0.1:7860',
     docsUrl: 'https://github.com/microsoft/TRELLIS',
+  },
+  {
+    id: 'triposg',
+    name: 'TripoSG',
+    kind: 'local',
+    available: true,
+    // MIT, no territorial restriction (ADR 0025). Image → shape only; texture with Texture with AI.
+    capabilities: { text: false, image: true, multiview: false, texture: false },
+    generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: [] },
+    docsUrl: 'https://github.com/VAST-AI-Research/TripoSG',
   },
   { id: 'tripo', name: 'Tripo', kind: 'remote', available: true, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://platform.tripo3d.ai/docs' },
   { id: 'meshy', name: 'Meshy', kind: 'remote', available: true, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://docs.meshy.ai' },

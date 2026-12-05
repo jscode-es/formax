@@ -259,7 +259,7 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
 
     begin('requirements')
     const req = path.join(srcDir(id), 'requirements.txt')
-    if (await exists(req)) await run(id, uv, ['pip', 'install', '--python', py, '-r', req], { env: uvEnv, cwd: srcDir(id) }, log)
+    if (!recipe.skipRequirements && (await exists(req))) await run(id, uv, ['pip', 'install', '--python', py, '-r', req], { env: uvEnv, cwd: srcDir(id) }, log)
 
     begin('packages')
     if (recipe.extraPackages.length) await run(id, uv, ['pip', 'install', '--python', py, ...recipe.extraPackages], { env: uvEnv }, log)

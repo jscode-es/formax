@@ -37,7 +37,7 @@
 - [x] Diseño 2D, biblioteca de recursos y plugins (con firma y catálogo en línea, ADR 0021)
 
 ## Pendiente
-- Modelo de IA por defecto con licencia sin restricción territorial (la de Hunyuan excluye la UE).
+- Modelo de IA por defecto con licencia sin restricción territorial (la de Hunyuan excluye la UE): TripoSG (MIT) implementado (ADR 0025), falta medirlo y aprobarlo.
 - Probar los proveedores en la nube (Tripo, Meshy, Rodin; implementados, ADR 0023) con claves reales, y Codex con el CLI del usuario.
 - Animación desde vídeo y movimientos generados por un modelo.
 - Instaladores firmados y actualización automática (certificados de Windows y Apple).

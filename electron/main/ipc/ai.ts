@@ -17,12 +17,13 @@ import { clearKey, keyStatus, setKey } from '../ai/remote/keys'
 const PROVIDER_MODEL: Record<Exclude<AiGenerateRequest['provider'], RemoteAiProviderId>, ManagedModelId> = {
   hunyuan3d: 'hunyuan3d-2mini',
   trellis: 'trellis-image-large',
+  triposg: 'triposg',
 }
 
-const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large', 'hunyuan3d-2paint'])
+const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large', 'hunyuan3d-2paint', 'triposg'])
 const requestSchema = z.object({
   jobId: z.string().min(1).max(100),
-  provider: z.enum(['hunyuan3d', 'trellis', ...REMOTE_PROVIDERS]),
+  provider: z.enum(['hunyuan3d', 'trellis', 'triposg', ...REMOTE_PROVIDERS]),
   mode: z.enum(['single', 'multiview', 'text']),
   images: z
     .array(z.object({ view: z.enum(['front', 'back', 'left', 'right', 'top']), mime: z.string().max(50), data: z.instanceof(Uint8Array) }))
