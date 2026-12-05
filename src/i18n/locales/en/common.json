@@ -815,7 +815,7 @@
       "seamHint": "Mark seam: click an edge to mark or unmark it; Shift+click marks the shortest path from the last vertex; Ctrl+click removes. Then \"Unwrap by seams\".",
       "retopoHint": "Draw quads: 4 clicks on the mesh make a quad (Shift on the 3rd, a triangle); clicks near a vertex reuse it; Ctrl+click drops the corners. Move vertex: drag it, it stays on the surface. Relax: click evens out around the cursor. Snap to surface: click glues the whole new mesh to the reference. With symmetry, every face and vertex has its mirror across X.",
       "motionNote": "Procedural motions for humanoid skeletons (auto-rig, Mixamo or Unreal names). The description, if any, picks the motion, speed and duration; otherwise the fields below are used.",
-      "quadRemeshNote": "Uses Instant Meshes (BSD), downloaded the first time. Creates \"<name> quads\" next to the original. ForMax stores triangles: each quad shows as two."
+      "quadRemeshNote": "Uses Instant Meshes (BSD), downloaded the first time. Creates \"<name> quads\" next to the original. Quads are kept when saving, in the wireframe and in OBJ exports."
     },
     "noActiveObject": "None",
     "selectObject": "Select an object to edit its transform.",

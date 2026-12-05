@@ -815,7 +815,7 @@
       "seamHint": "Marcar costura: clic en una arista la marca o quita; Mayús+clic marca el camino más corto desde el último vértice; Ctrl+clic borra. Luego «Desplegar por costuras».",
       "retopoHint": "Dibujar quads: 4 clics sobre la malla crean un quad (Mayús en el 3.º, un triángulo); los clics cerca de un vértice lo reutilizan; Ctrl+clic descarta las esquinas. Mover vértice: arrástralo, se queda pegado a la superficie. Relajar: clic suaviza alrededor del cursor. Ajustar a la superficie: clic pega toda la malla nueva a la referencia. Con simetría, cada cara y cada vértice tienen su reflejo en X.",
       "motionNote": "Movimientos procedurales para esqueletos humanoides (auto-rig, Mixamo o Unreal). La descripción, si la hay, elige el movimiento, la velocidad y la duración; si no, se usan los campos de abajo.",
-      "quadRemeshNote": "Usa Instant Meshes (BSD), que se descarga la primera vez. Crea «<nombre> quads» junto al original. ForMax guarda triángulos: cada quad se ve como dos."
+      "quadRemeshNote": "Usa Instant Meshes (BSD), que se descarga la primera vez. Crea «<nombre> quads» junto al original. Los quads se conservan al guardar, en el alámbrico y al exportar a OBJ."
     },
     "noActiveObject": "Ninguno",
     "selectObject": "Selecciona un objeto para editar su transformación.",

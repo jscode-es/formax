@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import path from 'node:path'
+import { APP_USER_MODEL_ID } from '../app/app-id'
 
 const DEV_URL = 'http://localhost:3000'
 
@@ -31,6 +32,15 @@ export function createMainWindow(isDev: boolean): BrowserWindow {
       sandbox: true,
     },
   })
+
+  // Windows takes the taskbar icon of an AppUserModelId from its Start menu shortcut, or else from
+  // the executable (electron.exe in development, so the Electron logo): name our icon for this
+  // window explicitly. The installed app has both anyway.
+  if (process.platform === 'win32') {
+    // Electron only uses the relaunch name together with the command.
+    const relaunchCommand = app.isPackaged ? `"${process.execPath}"` : `"${process.execPath}" "${app.getAppPath()}"`
+    win.setAppDetails({ appId: APP_USER_MODEL_ID, appIconPath: iconPath(), appIconIndex: 0, relaunchCommand, relaunchDisplayName: 'ForMax' })
+  }
 
   // Always start maximized.
   win.once('ready-to-show', () => {

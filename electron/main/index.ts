@@ -3,13 +3,14 @@ import path from 'node:path'
 import { registerIpcHandlers } from './ipc'
 import { registerAppProtocol, registerSchemePrivileges } from './protocol'
 import { createMainWindow } from './windows/main-window'
+import { APP_USER_MODEL_ID } from './app/app-id'
 
 const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
 
 registerSchemePrivileges()
 
 // Windows: own taskbar identity/icon instead of being grouped as "Electron".
-if (process.platform === 'win32') app.setAppUserModelId('app.formax3d.desktop')
+if (process.platform === 'win32') app.setAppUserModelId(APP_USER_MODEL_ID)
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()

@@ -13,11 +13,17 @@ const fmt = (n: number) => n.toLocaleString()
 /** Print 3D › Checks: last analysis of the active mesh (B10.5). */
 export function MeshReportField() {
   const { t } = useTranslation()
-  const active = useDocumentStore((s) => {
+  // Two primitive selections: a selector that builds an object would return a new value on every
+  // call, and React's useSyncExternalStore would re-render forever.
+  const activeId = useDocumentStore((s) => {
     const id = primaryMesh(s.history.present.scene, s.selection.activeId)
-    const n = id ? s.history.present.scene.nodes[id] : undefined
-    return n?.kind === 'mesh' ? { id: n.id, mesh: s.history.present.scene.meshes[n.meshId] } : null
+    return id && s.history.present.scene.nodes[id]?.kind === 'mesh' ? id : null
   })
+  const activeMesh = useDocumentStore((s) => {
+    const n = activeId ? s.history.present.scene.nodes[activeId] : undefined
+    return n?.kind === 'mesh' ? s.history.present.scene.meshes[n.meshId] : undefined
+  })
+  const active = activeId ? { id: activeId, mesh: activeMesh } : null
   const entry = useMeshReportStore((s) => (active ? s.reports[active.id] : undefined))
 
   if (!active) return <p className="option-note">{t('meshReport.selectMesh')}</p>
