@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { launchApp, runFromPalette } from './app'
+import { launchApp, quitApp, runFromPalette } from './app'
 
 test.describe('ForMax smoke', () => {
   test('opens with an empty scene, adds objects and switches workspaces', async () => {
@@ -21,7 +21,7 @@ test.describe('ForMax smoke', () => {
       await page.getByRole('button', { name: 'Animación' }).click()
       await expect(page.getByText('Captura de movimiento').first()).toBeVisible()
     } finally {
-      await app.close()
+      await quitApp(app)
     }
   })
 
@@ -35,7 +35,7 @@ test.describe('ForMax smoke', () => {
       await page.keyboard.press('Enter')
       await expect(page.getByText(/24 vertices · 12 triangles/)).toBeVisible()
     } finally {
-      await app.close()
+      await quitApp(app)
     }
   })
 
@@ -49,7 +49,7 @@ test.describe('ForMax smoke', () => {
       await page.getByRole('button', { name: 'Generar animación' }).click()
       await expect(page.getByText(/Caminar: \d+ fotogramas/)).toBeVisible()
     } finally {
-      await app.close()
+      await quitApp(app)
     }
   })
 })

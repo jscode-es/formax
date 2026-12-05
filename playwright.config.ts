@@ -14,6 +14,8 @@ export default defineConfig({
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
+  // A stuck action fails on its own (with the locator it waited for) instead of the whole test timing out.
+  use: { actionTimeout: 20_000 },
   webServer: {
     command: 'npm run build:electron && npm run dev:next',
     url: 'http://localhost:3000',
