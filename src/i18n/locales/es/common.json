@@ -705,7 +705,8 @@
       "motionSpeed": "Velocidad",
       "mocapToSelected": "Aplicar al esqueleto seleccionado",
       "importMocapButton": "Importar animación…",
-      "pureQuads": "Solo quads"
+      "pureQuads": "Solo quads",
+      "quadSymmetryX": "Simetría en X"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -801,7 +802,8 @@
       "polygroupLock": "El trazo solo mueve el grupo donde empieza.",
       "maskPolygroup": "Protege todo menos el grupo donde empezó el último trazo.",
       "mocapToSelected": "Con un esqueleto humanoide seleccionado, la captura se pasa a él emparejando las partes del cuerpo (nombres ForMax, Mixamo o Unreal). Si no, se crea un esqueleto nuevo.",
-      "pureQuads": "Sin triángulos sueltos. Desactivado, algunas zonas difíciles quedan con triángulos (suele ser más limpio)."
+      "pureQuads": "Sin triángulos sueltos. Desactivado, algunas zonas difíciles quedan con triángulos (suele ser más limpio).",
+      "quadSymmetryX": "Remalla la mitad x ≥ 0 y la refleja: las dos mitades quedan iguales y la costura cae en x = 0 (coordenadas del objeto). La malla tiene que estar cerrada."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1758,7 +1760,8 @@
     "installed": "Instant Meshes listo",
     "installFailed": "No se pudo instalar Instant Meshes: {{error}}",
     "done": "{{name}}: {{faces}} caras, {{quads}} % quads",
-    "notInstalled": "Instant Meshes no está instalado: el usuario debe usar Retopología › Remallar en quads una vez para descargarlo"
+    "notInstalled": "Instant Meshes no está instalado: el usuario debe usar Retopología › Remallar en quads una vez para descargarlo",
+    "symmetryNeedsClosed": "«{{name}}» no está cerrada: la simetría necesita cortarla por la mitad. Repárala primero (Impresión 3D › Reparar)."
   },
   "materials": {
     "newMaterialName": "Material de {{name}}"

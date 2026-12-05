@@ -705,7 +705,8 @@
       "motionSpeed": "Speed",
       "mocapToSelected": "Apply to the selected armature",
       "importMocapButton": "Import animation…",
-      "pureQuads": "Quads only"
+      "pureQuads": "Quads only",
+      "quadSymmetryX": "X symmetry"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -801,7 +802,8 @@
       "polygroupLock": "A stroke only moves the group where it starts.",
       "maskPolygroup": "Protects everything except the group where the last stroke started.",
       "mocapToSelected": "With a humanoid armature selected, the capture is moved onto it by matching body parts (ForMax, Mixamo or Unreal names). Otherwise a new armature is created.",
-      "pureQuads": "No stray triangles. Off, some hard areas keep triangles (usually cleaner)."
+      "pureQuads": "No stray triangles. Off, some hard areas keep triangles (usually cleaner).",
+      "quadSymmetryX": "Remeshes the x ≥ 0 half and mirrors it: both halves match and the seam lies on x = 0 (object coordinates). The mesh must be closed."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1758,7 +1760,8 @@
     "installed": "Instant Meshes ready",
     "installFailed": "Could not install Instant Meshes: {{error}}",
     "done": "{{name}}: {{faces}} faces, {{quads}}% quads",
-    "notInstalled": "Instant Meshes is not installed: the user must run Retopology › Quad remesh once to download it"
+    "notInstalled": "Instant Meshes is not installed: the user must run Retopology › Quad remesh once to download it",
+    "symmetryNeedsClosed": "“{{name}}” is not closed: symmetry needs to cut it in half. Repair it first (3D print › Repair)."
   },
   "materials": {
     "newMaterialName": "{{name}} material"

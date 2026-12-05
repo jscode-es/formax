@@ -413,11 +413,11 @@ export const SCENE_TOOLS: SceneTool[] = [
 
   tool(
     'quad_remesh',
-    'Rebuilds meshes as quads with Instant Meshes, adding "<name> quads" next to each original (which stays). faces is the target face count. Fails if the user has not installed the tool yet (they must run Retopology > Quad remesh once).',
-    z.object({ ids: z.array(z.string()).min(1), faces: z.number().int().min(16).max(2_000_000), pure_quads: z.boolean().optional() }),
-    { properties: { ids: idsSchema, faces: { type: 'integer', minimum: 16 }, pure_quads: { type: 'boolean' } }, required: ['ids', 'faces'] },
+    'Rebuilds meshes as quads with Instant Meshes, adding "<name> quads" next to each original (which stays). faces is the target face count; symmetry_x remeshes the x ≥ 0 half and mirrors it (closed meshes only). Fails if the user has not installed the tool yet (they must run Retopology > Quad remesh once).',
+    z.object({ ids: z.array(z.string()).min(1), faces: z.number().int().min(16).max(2_000_000), pure_quads: z.boolean().optional(), symmetry_x: z.boolean().optional() }),
+    { properties: { ids: idsSchema, faces: { type: 'integer', minimum: 16 }, pure_quads: { type: 'boolean' }, symmetry_x: { type: 'boolean' } }, required: ['ids', 'faces'] },
     async (a) => {
-      const r = await quadRemeshMeshes({ nodeIds: a.ids, faces: a.faces, ...(a.pure_quads !== undefined ? { pureQuads: a.pure_quads } : {}), interactive: false })
+      const r = await quadRemeshMeshes({ nodeIds: a.ids, faces: a.faces, ...(a.pure_quads !== undefined ? { pureQuads: a.pure_quads } : {}), ...(a.symmetry_x !== undefined ? { symmetryX: a.symmetry_x } : {}), interactive: false })
       if ('error' in r) return fail(i18n.t(r.error, { lng: 'en' }))
       return text(JSON.stringify(r.map((x) => ({ source: x.sourceId, id: x.newId, faces: x.faces, quad_percent: x.quadPercent }))))
     },

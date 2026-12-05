@@ -29,6 +29,7 @@ export const retopologyOptions: OptionsDefinition = {
         { id: 'targetFaces', type: 'number', default: 5000, min: 100, step: 500 },
         { id: 'pureQuads', type: 'switch', default: false, helpKey: 'options.help.pureQuads' },
         { id: 'preserveHardEdges', type: 'switch', default: true },
+        { id: 'quadSymmetryX', type: 'switch', default: false, helpKey: 'options.help.quadSymmetryX' },
         { id: 'applyRetopo', type: 'button', command: 'retopology.quadRemesh', variant: 'primary' },
         { id: 'quadRemeshNote', type: 'note' },
       ],

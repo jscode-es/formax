@@ -6,6 +6,9 @@
 import { addSiblingMesh } from '@/core/commands/scene-commands'
 import { computeNormals } from '@/geometry/mesh/mesh-data'
 import { meshToObj, objToMesh } from '@/geometry/mesh/obj'
+import { halfSpaceBox, mirrorHalf } from '@/geometry/retopo/symmetry'
+import type { MeshData } from '@/geometry/mesh/mesh-data'
+import { runInWorker } from '@/lib/jobs/worker-pool'
 import i18n from '@/i18n'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
 import { runJob } from '@/lib/jobs/queue'
@@ -57,7 +60,7 @@ export interface QuadRemeshRun {
  * Quad remesh of some meshes (selection, or `nodeIds` for agents). `interactive`: may ask to
  * download the tool; agents never trigger the download (it needs the user's consent).
  */
-export async function quadRemeshMeshes(opts: { nodeIds?: readonly string[]; faces?: number; pureQuads?: boolean; interactive?: boolean } = {}): Promise<QuadRemeshRun[] | { error: string }> {
+export async function quadRemeshMeshes(opts: { nodeIds?: readonly string[]; faces?: number; pureQuads?: boolean; symmetryX?: boolean; interactive?: boolean } = {}): Promise<QuadRemeshRun[] | { error: string }> {
   flushPendingEdits()
   const targets = opts.nodeIds ? meshesOf(opts.nodeIds) : selectedMeshes()
   if (!targets.length) return { error: 'jobs.selectMesh' }
@@ -73,13 +76,31 @@ export async function quadRemeshMeshes(opts: { nodeIds?: readonly string[]; face
     smooth: 2,
     boundaries: true,
   }
+  // Symmetry (X): remesh the half x ≥ 0 (cut with Manifold) and mirror it; Instant Meshes has none.
+  const symmetric = opts.symmetryX ?? opt('quadSymmetryX', false)
   const runs: QuadRemeshRun[] = []
   for (const { node, mesh } of targets) {
+    let notClosed = false
     const out = await runJob({
       labelKey: 'jobs.tasks.quadRemesh',
       labelParams: { name: node.name },
-      run: async () => objToMesh(await api.run(meshToObj(mesh), options)),
+      run: async ({ signal }) => {
+        let input: Pick<MeshData, 'positions' | 'indices'> = mesh
+        if (symmetric) {
+          const cut = await runInWorker('mesh.boolean', { a: { positions: mesh.positions.slice(), indices: mesh.indices.slice() }, others: [halfSpaceBox(mesh)], op: 'intersect' }, { signal })
+          if (!('mesh' in cut) || !cut.mesh) return void (notClosed = true), null
+          input = cut.mesh
+        }
+        const half = objToMesh(await api.run(meshToObj(input), symmetric ? { ...options, faces: Math.max(16, Math.round(options.faces / 2)) } : options))
+        if (!symmetric || !half.indices.length) return half
+        const full = mirrorHalf({ positions: half.positions, indices: half.indices, quads: half.quadFlags })
+        return { ...half, positions: full.positions, indices: full.indices, quadFlags: full.quads! }
+      },
     })
+    if (notClosed) {
+      toast.warning(t('quadRemesh.symmetryNeedsClosed', { name: node.name }))
+      continue
+    }
     if (!out) continue
     if (!out.indices.length) {
       toast.warning(t('jobs.remeshEmpty', { name: node.name }))
