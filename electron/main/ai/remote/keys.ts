@@ -1,0 +1,66 @@
+import { app, safeStorage } from 'electron'
+import { promises as fsp } from 'node:fs'
+import path from 'node:path'
+import { REMOTE_PROVIDERS, type RemoteAiProviderId } from '../../../../shared/ai/remote-providers'
+
+/**
+ * API keys of the optional cloud services (ADR 0023). Encrypted with the OS keychain
+ * (safeStorage: DPAPI on Windows, Keychain on macOS, libsecret/kwallet on Linux) and stored in
+ * userData. Never written in clear text, never sent to the renderer: it only learns which
+ * services have a key. Without a working keychain, keys are refused instead of stored in clear.
+ */
+const file = () => path.join(app.getPath('userData'), 'ai-keys.json')
+
+type Stored = Partial<Record<RemoteAiProviderId, string>> // base64 of the encrypted bytes
+
+async function read(): Promise<Stored> {
+  try {
+    const raw = JSON.parse(await fsp.readFile(file(), 'utf8')) as unknown
+    if (!raw || typeof raw !== 'object') return {}
+    const out: Stored = {}
+    for (const id of REMOTE_PROVIDERS) {
+      const v = (raw as Record<string, unknown>)[id]
+      if (typeof v === 'string') out[id] = v
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+
+async function write(data: Stored): Promise<void> {
+  const tmp = `${file()}.tmp`
+  await fsp.writeFile(tmp, JSON.stringify(data), { mode: 0o600 })
+  await fsp.rename(tmp, file())
+}
+
+export const keychainAvailable = (): boolean => safeStorage.isEncryptionAvailable()
+
+export async function keyStatus(): Promise<{ keychain: boolean; configured: RemoteAiProviderId[] }> {
+  const data = await read()
+  return { keychain: keychainAvailable(), configured: REMOTE_PROVIDERS.filter((id) => !!data[id]) }
+}
+
+export async function setKey(id: RemoteAiProviderId, key: string): Promise<void> {
+  if (!keychainAvailable()) throw new Error('keychain-unavailable')
+  const data = await read()
+  data[id] = safeStorage.encryptString(key).toString('base64')
+  await write(data)
+}
+
+export async function clearKey(id: RemoteAiProviderId): Promise<void> {
+  const data = await read()
+  delete data[id]
+  await write(data)
+}
+
+/** Decrypted key, only inside the main process (for the request header). */
+export async function getKey(id: RemoteAiProviderId): Promise<string | null> {
+  const enc = (await read())[id]
+  if (!enc || !keychainAvailable()) return null
+  try {
+    return safeStorage.decryptString(Buffer.from(enc, 'base64'))
+  } catch {
+    return null
+  }
+}

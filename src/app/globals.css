@@ -735,6 +735,11 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .settings-swatch.active { border-color: var(--panel); outline: 2px solid var(--text); }
 .settings-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .settings-table th { text-align: left; font-weight: 500; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--panel-border); }
+.cloud-keys { display: flex; flex-direction: column; gap: 8px; }
+.cloud-keys .settings-value { text-align: left; margin: 0; }
+.cloud-keys td:first-child { text-align: left; white-space: nowrap; }
+.cloud-keys-actions { white-space: nowrap; text-align: right; }
+.cloud-keys-actions > * + * { margin-left: 6px; }
 .settings-table td { padding: 6px 8px; border-bottom: 1px solid color-mix(in srgb, var(--panel-border) 60%, transparent); color: var(--text-soft); }
 .settings-table kbd { padding: 1px 6px; border: 1px solid var(--panel-border); border-radius: 4px; background: var(--surface); font-family: ui-monospace, monospace; font-size: 11px; color: var(--text); }
 .settings-table .mono, .settings-value.mono { font-family: ui-monospace, monospace; font-size: 11.5px; }

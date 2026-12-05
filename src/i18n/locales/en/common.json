@@ -403,11 +403,24 @@
       "decode": "Decoding",
       "mesh": "Building mesh",
       "texture": "Texturing",
-      "done": "Done"
+      "done": "Done",
+      "cloud": "Generating in the cloud"
     },
     "previewVisual": "Visual preview",
     "previewVisualHint": "Decorative only: this model streams no intermediate geometry.",
-    "previewGeometry": "Real intermediate geometry"
+    "previewGeometry": "Real intermediate geometry",
+    "cloud": {
+      "noKey": "To use {{name}}, save your API key in Settings › AI › Cloud services.",
+      "failed": "{{name}} could not generate the model: {{reason}}",
+      "errors": {
+        "no-key": "the API key is missing",
+        "auth": "the API key is invalid or expired",
+        "credits": "your account has no credits left",
+        "rate-limit": "too many requests; try again in a moment",
+        "timeout": "the service took more than 30 minutes",
+        "network": "cannot reach the service"
+      }
+    }
   },
   "timeline": {
     "view": "View",
@@ -834,7 +847,7 @@
       "dyntopo": "After each stroke, subdivides the touched area until its edges are shorter than Detail size (in pixels, relative to the brush radius). Measured pause: ~0.5 s at 100k triangles, ~1.4 s at 1M. It only adds detail; use Remesh to even out the whole mesh.",
       "adaptive": "0 = uniform density; 1 = more polygons where curvature is higher.",
       "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it.",
-      "aiProvider": "Local: downloaded and run on your computer (NVIDIA GPU). API: cloud services, pending implementation.",
+      "aiProvider": "Local: downloaded and run on your computer (NVIDIA GPU). API: optional cloud services with your key (Settings › AI › Cloud services).",
       "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture.",
       "angleLimit": "Triangles whose normals differ more than this angle go to separate islands. Lower = more islands, less stretching.",
       "lockBorder": "Does not move the borders of holes or cut-outs: useful for open meshes that join other parts.",
@@ -1446,7 +1459,7 @@
       "sculptHeavyMillions": "Heavy mesh warning",
       "sculptHeavyMillionsDesc": "Millions of triangles above which you are warned that sculpting may be slow.",
       "shapeModel": "Default shape model",
-      "shapeModelDesc": "Local model used to generate 3D from images.",
+      "shapeModelDesc": "Model used to generate 3D: a local one or a cloud service with your key.",
       "models": "Local AI models",
       "modelsDesc": "Download, update or remove the models that run on your computer.",
       "agents": "CLI agents",
@@ -1532,6 +1545,21 @@
       "dark": "Dark",
       "light": "Light",
       "system": "Match system"
+    },
+    "cloud": {
+      "title": "Cloud services (optional)",
+      "note": "Tripo, Meshy and Rodin generate on their servers with your own account: the images or description are sent to that service and each generation uses your credits. The key is encrypted with the system keychain and the app never shows it again. Without a key everything keeps working locally.",
+      "configured": "Key saved",
+      "missing": "No key",
+      "placeholder": "Paste your API key",
+      "replacePlaceholder": "Paste a new key to replace it",
+      "keyFor": "{{name}} API key",
+      "save": "Save",
+      "remove": "Remove",
+      "saved": "{{name}} key saved.",
+      "removed": "{{name}} key removed.",
+      "invalid": "That key does not look valid.",
+      "noKeychain": "The system keychain is not available, so keys cannot be stored safely. On Linux install and unlock a keychain (GNOME Keyring or KWallet)."
     }
   },
   "llm": {

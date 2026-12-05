@@ -14,7 +14,7 @@ export interface AppInfo {
   versions: { electron: string; chrome: string; node: string }
 }
 
-import type { AiGenerateRequest, AiImageRequest, AiProgress, AiTextureRequest } from './ai'
+import type { AiGenerateRequest, AiImageRequest, AiProgress, AiTextureRequest, RemoteAiProviderId } from './ai'
 import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress } from './ai-models'
 
 export interface FileFilter {
@@ -130,6 +130,12 @@ export interface FormaxApi {
     /** PNG drawn from the description by the local Hunyuan3D-2 engine. */
     image: (request: AiImageRequest) => Promise<Uint8Array>
     cancel: (jobId: string) => void
+    /** API keys of the optional cloud services: encrypted in the main process, never readable here. */
+    keys: {
+      status: () => Promise<{ keychain: boolean; configured: RemoteAiProviderId[] }>
+      set: (provider: RemoteAiProviderId, key: string) => Promise<void>
+      clear: (provider: RemoteAiProviderId) => Promise<void>
+    }
     onProgress: (callback: (progress: AiProgress) => void) => () => void
     /** Stages and intermediate geometry while generating (only what the model really reports). */
     onEvent: (callback: (event: GenerationEvent) => void) => () => void

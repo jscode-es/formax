@@ -403,11 +403,24 @@
       "decode": "Decodificando",
       "mesh": "Construyendo la malla",
       "texture": "Texturizando",
-      "done": "Terminado"
+      "done": "Terminado",
+      "cloud": "Generando en la nube"
     },
     "previewVisual": "Vista previa visual",
     "previewVisualHint": "Representación decorativa: este modelo no envía geometría intermedia.",
-    "previewGeometry": "Geometría intermedia real"
+    "previewGeometry": "Geometría intermedia real",
+    "cloud": {
+      "noKey": "Para usar {{name}} guarda tu clave de API en Ajustes › IA › Servicios en la nube.",
+      "failed": "{{name}} no pudo generar el modelo: {{reason}}",
+      "errors": {
+        "no-key": "falta la clave de API",
+        "auth": "la clave de API no es válida o ha caducado",
+        "credits": "no quedan créditos en tu cuenta",
+        "rate-limit": "demasiadas peticiones; prueba dentro de un momento",
+        "timeout": "el servicio tardó más de 30 minutos",
+        "network": "no hay conexión con el servicio"
+      }
+    }
   },
   "timeline": {
     "view": "Vista",
@@ -834,7 +847,7 @@
       "dyntopo": "Tras cada trazo subdivide la zona tocada hasta que sus aristas midan menos que «Tamaño de detalle» (en píxeles, respecto al radio del pincel). Pausa medida: ~0,5 s con 100 k triángulos y ~1,4 s con 1 M. Solo añade detalle; para igualar toda la malla usa Remallar.",
       "adaptive": "0 = densidad uniforme; 1 = más polígonos donde hay más curvatura.",
       "draco": "Reduce mucho el tamaño de GLB/GLTF. Algunos motores necesitan un plugin para leerlo.",
-      "aiProvider": "Locales: se descargan y ejecutan en tu equipo (GPU NVIDIA). API: servicios en la nube, pendientes de implementar.",
+      "aiProvider": "Locales: se descargan y ejecutan en tu equipo (GPU NVIDIA). API: servicios en la nube opcionales con tu clave (Ajustes › IA › Servicios en la nube).",
       "generateTexture": "Hunyuan3D-2 necesita arrancar su servidor con --enable_tex para texturizar.",
       "angleLimit": "Triángulos con normales más separadas que este ángulo van a islas distintas. Menos ángulo = más islas y menos estiramiento.",
       "lockBorder": "No mueve los bordes de agujeros o recortes: útil en mallas abiertas que encajan con otras piezas.",
@@ -1446,7 +1459,7 @@
       "sculptHeavyMillions": "Aviso de malla pesada",
       "sculptHeavyMillionsDesc": "Millones de triángulos a partir de los cuales se avisa de que la escultura puede ir lenta.",
       "shapeModel": "Modelo de forma por defecto",
-      "shapeModelDesc": "Modelo local que se usa para generar 3D desde imágenes.",
+      "shapeModelDesc": "Modelo que se usa para generar 3D: uno local o un servicio en la nube con tu clave.",
       "models": "Modelos de IA locales",
       "modelsDesc": "Descargar, actualizar o eliminar los modelos que se ejecutan en tu equipo.",
       "agents": "Agentes CLI",
@@ -1532,6 +1545,21 @@
       "dark": "Oscuro",
       "light": "Claro",
       "system": "Como el sistema"
+    },
+    "cloud": {
+      "title": "Servicios en la nube (opcionales)",
+      "note": "Tripo, Meshy y Rodin generan en sus servidores con tu propia cuenta: las imágenes o la descripción se envían a ese servicio y cada generación consume tus créditos. La clave se cifra con el llavero del sistema y la app no la vuelve a mostrar. Sin clave, todo sigue funcionando en local.",
+      "configured": "Clave guardada",
+      "missing": "Sin clave",
+      "placeholder": "Pega tu clave de API",
+      "replacePlaceholder": "Pega una clave nueva para reemplazarla",
+      "keyFor": "Clave de API de {{name}}",
+      "save": "Guardar",
+      "remove": "Quitar",
+      "saved": "Clave de {{name}} guardada.",
+      "removed": "Clave de {{name}} eliminada.",
+      "invalid": "Esa clave no parece válida.",
+      "noKeychain": "El llavero del sistema no está disponible, así que las claves no se pueden guardar de forma segura. En Linux instala y abre un llavero (GNOME Keyring o KWallet)."
     }
   },
   "llm": {

@@ -20,7 +20,7 @@ import { useDialogStore } from '@/stores/dialog-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
-import type { AiGenerateRequest, AiImageInput, LocalAiProviderId } from '@shared/types/ai'
+import type { AiGenerateRequest, AiImageInput, LocalAiProviderId, RemoteAiProviderId } from '@shared/types/ai'
 import type { ManagedModelId } from '@shared/types/ai-models'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
@@ -65,6 +65,37 @@ export async function pickReference(): Promise<ReferenceImage | null> {
   return { name: file.replace(/^.*[\\/]/, ''), mime, data, previewUrl: URL.createObjectURL(new Blob([data.slice()], { type: mime })) }
 }
 
+/**
+ * Whether the provider can generate now: a local model installed, or a cloud service with its API
+ * key saved (ADR 0023). Null = ready; else why not (i18n key and params).
+ */
+export async function providerRefusal(provider: AiProviderInfo): Promise<AiRefusal | null> {
+  const api = window.formax
+  if (!api) return { key: 'project.desktopOnly' }
+  if (!provider.available) return { key: 'ai.providerPending', params: { name: provider.name } }
+  if (provider.kind === 'remote') {
+    const keys = await api.ai.keys.status()
+    return keys.configured.includes(provider.id as RemoteAiProviderId) ? null : { key: 'ai.cloud.noKey', params: { name: provider.name } }
+  }
+  const models = await api.ai.models.list()
+  const state = models.find((m) => m.info.id === PROVIDER_MODEL[provider.id as LocalAiProviderId])?.status.state
+  return state === 'installed' ? null : { key: state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', params: { name: provider.name } }
+}
+
+/** Opens what fixes a refusal: the models dialog, or Settings › AI for a cloud key. */
+function openFix(refusal: AiRefusal): void {
+  if (refusal.key === 'ai.cloud.noKey') useDialogStore.getState().setSettingsOpen(true, 'ai')
+  else if (refusal.key.startsWith('aiModels.')) useDialogStore.getState().setModelsOpen(true)
+}
+
+/** Readable reason of a failed cloud generation (the main process sends a short code or the service's message). */
+export function cloudFailure(err: unknown): string {
+  const raw = (err as Error)?.message ?? String(err)
+  const code = raw.replace(/^Error invoking remote method '[^']+': (Error: )?/, '').replace(/^RemoteAiError: /, '').trim()
+  const known = ['no-key', 'auth', 'credits', 'rate-limit', 'timeout']
+  return known.includes(code) ? t(`ai.cloud.errors.${code}`) : code.startsWith('network') ? t('ai.cloud.errors.network') : code.slice(0, 200)
+}
+
 /** Refreshes installed-model status; the status bar shows whether the selected model is ready. */
 export async function checkAiHealth(): Promise<void> {
   const { provider } = currentProvider()
@@ -74,6 +105,11 @@ export async function checkAiHealth(): Promise<void> {
     return
   }
   useAiStore.setState({ health: 'checking' })
+  if (provider.kind === 'remote') {
+    const refusal = await providerRefusal(provider)
+    useAiStore.setState({ health: refusal ? 'error' : 'ok', healthMessage: refusal ? i18n.t(refusal.key, refusal.params ?? {}) : null })
+    return
+  }
   const models = await window.formax.ai.models.list()
   useAiStore.setState({ models })
   const status = models.find((m) => m.info.id === PROVIDER_MODEL[provider.id as LocalAiProviderId])?.status
@@ -126,14 +162,10 @@ async function runGeneration(): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
   const { provider } = currentProvider()
-  if (!provider.available) return void toast.info(t('ai.providerPending', { name: provider.name }))
-  const models = await api.ai.models.list()
-  const modelId = PROVIDER_MODEL[provider.id as LocalAiProviderId]
-  const state = models.find((m) => m.info.id === modelId)?.status.state
-  if (state !== 'installed') {
-    toast.info(t(state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', { name: provider.name }))
-    useDialogStore.getState().setModelsOpen(true)
-    return
+  const refusal = await providerRefusal(provider)
+  if (refusal) {
+    toast.info(t(refusal.key, refusal.params))
+    return openFix(refusal)
   }
 
   const ai = useAiStore.getState()
@@ -219,11 +251,9 @@ export async function generateForAgent(opts: { prompt: string; seed?: number; re
   const api = window.formax
   if (!api) return { refused: { key: 'project.desktopOnly' } }
   const { provider } = currentProvider()
-  if (!provider.available) return { refused: { key: 'ai.providerPending', params: { name: provider.name } } }
   if (!provider.capabilities.text) return { refused: { key: 'ai.textNotSupported', params: { name: provider.name } } }
-  const models = await api.ai.models.list()
-  const state = models.find((m) => m.info.id === PROVIDER_MODEL[provider.id as LocalAiProviderId])?.status.state
-  if (state !== 'installed') return { refused: { key: state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', params: { name: provider.name } } }
+  const refusal = await providerRefusal(provider)
+  if (refusal) return { refused: refusal }
   const description = opts.prompt.trim().slice(0, 400)
   if (!description) return { refused: { key: 'ai.needInput' } }
   const old = opts.replaceId ? getScene().nodes[opts.replaceId] : undefined
@@ -261,7 +291,7 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
   const label = description ? description.slice(0, 40) : inputs.images.length > 1 ? t('ai.multiview') : t('ai.singleView')
   const request: AiGenerateRequest = {
     jobId,
-    provider: provider.id as LocalAiProviderId,
+    provider: provider.id as AiGenerateRequest['provider'],
     ...inputs,
     ...(spec.negative ? { negative: spec.negative } : {}),
     params: {
@@ -296,7 +326,14 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
       const off = api.ai.onProgress((p) => p.jobId === jobId && setProgress(p.progress))
       const onAbort = () => api.ai.cancel(jobId)
       signal.addEventListener('abort', onAbort, { once: true })
-      return whileInferring(() => api.ai.generate(request)).finally(() => {
+      // Cloud services report why they failed (key, credits…): tell the user, the job fails as usual.
+      const generate = provider.kind === 'remote'
+        ? () => api.ai.generate(request).catch((err: unknown) => {
+            if (!signal.aborted) toast.error(t('ai.cloud.failed', { name: provider.name, reason: cloudFailure(err) }))
+            throw err
+          })
+        : () => whileInferring(() => api.ai.generate(request))
+      return generate().finally(() => {
         off()
         signal.removeEventListener('abort', onAbort)
       })

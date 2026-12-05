@@ -6,12 +6,15 @@ import type { ManagedModelId } from '../../../shared/types/ai-models'
 import { generateWithEngine, imageWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
+import { isRemoteProvider, REMOTE_PROVIDERS, type RemoteAiProviderId } from '../../../shared/ai/remote-providers'
+import { generateRemote } from '../ai/remote/remote'
+import { clearKey, keyStatus, setKey } from '../ai/remote/keys'
 
 /**
  * Local AI: models are downloaded and run by the app (see ai/runtime). The renderer never
  * touches the network or processes; it asks for generations and model installs.
  */
-const PROVIDER_MODEL: Record<AiGenerateRequest['provider'], ManagedModelId> = {
+const PROVIDER_MODEL: Record<Exclude<AiGenerateRequest['provider'], RemoteAiProviderId>, ManagedModelId> = {
   hunyuan3d: 'hunyuan3d-2mini',
   trellis: 'trellis-image-large',
 }
@@ -19,7 +22,7 @@ const PROVIDER_MODEL: Record<AiGenerateRequest['provider'], ManagedModelId> = {
 const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large', 'hunyuan3d-2paint'])
 const requestSchema = z.object({
   jobId: z.string().min(1).max(100),
-  provider: z.enum(['hunyuan3d', 'trellis']),
+  provider: z.enum(['hunyuan3d', 'trellis', ...REMOTE_PROVIDERS]),
   mode: z.enum(['single', 'multiview', 'text']),
   images: z
     .array(z.object({ view: z.enum(['front', 'back', 'left', 'right', 'top']), mime: z.string().max(50), data: z.instanceof(Uint8Array) }))
@@ -85,8 +88,12 @@ export function registerAiHandlers(): void {
     const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
     try {
       send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      const provider = req.provider
+      if (isRemoteProvider(provider)) {
+        return await generateRemote(provider, req, (progress) => send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.cloud', progress }), controller.signal)
+      }
       return await generateWithEngine(
-        PROVIDER_MODEL[req.provider],
+        PROVIDER_MODEL[provider],
         req,
         (event) => {
           // Typed arrays are structured-cloned to the renderer.
@@ -141,6 +148,12 @@ export function registerAiHandlers(): void {
       running.delete(req.jobId)
     }
   })
+
+  // Cloud API keys: the renderer can set or clear them and learn which exist, never read them.
+  const providerSchema = z.enum(REMOTE_PROVIDERS)
+  ipcMain.handle(IpcChannels.aiKeysStatus, () => keyStatus())
+  ipcMain.handle(IpcChannels.aiKeySet, (_e, rawId: unknown, rawKey: unknown) => setKey(providerSchema.parse(rawId), z.string().trim().min(8).max(500).regex(/^[\x21-\x7e]+$/).parse(rawKey)))
+  ipcMain.handle(IpcChannels.aiKeyClear, (_e, rawId: unknown) => clearKey(providerSchema.parse(rawId)))
 
   ipcMain.on(IpcChannels.aiCancel, (_e, rawId: unknown) => {
     running.get(z.string().parse(rawId))?.abort()

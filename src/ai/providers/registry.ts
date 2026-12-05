@@ -1,6 +1,7 @@
 /**
  * AI 3D generation providers. Local ones run as HTTP servers on the user's machine and are
- * called from the Electron main process; remote ones are listed but not implemented yet.
+ * called from the Electron main process; remote ones are optional cloud services that use the
+ * user's own API key (ADR 0023, shared/ai/remote-providers).
  */
 import type { GenerationStage } from '@shared/ai/engine-protocol'
 
@@ -52,9 +53,9 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     defaultUrl: 'http://127.0.0.1:7860',
     docsUrl: 'https://github.com/microsoft/TRELLIS',
   },
-  { id: 'tripo', name: 'Tripo', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://platform.tripo3d.ai/docs' },
-  { id: 'meshy', name: 'Meshy', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://docs.meshy.ai' },
-  { id: 'rodin', name: 'Rodin (Hyper3D)', kind: 'remote', available: false, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://developer.hyper3d.ai' },
+  { id: 'tripo', name: 'Tripo', kind: 'remote', available: true, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://platform.tripo3d.ai/docs' },
+  { id: 'meshy', name: 'Meshy', kind: 'remote', available: true, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://docs.meshy.ai' },
+  { id: 'rodin', name: 'Rodin (Hyper3D)', kind: 'remote', available: true, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://developer.hyper3d.ai' },
 ]
 
 export const getProvider = (id: string): AiProviderInfo => AI_PROVIDERS.find((p) => p.id === id) ?? AI_PROVIDERS[0]!

@@ -38,6 +38,6 @@
 
 ## Pendiente
 - Modelo de IA por defecto con licencia sin restricción territorial (la de Hunyuan excluye la UE).
-- Proveedores en la nube (Tripo, Meshy, Rodin) y Codex como agente externo.
-- Animación desde vídeo y movimientos generados por un modelo; herramientas internas como plugins.
+- Probar los proveedores en la nube (Tripo, Meshy, Rodin; implementados, ADR 0023) con claves reales, y Codex como agente externo.
+- Animación desde vídeo y movimientos generados por un modelo.
 - Instaladores firmados y actualización automática (certificados de Windows y Apple).

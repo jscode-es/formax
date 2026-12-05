@@ -1,5 +1,8 @@
+import type { RemoteAiProviderId } from '../ai/remote-providers'
+
 /** Shared AI generation types (renderer ⇄ main). */
 export type LocalAiProviderId = 'hunyuan3d' | 'trellis'
+export type { RemoteAiProviderId } from '../ai/remote-providers'
 
 export interface AiImageInput {
   /** Which view this image shows (multiview); "front" for single-image. */
@@ -20,7 +23,7 @@ export interface AiGenerateParams {
 
 export interface AiGenerateRequest {
   jobId: string
-  provider: LocalAiProviderId
+  provider: LocalAiProviderId | RemoteAiProviderId
   mode: 'single' | 'multiview' | 'text'
   images: AiImageInput[]
   prompt?: string

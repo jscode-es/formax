@@ -10,9 +10,8 @@ import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useOptionsStore } from '@/stores/options-store'
 import type { AgentId } from '@shared/types/agent'
-import { activeStyle, currentProvider, PROVIDER_MODEL } from './generate'
+import { activeStyle, currentProvider, providerRefusal } from './generate'
 import { TEXTURE_MODEL } from './texture'
-import type { LocalAiProviderId } from '@shared/types/ai'
 
 /**
  * "Art director" (B6.9, ADR 0022): the agent CLI the user already has reviews a model from rendered
@@ -64,7 +63,7 @@ export async function reviewSelectionWithAgent(): Promise<void> {
   const models = await window.formax!.ai.models.list()
   const installed = (modelId: string) => models.some((m) => m.info.id === modelId && m.status.state === 'installed')
   const { provider } = currentProvider()
-  const canGenerate = provider.available && provider.capabilities.text && installed(PROVIDER_MODEL[provider.id as LocalAiProviderId])
+  const canGenerate = provider.capabilities.text && !(await providerRefusal(provider))
   const prompt = aiPromptOf(scene, target.id) ?? (mesh ? aiPromptOf(scene, mesh) : null)
   const hasReference = !!(aiReferenceOf(scene, target.id) ?? (mesh ? aiReferenceOf(scene, mesh) : null))
 

@@ -22,6 +22,8 @@ import { useSettingsStore } from '@/stores/settings-store'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
 import type { AppInfo } from '@shared/types/formax-api'
 import { HardwareSummary } from './HardwareSummary'
+import { CloudKeys } from './CloudKeysSettings'
+import { AI_PROVIDERS } from '@/ai/providers/registry'
 import { PluginsCatalog, PluginsFolderControl, PluginsList } from './PluginsSettings'
 import { AgentModelPicker } from '@/components/assistant/AgentModelPicker'
 
@@ -34,6 +36,9 @@ interface Row {
   /** Full-width content instead of a label/control row (tables). */
   block?: ReactNode
 }
+
+/** Shape model choices: local engines and the optional cloud services (API key in Cloud services). */
+const SHAPE_CHOICES = AI_PROVIDERS.map((p) => ({ value: p.id, label: `${p.name} (${p.kind === 'local' ? 'local' : 'API'})` }))
 
 interface Section {
   id: string
@@ -336,8 +341,8 @@ export function SettingsDialog() {
           <div className="settings-select">
             <Select
               isSearchable={false}
-              options={[{ value: 'hunyuan3d', label: 'Hunyuan3D-2' }, { value: 'trellis', label: 'TRELLIS' }]}
-              value={[{ value: 'hunyuan3d', label: 'Hunyuan3D-2' }, { value: 'trellis', label: 'TRELLIS' }].find((o) => o.value === shapeModel) ?? null}
+              options={SHAPE_CHOICES}
+              value={SHAPE_CHOICES.find((o) => o.value === shapeModel) ?? null}
               onChange={(o) => o && useOptionsStore.getState().setValue('ai.aiShapeModel', o.value)}
               menuPlacement="auto"
             />
@@ -348,6 +353,7 @@ export function SettingsDialog() {
           description: llmInfo ? `${llmInfo.model.name} · ${(llmInfo.model.sizeBytes / 1e9).toFixed(1)} GB · ${llmInfo.model.license} · ${llmInfo.backend.toUpperCase()}${llmInfo.error ? ` · ${llmInfo.error}` : ''}` : t('settings.rows.localLlmDesc'),
         },
         r('localLlmAuto', <SwitchSetting k="localLlmAuto" />),
+        { id: 'cloudKeys', label: t('settings.cloud.title'), block: <CloudKeys /> },
         r(
           'models',
           <Button size="sm" variant="outline" onClick={() => useDialogStore.getState().setModelsOpen(true)}>

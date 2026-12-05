@@ -90,6 +90,11 @@ const api: FormaxApi = {
     texture: (request) => ipcRenderer.invoke('ai:texture', request),
     image: (request) => ipcRenderer.invoke('ai:image', request),
     cancel: (jobId) => ipcRenderer.send('ai:cancel', jobId),
+    keys: {
+      status: () => ipcRenderer.invoke('ai-keys:status'),
+      set: (provider, key) => ipcRenderer.invoke('ai-keys:set', provider, key),
+      clear: (provider) => ipcRenderer.invoke('ai-keys:clear', provider),
+    },
     onProgress: (callback) => {
       const listener = (_e: IpcRendererEvent, p: AiProgress) => callback(p)
       ipcRenderer.on('ai:progress', listener)
