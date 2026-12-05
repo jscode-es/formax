@@ -42,6 +42,26 @@ export function renderRequest(turntableDegrees = 0): RenderRequest {
   }
 }
 
+/**
+ * Renders on the mounted viewport's scene (render:still). Null when no viewport is mounted or the
+ * render was cancelled; the render itself fails with an error.
+ */
+export function renderWithViewport(request: RenderRequest, options: { signal?: AbortSignal; onProgress?: (f: number) => void } = {}): Promise<Blob | null> {
+  return new Promise<Blob | null>((resolve) => {
+    let accepted = false
+    coreEvents.emit('render:still', {
+      request,
+      ...(options.signal ? { signal: options.signal } : {}),
+      ...(options.onProgress ? { onProgress: options.onProgress } : {}),
+      accept: () => (accepted = true),
+      resolve,
+    })
+    // No viewport mounted (should not happen in the workbench). The render itself is async:
+    // only a missing listener resolves early.
+    if (!accepted) resolve(null)
+  })
+}
+
 export async function renderToFile(turntable: boolean): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
@@ -61,19 +81,7 @@ export async function renderToFile(turntable: boolean): Promise<void> {
       labelKey: turntable ? 'render.jobTurntable' : 'render.jobImage',
       labelParams: { width: request.width, height: request.height },
       run: ({ signal, setProgress }) =>
-        new Promise<Blob | null>((resolve) => {
-          let accepted = false
-          coreEvents.emit('render:still', {
-            request,
-            signal,
-            onProgress: setProgress,
-            accept: () => (accepted = true),
-            resolve,
-          })
-          // No viewport mounted (should not happen in the workbench). The render itself is async:
-          // only a missing listener resolves early.
-          if (!accepted) resolve(null)
-        }).then((b) => {
+        renderWithViewport(request, { signal, onProgress: setProgress }).then((b) => {
           if (!b && !signal.aborted) throw new Error('render failed')
           return b
         }),

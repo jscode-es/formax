@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  addGroup, addPrimitive, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
+  addGroup, addLight, addPrimitive, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
   setVisibility, updateMaterial,
 } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
@@ -11,7 +11,8 @@ import type { Modifier } from '@/geometry/modifiers'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { analyzeSelection, decimateSelection, repairSelection, runMeshTask, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
+import { analyzeSelection, decimateSelection, repairSelection, runMeshTask, subdivideSelection, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
+import { renderRequest, renderWithViewport } from '@/lib/render/render'
 import { runPrintChecks } from '@/lib/print/print-3d'
 import { applyMotion } from '@/lib/animation/motion'
 import { quadRemeshMeshes } from '@/lib/retopo/quad-remesh'
@@ -357,6 +358,56 @@ export const SCENE_TOOLS: SceneTool[] = [
     async (a) => {
       await voxelRemeshSelection(a.voxel_size, { nodeIds: a.ids })
       return text(JSON.stringify(a.ids.map((id) => ({ id, triangles: triangleCountOf(id) }))))
+    },
+  ),
+
+  tool(
+    'subdivide',
+    'Smooths and densifies meshes with Loop subdivision: each level multiplies the triangles by 4. Refused for a mesh that would pass 2,000,000 triangles.',
+    z.object({ ids: z.array(z.string()).min(1), levels: z.number().int().min(1).max(3).optional() }),
+    { properties: { ids: idsSchema, levels: { type: 'integer', minimum: 1, maximum: 3, description: 'default 1' } }, required: ['ids'] },
+    async (a) => {
+      for (let i = 0; i < (a.levels ?? 1); i++) await subdivideSelection({ nodeIds: a.ids })
+      return text(JSON.stringify(a.ids.map((id) => ({ id, triangles: triangleCountOf(id) }))))
+    },
+  ),
+
+  tool(
+    'add_light',
+    'Adds a light. directional = sun (parallel rays, position only gives its direction towards the origin), point = bulb, spot = cone aimed at the origin. Intensity defaults suit each type. Returns its id.',
+    z.object({ type: z.enum(['directional', 'point', 'spot']), position: vec3.optional(), intensity: z.number().min(0).max(1000).optional(), name: z.string().min(1).max(80).optional() }),
+    {
+      properties: { type: { type: 'string', enum: ['directional', 'point', 'spot'] }, position: vec3Schema, intensity: { type: 'number', minimum: 0 }, name: { type: 'string' } },
+      required: ['type'],
+    },
+    (a) => {
+      const cmd = addLight(a.type, a.name ?? i18n.t(`render.lights.${a.type}`), a.position as Vec3 | undefined, a.intensity)
+      useDocumentStore.getState().execute(cmd)
+      return text(JSON.stringify({ id: cmd.selectAfter![0] }))
+    },
+  ),
+
+  tool(
+    'render_image',
+    "Renders the final image (from the selected or first scene camera, else the viewport's view) with the Render settings and returns it as PNG. engine 'pathtracing' gives physically based light (soft shadows, bounces) but is slower; samples is per pixel. Use it to judge materials and lighting; capture_viewport is faster for checking shapes.",
+    z.object({ width: z.number().int().min(64).max(1920).optional(), height: z.number().int().min(64).max(1920).optional(), engine: z.enum(['raster', 'pathtracing']).optional(), samples: z.number().int().min(1).max(512).optional() }),
+    {
+      properties: {
+        width: { type: 'integer', minimum: 64, maximum: 1920, description: 'default 960' },
+        height: { type: 'integer', minimum: 64, maximum: 1920, description: 'default 540' },
+        engine: { type: 'string', enum: ['raster', 'pathtracing'] },
+        samples: { type: 'integer', minimum: 1, maximum: 512 },
+      },
+    },
+    async (a) => {
+      const base = renderRequest()
+      const request = { ...base, width: a.width ?? 960, height: a.height ?? 540, ...(a.engine ? { engine: a.engine } : {}), ...(a.samples ? { samples: a.samples } : {}) }
+      const blob = await renderWithViewport(request)
+      if (!blob) throw new ToolError('The viewport is not available')
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      let binary = ''
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+      return { content: [{ type: 'image', data: btoa(binary), mimeType: 'image/png' }] }
     },
   ),
 

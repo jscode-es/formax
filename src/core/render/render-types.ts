@@ -14,7 +14,7 @@ export interface RenderRequest {
   environmentIntensity: number
   /** Raster: more than 4 = supersampling. Path tracing: samples per pixel. */
   samples: number
-  /** Rasterised (WebGL) or path traced (WebGPU, stills only). */
+  /** Rasterised (WebGL) or path traced (three-gpu-pathtracer, WebGL 2; stills and turntables). */
   engine?: 'raster' | 'pathtracing'
   /** Turntable: rotation around the target, degrees (0 = a single still). */
   turntableDegrees?: number

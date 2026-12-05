@@ -211,9 +211,9 @@ export async function repairSelection(options: RepairOptions, nodeIds?: string[]
  * One level of Loop subdivision on the selected meshes, in a worker (sculpt › Subdivide). Refuses a
  * mesh that would pass SUBDIVISION_TRIANGLE_LIMIT, so the viewport keeps a size it can sculpt.
  */
-export async function subdivideSelection(): Promise<void> {
+export async function subdivideSelection(options: { nodeIds?: readonly string[] } = {}): Promise<void> {
   flushPendingEdits() // sculpt mode keeps strokes outside the document until now
-  const targets = selectedMeshes()
+  const targets = options.nodeIds ? meshesOf(options.nodeIds) : selectedMeshes()
   if (!targets.length) {
     toast.info(i18n.t('jobs.selectMesh'))
     return
