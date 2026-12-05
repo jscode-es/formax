@@ -22,7 +22,7 @@ export class GenerationPreviewController {
 
   start(): void {
     const visual = this.caps.intermediatePoints.length === 0 && this.options.visualParticles !== false
-    useAiStore.getState().setGeneration({ jobId: this.jobId, provider: this.provider, stage: null, progress: null, representation: visual ? 'visual' : 'geometry' })
+    useAiStore.getState().setGeneration({ jobId: this.jobId, provider: this.provider, stage: null, progress: null, representation: visual ? 'visual' : 'geometry', startedAt: Date.now() })
     // Providers with real intermediate geometry start empty and fill in when data arrives.
     if (visual) coreEvents.emit('ai:preview', { phase: 'start', visual: true })
   }

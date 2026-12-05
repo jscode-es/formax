@@ -18,6 +18,8 @@ export interface GenerationStatus {
   progress: number | null
   /** `visual` = decorative particles; `geometry` = real data from the model. */
   representation: 'visual' | 'geometry'
+  /** When the job really started (ms since epoch), to show the elapsed time. */
+  startedAt: number
 }
 
 export interface ReferenceImage {
