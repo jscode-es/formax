@@ -22,6 +22,7 @@
 - [~] Texto → 3D: hecho, pendiente de probar con GPU NVIDIA y de la decisión legal sobre los pesos de CLIP
 - [x] Agentes externos por MCP (Claude Code, Copilot CLI) con herramientas de escena, edición, render y procesamiento
 - [ ] Nube de puntos y visualización progresiva (B6.5): requiere aprobar antes la propuesta técnica
+- [ ] Estilos de proyecto y generación en lote con IA (B6.7): propuesta en `docs/specs/style-kits.md`, pendiente de aprobación
 
 ## Fase 3 — Espacios de trabajo
 - [x] Escultura (pinceles, máscaras, simetría, grupos, color de vértice, remallado por vóxeles, subdividir) — medida a 123–149 FPS con 1,45 M triángulos
