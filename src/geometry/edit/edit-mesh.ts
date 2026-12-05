@@ -1,4 +1,5 @@
 import type { MeshData } from '../mesh/mesh-data'
+import { polygonFaces, quadFlags } from '../mesh/quads'
 
 /**
  * Editable polygon mesh (pure data, immutable-by-convention).
@@ -94,16 +95,21 @@ export function fromMeshData(m: MeshData, weld = 1e-5): EditMesh {
     remap[i] = idx
   }
 
+  // Quad faces of the mesh (B10.2) come in as quads; without them, coplanar pairs are joined.
+  const { loops, sizes } = polygonFaces(m)
   const faces: number[][] = []
   const faceUvs: number[][] = []
-  for (let t = 0; t < m.indices.length; t += 3) {
-    const src = [m.indices[t]!, m.indices[t + 1]!, m.indices[t + 2]!]
+  let o = 0
+  for (const size of sizes) {
+    const src = Array.from(loops.subarray(o, o + size))
+    o += size
     const loop = src.map((i) => remap[i]!)
-    if (new Set(loop).size < 3) continue
+    if (new Set(loop).size < size) continue
     faces.push(loop)
     faceUvs.push(src.flatMap((i) => (m.uvs ? [m.uvs[i * 2]!, m.uvs[i * 2 + 1]!] : [0, 0])))
   }
-  return trisToQuads({ positions, faces, faceUvs })
+  const e = { positions, faces, faceUvs }
+  return quadFlags(m)?.includes(1) ? e : trisToQuads(e)
 }
 
 /** Joins pairs of coplanar triangles that share an edge into quads (greedy). */
@@ -206,6 +212,8 @@ export function toMeshData(e: EditMesh): Triangulated {
   const uvs = new Float32Array(corners * 2)
   const indices = new Uint32Array(tris * 3)
   const faceOfTriangle = new Uint32Array(tris)
+  // A quad's fan gives two consecutive triangles: mark them as one quad face (MeshData.quads).
+  const quads = new Uint8Array(tris)
   let c = 0, t = 0
   e.faces.forEach((loop, f) => {
     const n = faceNormal(e, f)
@@ -217,12 +225,13 @@ export function toMeshData(e: EditMesh): Triangulated {
       uvs[c * 2 + 1] = e.faceUvs[f]?.[k * 2 + 1] ?? 0
       c++
     })
+    if (loop.length === 4) quads[t] = 1
     for (let k = 1; k < loop.length - 1; k++) {
       indices.set([base, base + k, base + k + 1], t * 3)
       faceOfTriangle[t++] = f
     }
   })
-  return { mesh: { positions, normals, uvs, indices }, faceOfTriangle }
+  return { mesh: { positions, normals, uvs, indices, ...(quads.includes(1) ? { quads } : {}) }, faceOfTriangle }
 }
 
 // ── Selection helpers ──────────────────────────────────────────────────────

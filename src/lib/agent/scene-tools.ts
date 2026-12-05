@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  addGroup, addLight, addPrimitive, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
+  addGroup, addLight, addPrimitive, replaceNodeMesh, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
   setVisibility, updateMaterial,
 } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
@@ -8,6 +8,8 @@ import { createMaterial, createMeshNode, newId } from '@/core/project/factory'
 import type { Scene, SceneNode, Vec3 } from '@/core/project/types'
 import { computeBounds, computeNormals, type MeshData } from '@/geometry/mesh/mesh-data'
 import type { Modifier } from '@/geometry/modifiers'
+import { edgeFaces, faceNormal, fromMeshData, toMeshData, type EditMesh } from '@/geometry/edit/edit-mesh'
+import { bevelEdges, deleteFaces, extrudeFaces, insetFaces } from '@/geometry/edit/edit-ops'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
@@ -358,6 +360,79 @@ export const SCENE_TOOLS: SceneTool[] = [
     async (a) => {
       await voxelRemeshSelection(a.voxel_size, { nodeIds: a.ids })
       return text(JSON.stringify(a.ids.map((id) => ({ id, triangles: triangleCountOf(id) }))))
+    },
+  ),
+
+  tool(
+    'edit_mesh',
+    "Edits a mesh's faces or edges in its own (object) space. Faces are chosen by the direction they face: those within angle_deg (default 30) of direction (e.g. [0,1,0] = facing up); no direction = every face. extrude pushes them out by amount (metres, negative = inwards); inset shrinks each face inside itself by amount (0–1); delete removes them (opens holes); bevel rounds the sharp edges (faces meeting at more than angle_deg) of the chosen faces with width amount (metres). Quads stay quads. One undo step.",
+    z.object({
+      id: z.string(),
+      operation: z.enum(['extrude', 'inset', 'delete', 'bevel']),
+      direction: vec3.optional(),
+      angle_deg: z.number().min(0).max(180).optional(),
+      amount: z.number().finite().optional(),
+    }),
+    {
+      properties: {
+        id: { type: 'string' },
+        operation: { type: 'string', enum: ['extrude', 'inset', 'delete', 'bevel'] },
+        direction: { ...vec3Schema, description: 'faces facing this way (object space); omit for all faces' },
+        angle_deg: { type: 'number', minimum: 0, maximum: 180 },
+        amount: { type: 'number', description: 'extrude: distance; inset: 0–1; bevel: width' },
+      },
+      required: ['id', 'operation'],
+    },
+    (a) => {
+      const scene = getScene()
+      const n = node(scene, a.id)
+      if (n.kind !== 'mesh') throw new ToolError(`${a.id} is not a mesh`)
+      const data = scene.meshes[n.meshId]
+      if (!data) throw new ToolError(`${a.id} has no geometry`)
+      const e = fromMeshData(data)
+      const cos = Math.cos(((a.angle_deg ?? 30) * Math.PI) / 180)
+      const dir = a.direction ? (() => {
+        const l = Math.hypot(...a.direction!) || 1
+        return a.direction!.map((v) => v / l) as Vec3
+      })() : null
+      const chosen = e.faces.map((_, f) => f).filter((f) => {
+        if (!dir) return true
+        const fn = faceNormal(e, f)
+        return fn[0] * dir[0] + fn[1] * dir[1] + fn[2] * dir[2] >= cos
+      })
+      if (!chosen.length) throw new ToolError('No face faces that direction: widen angle_deg or change direction')
+      let next: EditMesh
+      let labelKey: string
+      switch (a.operation) {
+        case 'extrude':
+          next = extrudeFaces(e, chosen, a.amount ?? 0.25).mesh
+          labelKey = 'history.extrude'
+          break
+        case 'inset':
+          next = insetFaces(e, chosen, Math.min(0.95, Math.max(0.01, a.amount ?? 0.2))).mesh
+          labelKey = 'history.inset'
+          break
+        case 'delete':
+          next = deleteFaces(e, chosen)
+          labelKey = 'history.deleteElements'
+          break
+        case 'bevel': {
+          // Sharp edges (dihedral angle above angle_deg) touching the chosen faces.
+          const set = new Set(chosen)
+          const keys: string[] = []
+          for (const [key, faces] of edgeFaces(e)) {
+            if (faces.length !== 2 || !faces.some((f) => set.has(f))) continue
+            const n1 = faceNormal(e, faces[0]!), n2 = faceNormal(e, faces[1]!)
+            if (n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2] < cos) keys.push(key)
+          }
+          if (!keys.length) throw new ToolError('No sharp edges there: lower angle_deg')
+          next = bevelEdges(e, keys, Math.max(1e-4, a.amount ?? 0.05)).mesh
+          labelKey = 'history.bevel'
+          break
+        }
+      }
+      useDocumentStore.getState().execute(replaceNodeMesh(a.id, toMeshData(next).mesh, labelKey))
+      return text(JSON.stringify({ id: a.id, faces_changed: chosen.length, triangles: triangleCountOf(a.id) }))
     },
   ),
 

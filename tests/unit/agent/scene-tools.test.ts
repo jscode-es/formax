@@ -42,6 +42,24 @@ describe('scene tools for agents', () => {
     expect(scene.json.objects[0]).toMatchObject({ id, name: 'Mesa', rotation_deg: [0, 90, 0], material: { color: '#ff0000' } })
   })
 
+  it('edits faces chosen by direction (extrude, inset, delete, bevel) and keeps quads', async () => {
+    const id = (await run('add_primitive', { kind: 'cube', name: 'Caja' })).json.id as string
+    const mesh = () => {
+      const s = useDocumentStore.getState().history.present.scene
+      return s.meshes[(s.nodes[id] as { meshId: string }).meshId]!
+    }
+    const up = await run('edit_mesh', { id, operation: 'extrude', direction: [0, 1, 0], amount: 0.5 })
+    expect(up.isError).toBeFalsy()
+    expect(up.json.faces_changed).toBe(1)
+    expect(up.json.triangles).toBe(12 + 8) // the top moved up, four new side quads
+    expect(mesh().quads?.filter((q) => q === 1).length).toBe(10) // every face is a quad
+    expect((await run('edit_mesh', { id, operation: 'inset', direction: [0, 1, 0], amount: 0.3 })).isError).toBeFalsy()
+    expect((await run('edit_mesh', { id, operation: 'bevel', amount: 0.02 })).isError).toBeFalsy()
+    expect((await run('edit_mesh', { id, operation: 'extrude', direction: [0, 1, 0], angle_deg: 0.001, amount: 1 })).json.faces_changed).toBeGreaterThan(0)
+    expect((await run('edit_mesh', { id, operation: 'delete', direction: [0, -1, 0], angle_deg: 1 })).isError).toBeFalsy()
+    expect((await run('edit_mesh', { id: 'missing', operation: 'delete' })).isError).toBe(true)
+  })
+
   it('creates meshes from agent geometry (polygons triangulated)', async () => {
     const res = await run('create_mesh', { name: 'Quad', vertices: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], faces: [[0, 1, 2, 3]] })
     expect(res.json.triangles).toBe(2)
