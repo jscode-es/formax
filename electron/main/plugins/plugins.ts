@@ -3,6 +3,7 @@ import { promises as fsp } from 'node:fs'
 import path from 'node:path'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import { pluginManifestSchema, type PluginScan } from '../../../shared/types/plugin'
+import { checkPluginSignature, parseSignatureFile, parseTrustedKeys, type TrustedKeys } from './signature'
 
 /** Largest plugin script read (a plugin is a small script, not a bundle of assets). */
 const MAX_SCRIPT_BYTES = 2 * 1024 * 1024
@@ -21,10 +22,23 @@ const inside = (child: string, parent: string) => {
   return !!rel && !rel.startsWith('..') && !path.isAbsolute(rel)
 }
 
-/** Reads every plugin folder: manifest validated, script read (never executed here). */
+/** Publisher keys the user trusts (userData/plugins/trusted-keys.json); none if missing or bad. */
+async function trustedKeys(): Promise<TrustedKeys> {
+  try {
+    return parseTrustedKeys(await fsp.readFile(path.join(pluginRoots()[1]!.dir, 'trusted-keys.json'), 'utf8'))
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * Reads every plugin folder: manifest validated, script read (never executed here), signature
+ * checked (ADR 0018). A plugin whose signature does not match is refused.
+ */
 export async function scanPlugins(): Promise<PluginScan> {
   const out: PluginScan = { plugins: [], errors: [] }
   const ids = new Set<string>()
+  const trusted = await trustedKeys()
   for (const root of pluginRoots()) {
     let entries: string[] = []
     try {
@@ -35,13 +49,30 @@ export async function scanPlugins(): Promise<PluginScan> {
     for (const name of entries) {
       const dir = path.join(root.dir, name)
       try {
-        const manifest = pluginManifestSchema.parse(JSON.parse(await fsp.readFile(path.join(dir, 'plugin.json'), 'utf8')))
+        const manifestText = await fsp.readFile(path.join(dir, 'plugin.json'), 'utf8')
+        const manifest = pluginManifestSchema.parse(JSON.parse(manifestText))
         if (ids.has(manifest.id)) throw new Error(`duplicate id "${manifest.id}"`)
         const main = path.resolve(dir, manifest.main)
         if (!inside(main, dir)) throw new Error('main is outside the plugin folder')
         const stat = await fsp.stat(main)
         if (stat.size > MAX_SCRIPT_BYTES) throw new Error('script too large')
-        out.plugins.push({ manifest, source: root.source, code: await fsp.readFile(main, 'utf8') })
+        const code = await fsp.readFile(main, 'utf8')
+        let trust: PluginScan['plugins'][number]['trust'] = 'builtin'
+        let keyId: string | undefined
+        if (root.source === 'user') {
+          const sigText = await fsp.readFile(path.join(dir, 'plugin.sig'), 'utf8').catch(() => null)
+          const check = checkPluginSignature({
+            id: manifest.id,
+            version: manifest.version,
+            manifestBytes: manifestText,
+            scriptBytes: code,
+            signature: sigText === null ? null : parseSignatureFile(sigText),
+            trusted,
+          })
+          trust = check.trust
+          keyId = check.keyId
+        }
+        out.plugins.push({ manifest, source: root.source, code, trust, ...(keyId ? { keyId } : {}) })
         ids.add(manifest.id)
       } catch (err) {
         out.errors.push({ folder: `${root.source}/${name}`, error: err instanceof Error ? err.message : String(err) })

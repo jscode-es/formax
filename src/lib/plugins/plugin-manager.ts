@@ -78,6 +78,8 @@ function publish(errors: { folder: string; error: string }[] = usePluginStore.ge
   const infos: PluginInfo[] = hosts.map(({ pkg, host }) => ({
     manifest: pkg.manifest,
     source: pkg.source,
+    trust: pkg.trust,
+    ...(pkg.keyId ? { keyId: pkg.keyId } : {}),
     state: host?.error && host.error !== 'stopped' ? 'error' : host && !host.error ? 'running' : 'disabled',
     ...(host?.error && host.error !== 'stopped' ? { error: host.error } : {}),
     commands: host && !host.error ? [...host.commands] : [],

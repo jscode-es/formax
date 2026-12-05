@@ -47,6 +47,7 @@ export function PluginsList() {
               <span className="settings-value">
                 {localizedText(p.manifest.description, i18n.language)}
                 {p.manifest.author ? ` · ${p.manifest.author}` : ''} · {t(`plugins.source.${p.source}`)}
+                {p.source === 'user' && ` · ${t(`plugins.trust.${p.trust}`, { key: p.keyId ?? '' })}`}
               </span>
             </td>
             <td>{p.manifest.permissions.length ? p.manifest.permissions.map((perm) => t(`plugins.perm.${perm}`)).join(', ') : '—'}</td>

@@ -1748,7 +1748,13 @@
       "disabled": "Disabled",
       "error": "Error: {{error}}"
     },
-    "runFailed": "{{name}} failed: {{error}}"
+    "runFailed": "{{name}} failed: {{error}}",
+    "trust": {
+      "signed": "signed by “{{key}}”",
+      "untrusted": "signed by “{{key}}” (unknown key)",
+      "unsigned": "unsigned",
+      "builtin": "built-in"
+    }
   },
   "quadRemesh": {
     "unsupported": "Quad remeshing is not available on this system",

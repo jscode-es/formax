@@ -34,6 +34,10 @@ export interface PluginPackage {
   source: 'builtin' | 'user'
   /** The plugin's script (read by the main process, run in a worker by the renderer). */
   code: string
+  /** Signature check (ADR 0018): shipped with the app, signed by a trusted key, by an unknown key, or unsigned. */
+  trust: 'builtin' | 'signed' | 'untrusted' | 'unsigned'
+  /** Publisher key of a signed plugin. */
+  keyId?: string
 }
 
 /** A plugin folder that could not be loaded. */

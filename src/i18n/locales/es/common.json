@@ -1748,7 +1748,13 @@
       "disabled": "Desactivado",
       "error": "Error: {{error}}"
     },
-    "runFailed": "{{name}} falló: {{error}}"
+    "runFailed": "{{name}} falló: {{error}}",
+    "trust": {
+      "signed": "firmado por «{{key}}»",
+      "untrusted": "firmado por «{{key}}» (clave no reconocida)",
+      "unsigned": "sin firmar",
+      "builtin": "incluido"
+    }
   },
   "quadRemesh": {
     "unsupported": "El remallado en quads no está disponible en este sistema",
