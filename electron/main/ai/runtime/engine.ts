@@ -222,7 +222,7 @@ export function textureWithEngine(id: ManagedModelId, request: AiTextureRequest,
   return runEngineJob(
     id,
     request.jobId,
-    { task: 'texture', mesh: b64(request.mesh), params: request.params, images: [{ view: 'front', mime: request.image.mime, data: b64(request.image.data) }] },
+    { task: 'texture', mesh: b64(request.mesh), params: request.params, images: request.image ? [{ view: 'front', mime: request.image.mime, data: b64(request.image.data) }] : [] },
     onEvent,
     signal,
   )

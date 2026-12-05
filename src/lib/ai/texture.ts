@@ -20,8 +20,10 @@ import { useOptionsStore } from '@/stores/options-store'
 import type { ManagedModelId } from '@shared/types/ai-models'
 import { GenerationPreviewController } from './preview-controller'
 import { exclusiveAiTask, type AiRefusal } from './busy'
-import { activeStyle } from './generate'
+import { activeStyle, cloudFailure } from './generate'
 import { composeNegative, composePrompt } from '@/core/ai/style'
+import { getProvider } from '@/ai/providers/registry'
+import { isRemoteTextureProvider } from '@shared/ai/remote-providers'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
@@ -133,12 +135,28 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
     if (opts.interactive) useDialogStore.getState().setModelsOpen(true)
     return { key: m?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', params: { name: m?.info.name ?? fallback } }
   }
-  const entry = models.find((x) => x.info.id === TEXTURE_MODEL)
-  const noPaint = missing(TEXTURE_MODEL, 'Hunyuan3D-2 Paint')
-  if (noPaint || !entry) return { refused: noPaint ?? { key: 'aiTexture.selectMesh' } }
+  // Who paints: the local Hunyuan3D-2 Paint, or a cloud service with the user's key (ADR 0023).
+  const choice = opt<string>('aiTextureModel', TEXTURE_MODEL)
+  const cloud = isRemoteTextureProvider(choice) ? { id: choice, name: getProvider(choice).name } : null
+  let painterName: string
+  if (cloud) {
+    const keys = await api.ai.keys.status()
+    if (!keys.configured.includes(cloud.id)) {
+      if (opts.interactive) useDialogStore.getState().setModelsOpen(true)
+      return { refused: { key: 'ai.cloud.noKey', params: { name: cloud.name } } }
+    }
+    painterName = cloud.name
+  } else {
+    const entry = models.find((x) => x.info.id === TEXTURE_MODEL)
+    const noPaint = missing(TEXTURE_MODEL, 'Hunyuan3D-2 Paint')
+    if (noPaint || !entry) return { refused: noPaint ?? { key: 'aiTexture.selectMesh' } }
+    painterName = entry.info.name
+  }
 
   // People get the panel's image first (they chose it); agents the model's own unless they redraw.
   let image = opts.interactive ? referenceImage(node.id) : opts.redraw ? null : aiReferenceOf(scene, node.id)
+  // Cloud services also paint from a description: no reference has to be drawn first.
+  let description: string | null = null
   if (!image) {
     // No image to paint from (e.g. a model from the library or an import): draw one from a
     // description, prefilled with the one the model was generated from, and keep it with the model.
@@ -154,15 +172,18 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
         )?.trim()
       : (opts.description ?? aiPromptOf(scene, node.id) ?? '').trim().slice(0, 400)
     if (!prompt) return opts.interactive ? { cancelled: true } : { refused: { key: 'aiTexture.needDescription' } }
-    const noDraw = missing(DRAW_MODEL, 'Hunyuan3D-2 mini')
-    if (noDraw) return { refused: noDraw }
     // The project's style (B6.7) unless the description already carries it (one generated with it).
     const style = activeStyle()
     const full = style?.prompt.trim() && !prompt.includes(style.prompt.trim()) ? composePrompt(prompt, style) : prompt
-    image = await drawReference(full, node.name, composeNegative(style))
-    if (!image) return { cancelled: true }
-    const tex = { id: newId('tex'), name: t('ai.referenceName', { name: node.name }), mime: image.mime, data: image.data }
-    useDocumentStore.getState().execute(setAiReference(node.id, tex, full))
+    if (cloud) description = full
+    else {
+      const noDraw = missing(DRAW_MODEL, 'Hunyuan3D-2 mini')
+      if (noDraw) return { refused: noDraw }
+      image = await drawReference(full, node.name, composeNegative(style))
+      if (!image) return { cancelled: true }
+      const tex = { id: newId('tex'), name: t('ai.referenceName', { name: node.name }), mime: image.mime, data: image.data }
+      useDocumentStore.getState().execute(setAiReference(node.id, tex, full))
+    }
   }
   const reference = image
 
@@ -171,7 +192,7 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
   const jobId = `tex_${Date.now().toString(36)}`
   const preview = new GenerationPreviewController(
     jobId,
-    entry.info.name,
+    painterName,
     { stages: ['preprocess', 'texture', 'done'], stepProgress: false, intermediatePoints: [] },
     { visualParticles: false },
   )
@@ -189,18 +210,28 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
     run: async ({ signal, setProgress }) => {
       preview.start()
       const mesh = await meshAsGlb(node, display)
-      const off = api.ai.onProgress((p) => p.jobId === jobId && setProgress(p.progress))
+      const off = api.ai.onProgress((p) => {
+        if (p.jobId !== jobId) return
+        setProgress(p.progress)
+        if (cloud && useAiStore.getState().generation?.jobId === jobId) useAiStore.getState().patchGeneration({ stage: 'cloud', progress: p.progress })
+      })
       const onAbort = () => api.ai.cancel(jobId)
       signal.addEventListener('abort', onAbort, { once: true })
+      const request = {
+        jobId,
+        mesh,
+        ...(reference ? { image: { mime: reference.mime, data: reference.data } } : {}),
+        ...(description ? { prompt: description } : {}),
+        ...(cloud ? { provider: cloud.id } : {}),
+        params: { seed: opt('seed', 42), textureSize: Number(opt('atlasResolution', '1024')), delight: opt('delight', true) },
+      }
       try {
-        return await whileInferring(() =>
-          api.ai.texture({
-            jobId,
-            mesh,
-            image: { mime: reference.mime, data: reference.data },
-            params: { seed: opt('seed', 42), textureSize: Number(opt('atlasResolution', '1024')), delight: opt('delight', true) },
-          }),
-        )
+        if (!cloud) return await whileInferring(() => api.ai.texture(request))
+        // Cloud services say why they failed (key, credits…): tell the user; the job fails as usual.
+        return await api.ai.texture(request).catch((err: unknown) => {
+          if (!signal.aborted) toast.error(t('ai.cloud.failed', { name: cloud.name, reason: cloudFailure(err) }))
+          throw err
+        })
       } finally {
         off()
         signal.removeEventListener('abort', onAbort)

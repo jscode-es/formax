@@ -1,5 +1,8 @@
 import { net } from 'electron'
-import { API_BASE, RemoteAiError, runRemoteGeneration, type HttpCall, type RemoteAiProviderId } from '../../../../shared/ai/remote-providers'
+import {
+  API_BASES, RemoteAiError, runRemoteGeneration, runRemoteTexture,
+  type HttpCall, type RemoteAiProviderId, type RemoteDeps, type RemoteTextureProviderId, type RemoteTextureRequest,
+} from '../../../../shared/ai/remote-providers'
 import type { AiGenerateRequest } from '../../../../shared/types/ai'
 import { getKey } from './keys'
 
@@ -40,12 +43,11 @@ async function failure(res: Response): Promise<never> {
   throw new RemoteAiError(message || `HTTP ${res.status}`)
 }
 
-export async function generateRemote(provider: RemoteAiProviderId, req: AiGenerateRequest, onProgress: (p: number | null) => void, signal: AbortSignal): Promise<Uint8Array> {
+/** Network for the pure runners: fixed hosts, the key in the header only, https downloads with a limit. */
+async function remoteDeps(provider: RemoteAiProviderId, onProgress: (p: number | null) => void, signal: AbortSignal): Promise<RemoteDeps> {
   const key = await getKey(provider)
   if (!key) throw new RemoteAiError('no-key')
-  const base = API_BASE[provider]
-
-  return runRemoteGeneration(provider, req, {
+  return {
     signal,
     onProgress,
     sleep: (ms, s) =>
@@ -54,7 +56,7 @@ export async function generateRemote(provider: RemoteAiProviderId, req: AiGenera
         s.addEventListener('abort', () => (clearTimeout(t), resolve()), { once: true })
       }),
     call: async (call) => {
-      if (!call.url.startsWith(`${base}/`)) throw new RemoteAiError('Blocked request to an unexpected host')
+      if (!API_BASES[provider].some((base) => call.url.startsWith(`${base}/`))) throw new RemoteAiError('Blocked request to an unexpected host')
       const { body: b, headers } = body(call)
       let res: Response
       try {
@@ -84,5 +86,14 @@ export async function generateRemote(provider: RemoteAiProviderId, req: AiGenera
       if (bytes.byteLength > MAX_DOWNLOAD) throw new RemoteAiError('The model is too large')
       return bytes
     },
-  })
+  }
+}
+
+export async function generateRemote(provider: RemoteAiProviderId, req: AiGenerateRequest, onProgress: (p: number | null) => void, signal: AbortSignal): Promise<Uint8Array> {
+  return runRemoteGeneration(provider, req, await remoteDeps(provider, onProgress, signal))
+}
+
+/** Paints a texture on an existing mesh with a cloud service (Meshy Retexture, Tripo texture). */
+export async function textureRemote(provider: RemoteTextureProviderId, req: RemoteTextureRequest, onProgress: (p: number | null) => void, signal: AbortSignal): Promise<Uint8Array> {
+  return runRemoteTexture(provider, req, await remoteDeps(provider, onProgress, signal))
 }

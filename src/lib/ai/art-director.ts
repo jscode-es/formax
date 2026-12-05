@@ -12,6 +12,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import type { AgentId } from '@shared/types/agent'
 import { activeStyle, currentProvider, providerRefusal } from './generate'
 import { TEXTURE_MODEL } from './texture'
+import { isRemoteTextureProvider } from '@shared/ai/remote-providers'
 
 /**
  * "Art director" (B6.9, ADR 0022): the agent CLI the user already has reviews a model from rendered
@@ -49,6 +50,14 @@ function showAssistant(): void {
   if (!layout.panels.assistant) layout.togglePanel('assistant')
 }
 
+/** The chosen texture painter is ready: the local model installed, or the cloud service's key saved. */
+async function canTexture(installed: (modelId: string) => boolean): Promise<boolean> {
+  const choice = opt<string>('aiTextureModel', TEXTURE_MODEL)
+  if (!isRemoteTextureProvider(choice)) return installed(TEXTURE_MODEL)
+  const keys = await window.formax!.ai.keys.status().catch(() => null)
+  return keys?.configured.includes(choice) ?? false
+}
+
 /** AI › Art director › Review with agent: the selected model. */
 export async function reviewSelectionWithAgent(): Promise<void> {
   if (!startable()) return
@@ -79,7 +88,7 @@ export async function reviewSelectionWithAgent(): Promise<void> {
       attempts: opt('reviewAttempts', 1),
       focus: opt<ReviewFocus>('reviewFocus', 'all'),
       canGenerate,
-      canTexture: installed(TEXTURE_MODEL),
+      canTexture: await canTexture(installed),
     }),
   )
 }

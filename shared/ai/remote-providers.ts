@@ -21,6 +21,28 @@ export const API_BASE: Record<RemoteAiProviderId, string> = {
   rodin: 'https://api.hyper3d.com/api/v2',
 }
 
+/** Tripo's v3 API (texturing a mesh of the user's: upload + texture). Global host. */
+export const TRIPO_V3 = 'https://openapi.tripo3d.ai/v3'
+
+/** Every base an API call of this provider may start with. */
+export const API_BASES: Record<RemoteAiProviderId, readonly string[]> = {
+  tripo: [API_BASE.tripo, TRIPO_V3],
+  meshy: [API_BASE.meshy],
+  rodin: [API_BASE.rodin],
+}
+
+/** Cloud services that can paint a texture on an existing mesh. */
+export const REMOTE_TEXTURE_PROVIDERS = ['meshy', 'tripo'] as const
+export type RemoteTextureProviderId = (typeof REMOTE_TEXTURE_PROVIDERS)[number]
+export const isRemoteTextureProvider = (id: string): id is RemoteTextureProviderId => (REMOTE_TEXTURE_PROVIDERS as readonly string[]).includes(id)
+
+/** Texture an existing mesh in the cloud: the GLB plus a reference image or a description. */
+export interface RemoteTextureRequest {
+  mesh: Uint8Array
+  image?: { mime: string; data: Uint8Array }
+  prompt?: string
+}
+
 /** An HTTP call to make. `form` = multipart (files as bytes). */
 export interface HttpCall {
   method: 'GET' | 'POST'
@@ -208,6 +230,71 @@ export function rodinModelUrl(res: unknown): string {
   return url
 }
 
+// ── Texturing an existing mesh ──────────────────────────────────────────
+function needLook(req: RemoteTextureRequest): void {
+  if (!req.mesh.byteLength) throw new RemoteAiError('Missing mesh')
+  if (!req.image && !req.prompt?.trim()) throw new RemoteAiError('Missing reference image or description')
+}
+
+/** Meshy Retexture: the GLB inline (data URI, ≤ 100 MB), an image or a description, PBR maps. */
+export function meshyRetexture(req: RemoteTextureRequest): HttpCall {
+  needLook(req)
+  if (req.mesh.byteLength > 100 * 1024 * 1024) throw new RemoteAiError('The model is too large for Meshy (100 MB)')
+  return {
+    method: 'POST',
+    url: `${API_BASE.meshy}/retexture`,
+    json: {
+      model_url: dataUri({ mime: 'model/gltf-binary', data: req.mesh }),
+      ...(req.image ? { texture_image_url: dataUri(req.image) } : { texture_prompt: req.prompt!.trim().slice(0, 800) }),
+      texture_model: 'meshy-7',
+      enable_pbr: true,
+      uv_mode: 'auto',
+      target_formats: ['glb'],
+    },
+  }
+}
+
+export const tripoV3UploadCall = (file: { mime: string; data: Uint8Array; filename: string }): HttpCall => ({
+  method: 'POST',
+  url: `${TRIPO_V3}/files`,
+  form: [{ name: 'file', value: file }],
+})
+
+export function tripoV3FileToken(res: unknown): string {
+  const token = str(tripoData(res).file_token)
+  if (!token) throw new RemoteAiError('Tripo did not return a file token')
+  return token
+}
+
+export function tripoV3Texture(meshToken: string, look: { imageToken: string } | { text: string }): HttpCall {
+  return {
+    method: 'POST',
+    url: `${TRIPO_V3}/models/texture`,
+    json: {
+      input: meshToken,
+      texture_prompt: 'imageToken' in look ? { image: look.imageToken } : { text: look.text.trim().slice(0, 1024) },
+      pbr: true,
+      texture_quality: 'standard',
+      // Uploaded meshes have no source image to align to.
+      texture_alignment: 'geometry',
+    },
+  }
+}
+
+export const tripoV3StatusCall = (id: string): HttpCall => ({ method: 'GET', url: `${TRIPO_V3}/tasks/${encodeURIComponent(id)}` })
+
+export function tripoV3Status(res: unknown): TaskState {
+  const d = tripoData(res)
+  const status = str(d.status)
+  if (status === 'success') {
+    const url = str(obj(d.output).model_url) ?? str(obj(d.output).pbr_model) ?? str(obj(d.output).model)
+    return url ? { state: 'done', modelUrl: url } : { state: 'failed', error: 'Tripo finished without a model' }
+  }
+  if (status && ['failed', 'cancelled', 'banned', 'expired'].includes(status)) return { state: 'failed', error: str(d.error_message) ?? `Tripo task ${status}` }
+  const progress = num(d.progress)
+  return { state: status === 'running' ? 'running' : 'pending', progress: progress === null ? null : clamp(progress / 100, 0, 1) }
+}
+
 // ── Runner ───────────────────────────────────────────────────────────────
 export interface RemoteDeps {
   /** Performs an API call with the user's key; returns the parsed JSON and the Retry-After seconds. */
@@ -226,6 +313,55 @@ const POLL_MS = 4000
 
 function checkAbort(signal: AbortSignal): void {
   if (signal.aborted) throw new RemoteAiError('cancelled')
+}
+
+/** Polls a task until it is done (returns the model URL) or failed (throws), reporting progress. */
+async function pollTask(deps: RemoteDeps, status: () => Promise<{ state: TaskState; retryAfter: number | null }>): Promise<string> {
+  const now = deps.now ?? Date.now
+  const deadline = now() + (deps.timeoutMs ?? 30 * 60 * 1000)
+  let retry: number | null = null
+  for (;;) {
+    checkAbort(deps.signal)
+    if (now() > deadline) throw new RemoteAiError('timeout')
+    await deps.sleep(retry !== null ? clamp(retry * 1000, 1000, 30_000) : POLL_MS, deps.signal)
+    checkAbort(deps.signal)
+    const res = await status()
+    retry = res.retryAfter
+    const s = res.state
+    if (s.state === 'done') return s.modelUrl
+    if (s.state === 'failed') throw new RemoteAiError(s.error)
+    deps.onProgress(s.progress)
+  }
+}
+
+/** Paints a texture on an existing mesh in the cloud and downloads the textured GLB. */
+export async function runRemoteTexture(provider: RemoteTextureProviderId, req: RemoteTextureRequest, deps: RemoteDeps): Promise<Uint8Array> {
+  deps.onProgress(null)
+  if (provider === 'meshy') {
+    const id = meshyTaskId((await deps.call(meshyRetexture(req))).json)
+    return deps.download(
+      await pollTask(deps, async () => {
+        const res = await deps.call(meshyStatusCall(id))
+        return { state: meshyStatus(res.json), retryAfter: res.retryAfter }
+      }),
+    )
+  }
+  needLook(req)
+  checkAbort(deps.signal)
+  const meshToken = tripoV3FileToken((await deps.call(tripoV3UploadCall({ mime: 'model/gltf-binary', data: req.mesh, filename: 'model.glb' }))).json)
+  let look: { imageToken: string } | { text: string }
+  if (req.image) {
+    checkAbort(deps.signal)
+    look = { imageToken: tripoV3FileToken((await deps.call(tripoV3UploadCall({ ...req.image, filename: `reference.${imageExt(req.image.mime)}` }))).json) }
+  } else look = { text: req.prompt! }
+  const id = str(tripoData((await deps.call(tripoV3Texture(meshToken, look))).json).task_id)
+  if (!id) throw new RemoteAiError('Tripo did not return a task id')
+  return deps.download(
+    await pollTask(deps, async () => {
+      const res = await deps.call(tripoV3StatusCall(id))
+      return { state: tripoV3Status(res.json), retryAfter: res.retryAfter }
+    }),
+  )
 }
 
 /** Submits, polls until done and downloads the GLB. Throws RemoteAiError with the service's reason. */

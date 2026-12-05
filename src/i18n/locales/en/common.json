@@ -867,7 +867,8 @@
       "pureQuads": "No stray triangles. Off, some hard areas keep triangles (usually cleaner).",
       "quadSymmetryX": "Remeshes the x ≥ 0 half and mirrors it: both halves match and the seam lies on x = 0 (object coordinates). The mesh must be closed.",
       "reviewAgent": "Uses the agent you already have installed and signed in (Claude Code, Copilot CLI or Codex CLI). It renders the model from six views, compares it with its description and reference and fixes it. Everything it changes is a proposal you can keep or discard.",
-      "reviewAttempts": "0 = review only: it explains what it would fix without changing anything. Each round may regenerate or retexture, which takes minutes and uses the GPU."
+      "reviewAttempts": "0 = review only: it explains what it would fix without changing anything. Each round may regenerate or retexture, which takes minutes and uses the GPU.",
+      "aiTextureModel": "Local: runs on your computer and needs a reference image (one is drawn if missing). API: Meshy or Tripo paint on their servers with your key, from the reference image or a description, with PBR maps."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",

@@ -33,11 +33,17 @@ Restricciones:
   - Sin clave, generar avisa y abre Gestionar modelos.
   - El agente director de arte (ADR 0022) también puede usarlos.
 
+## Texturizar en la nube (añadido el mismo día)
+- En IA › Textura con IA › Modelo de textura se puede elegir **Meshy (API)** o **Tripo (API)** en lugar de Hunyuan3D-2 Paint. Así se evita la exclusión de la UE de Hunyuan, a cambio de créditos del usuario.
+- **Meshy:** `POST /openapi/v2/retexture`, con la malla como GLB en data URI (hasta 100 MB), `texture_image_url` o `texture_prompt`, `texture_model: meshy-7` y PBR.
+- **Tripo** (API v3, `openapi.tripo3d.ai/v3`): sube el GLB a `/files` y recibe un `file_token`; si hay imagen de referencia, la sube también. Después llama a `/models/texture` con `input` = ese token, `texture_prompt` y `texture_alignment: geometry`, y consulta `/tasks/{id}`.
+- **Desde una descripción:** si el modelo no tiene imagen de referencia, la nube pinta directamente desde la descripción, sin dibujar antes una imagen con HunyuanDiT.
+- **Mismo código para todos:** el mismo `textureNode` sirve al botón, al asistente y al director de arte (`texture_model`). El proceso principal solo permite los hosts de cada servicio (`API_BASES`).
+
 ## Pendiente
 - **Probar con claves reales**, cuando el usuario las tenga. Las APIs se implementaron según su documentación de diciembre de 2026: si algún campo ha cambiado, se corrige en la lógica pura y en sus tests.
 - **Cancelar la tarea en el servidor:** hoy, al cancelar, la app deja de esperar, pero el servicio puede terminarla y cobrarla.
 - **Tripo v3** (`openapi.tripo3d.ai/v3`) existe, pero su documentación pública no estaba completa. Se usa la v2, que siguen usando integraciones como ComfyUI.
-- **Retexturizar en la nube** (Meshy Retexture, Tripo `texture_model`) todavía no está implementado.
 
 ## Alternativas descartadas
 - **Llamar desde el renderer:** expondría la clave a la página y rompería la regla de que la interfaz no accede a la red.

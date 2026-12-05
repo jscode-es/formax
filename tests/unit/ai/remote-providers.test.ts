@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  dataUri, isRemoteProvider, meshyStatus, meshySubmit, rodinModelUrl, rodinStatus, rodinSubmit, runRemoteGeneration, tripoStatus, tripoSubmit,
+  API_BASES, dataUri, isRemoteProvider, meshyRetexture, runRemoteTexture, tripoV3Status, tripoV3Texture, meshyStatus, meshySubmit, rodinModelUrl, rodinStatus, rodinSubmit, runRemoteGeneration, tripoStatus, tripoSubmit,
   type HttpCall, type RemoteDeps,
 } from '@shared/ai/remote-providers'
 import type { AiGenerateRequest, AiImageInput } from '@shared/types/ai'
@@ -127,5 +127,46 @@ describe('runRemoteGeneration', () => {
     let clock = 0
     const c = deps([{ id: 't' }, { status: 'PENDING' }, { status: 'PENDING' }], { now: () => (clock += 20 * 60 * 1000), timeoutMs: 30 * 60 * 1000 })
     await expect(runRemoteGeneration('meshy', text, c.d)).rejects.toThrow('timeout')
+  })
+})
+
+describe('cloud texturing', () => {
+  const mesh = new Uint8Array([103, 108, 84, 70])
+
+  it('Meshy Retexture sends the GLB inline with an image or a description', () => {
+    const withImage = meshyRetexture({ mesh, image: { mime: 'image/png', data: new Uint8Array([1, 2, 3]) } })
+    expect(withImage.url).toBe('https://api.meshy.ai/openapi/v2/retexture')
+    expect(json(withImage)).toMatchObject({ model_url: 'data:model/gltf-binary;base64,Z2xURg==', texture_image_url: 'data:image/png;base64,AQID', texture_model: 'meshy-7', enable_pbr: true })
+    expect(json(withImage).texture_prompt).toBeUndefined()
+    expect(json(meshyRetexture({ mesh, prompt: ' oak ' }))).toMatchObject({ texture_prompt: 'oak' })
+    expect(() => meshyRetexture({ mesh })).toThrow()
+  })
+
+  it('Tripo v3 texture uses the uploaded token and reads its tasks', () => {
+    expect(json(tripoV3Texture('file_m', { text: 'rusty iron' }))).toMatchObject({ input: 'file_m', texture_prompt: { text: 'rusty iron' }, pbr: true })
+    expect(json(tripoV3Texture('file_m', { imageToken: 'file_i' })).texture_prompt).toEqual({ image: 'file_i' })
+    expect(tripoV3Status({ code: 0, data: { status: 'success', output: { model_url: 'https://cdn/x.glb' } } })).toEqual({ state: 'done', modelUrl: 'https://cdn/x.glb' })
+    expect(tripoV3Status({ code: 0, data: { status: 'failed', error_message: 'bad mesh' } })).toEqual({ state: 'failed', error: 'bad mesh' })
+    expect(API_BASES.tripo).toContain('https://openapi.tripo3d.ai/v3')
+  })
+
+  it('Tripo: uploads mesh and image, then textures and downloads', async () => {
+    const answers: unknown[] = [
+      { code: 0, data: { file_token: 'file_m' } },
+      { code: 0, data: { file_token: 'file_i' } },
+      { code: 0, data: { task_id: 't' } },
+      { code: 0, data: { status: 'running', progress: 50 } },
+      { code: 0, data: { status: 'success', output: { model_url: 'https://cdn/x.glb' } } },
+    ]
+    const calls: HttpCall[] = []
+    const glb = await runRemoteTexture('tripo', { mesh, image: { mime: 'image/png', data: new Uint8Array([1]) } }, {
+      call: async (c) => (calls.push(c), { json: answers.shift(), retryAfter: null }),
+      download: async (url) => new TextEncoder().encode(url),
+      sleep: async () => undefined,
+      onProgress: () => undefined,
+      signal: new AbortController().signal,
+    })
+    expect(new TextDecoder().decode(glb)).toBe('https://cdn/x.glb')
+    expect(calls.map((c) => c.url.replace('https://openapi.tripo3d.ai/v3', ''))).toEqual(['/files', '/files', '/models/texture', '/tasks/t', '/tasks/t'])
   })
 })

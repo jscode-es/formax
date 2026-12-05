@@ -6,8 +6,8 @@ import type { ManagedModelId } from '../../../shared/types/ai-models'
 import { generateWithEngine, imageWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
-import { isRemoteProvider, REMOTE_PROVIDERS, type RemoteAiProviderId } from '../../../shared/ai/remote-providers'
-import { generateRemote } from '../ai/remote/remote'
+import { isRemoteProvider, REMOTE_PROVIDERS, REMOTE_TEXTURE_PROVIDERS, type RemoteAiProviderId } from '../../../shared/ai/remote-providers'
+import { generateRemote, textureRemote } from '../ai/remote/remote'
 import { clearKey, keyStatus, setKey } from '../ai/remote/keys'
 
 /**
@@ -44,7 +44,9 @@ const requestSchema = z.object({
 const textureSchema = z.object({
   jobId: z.string().min(1).max(100),
   mesh: z.instanceof(Uint8Array).refine((b) => b.byteLength > 0 && b.byteLength < 512 * 1024 * 1024, 'mesh size'),
-  image: z.object({ mime: z.string().max(50), data: z.instanceof(Uint8Array) }),
+  image: z.object({ mime: z.string().max(50), data: z.instanceof(Uint8Array) }).optional(),
+  prompt: z.string().trim().min(1).max(1000).optional(),
+  provider: z.enum(REMOTE_TEXTURE_PROVIDERS).optional(),
   params: z.object({ seed: z.number().int().min(0), textureSize: z.number().int().min(256).max(8192), delight: z.boolean() }),
 })
 
@@ -136,6 +138,11 @@ export function registerAiHandlers(): void {
     const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
     try {
       send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      if (req.provider) {
+        const look = { mesh: req.mesh, ...(req.image ? { image: req.image } : {}), ...(req.prompt ? { prompt: req.prompt } : {}) }
+        return await textureRemote(req.provider, look, (progress) => send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.cloud', progress }), controller.signal)
+      }
+      if (!req.image) throw new Error('A reference image is needed to texture locally')
       return await textureWithEngine(
         'hunyuan3d-2paint',
         req,

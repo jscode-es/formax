@@ -867,7 +867,8 @@
       "pureQuads": "Sin triángulos sueltos. Desactivado, algunas zonas difíciles quedan con triángulos (suele ser más limpio).",
       "quadSymmetryX": "Remalla la mitad x ≥ 0 y la refleja: las dos mitades quedan iguales y la costura cae en x = 0 (coordenadas del objeto). La malla tiene que estar cerrada.",
       "reviewAgent": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code, Copilot CLI o Codex CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
-      "reviewAttempts": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU."
+      "reviewAttempts": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU.",
+      "aiTextureModel": "Local: se ejecuta en tu equipo y necesita una imagen de referencia (si no hay, se dibuja una). API: Meshy o Tripo pintan en sus servidores con tu clave, desde la imagen de referencia o desde una descripción, con mapas PBR."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",

@@ -1,4 +1,4 @@
-import type { RemoteAiProviderId } from '../ai/remote-providers'
+import type { RemoteAiProviderId, RemoteTextureProviderId } from '../ai/remote-providers'
 
 /** Shared AI generation types (renderer ⇄ main). */
 export type LocalAiProviderId = 'hunyuan3d' | 'trellis' | 'triposg'
@@ -53,7 +53,11 @@ export interface AiTextureRequest {
   jobId: string
   /** GLB of the mesh to texture (geometry in object space). */
   mesh: Uint8Array
-  /** Reference image for the look. */
-  image: { mime: string; data: Uint8Array }
+  /** Reference image for the look (required by the local engine). */
+  image?: { mime: string; data: Uint8Array }
+  /** Description of the look, when there is no image (cloud services only). */
+  prompt?: string
+  /** A cloud service instead of the local Hunyuan3D-2 Paint (ADR 0023). */
+  provider?: RemoteTextureProviderId
   params: { seed: number; textureSize: number; delight: boolean }
 }
