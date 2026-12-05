@@ -166,7 +166,8 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
             title: t('aiTexture.describeTitle', { name: node.name }),
             initialValue: aiPromptOf(scene, node.id) ?? '',
             placeholder: t('aiTexture.describePlaceholder'),
-            confirmLabel: t('aiTexture.describeConfirm'),
+            // The cloud paints from the words themselves: nothing is drawn first.
+            confirmLabel: cloud ? t('aiTexture.describeConfirmCloud', { name: cloud.name }) : t('aiTexture.describeConfirm'),
             maxLength: 400,
           })
         )?.trim()

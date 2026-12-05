@@ -1233,7 +1233,8 @@
     "jobLabel": "AI · Texture “{{name}}”",
     "done": "“{{name}}” textured. Ctrl+Z to go back to the original.",
     "importFailed": "The textured model could not be imported.",
-    "needDescription": "This model has no reference image or description: give a description to draw the reference from."
+    "needDescription": "This model has no reference image or description: give a description to draw the reference from.",
+    "describeConfirmCloud": "Texture with {{name}}"
   },
   "assistant": {
     "title": "AI assistant",

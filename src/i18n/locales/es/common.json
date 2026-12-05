@@ -1233,7 +1233,8 @@
     "jobLabel": "IA · Texturizar «{{name}}»",
     "done": "«{{name}}» texturizado. Ctrl+Z para volver al original.",
     "importFailed": "El modelo texturizado no se pudo importar.",
-    "needDescription": "Este modelo no tiene imagen de referencia ni descripción: indica una descripción para dibujar la referencia."
+    "needDescription": "Este modelo no tiene imagen de referencia ni descripción: indica una descripción para dibujar la referencia.",
+    "describeConfirmCloud": "Texturizar con {{name}}"
   },
   "assistant": {
     "title": "Asistente IA",
