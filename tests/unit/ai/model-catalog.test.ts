@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { filterCatalog, normalize, pageButtons, pageOf, type CatalogEntry } from '@/core/ai/model-catalog'
+import { enginesToStop } from '../../../electron/main/ai/runtime/engine-policy'
 
 const entries: CatalogEntry[] = [
   { id: 'hunyuan', kind: 'local', ready: true, searchText: 'Hunyuan3D-2 mini · Forma · Tencent Hunyuan 3D 2.0 Community License' },
@@ -48,5 +49,12 @@ describe('pageButtons', () => {
     expect(pageButtons(5, 10)).toEqual([1, 'gap', 4, 5, 6, 'gap', 10])
     expect(pageButtons(1, 10)).toEqual([1, 2, 'gap', 10])
     expect(pageButtons(10, 10)).toEqual([1, 'gap', 9, 10])
+  })
+})
+
+describe('enginesToStop', () => {
+  it('stops idle engines other than the one starting, never a busy one', () => {
+    expect(enginesToStop([{ id: 'triposg', busy: false }, { id: 'paint', busy: false }, { id: 'mini', busy: true }], 'paint')).toEqual(['triposg'])
+    expect(enginesToStop([], 'mini')).toEqual([])
   })
 })

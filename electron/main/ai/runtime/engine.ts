@@ -8,6 +8,7 @@ import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../
 import type { ManagedModelId } from '../../../../shared/types/ai-models'
 import { aiRoot, installedVariant, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
 import { RECIPES } from './models'
+import { enginesToStop } from './engine-policy'
 
 /**
  * Managed model engines: one hidden Python process per model, talking the
@@ -48,6 +49,8 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
     return existing
   }
   if (!(await isInstalled(id))) throw new Error('MODEL_NOT_INSTALLED')
+  // One model on the GPU at a time: idle engines free their VRAM before this one loads (engine-policy.ts).
+  for (const other of enginesToStop([...engines].map(([eid, e]) => ({ id: eid, busy: e.pending.size > 0 })), id)) stopEngine(other)
 
   const backend = (await installedVariant(id))?.backend ?? 'cpu'
   const { script, args, env } = RECIPES[id].start(weightsDir(), backend)
