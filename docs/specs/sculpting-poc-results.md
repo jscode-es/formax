@@ -2,7 +2,7 @@
 
 > 2026-12-03 · Plan: [sculpting-evaluation.md](sculpting-evaluation.md) §11 · ADR 0007–0011.
 > **Equipo de medida:** VM Linux de la app de escritorio en el equipo del usuario, **2 núcleos y 4 GB de RAM**, Node 22 (V8, el mismo motor que el renderer de Electron). Es un entorno modesto: en el equipo completo los tiempos deberían ser iguales o mejores [hipótesis, falta medir].
-> **No medido aún:** FPS del visor y actualización parcial de la GPU (PoC 1 parte gráfica y PoC 3). Requieren el visor real: siguiente paso (S1).
+> **Parte GPU medida el 2026-12-05** en el equipo del usuario (Windows, WebGL 2), con el contador del visor: ver *Medición en el visor*.
 
 ## Qué se ha construido (reutilizable para S1–S3)
 
@@ -39,9 +39,9 @@ Otros resultados:
 | PoC | Criterio | Resultado | Veredicto |
 |---|---|---|---|
 | 1 (CPU) | < 8 ms/dab con 1 M | 1,2 ms (pequeño), 5,5 ms de media y 12,8 ms en p95 (grande) | ✅ pequeño · ⚠️ grande en p95 |
-| 1 (GPU/FPS) | ≥ 50 FPS con 1 M | Sin medir | ⏳ S1 |
+| 1 (GPU/FPS) | ≥ 50 FPS con 1 M | 123–149 FPS esculpiendo 1,45 M (165 en reposo) | ✅ |
 | 2 | < 2 ms por consulta con 1 M | Rejilla: incluida en el dab (consulta + actualización < 1 ms en dabs pequeños). BVH: *shapecast* 0,9 ms pero *refit* 38 ms | ✅ con la rejilla |
-| 3 | Subida proporcional al área | Sin medir | ⏳ S1 |
+| 3 | Subida proporcional al área | 25–26 KB/frame con 450 k y 43–80 KB/frame con 1,45 M (pincel de 50 px: cubre más triángulos en la malla densa) | ✅ |
 | 4 | Error < 1e-5 | 3,7e-16 hasta 1 M; 7,9e-6 con 5 M | ✅ |
 | 5 | < 1 MB por trazo y undo < 50 ms con 1 M | 0,3 MB y 15 ms | ✅ (con 5 M: 1,5 MB y 67 ms) |
 | 8 | 1 M → 50 k en < 2 s sin romper UV | 1,08 s; con UV 1,54 s | ✅ |
@@ -60,3 +60,14 @@ Otros resultados:
 ## Siguiente paso
 
 S1: capa del visor in situ (geometría propia de la sesión con `addUpdateRange`), MatCap, cursor y raycast; ahí se mide la parte GPU de las PoC 1 y 3 en el equipo real, con un contador de FPS y de tiempo por frame en el visor.
+
+## Medición en el visor (2026-12-05)
+
+Equipo del usuario (Windows x64, WebGL 2), app en modo desarrollo. Esfera remallada por vóxeles y, para 1,45 M, con un modificador de subdivisión aplicado. Pincel Dibujar, radio 50 px, fuerza 0,5, simetría X. Valores del contador del visor (ventana de ~1 s) durante trazos de unos 2 s; es una medición manual, no un banco automatizado.
+
+| Triángulos | FPS en reposo | FPS esculpiendo | ms por pincelada | Subida a la GPU |
+|---|---|---|---|---|
+| 450 k | 165 | 155–159 | 2,7–3,6 | 25–26 KB/frame |
+| 1,45 M | 165 | 123–149 | 10,7–12,1 | 43–80 KB/frame |
+
+Comprobado también: Ctrl+Z deshace el trazo y el pincel Agarrar funciona con 1,45 M. Observado: con simetría X, agarrar justo en el plano de simetría deja una arista viva en el centro (los dos lados tiran a la vez). Limitaciones encontradas: «Multirresolución» aún no hace nada y el remallado por vóxeles se queda en ~400 k triángulos por el límite de 12 M de vóxeles.
