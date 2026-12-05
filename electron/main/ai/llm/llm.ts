@@ -92,11 +92,17 @@ async function fetchVerified(url: string, dest: string, expect: { sha256?: strin
   const total = Number(res.headers.get('content-length')) || expect.size || 0
   const hash = createHash('sha256')
   let received = 0
+  let lastReport = 0
   const counter = new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       received += chunk.byteLength
       hash.update(chunk)
-      onProgress(total ? received / total : null, received, total)
+      // One IPC message per chunk floods the renderer (a 1 GB model is ~70k chunks).
+      const now = Date.now()
+      if (now - lastReport >= 100 || received === total) {
+        lastReport = now
+        onProgress(total ? received / total : null, received, total)
+      }
       controller.enqueue(chunk)
     },
   })
@@ -123,8 +129,10 @@ async function modelSha256(signal: AbortSignal): Promise<string | null> {
 
 function extract(archive: string, dest: string): Promise<void> {
   // bsdtar (Windows 10+, macOS) and GNU tar read .tar.gz; bsdtar also reads .zip.
+  // On Windows a GNU tar from Git can come first in PATH: it cannot read .zip and takes "C:\…" for a remote host.
+  const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar'
   return new Promise((resolve, reject) => {
-    const child = spawn('tar', ['-xf', archive, '-C', dest], { windowsHide: true })
+    const child = spawn(tar, ['-xf', archive, '-C', dest], { windowsHide: true })
     child.on('error', reject)
     child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`tar exited with code ${code}`))))
   })
