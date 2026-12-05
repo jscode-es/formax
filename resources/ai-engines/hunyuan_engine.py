@@ -10,6 +10,7 @@ model Tencent pairs with Hunyuan3D-2, loaded on first use with CPU offload so it
 to the shape model on 8–12 GB GPUs; that image then goes through the image → 3D path.
 """
 import argparse
+import faulthandler
 import inspect
 import sys
 
@@ -22,6 +23,18 @@ parser.add_argument("--texgen_model_path", default="tencent/Hunyuan3D-2")
 parser.add_argument("--device", default="cuda")
 parser.add_argument("--t2i_model_path", default="")
 args = parser.parse_args()
+
+# Import the text → image pipeline before anything else loads: on Windows, importing it once
+# the shape model and rembg (onnxruntime) are up hung inside the DLL load of a SciPy extension
+# (scipy.integrate._odepack, seen with faulthandler on 2026-12-05). Importing loads no weights.
+HunyuanDiTPAGPipeline = None
+if args.t2i_model_path:
+    log("Text to image: importing HunyuanDiT")
+    faulthandler.dump_traceback_later(120, repeat=True, file=sys.stderr)
+    try:
+        from diffusers import HunyuanDiTPAGPipeline  # noqa: E402
+    finally:
+        faulthandler.cancel_dump_traceback_later()
 
 import torch  # noqa: E402
 from hy3dgen.rembg import BackgroundRemover  # noqa: E402
@@ -57,17 +70,18 @@ def text_to_image(job, prompt, seed):
     if not args.t2i_model_path:
         raise ValueError("Text to 3D needs the text-to-image weights: repair Hunyuan3D-2 in AI › Manage models")
     if _t2i is None:
-        from diffusers import AutoPipelineForText2Image
-
-        log(f"Loading text-to-image model {args.t2i_model_path}")
+        # The PAG pipeline directly (imported at startup): AutoPipelineForText2Image would import
+        # every diffusers pipeline.
+        log(f"Text to image: loading {args.t2i_model_path}")
         dtype = torch.float32 if args.device == "cpu" else torch.float16
-        _t2i = AutoPipelineForText2Image.from_pretrained(
-            args.t2i_model_path, torch_dtype=dtype, enable_pag=True, pag_applied_layers=["blocks.(16|17|18|19)"]
+        _t2i = HunyuanDiTPAGPipeline.from_pretrained(
+            args.t2i_model_path, torch_dtype=dtype, pag_applied_layers=["blocks.(16|17|18|19)"]
         )
         if args.device == "cuda":
             _t2i.enable_model_cpu_offload()  # one component on the GPU at a time
         else:
             _t2i.to(args.device)
+        log("Text to image: ready")
 
     def on_step(_pipe, step, _t, kw):
         job.stage("preprocess", (step + 1) / T2I_STEPS)
@@ -87,6 +101,7 @@ def text_to_image(job, prompt, seed):
         ).images[0]
     if args.device == "cuda":
         torch.cuda.empty_cache()  # give the shape model its memory back
+    log("Text to image: done")
     return image
 
 

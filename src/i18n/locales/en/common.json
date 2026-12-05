@@ -344,7 +344,7 @@
     "pickImage": "Choose reference image",
     "images": "Images",
     "removeImage": "Remove image",
-    "textNote": "Local models generate from images. Text → 3D will come with cloud services.",
+    "textNote": "Hunyuan3D-2 first draws the prompt as an image (HunyuanDiT) and then builds the model from it.",
     "inputUnsupported": "{{name}} doesn't support this input.",
     "needInput": "Add an image (or text) before generating.",
     "providerPending": "{{name}} is pending implementation. Use a local provider.",

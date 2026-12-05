@@ -344,7 +344,7 @@
     "pickImage": "Elegir imagen de referencia",
     "images": "Imágenes",
     "removeImage": "Quitar imagen",
-    "textNote": "Los modelos locales generan desde imágenes. Texto → 3D llegará con los servicios en la nube.",
+    "textNote": "Hunyuan3D-2 primero dibuja la descripción como imagen (HunyuanDiT) y luego crea el modelo a partir de ella.",
     "inputUnsupported": "{{name}} no admite este tipo de entrada.",
     "needInput": "Añade una imagen (o un texto) antes de generar.",
     "providerPending": "{{name}} está pendiente de implementación. Usa un proveedor local.",
