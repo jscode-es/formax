@@ -117,7 +117,10 @@ export async function openAsset(id: string): Promise<void> {
       return
     }
   }
-  const content = sceneToContent(loaded.scene)
+  let content = sceneToContent(loaded.scene)
+  // Models generated before the description was kept in the scene: take it from the asset.
+  const prompt = loaded.asset.prompt
+  if (prompt) content = { ...content, nodes: content.nodes.map((n) => (content.rootIds.includes(n.id) && !n.aiPrompt ? { ...n, aiPrompt: prompt } : n)) }
   useDocumentStore.getState().execute(importContent(content, loaded.asset.name))
   coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
 }

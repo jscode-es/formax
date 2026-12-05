@@ -55,6 +55,15 @@ class Job:
         p = None if progress is None else max(0.0, min(1.0, float(progress)))
         send({"type": "stage", "jobId": self.id, "stage": stage, "progress": p})
 
+    def reference(self, image) -> None:
+        """Sends the image the model is built from (e.g. drawn from a prompt), so the app can keep it
+        with the model and texture it later with the same look. `image` is a PIL image."""
+        import io
+
+        buf = io.BytesIO()
+        image.convert("RGB").save(buf, format="PNG")
+        send({"type": "image", "jobId": self.id, "role": "reference", "mime": "image/png", "data": base64.b64encode(buf.getvalue()).decode("ascii")})
+
     def points(self, source: str, positions, colors=None, resolution=None) -> None:
         if self.cancelled.is_set():
             raise Cancelled()

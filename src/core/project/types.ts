@@ -65,6 +65,10 @@ interface NodeBase {
   children: string[]
   transform: Transform
   visible: boolean
+  /** Texture id of the image an AI model was generated from: AI texturing paints with it. */
+  aiReference?: string
+  /** Description an AI model was generated from (or last textured with). */
+  aiPrompt?: string
 }
 
 export interface MeshNode extends NodeBase {

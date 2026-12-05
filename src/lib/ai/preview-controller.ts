@@ -35,6 +35,7 @@ export class GenerationPreviewController {
       if (this.caps.stepProgress) coreEvents.emit('ai:preview', { phase: 'progress', progress: event.progress })
       return
     }
+    if (event.type === 'image') return // the reference image is kept by the caller (generate.ts)
     // Real points (voxels / gaussians / surface samples).
     if (!this.hasGeometry) {
       this.hasGeometry = true

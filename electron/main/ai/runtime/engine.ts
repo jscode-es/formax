@@ -4,7 +4,7 @@ import { createWriteStream, promises as fsp, type WriteStream } from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
 import { decodeBytes, parseEngineLine, toGenerationEvent, type GenerationEvent } from '../../../../shared/ai/engine-protocol'
-import type { AiGenerateRequest, AiTextureRequest } from '../../../../shared/types/ai'
+import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../../../shared/types/ai'
 import type { ManagedModelId } from '../../../../shared/types/ai-models'
 import { aiRoot, installedVariant, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
 import { RECIPES } from './models'
@@ -206,6 +206,11 @@ export function generateWithEngine(id: ManagedModelId, request: AiGenerateReques
     onEvent,
     signal,
   )
+}
+
+/** Draws a reference image (PNG) from a description (task "image", Hunyuan3D-2 engine). */
+export function imageWithEngine(id: ManagedModelId, request: AiImageRequest, onEvent: (event: GenerationEvent) => void, signal: AbortSignal) {
+  return runEngineJob(id, request.jobId, { task: 'image', prompt: request.prompt, params: { seed: request.seed } }, onEvent, signal)
 }
 
 /** Textures an existing mesh (GLB) from a reference image (task "texture"). */

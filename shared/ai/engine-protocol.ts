@@ -23,18 +23,27 @@ const pointsEvent = z.object({
   colors: f32b64.optional(),
   resolution: z.number().int().positive().optional(),
 })
+/** The image a model is built from (role "reference"), e.g. drawn from the prompt in text → 3D. */
+const imageEvent = z.object({
+  type: z.literal('image'),
+  jobId: z.string(),
+  role: z.literal('reference'),
+  mime: z.enum(['image/png', 'image/jpeg']),
+  data: z.string().max(60_000_000),
+})
 const resultEvent = z.object({ type: z.literal('result'), jobId: z.string(), glb: z.string().max(400_000_000) })
 const errorEvent = z.object({ type: z.literal('error'), jobId: z.string(), message: z.string().max(4000) })
 const readyEvent = z.object({ type: z.literal('ready') })
 const logEvent = z.object({ type: z.literal('log'), message: z.string().max(4000) })
 
-export const engineMessageSchema = z.discriminatedUnion('type', [stageEvent, pointsEvent, resultEvent, errorEvent, readyEvent, logEvent])
+export const engineMessageSchema = z.discriminatedUnion('type', [stageEvent, pointsEvent, imageEvent, resultEvent, errorEvent, readyEvent, logEvent])
 export type EngineMessage = z.infer<typeof engineMessageSchema>
 
 /** Decoded events forwarded to the renderer (binary as typed arrays). */
 export type GenerationEvent =
   | { type: 'stage'; jobId: string; stage: GenerationStage; progress: number | null }
   | { type: 'points'; jobId: string; source: 'voxels' | 'gaussians' | 'surface'; positions: Float32Array; colors?: Float32Array; resolution?: number }
+  | { type: 'image'; jobId: string; role: 'reference'; mime: 'image/png' | 'image/jpeg'; data: Uint8Array }
 
 /** Parses one stdout line. Returns null for blank / non-JSON lines (library noise), throws on invalid protocol messages. */
 export function parseEngineLine(line: string): EngineMessage | null {
@@ -65,6 +74,7 @@ export function decodeBytes(b64: string): Uint8Array {
 /** Converts a validated protocol message into a renderer event (or null if it is not one). */
 export function toGenerationEvent(msg: EngineMessage): GenerationEvent | null {
   if (msg.type === 'stage') return msg
+  if (msg.type === 'image') return { type: 'image', jobId: msg.jobId, role: msg.role, mime: msg.mime, data: decodeBytes(msg.data) }
   if (msg.type === 'points') {
     const positions = decodeF32(msg.positions)
     if (positions.length % 3 !== 0) throw new Error('positions must be xyz triplets')

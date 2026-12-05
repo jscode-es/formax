@@ -114,8 +114,26 @@ def paint_pipeline():
     return _paint
 
 
+def draw_reference(job):
+    """Task "image": a reference image drawn from a description (to texture a model that has none)."""
+    import io
+
+    req = job.request
+    prompt = (req.get("prompt") or "").strip()
+    if not prompt:
+        raise ValueError("Write how the model should look")
+    job.stage("preprocess", 0)
+    image = text_to_image(job, prompt, req["params"]["seed"])
+    job.check()
+    buf = io.BytesIO()
+    image.convert("RGB").save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def generate(job):
     req = job.request
+    if req.get("task") == "image":
+        return draw_reference(job)
     p = req["params"]
     images = job.images()
     if req.get("mode") == "text":
@@ -123,7 +141,9 @@ def generate(job):
         if not prompt:
             raise ValueError("Write what to generate")
         job.stage("preprocess", 0)
-        images = [text_to_image(job, prompt, p["seed"]).convert("RGBA")]
+        drawn = text_to_image(job, prompt, p["seed"])
+        job.reference(drawn)  # kept with the model: AI texturing needs a reference image
+        images = [drawn.convert("RGBA")]
     if not images:
         raise ValueError("Hunyuan3D-2 needs an image")
 

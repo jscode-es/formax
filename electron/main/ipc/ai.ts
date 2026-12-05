@@ -1,9 +1,9 @@
 import { ipcMain } from 'electron'
 import { z } from 'zod'
 import { IpcChannels } from '../../../shared/ipc/channels'
-import type { AiGenerateRequest, AiTextureRequest } from '../../../shared/types/ai'
+import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../../shared/types/ai'
 import type { ManagedModelId } from '../../../shared/types/ai-models'
-import { generateWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
+import { generateWithEngine, imageWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
 
@@ -41,6 +41,12 @@ const textureSchema = z.object({
   mesh: z.instanceof(Uint8Array).refine((b) => b.byteLength > 0 && b.byteLength < 512 * 1024 * 1024, 'mesh size'),
   image: z.object({ mime: z.string().max(50), data: z.instanceof(Uint8Array) }),
   params: z.object({ seed: z.number().int().min(0), textureSize: z.number().int().min(256).max(8192), delight: z.boolean() }),
+})
+
+const imageSchema = z.object({
+  jobId: z.string().min(1).max(100),
+  prompt: z.string().trim().min(1).max(2000),
+  seed: z.number().int().min(0),
 })
 
 const running = new Map<string, AbortController>()
@@ -82,6 +88,27 @@ export function registerAiHandlers(): void {
         req,
         (event) => {
           // Typed arrays are structured-cloned to the renderer.
+          send(IpcChannels.aiEvent, event)
+          if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: `ai.stages.${event.stage}`, progress: event.progress })
+        },
+        controller.signal,
+      )
+    } finally {
+      running.delete(req.jobId)
+    }
+  })
+
+  ipcMain.handle(IpcChannels.aiImage, async (e, raw: unknown) => {
+    const req = imageSchema.parse(raw) as AiImageRequest
+    const controller = new AbortController()
+    running.set(req.jobId, controller)
+    const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
+    try {
+      send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      return await imageWithEngine(
+        'hunyuan3d-2mini',
+        req,
+        (event) => {
           send(IpcChannels.aiEvent, event)
           if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: `ai.stages.${event.stage}`, progress: event.progress })
         },

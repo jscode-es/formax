@@ -1,8 +1,8 @@
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
-import { applyTexturedMesh } from '@/core/commands/scene-commands'
+import { aiPromptOf, aiReferenceOf, applyTexturedMesh, setAiReference } from '@/core/commands/scene-commands'
 import { primaryMesh } from '@/core/project/scene-ops'
-import { emptyScene } from '@/core/project/factory'
+import { emptyScene, newId } from '@/core/project/factory'
 import { addNode, putMaterial, putMesh } from '@/core/project/scene-ops'
 import type { MeshNode } from '@/core/project/types'
 import { computeBounds, type MeshData } from '@/geometry/mesh/mesh-data'
@@ -26,9 +26,18 @@ const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().valu
 
 export const TEXTURE_MODEL: ManagedModelId = 'hunyuan3d-2paint'
 
-/** Reference for the look: the single image, else the front view, else any view. */
-function referenceImage() {
+/**
+ * Reference for the look:
+ * 1. the image shown in the "single" or "multiview" tab, when that tab is open: the user chose it;
+ * 2. else the image the model was generated from (kept with it; for text → 3D, the drawn one);
+ * 3. else any image loaded in the panel.
+ */
+function referenceImage(nodeId: string): { mime: string; data: Uint8Array } | null {
   const ai = useAiStore.getState()
+  const panel = ai.tab === 'single' ? ai.single : ai.tab === 'multiview' ? (ai.views.front ?? Object.values(ai.views).find(Boolean)) : null
+  if (panel) return panel
+  const own = aiReferenceOf(getScene(), nodeId)
+  if (own) return { mime: own.mime, data: own.data }
   return ai.single ?? ai.views.front ?? Object.values(ai.views).find(Boolean) ?? null
 }
 
@@ -41,6 +50,46 @@ async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
   const { modifiers: _applied, ...plain } = node
   temp = addNode(temp, { ...plain, parentId: null, children: [], transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] } })
   return exportModel(temp, { format: 'glb', upAxis: 'y', scale: 1 })
+}
+
+/** Model whose engine draws reference images from a description (HunyuanDiT ships with it). */
+const DRAW_MODEL: ManagedModelId = 'hunyuan3d-2mini'
+
+/** Draws a reference image from a description with the local engine, as a background job. */
+async function drawReference(prompt: string, name: string): Promise<{ mime: string; data: Uint8Array } | null> {
+  const api = window.formax
+  if (!api) return null
+  const jobId = `img_${Date.now().toString(36)}`
+  const preview = new GenerationPreviewController(jobId, 'HunyuanDiT', { stages: ['preprocess', 'done'], stepProgress: false, intermediatePoints: [] }, { visualParticles: false })
+  const offEvents = api.ai.onEvent((ev) => {
+    try {
+      preview.handle(ev)
+    } catch (err) {
+      console.warn('[ai-preview]', err)
+    }
+  })
+  const png = await runJob(
+    {
+      labelKey: 'aiTexture.drawLabel',
+      labelParams: { name },
+      run: async ({ signal, setProgress }) => {
+        preview.start()
+        const off = api.ai.onProgress((p) => p.jobId === jobId && setProgress(p.progress))
+        const onAbort = () => api.ai.cancel(jobId)
+        signal.addEventListener('abort', onAbort, { once: true })
+        try {
+          return await whileInferring(() => api.ai.image({ jobId, prompt, seed: opt('seed', 42) }))
+        } finally {
+          off()
+          signal.removeEventListener('abort', onAbort)
+        }
+      },
+    },
+    { desktopOnSuccess: false },
+  )
+  offEvents()
+  preview.end()
+  return png ? { mime: 'image/png', data: png } : null
 }
 
 /** AI › Texture: textures the active mesh with the reference image (Hunyuan3D-2 Paint). */
@@ -59,15 +108,35 @@ async function runTexturing(): Promise<void> {
   if (!node || node.kind !== 'mesh') return void toast.info(t('aiTexture.selectMesh'))
   const base = scene.meshes[node.meshId]
   if (!base) return
-  const image = referenceImage()
-  if (!image) return void toast.info(t('aiTexture.needImage'))
-
   const models = await api.ai.models.list()
-  const entry = models.find((m) => m.info.id === TEXTURE_MODEL)
-  if (entry?.status.state !== 'installed') {
-    toast.info(t(entry?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', { name: entry?.info.name ?? 'Hunyuan3D-2 Paint' }))
+  const ready = (id: ManagedModelId, fallback: string) => {
+    const m = models.find((x) => x.info.id === id)
+    if (m?.status.state === 'installed') return m
+    toast.info(t(m?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', { name: m?.info.name ?? fallback }))
     useDialogStore.getState().setModelsOpen(true)
-    return
+    return null
+  }
+  const entry = ready(TEXTURE_MODEL, 'Hunyuan3D-2 Paint')
+  if (!entry) return
+
+  let image = referenceImage(node.id)
+  if (!image) {
+    // No image to paint from (e.g. a model from the library or an import): draw one from a
+    // description, prefilled with the one the model was generated from, and keep it with the model.
+    const prompt = (
+      await useDialogStore.getState().askPrompt({
+        title: t('aiTexture.describeTitle', { name: node.name }),
+        initialValue: aiPromptOf(scene, node.id) ?? '',
+        placeholder: t('aiTexture.describePlaceholder'),
+        confirmLabel: t('aiTexture.describeConfirm'),
+      })
+    )?.trim()
+    if (!prompt) return
+    if (!ready(DRAW_MODEL, 'Hunyuan3D-2 mini')) return
+    image = await drawReference(prompt, node.name)
+    if (!image) return
+    const tex = { id: newId('tex'), name: t('ai.referenceName', { name: node.name }), mime: image.mime, data: image.data }
+    useDocumentStore.getState().execute(setAiReference(node.id, tex, prompt))
   }
 
   const display = node.modifiers?.some((m) => m.enabled) ? evaluateModifiers(base, node.modifiers) : base

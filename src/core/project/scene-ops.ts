@@ -78,6 +78,7 @@ export function gc(scene: Scene): Scene {
   // 2D canvases keep their layer textures too.
   for (const c of Object.values(scene.canvases ?? {})) for (const l of c.layers) usedTextures.add(l.texture)
   if (scene.environmentMap) usedTextures.add(scene.environmentMap)
+  for (const n of Object.values(scene.nodes)) if (n.aiReference) usedTextures.add(n.aiReference)
   const textures = Object.fromEntries(Object.entries(scene.textures).filter(([id]) => usedTextures.has(id)))
   const animation = scene.animation ? pruneAnimation(scene.animation, new Set(Object.keys(scene.nodes))) : undefined
   const usedSkins = new Set(Object.values(scene.nodes).flatMap((n) => (n.kind === 'mesh' && n.skinId ? [n.skinId] : [])))

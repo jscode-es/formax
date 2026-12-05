@@ -344,6 +344,7 @@
     "pickImage": "Elegir imagen de referencia",
     "images": "Imágenes",
     "removeImage": "Quitar imagen",
+    "referenceName": "{{name}} (referencia de IA)",
     "processing": "Procesando…",
     "busyGenerate": "Ya se está generando un modelo: espera a que termine.",
     "busyTexture": "Ya se está texturizando un modelo: espera a que termine.",
@@ -834,6 +835,7 @@
     "comingSoon": "Esta función todavía no está disponible."
   },
   "history": {
+    "aiReference": "Referencia de IA",
     "addObject": "Añadir {{name}}",
     "delete_one": "Eliminar objeto",
     "delete_other": "Eliminar {{count}} objetos",
@@ -1139,6 +1141,10 @@
     "size": "Tamaño del punto"
   },
   "aiTexture": {
+    "describeTitle": "¿Cómo quieres pintar «{{name}}»?",
+    "describePlaceholder": "Por ejemplo: cofre de madera oscura con bandas de hierro oxidado",
+    "describeConfirm": "Dibujar referencia y texturizar",
+    "drawLabel": "Referencia de textura de {{name}}",
     "selectMesh": "Selecciona una malla para texturizarla.",
     "needImage": "Añade una imagen de referencia (Una vista o la vista frontal) con el aspecto que quieres.",
     "jobLabel": "IA · Texturizar «{{name}}»",

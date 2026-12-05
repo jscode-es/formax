@@ -30,6 +30,7 @@ export const IpcChannels = {
   aiModelsStop: 'ai-models:stop',
   aiModelsProgress: 'ai-models:progress',
   aiGenerate: 'ai:generate',
+  aiImage: 'ai:image',
   aiCancel: 'ai:cancel',
   aiTexture: 'ai:texture',
   agentList: 'agent:list',

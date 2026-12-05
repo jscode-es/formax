@@ -344,6 +344,7 @@
     "pickImage": "Choose reference image",
     "images": "Images",
     "removeImage": "Remove image",
+    "referenceName": "{{name}} (AI reference)",
     "processing": "Processing…",
     "busyGenerate": "A model is already being generated: wait for it to finish.",
     "busyTexture": "A model is already being textured: wait for it to finish.",
@@ -834,6 +835,7 @@
     "comingSoon": "This feature is not available yet."
   },
   "history": {
+    "aiReference": "AI reference",
     "addObject": "Add {{name}}",
     "delete_one": "Delete object",
     "delete_other": "Delete {{count}} objects",
@@ -1139,6 +1141,10 @@
     "size": "Point size"
   },
   "aiTexture": {
+    "describeTitle": "How should «{{name}}» be painted?",
+    "describePlaceholder": "For example: dark wooden chest with rusty iron bands",
+    "describeConfirm": "Draw reference and texture",
+    "drawLabel": "Texture reference for {{name}}",
     "selectMesh": "Select a mesh to texture it.",
     "needImage": "Add a reference image (Single view or the front view) with the look you want.",
     "jobLabel": "AI · Texture “{{name}}”",

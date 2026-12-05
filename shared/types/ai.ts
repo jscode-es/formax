@@ -34,6 +34,13 @@ export interface AiProgress {
   stageKey: string
 }
 
+/** Draws a reference image from a description (text → image with the shape model's HunyuanDiT). */
+export interface AiImageRequest {
+  jobId: string
+  prompt: string
+  seed: number
+}
+
 /** Texture an existing mesh with AI (B6.3): the mesh travels as GLB, the result comes back textured. */
 export interface AiTextureRequest {
   jobId: string

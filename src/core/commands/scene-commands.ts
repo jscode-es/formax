@@ -244,6 +244,69 @@ export function importContent(content: ImportedContent, fileName: string): Comma
   }
 }
 
+/**
+ * Keeps the image an AI model was generated from with it (as a texture asset referenced by its root
+ * nodes), so "Texture with AI" can paint it later even when it came from a prompt.
+ */
+export function withAiReference(
+  content: ImportedContent,
+  image: { mime: string; data: Uint8Array } | null,
+  textureName: string,
+  prompt?: string,
+): ImportedContent {
+  if (!image && !prompt) return content
+  const tex: import('../project/types').TextureAsset | null = image ? { id: newId('tex'), name: textureName, mime: image.mime, data: image.data } : null
+  const roots = new Set(content.rootIds)
+  const tag = { ...(tex ? { aiReference: tex.id } : {}), ...(prompt ? { aiPrompt: prompt } : {}) }
+  return {
+    ...content,
+    nodes: content.nodes.map((n) => (roots.has(n.id) ? { ...n, ...tag } : n)),
+    textures: tex ? [...(content.textures ?? []), tex] : (content.textures ?? []),
+  }
+}
+
+/** Top-level ancestor of a node (where a model keeps its AI reference). */
+function modelRoot(scene: Scene, nodeId: string): string {
+  let id = nodeId
+  for (let n = scene.nodes[id]; n?.parentId && scene.nodes[n.parentId]; n = scene.nodes[id]) id = n.parentId
+  return id
+}
+
+/** The description of a node's model (itself or its nearest ancestor that has one). */
+export function aiPromptOf(scene: Scene, nodeId: string | null): string | null {
+  for (let id = nodeId; id; ) {
+    const n = scene.nodes[id]
+    if (!n) return null
+    if (n.aiPrompt) return n.aiPrompt
+    id = n.parentId
+  }
+  return null
+}
+
+/** Keeps a reference image (and the description it was drawn from) with the model of `nodeId`. */
+export function setAiReference(nodeId: string, texture: import('../project/types').TextureAsset, prompt?: string): Command {
+  return {
+    labelKey: 'history.aiReference',
+    apply: (scene) => {
+      if (!scene.nodes[nodeId]) return scene
+      const root = modelRoot(scene, nodeId)
+      return updateNode(putTexture(scene, texture), root, { aiReference: texture.id, ...(prompt ? { aiPrompt: prompt } : {}) })
+    },
+  }
+}
+
+/** The AI reference image of a node or of its nearest ancestor that has one. */
+export function aiReferenceOf(scene: Scene, nodeId: string | null): import('../project/types').TextureAsset | null {
+  for (let id = nodeId; id; ) {
+    const n = scene.nodes[id]
+    if (!n) return null
+    const tex = n.aiReference ? scene.textures[n.aiReference] : undefined
+    if (tex) return tex
+    id = n.parentId
+  }
+  return null
+}
+
 /** Base colour of untextured AI models: the grey of the "solid" view (shading.ts), a clay-like albedo. */
 export const AI_CLAY_COLOR = '#bfc1c9'
 
@@ -306,6 +369,7 @@ export function sceneToContent(scene: Scene): ImportedContent {
         children: [],
         ...(n.kind === 'mesh' ? { meshId: meshIds.get(n.meshId)!, materialId: materialIds.get(n.materialId)! } : {}),
         ...(n.kind === 'points' ? { pointsId: cloudIds.get(n.pointsId)! } : {}),
+        ...(n.aiReference ? { aiReference: textureIds.get(n.aiReference) } : {}),
       } as SceneNode
       nodes.push(copy)
       walk(n.children)

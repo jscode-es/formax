@@ -1,6 +1,6 @@
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
-import { clayUntextured, importContent, restOnGround } from '@/core/commands/scene-commands'
+import { clayUntextured, importContent, restOnGround, withAiReference } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { createProject } from '@/core/project/factory'
 import { getProvider } from '@/ai/providers/registry'
@@ -135,7 +135,10 @@ async function runGeneration(): Promise<void> {
 
   const preview = new GenerationPreviewController(jobId, provider.name, provider.generation)
   // The preview is a pure observer: any failure inside it must never affect the job.
+  // The image the model is built from: the user's reference, or the one drawn from the prompt.
+  let reference: { mime: string; data: Uint8Array } | null = inputs.images[0] ? { mime: inputs.images[0].mime, data: inputs.images[0].data } : null
   const offEvents = api.ai.onEvent((ev) => {
+    if (ev.type === 'image' && ev.jobId === jobId) reference = { mime: ev.mime, data: ev.data }
     try {
       preview.handle(ev)
     } catch (err) {
@@ -163,7 +166,8 @@ async function runGeneration(): Promise<void> {
   try {
     const name = prompt ? prompt.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
     // Rest the model on the grid: generators centre it on the origin.
-    const content = clayUntextured(restOnGround(await importModel(glb, `${name}.glb`)))
+    const imported = clayUntextured(restOnGround(await importModel(glb, `${name}.glb`)))
+    const content = withAiReference(imported, reference, t('ai.referenceName', { name }), prompt)
     const command = importContent(content, name)
     useDocumentStore.getState().execute(command)
     coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
