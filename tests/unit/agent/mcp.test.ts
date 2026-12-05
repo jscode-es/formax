@@ -40,7 +40,12 @@ describe('npm .cmd shim parsing (Windows)', () => {
 
 describe('MCP stdio bridge', () => {
   const bridge = path.resolve(__dirname, '../../../resources/agent-bridge/formax-mcp-bridge.cjs')
-  const sock = () => path.join(os.tmpdir(), `formax-test-${process.pid}-${Math.random().toString(36).slice(2)}.sock`)
+  // Same naming as the app (electron/main/agent/mcp-server.ts): Windows has no Unix sockets in
+  // the temp folder (listen fails with EACCES), it uses named pipes.
+  const sock = () => {
+    const name = `formax-test-${process.pid}-${Math.random().toString(36).slice(2)}`
+    return process.platform === 'win32' ? `\\\\.\\pipe\\${name}` : path.join(os.tmpdir(), `${name}.sock`)
+  }
 
   function server(pipe: string, token: string) {
     const received: string[] = []
