@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Icon, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { getProvider } from '@/ai/providers/registry'
+import { AiTaskButton } from '@/components/ai/AiTaskButton'
 import { effectiveTab, pickReference, supportedTabs } from '@/lib/ai/generate'
 import { useOptionsStore } from '@/stores/options-store'
 import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
@@ -88,10 +89,10 @@ export function AiReferences() {
         </TabsContent>
       </Tabs>
 
-      <Button className="ai-generate" onClick={() => executeCommand('ai.generate')}>
+      <AiTaskButton task="generate" className="ai-generate" onClick={() => executeCommand('ai.generate')}>
         <Icon icon={Sparkles} size={14} />
         {t('ai.generate')}
-      </Button>
+      </AiTaskButton>
     </div>
   )
 }

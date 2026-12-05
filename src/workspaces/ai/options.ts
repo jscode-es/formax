@@ -30,7 +30,7 @@ export const aiOptions: OptionsDefinition = {
         { id: 'atlasResolution', type: 'select', default: '1024', choices: [lit('1024', '1024 px'), lit('2048', '2048 px'), lit('4096', '4096 px')] },
         { id: 'faceLimit', type: 'number', default: 40000, min: 0, step: 1000, helpKey: 'options.help.faceLimit' },
         { id: 'delight', type: 'switch', default: true, helpKey: 'options.help.delight' },
-        { id: 'textureNewVersion', type: 'button', command: 'ai.texture', variant: 'primary' },
+        { id: 'textureNewVersion', type: 'button', command: 'ai.texture', variant: 'primary', aiTask: 'texture' },
       ],
     },
     {

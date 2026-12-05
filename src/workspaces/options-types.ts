@@ -1,3 +1,4 @@
+import type { AiTask } from '@/stores/ai-store'
 /**
  * Declarative options for the right-hand panel. Each workspace lists sections of fields;
  * values live in useOptionsStore under "<workspace>.<field id>".
@@ -34,7 +35,7 @@ export type OptionField =
       /** Bind to the active object's transform instead of a stored option value. */
       bind?: TransformBinding
     })
-  | (FieldBase & { type: 'button'; command: string; variant?: 'primary' | 'outline' })
+  | (FieldBase & { type: 'button'; command: string; variant?: 'primary' | 'outline'; /** AI task it starts: disabled while one runs, shows progress. */ aiTask?: AiTask })
   | (FieldBase & { type: 'note' })
   /** Field rendered by a dedicated component (see CUSTOM_FIELDS in OptionControl). */
   | (FieldBase & { type: 'custom'; component: 'modifiers' | 'pointCloud' | 'meshReport' | 'material' | 'paintLayers' | 'lightCamera' | 'layers2d' | 'bone' | 'weightPaint' | 'environment' | 'compare' })

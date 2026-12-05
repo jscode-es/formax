@@ -3,6 +3,7 @@
 import { CircleHelp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, Input, Select, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
+import { AiTaskButton } from '@/components/ai/AiTaskButton'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
 import { BoneField } from './BoneField'
@@ -56,6 +57,18 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
 
   switch (field.type) {
     case 'button':
+      if (field.aiTask)
+        return (
+          <AiTaskButton
+            task={field.aiTask}
+            size="sm"
+            variant={field.variant === 'outline' ? 'outline' : 'default'}
+            className="option-button"
+            onClick={() => executeCommand(field.command)}
+          >
+            {label}
+          </AiTaskButton>
+        )
       return (
         <Button
           size="sm"

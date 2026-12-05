@@ -19,6 +19,7 @@ import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 import type { ManagedModelId } from '@shared/types/ai-models'
 import { GenerationPreviewController } from './preview-controller'
+import { exclusiveAiTask } from './busy'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
@@ -43,7 +44,11 @@ async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
 }
 
 /** AI › Texture: textures the active mesh with the reference image (Hunyuan3D-2 Paint). */
-export async function textureSelection(): Promise<void> {
+export function textureSelection(): Promise<void> {
+  return exclusiveAiTask('texture', runTexturing)
+}
+
+async function runTexturing(): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
   const doc = useDocumentStore.getState()

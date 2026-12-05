@@ -6,6 +6,8 @@ import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress } from '@s
 export type AiMode = 'local' | 'remote' | 'off'
 export type ReferenceView = 'front' | 'back' | 'left' | 'right' | 'top'
 export type AiInputTab = 'text' | 'single' | 'multiview'
+/** AI tasks that use the GPU: only one runs at a time (see lib/ai/busy.ts). */
+export type AiTask = 'generate' | 'texture'
 
 /** Live generation state shown over the viewport. Only what the provider really reports. */
 export interface GenerationStatus {
@@ -38,6 +40,10 @@ interface AiState {
   installProgress: Partial<Record<ManagedModelId, ModelInstallProgress>>
   setInstallProgress: (p: ModelInstallProgress | null, id?: ManagedModelId) => void
 
+  /** The AI task in progress, from the click until its result is in the scene (or it fails). */
+  busy: AiTask | null
+  setBusy: (busy: AiTask | null) => void
+
   generation: GenerationStatus | null
   setGeneration: (g: GenerationStatus | null) => void
   patchGeneration: (patch: Partial<GenerationStatus>) => void
@@ -69,6 +75,8 @@ export const useAiStore = create<AiState>((set, get) => ({
       else if (id) delete next[id]
       return { installProgress: next }
     }),
+  busy: null,
+  setBusy: (busy) => set({ busy }),
   generation: null,
   setGeneration: (generation) => set({ generation }),
   patchGeneration: (patch) => set((s) => (s.generation ? { generation: { ...s.generation, ...patch } } : {})),

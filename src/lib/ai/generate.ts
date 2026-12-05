@@ -11,6 +11,7 @@ import { runJob } from '@/lib/jobs/queue'
 import { whileInferring } from '@/stores/viewport-store'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { GenerationPreviewController } from './preview-controller'
+import { exclusiveAiTask } from './busy'
 import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 import type { AiProviderInfo } from '@/ai/providers/registry'
 import { useDialogStore } from '@/stores/dialog-store'
@@ -92,7 +93,11 @@ function collectInputs(): { mode: AiGenerateRequest['mode']; images: AiImageInpu
 }
 
 /** AI › Generate model: runs the local provider as a background job and imports the GLB. */
-export async function generateModel(): Promise<void> {
+export function generateModel(): Promise<void> {
+  return exclusiveAiTask('generate', runGeneration)
+}
+
+async function runGeneration(): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
   const { provider } = currentProvider()
