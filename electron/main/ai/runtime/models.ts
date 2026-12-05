@@ -50,7 +50,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       provider: 'hunyuan3d',
       task: 'shape',
       name: 'Hunyuan3D-2 mini',
-      diskGb: 12,
+      // + HunyuanDiT v1.1 distilled (~14.5 GB) for text → image → 3D.
+      diskGb: 27,
       vramGb: 6,
       experimental: false,
       // NVIDIA CUDA is the reference; Apple Silicon (MPS) works but is not official; CPU works, very slowly.
@@ -65,22 +66,31 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         platforms: ['win32', 'linux', 'darwin'],
         minGpuMemoryMb: 6 * 1024,
         minRamMb: 16 * 1024,
-        diskMb: 15 * 1024,
+        diskMb: 30 * 1024,
       },
     },
     python: '3.10',
     sourceZip: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2/archive/refs/heads/main.zip',
     sourceDir: 'Hunyuan3D-2-main',
-    revision: 3,
+    // 4: text → 3D through text → image (HunyuanDiT v1.1 distilled, same Tencent Hunyuan community license).
+    revision: 4,
     // The PyTorch build (CUDA line / ROCm / MPS / CPU) is chosen from the detected hardware (shared/ai/compatibility.ts).
     torchExtras: {},
     // transformers 5 renamed the DINOv2 layers: the published Hunyuan3D-2 checkpoints need 4.x.
-    extraPackages: ['huggingface_hub', 'transformers>=4.46,<5'],
+    // sentencepiece + protobuf: HunyuanDiT's mT5 tokenizer ships only spiece.model.
+    extraPackages: ['huggingface_hub', 'transformers>=4.46,<5', 'sentencepiece', 'protobuf'],
     editable: true,
-    weights: [{ repo: 'tencent/Hunyuan3D-2mini', subfolders: ['hunyuan3d-dit-v2-mini', 'hunyuan3d-vae-v2-mini'] }],
+    weights: [
+      { repo: 'tencent/Hunyuan3D-2mini', subfolders: ['hunyuan3d-dit-v2-mini', 'hunyuan3d-vae-v2-mini'] },
+      // Text → image for text → 3D (diffusers layout: safetensors, configs and both tokenizers).
+      { repo: 'Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled', subfolders: [], patterns: ['*.json', '*.txt', '*.model', '*.safetensors'] },
+    ],
     start: (weightsDir, backend) => ({
       script: 'hunyuan_engine.py',
-      args: ['--model_path', 'tencent/Hunyuan3D-2mini', '--subfolder', 'hunyuan3d-dit-v2-mini', '--device', torchDevice(backend)],
+      args: [
+        '--model_path', 'tencent/Hunyuan3D-2mini', '--subfolder', 'hunyuan3d-dit-v2-mini', '--device', torchDevice(backend),
+        '--t2i_model_path', path.join(weightsDir, 'Tencent-Hunyuan', 'HunyuanDiT-v1.1-Diffusers-Distilled'),
+      ],
       // hy3dgen looks for weights in $HY3DGEN_MODELS/<repo>/<subfolder> before downloading.
       // On Apple Silicon, ops MPS lacks fall back to the CPU instead of failing.
       env: { HY3DGEN_MODELS: weightsDir, ...(backend === 'mps' ? { PYTORCH_ENABLE_MPS_FALLBACK: '1' } : {}) },

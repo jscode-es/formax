@@ -1,6 +1,8 @@
 import { evaluateModifiers } from '@/geometry/modifiers'
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
-import { createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, newId } from '../project/factory'
+import { createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, createProject, newId } from '../project/factory'
+import { worldMatrix } from '../project/world'
+import { transformPositions } from '@/geometry/mesh/transform'
 import {
   addNode, descendants, gc, putMaterial, putMesh, putPointCloud, putTexture, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
@@ -239,6 +241,31 @@ export function importContent(content: ImportedContent, fileName: string): Comma
       }
       return next
     },
+  }
+}
+
+/**
+ * Lifts (or lowers) imported content so its lowest point rests on the ground (y = 0): AI models
+ * come centred on the origin, so half of them would sink below the grid. Only the root nodes move.
+ */
+export function restOnGround(content: ImportedContent): ImportedContent {
+  const scene = importContent(content, '').apply(createProject().scene)
+  let minY = Infinity
+  for (const node of Object.values(scene.nodes)) {
+    if (node.kind !== 'mesh') continue
+    const mesh = scene.meshes[node.meshId]
+    if (!mesh) continue
+    const p = transformPositions(mesh.positions, worldMatrix(scene, node.id))
+    for (let i = 1; i < p.length; i += 3) if (p[i]! < minY) minY = p[i]!
+  }
+  if (!Number.isFinite(minY) || Math.abs(minY) < 1e-6) return content
+  return {
+    ...content,
+    nodes: content.nodes.map((n) => {
+      if (n.parentId) return n
+      const [x, y, z] = n.transform.position
+      return { ...n, transform: { ...n.transform, position: [x, y - minY, z] as Vec3 } }
+    }),
   }
 }
 

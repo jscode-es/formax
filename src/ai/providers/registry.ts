@@ -35,8 +35,8 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     name: 'Hunyuan3D-2',
     kind: 'local',
     available: true,
-    // The stock api_server.py has its text-to-image pipeline disabled.
-    capabilities: { text: false, image: true, multiview: false, texture: true },
+    // Text goes through text → image (HunyuanDiT, installed with the model since recipe revision 4).
+    capabilities: { text: true, image: true, multiview: false, texture: true },
     generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: [] },
     defaultUrl: 'http://127.0.0.1:8081',
     docsUrl: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2',

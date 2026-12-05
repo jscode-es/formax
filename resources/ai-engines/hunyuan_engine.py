@@ -4,6 +4,10 @@ cwd = model source dir. Weights resolve from $HY3DGEN_MODELS (prefetched by the 
 
 Real progress: the DiT pipeline reports each denoising step through its callback.
 Hunyuan streams no intermediate geometry, so the app shows a *visual* preview.
+
+Text → 3D: the prompt becomes an image with HunyuanDiT v1.1 (distilled), the text → image
+model Tencent pairs with Hunyuan3D-2, loaded on first use with CPU offload so it fits next
+to the shape model on 8–12 GB GPUs; that image then goes through the image → 3D path.
 """
 import argparse
 import inspect
@@ -16,6 +20,7 @@ parser.add_argument("--model_path", default="tencent/Hunyuan3D-2mini")
 parser.add_argument("--subfolder", default="hunyuan3d-dit-v2-mini")
 parser.add_argument("--texgen_model_path", default="tencent/Hunyuan3D-2")
 parser.add_argument("--device", default="cuda")
+parser.add_argument("--t2i_model_path", default="")
 args = parser.parse_args()
 
 import torch  # noqa: E402
@@ -34,6 +39,55 @@ HAS_CALLBACK = "callback" in _params
 if not HAS_CALLBACK:
     log("Pipeline has no step callback: progress will be reported as unknown")
 _paint = None
+_t2i = None
+
+# Prompt additions of Hunyuan3D-2's own text2image.py (HunyuanDiT understands Chinese best):
+# white background, 3D style, best quality / the usual artefacts to avoid.
+T2I_POSITIVE = ",白色背景,3D风格,最佳质量"
+T2I_NEGATIVE = (
+    "文本,特写,裁剪,出框,最差质量,低质量,JPEG伪影,PGLY,重复,病态,残缺,多余的手指,变异的手,画得不好的手,"
+    "画得不好的脸,变异,畸形,模糊,脱水,糟糕的解剖学,糟糕的比例,多余的肢体,克隆的脸,毁容,恶心的比例,"
+    "畸形的肢体,缺失的手臂,缺失的腿,额外的手臂,额外的腿,融合的手指,手指太多,长脖子"
+)
+T2I_STEPS = 25
+
+
+def text_to_image(job, prompt, seed):
+    global _t2i
+    if not args.t2i_model_path:
+        raise ValueError("Text to 3D needs the text-to-image weights: repair Hunyuan3D-2 in AI › Manage models")
+    if _t2i is None:
+        from diffusers import AutoPipelineForText2Image
+
+        log(f"Loading text-to-image model {args.t2i_model_path}")
+        dtype = torch.float32 if args.device == "cpu" else torch.float16
+        _t2i = AutoPipelineForText2Image.from_pretrained(
+            args.t2i_model_path, torch_dtype=dtype, enable_pag=True, pag_applied_layers=["blocks.(16|17|18|19)"]
+        )
+        if args.device == "cuda":
+            _t2i.enable_model_cpu_offload()  # one component on the GPU at a time
+        else:
+            _t2i.to(args.device)
+
+    def on_step(_pipe, step, _t, kw):
+        job.stage("preprocess", (step + 1) / T2I_STEPS)
+        return kw
+
+    generator = torch.Generator(device="cpu").manual_seed(int(seed))
+    with torch.inference_mode():
+        image = _t2i(
+            prompt=prompt[:120] + T2I_POSITIVE,
+            negative_prompt=T2I_NEGATIVE,
+            num_inference_steps=T2I_STEPS,
+            pag_scale=1.3,
+            width=1024,
+            height=1024,
+            generator=generator,
+            callback_on_step_end=on_step,
+        ).images[0]
+    if args.device == "cuda":
+        torch.cuda.empty_cache()  # give the shape model its memory back
+    return image
 
 
 def paint_pipeline():
@@ -49,6 +103,12 @@ def generate(job):
     req = job.request
     p = req["params"]
     images = job.images()
+    if req.get("mode") == "text":
+        prompt = (req.get("prompt") or "").strip()
+        if not prompt:
+            raise ValueError("Write what to generate")
+        job.stage("preprocess", 0)
+        images = [text_to_image(job, prompt, p["seed"]).convert("RGBA")]
     if not images:
         raise ValueError("Hunyuan3D-2 needs an image")
 
