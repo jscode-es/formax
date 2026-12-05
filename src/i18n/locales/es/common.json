@@ -560,7 +560,8 @@
       "compareSettings": "Comparar con el original",
       "polygroups": "Grupos de polígonos",
       "mocap": "Captura de movimiento",
-      "quadRemeshSettings": "Remallado en quads"
+      "quadRemeshSettings": "Remallado en quads",
+      "artDirector": "Director de arte (agente)"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -743,7 +744,12 @@
       "mocapToSelected": "Aplicar al esqueleto seleccionado",
       "importMocapButton": "Importar animación…",
       "pureQuads": "Solo quads",
-      "quadSymmetryX": "Simetría en X"
+      "quadSymmetryX": "Simetría en X",
+      "reviewAgent": "Agente",
+      "reviewFocus": "Qué revisar",
+      "reviewAttempts": "Rondas de corrección",
+      "reviewModel": "Revisar la selección con el agente",
+      "improvePrompt": "Mejorar la descripción con el agente"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -816,7 +822,10 @@
       "polygroupParts": "Piezas sueltas",
       "wave": "Saludar",
       "nod": "Asentir",
-      "shake": "Negar con la cabeza"
+      "shake": "Negar con la cabeza",
+      "reviewAll": "Forma y textura",
+      "reviewShape": "Solo forma",
+      "reviewTexture": "Solo textura"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -840,7 +849,9 @@
       "maskPolygroup": "Protege todo menos el grupo donde empezó el último trazo.",
       "mocapToSelected": "Con un esqueleto humanoide seleccionado, la captura se pasa a él emparejando las partes del cuerpo (nombres ForMax, Mixamo o Unreal). Si no, se crea un esqueleto nuevo.",
       "pureQuads": "Sin triángulos sueltos. Desactivado, algunas zonas difíciles quedan con triángulos (suele ser más limpio).",
-      "quadSymmetryX": "Remalla la mitad x ≥ 0 y la refleja: las dos mitades quedan iguales y la costura cae en x = 0 (coordenadas del objeto). La malla tiene que estar cerrada."
+      "quadSymmetryX": "Remalla la mitad x ≥ 0 y la refleja: las dos mitades quedan iguales y la costura cae en x = 0 (coordenadas del objeto). La malla tiene que estar cerrada.",
+      "reviewAgent": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code o Copilot CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
+      "reviewAttempts": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1183,7 +1194,8 @@
     "needImage": "Añade una imagen de referencia (Una vista o la vista frontal) con el aspecto que quieres.",
     "jobLabel": "IA · Texturizar «{{name}}»",
     "done": "«{{name}}» texturizado. Ctrl+Z para volver al original.",
-    "importFailed": "El modelo texturizado no se pudo importar."
+    "importFailed": "El modelo texturizado no se pudo importar.",
+    "needDescription": "Este modelo no tiene imagen de referencia ni descripción: indica una descripción para dibujar la referencia."
   },
   "assistant": {
     "title": "Asistente IA",
@@ -1861,5 +1873,14 @@
     "deleteTitle": "¿Eliminar el clip «{{name}}»?",
     "deleteDescription": "Se borran sus fotogramas clave y pasa a estar activo el siguiente clip. Puedes deshacerlo.",
     "clearDescription": "Es el único clip: se vaciarán sus fotogramas clave. Puedes deshacerlo."
+  },
+  "artDirector": {
+    "selectModel": "Selecciona el modelo que quieres revisar.",
+    "noAgent": "No hay ningún agente disponible. Instala Claude Code o GitHub Copilot CLI e inicia sesión; luego pulsa «Actualizar» en el panel del asistente.",
+    "busy": "El agente ya está trabajando en otra tarea.",
+    "aiBusy": "Espera a que termine la tarea de IA en curso.",
+    "needIdea": "Escribe primero una idea breve en el cuadro de texto.",
+    "request": "Revisa «{{name}}» como director de arte.",
+    "improveRequest": "Mejora la descripción del cuadro de texto."
   }
 }

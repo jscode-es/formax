@@ -19,7 +19,7 @@ import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
 import type { ManagedModelId } from '@shared/types/ai-models'
 import { GenerationPreviewController } from './preview-controller'
-import { exclusiveAiTask } from './busy'
+import { exclusiveAiTask, type AiRefusal } from './busy'
 import { activeStyle } from './generate'
 import { composeNegative, composePrompt } from '@/core/ai/style'
 
@@ -94,56 +94,77 @@ async function drawReference(prompt: string, name: string, negative?: string): P
   return png ? { mime: 'image/png', data: png } : null
 }
 
-/** AI › Texture: textures the active mesh with the reference image (Hunyuan3D-2 Paint). */
-export function textureSelection(): Promise<void> {
-  return exclusiveAiTask('texture', runTexturing)
+export type TextureOutcome = { ok: true; nodeId: string } | { refused: AiRefusal } | { cancelled: true }
+
+export interface TextureOptions {
+  /** Mesh (or a group containing it: its main mesh is textured). */
+  nodeId: string | null
+  /** Description to draw a new reference from (agents; the dialog asks for it otherwise). */
+  description?: string
+  /** Draw a new reference even if the model has one (agents, after a bad texture). */
+  redraw?: boolean
+  /** A person clicked: dialogs and notices. False for agent tools. */
+  interactive: boolean
 }
 
-async function runTexturing(): Promise<void> {
+/** AI › Texture: textures the active mesh with the reference image (Hunyuan3D-2 Paint). */
+export function textureSelection(): Promise<void> {
+  return exclusiveAiTask('texture', async () => {
+    const outcome = await textureNode({ nodeId: useDocumentStore.getState().selection.activeId, interactive: true })
+    if ('refused' in outcome) toast.info(t(outcome.refused.key, outcome.refused.params))
+  })
+}
+
+/** Textures one model. The caller holds the AI lock (exclusiveAiTask / tryExclusiveAiTask). */
+export async function textureNode(opts: TextureOptions): Promise<TextureOutcome> {
   const api = window.formax
-  if (!api) return void toast.error(t('project.desktopOnly'))
-  const doc = useDocumentStore.getState()
+  if (!api) return { refused: { key: 'project.desktopOnly' } }
   const scene = getScene()
   // A generated or imported model is usually a group: texture the mesh inside it.
-  const id = primaryMesh(scene, doc.selection.activeId)
+  const id = primaryMesh(scene, opts.nodeId)
   const node = id ? scene.nodes[id] : undefined
-  if (!node || node.kind !== 'mesh') return void toast.info(t('aiTexture.selectMesh'))
+  if (!node || node.kind !== 'mesh') return { refused: { key: 'aiTexture.selectMesh' } }
   const base = scene.meshes[node.meshId]
-  if (!base) return
+  if (!base) return { refused: { key: 'aiTexture.selectMesh' } }
   const models = await api.ai.models.list()
-  const ready = (id: ManagedModelId, fallback: string) => {
+  const missing = (id: ManagedModelId, fallback: string): AiRefusal | null => {
     const m = models.find((x) => x.info.id === id)
-    if (m?.status.state === 'installed') return m
-    toast.info(t(m?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', { name: m?.info.name ?? fallback }))
-    useDialogStore.getState().setModelsOpen(true)
-    return null
+    if (m?.status.state === 'installed') return null
+    if (opts.interactive) useDialogStore.getState().setModelsOpen(true)
+    return { key: m?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', params: { name: m?.info.name ?? fallback } }
   }
-  const entry = ready(TEXTURE_MODEL, 'Hunyuan3D-2 Paint')
-  if (!entry) return
+  const entry = models.find((x) => x.info.id === TEXTURE_MODEL)
+  const noPaint = missing(TEXTURE_MODEL, 'Hunyuan3D-2 Paint')
+  if (noPaint || !entry) return { refused: noPaint ?? { key: 'aiTexture.selectMesh' } }
 
-  let image = referenceImage(node.id)
+  // People get the panel's image first (they chose it); agents the model's own unless they redraw.
+  let image = opts.interactive ? referenceImage(node.id) : opts.redraw ? null : aiReferenceOf(scene, node.id)
   if (!image) {
     // No image to paint from (e.g. a model from the library or an import): draw one from a
     // description, prefilled with the one the model was generated from, and keep it with the model.
-    const prompt = (
-      await useDialogStore.getState().askPrompt({
-        title: t('aiTexture.describeTitle', { name: node.name }),
-        initialValue: aiPromptOf(scene, node.id) ?? '',
-        placeholder: t('aiTexture.describePlaceholder'),
-        confirmLabel: t('aiTexture.describeConfirm'),
-        maxLength: 400,
-      })
-    )?.trim()
-    if (!prompt) return
-    if (!ready(DRAW_MODEL, 'Hunyuan3D-2 mini')) return
+    const prompt = opts.interactive
+      ? (
+          await useDialogStore.getState().askPrompt({
+            title: t('aiTexture.describeTitle', { name: node.name }),
+            initialValue: aiPromptOf(scene, node.id) ?? '',
+            placeholder: t('aiTexture.describePlaceholder'),
+            confirmLabel: t('aiTexture.describeConfirm'),
+            maxLength: 400,
+          })
+        )?.trim()
+      : (opts.description ?? aiPromptOf(scene, node.id) ?? '').trim().slice(0, 400)
+    if (!prompt) return opts.interactive ? { cancelled: true } : { refused: { key: 'aiTexture.needDescription' } }
+    const noDraw = missing(DRAW_MODEL, 'Hunyuan3D-2 mini')
+    if (noDraw) return { refused: noDraw }
     // The project's style (B6.7) unless the description already carries it (one generated with it).
     const style = activeStyle()
     const full = style?.prompt.trim() && !prompt.includes(style.prompt.trim()) ? composePrompt(prompt, style) : prompt
     image = await drawReference(full, node.name, composeNegative(style))
-    if (!image) return
+    if (!image) return { cancelled: true }
     const tex = { id: newId('tex'), name: t('ai.referenceName', { name: node.name }), mime: image.mime, data: image.data }
     useDocumentStore.getState().execute(setAiReference(node.id, tex, full))
   }
+  const reference = image
 
   const display = node.modifiers?.some((m) => m.enabled) ? evaluateModifiers(base, node.modifiers) : base
   const target = computeBounds(display)
@@ -176,7 +197,7 @@ async function runTexturing(): Promise<void> {
           api.ai.texture({
             jobId,
             mesh,
-            image: { mime: image.mime, data: image.data },
+            image: { mime: reference.mime, data: reference.data },
             params: { seed: opt('seed', 42), textureSize: Number(opt('atlasResolution', '1024')), delight: opt('delight', true) },
           }),
         )
@@ -188,7 +209,7 @@ async function runTexturing(): Promise<void> {
   }, { desktopOnSuccess: false })
   offEvents()
   preview.end()
-  if (!glb) return
+  if (!glb) return { cancelled: true }
 
   try {
     const content = await importModel(glb, `${node.name}.glb`)
@@ -203,8 +224,10 @@ async function runTexturing(): Promise<void> {
     useDocumentStore.getState().execute(applyTexturedMesh(node.id, fitToBounds(textured, target), material, textures))
     toast.success(t('aiTexture.done', { name: node.name }))
     notifyDesktop(t('aiTexture.done', { name: node.name }))
+    return { ok: true, nodeId: node.id }
   } catch (err) {
     console.error(err)
-    toast.error(t('aiTexture.importFailed'))
+    if (opts.interactive) toast.error(t('aiTexture.importFailed'))
+    return { refused: { key: 'aiTexture.importFailed' } }
   }
 }

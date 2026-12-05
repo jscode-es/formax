@@ -1,6 +1,6 @@
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
-import { clayUntextured, importContent, placeContent, withAiReference } from '@/core/commands/scene-commands'
+import { clayUntextured, deleteNodes, importContent, placeContent, setTransform, withAiReference } from '@/core/commands/scene-commands'
 import { composeNegative, composePrompt, planBatch, rowGap, type AiStyle } from '@/core/ai/style'
 import type { Vec3 } from '@/core/project/types'
 import { coreEvents } from '@/core/events/emitter'
@@ -13,7 +13,7 @@ import { runJob } from '@/lib/jobs/queue'
 import { whileInferring } from '@/stores/viewport-store'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { GenerationPreviewController } from './preview-controller'
-import { exclusiveAiTask } from './busy'
+import { exclusiveAiTask, type AiRefusal } from './busy'
 import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 import type { AiProviderInfo } from '@/ai/providers/registry'
 import { useDialogStore } from '@/stores/dialog-store'
@@ -206,6 +206,49 @@ async function runBatch(provider: AiProviderInfo, style: AiStyle | null): Promis
     toast.success(t('ai.batchDone', { done, total: items.length }))
     notifyDesktop(t('ai.batchDone', { done, total: items.length }))
   }
+}
+
+export type GenerateOutcome = { ok: true; rootIds: string[] } | { refused: AiRefusal } | { cancelled: true }
+
+/**
+ * Text → 3D for agent tools (B6.9): no dialogs, the project's style applies. With `replaceId` the
+ * new model takes that object's place on the ground plane and the old one is deleted (during an
+ * agent session it all stays one undo step). The caller holds the AI lock.
+ */
+export async function generateForAgent(opts: { prompt: string; seed?: number; replaceId?: string }): Promise<GenerateOutcome> {
+  const api = window.formax
+  if (!api) return { refused: { key: 'project.desktopOnly' } }
+  const { provider } = currentProvider()
+  if (!provider.available) return { refused: { key: 'ai.providerPending', params: { name: provider.name } } }
+  if (!provider.capabilities.text) return { refused: { key: 'ai.textNotSupported', params: { name: provider.name } } }
+  const models = await api.ai.models.list()
+  const state = models.find((m) => m.info.id === PROVIDER_MODEL[provider.id as LocalAiProviderId])?.status.state
+  if (state !== 'installed') return { refused: { key: state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', params: { name: provider.name } } }
+  const description = opts.prompt.trim().slice(0, 400)
+  if (!description) return { refused: { key: 'ai.needInput' } }
+  const old = opts.replaceId ? getScene().nodes[opts.replaceId] : undefined
+  const style = activeStyle()
+  const negative = composeNegative(style)
+  const result = await generatePiece(provider, {
+    inputs: { mode: 'text', images: [], prompt: composePrompt(description, style) },
+    description,
+    ...(negative ? { negative } : {}),
+    seed: opts.seed ?? (style ? style.seed : opt('seed', 42)),
+    height: style?.height ?? null,
+    minX: null,
+    frame: false,
+  })
+  if (!result) return { cancelled: true }
+  if (old) {
+    const doc = useDocumentStore.getState()
+    for (const id of result.rootIds) {
+      const p = getScene().nodes[id]?.transform.position
+      if (p) doc.execute(setTransform(id, { position: [p[0] + old.transform.position[0], p[1], p[2] + old.transform.position[2]] }))
+    }
+    if (getScene().nodes[old.id]) doc.execute(deleteNodes([old.id]))
+    doc.selectMany(result.rootIds)
+  }
+  return { ok: true, rootIds: result.rootIds }
 }
 
 /** Runs one generation as a background job and puts the result in the scene. Null if it did not finish. */

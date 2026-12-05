@@ -24,7 +24,7 @@
 - [~] Nube de puntos y visualización progresiva (B6.5): implementada; falta medirla en el equipo del usuario
 - [~] Estilos de proyecto y generación en lote (B6.7, ADR 0020): fases 1–2 hechas y probadas; falta el estilo desde imágenes
 - [~] Mejorar el pintado con IA (B6.8): evaluación hecha (`docs/specs/ai-texturing-evaluation.md`); falta la prueba técnica
-- [ ] Director de arte con agentes CLI (B6.9)
+- [~] Director de arte con agentes CLI (B6.9, ADR 0022): revisión multivista y mejora de descripciones probadas con Claude Code; falta probar el bucle de corrección y el rig
 
 ## Fase 3 — Espacios de trabajo
 - [x] Escultura (pinceles, máscaras, simetría, grupos, color de vértice, remallado por vóxeles, subdividir) — medida a 123–149 FPS con 1,45 M triángulos

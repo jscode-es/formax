@@ -560,7 +560,8 @@
       "compareSettings": "Compare with the original",
       "polygroups": "Polygroups",
       "mocap": "Motion capture",
-      "quadRemeshSettings": "Quad remesh"
+      "quadRemeshSettings": "Quad remesh",
+      "artDirector": "Art director (agent)"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -743,7 +744,12 @@
       "mocapToSelected": "Apply to the selected armature",
       "importMocapButton": "Import animation…",
       "pureQuads": "Quads only",
-      "quadSymmetryX": "X symmetry"
+      "quadSymmetryX": "X symmetry",
+      "reviewAgent": "Agent",
+      "reviewFocus": "What to review",
+      "reviewAttempts": "Correction rounds",
+      "reviewModel": "Review the selection with the agent",
+      "improvePrompt": "Improve the description with the agent"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -816,7 +822,10 @@
       "polygroupParts": "Separate parts",
       "wave": "Wave",
       "nod": "Nod",
-      "shake": "Shake head"
+      "shake": "Shake head",
+      "reviewAll": "Shape and texture",
+      "reviewShape": "Shape only",
+      "reviewTexture": "Texture only"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -840,7 +849,9 @@
       "maskPolygroup": "Protects everything except the group where the last stroke started.",
       "mocapToSelected": "With a humanoid armature selected, the capture is moved onto it by matching body parts (ForMax, Mixamo or Unreal names). Otherwise a new armature is created.",
       "pureQuads": "No stray triangles. Off, some hard areas keep triangles (usually cleaner).",
-      "quadSymmetryX": "Remeshes the x ≥ 0 half and mirrors it: both halves match and the seam lies on x = 0 (object coordinates). The mesh must be closed."
+      "quadSymmetryX": "Remeshes the x ≥ 0 half and mirrors it: both halves match and the seam lies on x = 0 (object coordinates). The mesh must be closed.",
+      "reviewAgent": "Uses the agent you already have installed and signed in (Claude Code or Copilot CLI). It renders the model from six views, compares it with its description and reference and fixes it. Everything it changes is a proposal you can keep or discard.",
+      "reviewAttempts": "0 = review only: it explains what it would fix without changing anything. Each round may regenerate or retexture, which takes minutes and uses the GPU."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1183,7 +1194,8 @@
     "needImage": "Add a reference image (Single view or the front view) with the look you want.",
     "jobLabel": "AI · Texture “{{name}}”",
     "done": "“{{name}}” textured. Ctrl+Z to go back to the original.",
-    "importFailed": "The textured model could not be imported."
+    "importFailed": "The textured model could not be imported.",
+    "needDescription": "This model has no reference image or description: give a description to draw the reference from."
   },
   "assistant": {
     "title": "AI assistant",
@@ -1861,5 +1873,14 @@
     "deleteTitle": "Delete the clip “{{name}}”?",
     "deleteDescription": "Its keyframes are removed and the next clip becomes active. You can undo it.",
     "clearDescription": "It is the only clip: its keyframes will be cleared. You can undo it."
+  },
+  "artDirector": {
+    "selectModel": "Select the model you want to review.",
+    "noAgent": "No agent is available. Install Claude Code or GitHub Copilot CLI and sign in, then press \"Refresh\" in the assistant panel.",
+    "busy": "The agent is already working on another task.",
+    "aiBusy": "Wait for the running AI task to finish.",
+    "needIdea": "Write a brief idea in the text box first.",
+    "request": "Review \"{{name}}\" as an art director.",
+    "improveRequest": "Improve the description in the text box."
   }
 }

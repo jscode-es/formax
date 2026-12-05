@@ -23,6 +23,14 @@ export interface CoreEvents extends Record<string, unknown> {
   'viewport:projection': { orthographic?: boolean }
   /** Renders the viewport and hands back a PNG data URL (null if there is no viewport). */
   'viewport:capture': { resolve: (dataUrl: string | null) => void }
+  /** Off-screen contact sheets of some nodes from several views, one PNG per mode (B6.9). */
+  'viewport:review-views': {
+    nodeIds: readonly string[]
+    views: readonly import('../ai/art-director').ReviewView[]
+    size: number
+    modes: readonly ('clay' | 'textured')[]
+    resolve: (sheets: Blob[] | null) => void
+  }
   /** Current view of the viewport camera (to place a new camera node), null without a viewport. */
   'viewport:camera': { resolve: (view: { position: [number, number, number]; rotation: [number, number, number]; target: [number, number, number]; fov: number } | null) => void }
   /** Final render (B13.2): the viewport renders the scene with these settings. */

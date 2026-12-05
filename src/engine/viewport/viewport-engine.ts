@@ -9,6 +9,7 @@ import type { Brush, BrushParams } from '@/geometry/sculpt/brush'
 import type { SculptSession } from '@/geometry/sculpt/session'
 import { NODE_ID, SceneSync } from '../scene/scene-sync'
 import { applyShading, type ShadingMode } from '../scene/shading'
+import { renderReviewSheets, type ReviewOptions } from './review-render'
 import { EditOverlay, elementFromHit, type EditView } from './edit-overlay'
 import { frameObjects } from './framing'
 import { GenerationPreview } from './generation-preview'
@@ -727,6 +728,25 @@ export class ViewportEngine {
       req,
       onProgress,
       signal,
+    )
+  }
+
+  /** Contact sheets of some nodes from several views (B6.9 art director), off screen. */
+  renderReviewViews(nodeIds: readonly string[], opts: ReviewOptions): Promise<Blob[]> {
+    const targets = nodeIds.map((id) => this.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o)
+    return renderReviewSheets(
+      {
+        scene: this.scene,
+        content: this.content,
+        targets,
+        defaultLights: this.docHasLights ? null : this.sceneLights,
+        litShading: (on) => {
+          applyShading(this.content, on ? 'lit' : this.shading, on ? false : this.xray)
+          this.paint.install()
+          if (!on) this.weights.install()
+        },
+      },
+      opts,
     )
   }
 

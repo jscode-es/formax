@@ -16,6 +16,9 @@ import { handleMcpMessage } from './mcp-protocol'
  * Tool calls are executed by the renderer (document lives there) and answered back.
  */
 const TOOL_TIMEOUT_MS = 5 * 60 * 1000
+/** AI generation and texturing run for minutes (queue + download-free inference on the user's GPU). */
+const LONG_TOOLS = new Set(['generate_model', 'texture_model'])
+export const LONG_TOOL_TIMEOUT_MS = 30 * 60 * 1000
 
 interface Session {
   server: net.Server
@@ -33,7 +36,7 @@ ipcMain.on(IpcChannels.agentToolResult, (_e, res: AgentToolResponse) => {
 })
 
 /** Asks the renderer to list or run a tool. */
-function askRenderer(req: Omit<AgentToolRequest, 'requestId'>): Promise<AgentToolResponse> {
+function askRenderer(req: Omit<AgentToolRequest, 'requestId'>, timeoutMs = TOOL_TIMEOUT_MS): Promise<AgentToolResponse> {
   const win = BrowserWindow.getAllWindows()[0]
   if (!win || win.isDestroyed()) return Promise.resolve({ requestId: '', error: 'ForMax window is not available' })
   const requestId = `t${++seq}`
@@ -41,7 +44,7 @@ function askRenderer(req: Omit<AgentToolRequest, 'requestId'>): Promise<AgentToo
     const timer = setTimeout(() => {
       pending.delete(requestId)
       resolve({ requestId, error: 'Tool timed out' })
-    }, TOOL_TIMEOUT_MS)
+    }, timeoutMs)
     pending.set(requestId, (res) => {
       clearTimeout(timer)
       resolve(res)
@@ -59,7 +62,7 @@ const deps = {
     return res.error ? { error: res.error } : { tools: res.tools ?? [] }
   },
   callTool: async (name: string, args: unknown) => {
-    const res = await askRenderer({ kind: 'call', name, args })
+    const res = await askRenderer({ kind: 'call', name, args }, LONG_TOOLS.has(name) ? LONG_TOOL_TIMEOUT_MS : TOOL_TIMEOUT_MS)
     return res.error ? { error: res.error } : { result: res.result }
   },
 }

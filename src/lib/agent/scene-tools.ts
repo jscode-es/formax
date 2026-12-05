@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  addGroup, addLight, addPrimitive, replaceNodeMesh, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
+  aiPromptOf, aiReferenceOf, addGroup, addLight, addPrimitive, replaceNodeMesh, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
   setVisibility, updateMaterial,
 } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
@@ -20,6 +20,12 @@ import { applyMotion } from '@/lib/animation/motion'
 import { quadRemeshMeshes } from '@/lib/retopo/quad-remesh'
 import { MOTIONS } from '@/geometry/rig/motions'
 import { getScene, useDocumentStore } from '@/stores/document-store'
+import { normalizeViews, REVIEW_VIEWS } from '@/core/ai/art-director'
+import { primaryMesh } from '@/core/project/scene-ops'
+import { generateForAgent, activeStyle } from '@/lib/ai/generate'
+import { textureNode } from '@/lib/ai/texture'
+import { tryExclusiveAiTask, type AiRefusal } from '@/lib/ai/busy'
+import { useAiStore } from '@/stores/ai-store'
 import { useOptionsStore } from '@/stores/options-store'
 
 /**
@@ -128,6 +134,14 @@ function tool<S extends z.ZodTypeAny>(name: string, description: string, schema:
     },
   }
 }
+
+const base64 = (bytes: Uint8Array): string => {
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(binary)
+}
+const refusal = (r: AiRefusal) => i18n.t(r.key, { ...r.params, lng: 'en' })
+const busyText = (busy: string) => `Another AI task (${busy}) is running in ForMax. Wait for it to finish and try again.`
 
 const PRIMITIVES = ['cube', 'sphere', 'cylinder', 'cone', 'torus', 'plane'] as const
 
@@ -516,6 +530,110 @@ export const SCENE_TOOLS: SceneTool[] = [
     selectIds(a.ids)
     return text('ok')
   }),
+
+  tool(
+    'get_ai_info',
+    'What an AI-generated object was made from: its description (prompt), the project style and, when it has one, the reference image it was generated or textured from (returned as an image). Use it before judging or correcting a generated model.',
+    z.object({ id: z.string() }),
+    { properties: { id: { type: 'string' } }, required: ['id'] },
+    (a) => {
+      const scene = getScene()
+      node(scene, a.id)
+      const mesh = primaryMesh(scene, a.id)
+      const prompt = aiPromptOf(scene, a.id) ?? (mesh ? aiPromptOf(scene, mesh) : null)
+      const ref = aiReferenceOf(scene, a.id) ?? (mesh ? aiReferenceOf(scene, mesh) : null)
+      const style = activeStyle()
+      const info = { id: a.id, main_mesh: mesh, prompt, style: style ? { name: style.name, prompt: style.prompt, negative: style.negative } : null, has_reference: !!ref }
+      const content: ToolResult['content'] = [{ type: 'text', text: JSON.stringify(info) }]
+      if (ref) content.push({ type: 'image', data: base64(ref.data), mimeType: ref.mime })
+      return { content }
+    },
+  ),
+
+  tool(
+    'render_views',
+    `Renders objects from several fixed views (${REVIEW_VIEWS.join(', ')}) on a neutral backdrop, everything else hidden, without moving the user's viewport. Returns one contact sheet per mode: "clay" (plain grey material: judge the shape) and/or "textured" (real materials). Use it to review a model from all sides.`,
+    z.object({ ids: z.array(z.string()).min(1).optional(), views: z.array(z.enum(REVIEW_VIEWS)).optional(), mode: z.enum(['clay', 'textured', 'both']).optional(), size: z.number().int().min(128).max(1024).optional() }),
+    {
+      properties: {
+        ids: { ...idsSchema, description: 'default: the selection' },
+        views: { type: 'array', items: { type: 'string', enum: [...REVIEW_VIEWS] }, description: 'default: all six' },
+        mode: { type: 'string', enum: ['clay', 'textured', 'both'], description: 'default textured' },
+        size: { type: 'integer', minimum: 128, maximum: 1024, description: 'pixels per view, default 384' },
+      },
+    },
+    async (a) => {
+      const scene = getScene()
+      const ids = a.ids ?? doc().selection.ids
+      if (!ids.length) throw new ToolError('Nothing to render: pass ids or select objects.')
+      for (const id of ids) node(scene, id)
+      const mode = a.mode ?? 'textured'
+      const modes = mode === 'both' ? (['clay', 'textured'] as const) : ([mode] as const)
+      const sheets = await new Promise<Blob[] | null>((resolve) => {
+        const timer = setTimeout(() => resolve(null), 30_000)
+        coreEvents.emit('viewport:review-views', { nodeIds: ids, views: normalizeViews(a.views), size: a.size ?? 384, modes, resolve: (r) => (clearTimeout(timer), resolve(r)) })
+      })
+      if (!sheets?.length) throw new ToolError('The viewport is not available or the objects have no visible geometry.')
+      const content: ToolResult['content'] = []
+      for (const sheet of sheets) content.push({ type: 'image', data: base64(new Uint8Array(await sheet.arrayBuffer())), mimeType: 'image/png' })
+      return { content }
+    },
+  ),
+
+  tool(
+    'generate_model',
+    "Generates a new 3D model from a description with the local AI engine (text → 3D, the project's style is added). Takes one to several minutes and uses the GPU. With replace_id the new model takes that object's place and the old one is deleted. Returns the new root ids. Fails if the engine is not installed or another AI task is running.",
+    z.object({ prompt: z.string().min(3).max(400), seed: z.number().int().min(0).max(2_147_483_647).optional(), replace_id: z.string().optional() }),
+    {
+      properties: {
+        prompt: { type: 'string', description: 'English works best: one object, its parts, materials and colours' },
+        seed: { type: 'integer', minimum: 0, description: 'another seed gives another variation' },
+        replace_id: { type: 'string' },
+      },
+      required: ['prompt'],
+    },
+    async (a) => {
+      if (a.replace_id) node(getScene(), a.replace_id)
+      const r = await tryExclusiveAiTask('generate', () => generateForAgent({ prompt: a.prompt, ...(a.seed !== undefined ? { seed: a.seed } : {}), ...(a.replace_id ? { replaceId: a.replace_id } : {}) }))
+      if ('busy' in r) return fail(busyText(r.busy))
+      const out = r.value
+      if ('refused' in out) return fail(refusal(out.refused))
+      if ('cancelled' in out) return fail('The generation was cancelled or failed (see the ForMax notifications).')
+      return text(JSON.stringify({ ids: out.rootIds }))
+    },
+  ),
+
+  tool(
+    'texture_model',
+    "Paints a texture on a model with the local AI engine from its reference image. redraw_reference true (or a model without one) first draws a new reference from description (or the stored prompt) in the project's style. Takes a few minutes and uses the GPU.",
+    z.object({ id: z.string(), description: z.string().min(3).max(400).optional(), redraw_reference: z.boolean().optional() }),
+    {
+      properties: { id: { type: 'string' }, description: { type: 'string' }, redraw_reference: { type: 'boolean' } },
+      required: ['id'],
+    },
+    async (a) => {
+      node(getScene(), a.id)
+      const r = await tryExclusiveAiTask('texture', () => textureNode({ nodeId: a.id, interactive: false, ...(a.description ? { description: a.description } : {}), ...(a.redraw_reference ? { redraw: true } : {}) }))
+      if ('busy' in r) return fail(busyText(r.busy))
+      const out = r.value
+      if ('refused' in out) return fail(refusal(out.refused))
+      if ('cancelled' in out) return fail('The texturing was cancelled or failed (see the ForMax notifications).')
+      return text(JSON.stringify({ id: out.nodeId, textured: true }))
+    },
+  ),
+
+  tool(
+    'set_generation_prompt',
+    'Writes a description into the text box of the AI workspace (for the user to generate from). Does not change the scene.',
+    z.object({ prompt: z.string().min(3).max(1000) }),
+    { properties: { prompt: { type: 'string' } }, required: ['prompt'] },
+    (a) => {
+      const ai = useAiStore.getState()
+      ai.setTab('text')
+      ai.setPrompt(a.prompt.trim())
+      return text('ok')
+    },
+  ),
 
   tool(
     'capture_viewport',

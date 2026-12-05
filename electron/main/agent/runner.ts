@@ -6,7 +6,7 @@ import path from 'node:path'
 import readline from 'node:readline'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AgentEvent, AgentId, AgentInfo, AgentRunRequest } from '../../../shared/types/agent'
-import { bridgeScript, startMcpServer, stopMcpServer } from './mcp-server'
+import { bridgeScript, LONG_TOOL_TIMEOUT_MS, startMcpServer, stopMcpServer } from './mcp-server'
 import { resolveCommand, type ResolvedCommand } from './resolve-command'
 
 /**
@@ -26,7 +26,7 @@ export const AGENT_INSTRUCTIONS = [
   'Start by calling get_scene. Conventions: Y is up, units are metres, rotations are degrees.',
   'Make the smallest set of changes that fulfils the request; reuse existing objects when it makes sense.',
   'For new shapes combine primitives, booleans and modifiers, or build exact geometry with create_mesh.',
-  'After editing, call capture_viewport to check the result visually and fix problems.',
+  'After editing, call capture_viewport to check the result visually and fix problems; render_views shows a model from every side.',
   'Do not ask questions: if something is ambiguous choose sensible defaults and say which.',
   'Never try to use files, shell commands or the web. Finish with a short summary in the user language.',
 ].join('\n')
@@ -128,7 +128,8 @@ export async function runAgent(req: AgentRunRequest): Promise<void> {
 
   const child = spawn(cmd.command, [...cmd.prefix, ...args], {
     cwd: dir, // empty folder: nothing for an agent to read or touch
-    env: { ...process.env, NO_COLOR: '1' },
+    // MCP_TOOL_TIMEOUT: Claude Code waits as long as ForMax does for AI tools (generation takes minutes).
+    env: { ...process.env, NO_COLOR: '1', MCP_TOOL_TIMEOUT: String(LONG_TOOL_TIMEOUT_MS) },
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'pipe'],
   })

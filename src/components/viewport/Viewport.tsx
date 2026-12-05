@@ -219,6 +219,12 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
         const on = s.values['render.environmentLight'], k = s.values['render.environmentIntensity'], r = s.values['render.environmentRotation']
         if (on !== prev.values['render.environmentLight'] || k !== prev.values['render.environmentIntensity'] || r !== prev.values['render.environmentRotation']) engine.setEnvironment((on as boolean | undefined) ?? true, (k as number | undefined) ?? 0.6, (r as number | undefined) ?? 0)
       }),
+      coreEvents.on('viewport:review-views', ({ nodeIds, views, size, modes, resolve }) => {
+        engine.renderReviewViews(nodeIds, { views, size, modes }).then(resolve, (err: unknown) => {
+          console.error(err)
+          resolve(null)
+        })
+      }),
       coreEvents.on('viewport:capture', ({ resolve }) => {
         // Wait one frame so the latest document / camera change is on screen.
         requestAnimationFrame(() => resolve(engine.screenshot()))

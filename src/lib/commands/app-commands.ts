@@ -9,6 +9,7 @@ import {
 } from '@/lib/edit/edit-mode'
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
 import { textureSelection } from '@/lib/ai/texture'
+import { improvePromptWithAgent, reviewSelectionWithAgent } from '@/lib/ai/art-director'
 import { exportUvTemplate } from '@/lib/uv/uv-template'
 import { deleteActiveAnimationClip, newAnimationClip, renameActiveAnimationClip, selectClip } from '@/lib/animation/clips'
 import { useLibraryStore } from '@/stores/library-store'
@@ -162,6 +163,8 @@ for (const [id, format] of [['glb', 'glb'], ['fbx', 'fbx'], ['obj', 'obj'], ['st
 
 registerCommand('ai.generate', () => void generateModel())
 registerCommand('ai.texture', () => void textureSelection())
+registerCommand('ai.review', () => void reviewSelectionWithAgent())
+registerCommand('ai.improvePrompt', () => void improvePromptWithAgent())
 registerCommand('paint-materials.aiTexture', () => void textureSelection())
 // AI › History: generated models are saved to the library; show only those.
 registerCommand('ai.generationHistory', () => {

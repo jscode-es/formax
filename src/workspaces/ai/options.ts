@@ -1,5 +1,5 @@
 import { AI_PROVIDERS } from '@/ai/providers/registry'
-import { lit, type OptionsDefinition } from '../options-types'
+import { key, lit, type OptionsDefinition } from '../options-types'
 
 export const aiOptions: OptionsDefinition = {
   sections: [
@@ -31,6 +31,16 @@ export const aiOptions: OptionsDefinition = {
         { id: 'faceLimit', type: 'number', default: 40000, min: 0, step: 1000, helpKey: 'options.help.faceLimit' },
         { id: 'delight', type: 'switch', default: true, helpKey: 'options.help.delight' },
         { id: 'textureNewVersion', type: 'button', command: 'ai.texture', variant: 'primary', aiTask: 'texture' },
+      ],
+    },
+    {
+      id: 'artDirector',
+      fields: [
+        { id: 'reviewAgent', type: 'select', default: 'claude', choices: [lit('claude', 'Claude Code'), lit('copilot', 'GitHub Copilot CLI')], helpKey: 'options.help.reviewAgent' },
+        { id: 'reviewFocus', type: 'select', default: 'all', choices: [key('all', 'options.choices.reviewAll'), key('shape', 'options.choices.reviewShape'), key('texture', 'options.choices.reviewTexture')] },
+        { id: 'reviewAttempts', type: 'number', default: 1, min: 0, max: 3, helpKey: 'options.help.reviewAttempts' },
+        { id: 'reviewModel', type: 'button', command: 'ai.review', variant: 'outline' },
+        { id: 'improvePrompt', type: 'button', command: 'ai.improvePrompt', variant: 'outline' },
       ],
     },
     {
