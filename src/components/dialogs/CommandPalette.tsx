@@ -123,7 +123,7 @@ function PaletteBody({ onClose, initialQuery }: { onClose: () => void; initialQu
   )
 }
 
-/** Command palette (Ctrl+Shift+P / F1): search and run any command of the app. */
+/** Command palette (Ctrl+Shift+P): search and run any command of the app. */
 export function CommandPalette() {
   const { t } = useTranslation()
   const open = useDialogStore((s) => s.paletteOpen)

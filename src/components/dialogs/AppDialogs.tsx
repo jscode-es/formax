@@ -8,6 +8,10 @@ import { UnsavedChangesDialog } from './UnsavedChangesDialog'
 import { ModelsDialog } from './ModelsDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { VersionsDialog } from './VersionsDialog'
+import { AboutDialog } from './AboutDialog'
+import { DocsDialog } from './DocsDialog'
+import { ShortcutsDialog } from './ShortcutsDialog'
+import { UpdatesDialog } from './UpdatesDialog'
 
 function ConfirmDialog() {
   const { t } = useTranslation()
@@ -84,6 +88,10 @@ export function AppDialogs() {
       <VersionsDialog />
       <ModelsDialog />
       <SettingsDialog />
+      <DocsDialog />
+      <ShortcutsDialog />
+      <AboutDialog />
+      <UpdatesDialog />
       <CommandPalette />
     </>
   )

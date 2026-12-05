@@ -1554,7 +1554,10 @@
       "conflict": "{{keys}} is also used by: {{with}}. In that context the most specific one wins; change or disable one of them if that is not what you want.",
       "actions": "Actions",
       "disable": "Disable",
-      "default": "Back to {{keys}}"
+      "default": "Back to {{keys}}",
+      "paintMode": "painting",
+      "canvasMode": "on the canvas",
+      "weightMode": "painting weights"
     },
     "llm": {
       "missing": "Not downloaded",
@@ -1795,7 +1798,20 @@
     "download": "See download",
     "upToDate": "You have the latest version ({{version}}).",
     "failed": "Could not check for updates.",
-    "desktopOnly": "Updates are checked in the desktop app."
+    "desktopOnly": "Updates are checked in the desktop app.",
+    "title": "Check for updates",
+    "description": "ForMax looks at the versions published on GitHub. It never downloads or installs anything on its own.",
+    "checking": "Looking for a new version…",
+    "failedHint": "Check your connection and try again. Details: {{error}}",
+    "noReleases": "No versions have been published yet.",
+    "newVersion": "A new version is available: {{version}}",
+    "youHave": "You have {{version}}",
+    "publishedOn": "published on {{date}}",
+    "notes": "What's new",
+    "noNotes": "This version has no release notes.",
+    "manualInstall": "Download the installer from the release page and run it: your projects, library and settings are kept.",
+    "checkAgain": "Check again",
+    "seeWhatsNew": "See what's new"
   },
   "uv": {
     "noSeams": "The mesh has no seams: it will be unwrapped by angles. Mark seams with the \"Mark seam\" tool.",
@@ -1934,5 +1950,63 @@
     "needIdea": "Write a brief idea in the text box first.",
     "request": "Review \"{{name}}\" as an art director.",
     "improveRequest": "Improve the description in the text box."
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "tagline": "AI-first 2D and 3D creative studio that runs on your computer.",
+    "runtime": "Runtime",
+    "system": "System",
+    "gpu": "Graphics",
+    "license": "License",
+    "licenseValue": "MIT. AI models have their own licenses, shown before you install them.",
+    "credits": "Built with Electron, Next.js, three.js, Manifold, meshoptimizer and Instant Meshes, among other open-source projects.",
+    "copy": "Copy information",
+    "copied": "Copied",
+    "copyFailed": "Could not copy to the clipboard."
+  },
+  "shortcutsHelp": {
+    "global": "Global",
+    "search": "Search a shortcut or an action…",
+    "customize": "Customize…",
+    "mouse": {
+      "viewport": "Mouse in the viewport",
+      "tools": "Tool modifiers",
+      "items": {
+        "orbit": "Orbit",
+        "pan": "Pan the view",
+        "zoom": "Zoom in and out",
+        "select": "Select",
+        "addSelect": "Add to or remove from the selection",
+        "boxSelect": "Box select",
+        "sculptSmooth": "Sculpt: smooth with any brush",
+        "sculptInvert": "Sculpt: invert the brush",
+        "paintErase": "Painting and weights: erase or remove",
+        "paintOrbit": "Painting: orbit without painting",
+        "weightPick": "Weight paint: pick the bone under the cursor",
+        "seamPath": "UV seams: mark the shortest path",
+        "seamClear": "UV seams: clear the seam",
+        "retopoTriangle": "Draw quads: triangle on the third click",
+        "snapUv": "UV editor: snap to the grid while dragging"
+      },
+      "keys": {
+        "left": "Left button",
+        "right": "Right button",
+        "middle": "Middle button",
+        "wheel": "Wheel",
+        "click": "Click",
+        "drag": "Drag"
+      }
+    }
+  },
+  "docs": {
+    "search": "Search the documentation…",
+    "noResults": "No topics match.",
+    "goToWorkspace": "Go to this workspace",
+    "sections": {
+      "start": "Get started",
+      "workspaces": "Workspaces",
+      "ai": "Artificial intelligence",
+      "more": "More"
+    }
   }
 }

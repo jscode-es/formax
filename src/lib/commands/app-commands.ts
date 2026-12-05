@@ -364,6 +364,10 @@ registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptio
 // ── Settings (gear in the activity bar, Ctrl+,) ───────────────────────────
 registerCommand('app.preferences', () => useDialogStore.getState().setSettingsOpen(true))
 registerCommand('app.checkUpdates', () => void checkUpdates(true))
+// Help menu: documentation (opens on the active workspace's topic), shortcuts and about.
+registerCommand('help.docs', () => useDialogStore.getState().openHelp('docs'))
+registerCommand('help.shortcuts', () => useDialogStore.getState().openHelp('shortcuts'))
+registerCommand('app.about', () => useDialogStore.getState().openHelp('about'))
 registerCommand('layout.reset', () => resetLayout())
 registerCommand('notifications.open', () => {
   const n = useNotificationStore.getState()

@@ -1554,7 +1554,10 @@
       "conflict": "{{keys}} también lo usa: {{with}}. En ese contexto gana el más específico; cambia o desactiva uno de los dos si no es lo que quieres.",
       "actions": "Acciones",
       "disable": "Desactivar",
-      "default": "Volver a {{keys}}"
+      "default": "Volver a {{keys}}",
+      "paintMode": "pintando",
+      "canvasMode": "en el lienzo",
+      "weightMode": "pintando pesos"
     },
     "llm": {
       "missing": "No descargado",
@@ -1795,7 +1798,20 @@
     "download": "Ver descarga",
     "upToDate": "Tienes la última versión ({{version}}).",
     "failed": "No se ha podido comprobar si hay actualizaciones.",
-    "desktopOnly": "Las actualizaciones se comprueban en la app de escritorio."
+    "desktopOnly": "Las actualizaciones se comprueban en la app de escritorio.",
+    "title": "Buscar actualizaciones",
+    "description": "ForMax consulta las versiones publicadas en GitHub. No descarga ni instala nada por su cuenta.",
+    "checking": "Buscando una versión nueva…",
+    "failedHint": "Comprueba tu conexión y vuelve a intentarlo. Detalle: {{error}}",
+    "noReleases": "Todavía no hay versiones publicadas.",
+    "newVersion": "Hay una versión nueva: {{version}}",
+    "youHave": "Tienes la {{version}}",
+    "publishedOn": "publicada el {{date}}",
+    "notes": "Novedades",
+    "noNotes": "Esta versión no incluye notas.",
+    "manualInstall": "Descarga el instalador desde la página de la versión y ejecútalo: tus proyectos, la biblioteca y los ajustes se conservan.",
+    "checkAgain": "Volver a buscar",
+    "seeWhatsNew": "Ver novedades"
   },
   "uv": {
     "noSeams": "La malla no tiene costuras: se desplegará por ángulos. Marca costuras con la herramienta «Marcar costura».",
@@ -1934,5 +1950,63 @@
     "needIdea": "Escribe primero una idea breve en el cuadro de texto.",
     "request": "Revisa «{{name}}» como director de arte.",
     "improveRequest": "Mejora la descripción del cuadro de texto."
+  },
+  "about": {
+    "version": "Versión {{version}}",
+    "tagline": "Estudio creativo 2D y 3D con IA, que funciona en tu equipo.",
+    "runtime": "Entorno",
+    "system": "Sistema",
+    "gpu": "Gráfica",
+    "license": "Licencia",
+    "licenseValue": "MIT. Los modelos de IA tienen sus propias licencias, que se muestran antes de instalarlos.",
+    "credits": "Hecho con Electron, Next.js, three.js, Manifold, meshoptimizer e Instant Meshes, entre otros proyectos de código abierto.",
+    "copy": "Copiar información",
+    "copied": "Copiado",
+    "copyFailed": "No se ha podido copiar al portapapeles."
+  },
+  "shortcutsHelp": {
+    "global": "Global",
+    "search": "Buscar un atajo o una acción…",
+    "customize": "Personalizar…",
+    "mouse": {
+      "viewport": "Ratón en el visor",
+      "tools": "Modificadores de las herramientas",
+      "items": {
+        "orbit": "Orbitar",
+        "pan": "Desplazar la vista",
+        "zoom": "Acercar y alejar",
+        "select": "Seleccionar",
+        "addSelect": "Añadir o quitar de la selección",
+        "boxSelect": "Selección por recuadro",
+        "sculptSmooth": "Escultura: suavizar con cualquier pincel",
+        "sculptInvert": "Escultura: invertir el pincel",
+        "paintErase": "Pintado y pesos: borrar o quitar",
+        "paintOrbit": "Pintado: orbitar sin pintar",
+        "weightPick": "Pintar pesos: elegir el hueso bajo el cursor",
+        "seamPath": "Costuras UV: marcar el camino más corto",
+        "seamClear": "Costuras UV: borrar la costura",
+        "retopoTriangle": "Dibujar quads: triángulo en el tercer clic",
+        "snapUv": "Editor UV: ajustar a la rejilla al arrastrar"
+      },
+      "keys": {
+        "left": "Botón izquierdo",
+        "right": "Botón derecho",
+        "middle": "Botón central",
+        "wheel": "Rueda",
+        "click": "Clic",
+        "drag": "Arrastrar"
+      }
+    }
+  },
+  "docs": {
+    "search": "Buscar en la documentación…",
+    "noResults": "No hay temas que coincidan.",
+    "goToWorkspace": "Ir a este espacio",
+    "sections": {
+      "start": "Empezar",
+      "workspaces": "Espacios de trabajo",
+      "ai": "Inteligencia artificial",
+      "more": "Más"
+    }
   }
 }

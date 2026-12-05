@@ -13,8 +13,15 @@ export interface UpdateInfo {
   available: boolean
   /** Release page to download from (always under RELEASES_PAGE). */
   url: string
+  /** Release notes of the latest release (Markdown, as published on GitHub; trimmed). */
+  notes?: string
+  /** When the latest release was published (ISO 8601). */
+  publishedAt?: string
   error?: string
 }
+
+/** Longest release notes kept (the dialog links to the page for the rest). */
+export const MAX_NOTES = 8000
 
 /** Numeric parts and pre-release tag of "v1.2.3-beta.1". */
 function parse(v: string): { nums: number[]; pre: string | null } | null {
@@ -37,10 +44,16 @@ export function compareVersions(a: string, b: string): number {
 
 /** UpdateInfo from the GitHub "latest release" JSON (drafts and pre-releases never count). */
 export function readRelease(current: string, json: unknown): UpdateInfo {
-  const r = json as { tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown } | null
+  const r = json as { tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown; body?: unknown; published_at?: unknown } | null
   const tag = typeof r?.tag_name === 'string' ? r.tag_name : null
   if (!tag || r?.draft === true || r?.prerelease === true) return { current, latest: null, available: false, url: RELEASES_PAGE }
   const page = typeof r?.html_url === 'string' && r.html_url.startsWith(`${RELEASES_PAGE}/`) ? r.html_url : RELEASES_PAGE
   const latest = tag.replace(/^v/, '')
-  return { current, latest, available: compareVersions(latest, current) > 0, url: page }
+  const info: UpdateInfo = { current, latest, available: compareVersions(latest, current) > 0, url: page }
+  if (typeof r?.body === 'string' && r.body.trim()) {
+    const body = r.body.replace(/\r\n/g, '\n').trim()
+    info.notes = body.length > MAX_NOTES ? `${body.slice(0, MAX_NOTES).trimEnd()}…` : body
+  }
+  if (typeof r?.published_at === 'string' && !Number.isNaN(Date.parse(r.published_at))) info.publishedAt = r.published_at
+  return info
 }

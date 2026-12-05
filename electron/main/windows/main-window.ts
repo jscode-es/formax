@@ -2,14 +2,9 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import path from 'node:path'
 import { APP_USER_MODEL_ID } from '../app/app-id'
+import { appIconPath } from '../app/icon'
 
 const DEV_URL = 'http://localhost:3000'
-
-/** App icon: project resources/ in development, packaged resources/ (extraResources) in production. */
-function iconPath(): string {
-  const base = app.isPackaged ? path.join(process.resourcesPath, 'resources') : path.join(app.getAppPath(), 'resources')
-  return path.join(base, 'icons', process.platform === 'win32' ? 'icon.ico' : 'icon.png')
-}
 
 export function createMainWindow(isDev: boolean): BrowserWindow {
   const win = new BrowserWindow({
@@ -20,7 +15,7 @@ export function createMainWindow(isDev: boolean): BrowserWindow {
     show: false,
     backgroundColor: '#0e0f12',
     title: 'ForMax',
-    icon: iconPath(),
+    icon: appIconPath(),
     // Custom title bar: no native frame on Windows/Linux, native traffic lights on macOS.
     frame: process.platform === 'darwin',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
@@ -39,13 +34,15 @@ export function createMainWindow(isDev: boolean): BrowserWindow {
   if (process.platform === 'win32') {
     // Electron only uses the relaunch name together with the command.
     const relaunchCommand = app.isPackaged ? `"${process.execPath}"` : `"${process.execPath}" "${app.getAppPath()}"`
-    win.setAppDetails({ appId: APP_USER_MODEL_ID, appIconPath: iconPath(), appIconIndex: 0, relaunchCommand, relaunchDisplayName: 'ForMax' })
+    win.setAppDetails({ appId: APP_USER_MODEL_ID, appIconPath: appIconPath(), appIconIndex: 0, relaunchCommand, relaunchDisplayName: 'ForMax' })
   }
 
   // Always start maximized.
   win.once('ready-to-show', () => {
     win.maximize()
     win.show()
+    // Set again once the taskbar button exists: Windows then refreshes it with our icon.
+    win.setIcon(appIconPath())
   })
 
   // Closing asks the renderer first (unsaved changes); it answers with window:confirm-close.

@@ -886,3 +886,59 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 /* Settings › Plugins › Catalog (ADR 0021) */
 .plugins-catalog { display: flex; flex-direction: column; gap: 8px; }
 .plugins-catalog-actions { text-align: right; white-space: nowrap; }
+
+/* ── Help menu modals: documentation, shortcuts, about, updates ─────────── */
+.help-title { display: flex; align-items: center; gap: 8px; }
+.help-dialog { max-width: 520px; }
+.docs-nav-heading { margin: 12px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.docs-nav-heading:first-child { margin-top: 0; }
+.docs-empty { margin: 8px 10px; font-size: 12px; color: var(--muted); }
+.docs-article { max-width: 720px; padding-top: 18px; }
+.docs-article-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.docs-article-header h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--text); }
+.docs-body { gap: 10px; font-size: 13px; line-height: 1.6; color: var(--text-soft); }
+.docs-body h3 { margin-top: 10px; font-size: 14px; }
+.docs-body ul, .docs-body ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+.shortcuts-help-dialog { width: min(1080px, 94vw); }
+.shortcuts-help-toolbar { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--panel-border); }
+.shortcuts-help-toolbar .settings-search { flex: 1; max-width: 420px; margin: 0; }
+.shortcuts-help-content { flex: 1; min-height: 0; }
+.shortcuts-help-content > div { padding: 4px 20px 20px; }
+.shortcuts-help-grid { columns: 2 380px; column-gap: 28px; }
+.shortcuts-help-group { break-inside: avoid; padding-top: 16px; }
+.shortcuts-help-group h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--text); }
+.shortcuts-help-group ul { margin: 0; padding: 0; list-style: none; }
+.shortcuts-help-group li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--panel-border); font-size: 12.5px; color: var(--text-soft); }
+.shortcuts-help-label { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.shortcuts-help-note { font-size: 11px; color: var(--muted); }
+.shortcuts-help-keys { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; flex: 0 0 auto; max-width: 60%; }
+.shortcut-combo { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.shortcut-plus, .shortcut-or { font-size: 11px; color: var(--muted); }
+.shortcut-or { margin: 0 2px; }
+
+.about-dialog { text-align: center; }
+.about-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px; }
+.about-hero img { margin-bottom: 6px; border-radius: 18px; }
+.about-name { font-size: 20px; font-weight: 600; }
+.about-version { font-size: 12px; color: var(--muted); }
+.about-tagline { max-width: 380px; margin-top: 4px; }
+.about-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 8px 0 0; padding: 12px 14px; border: 1px solid var(--panel-border); border-radius: 10px; text-align: left; font-size: 12px; }
+.about-facts dt { color: var(--muted); }
+.about-facts dd { margin: 0; color: var(--text-soft); overflow-wrap: anywhere; }
+.about-credits { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.about-actions { flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+.updates-status { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 14px; border: 1px solid var(--panel-border); border-radius: 10px; font-size: 13px; color: var(--text-soft); }
+.updates-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.updates-text strong { color: var(--text); font-weight: 600; }
+.updates-detail { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.updates-icon { flex: 0 0 auto; }
+.updates-icon.ok { color: var(--ok); }
+.updates-icon.warn { color: var(--warn); }
+.updates-icon.danger { color: var(--danger); }
+.updates-icon.accent { color: var(--accent); }
+.updates-notes { display: flex; flex-direction: column; gap: 8px; }
+.updates-notes h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
+.updates-notes-scroll { max-height: 240px; padding: 10px 12px; border: 1px solid var(--panel-border); border-radius: 10px; font-size: 12.5px; }
+.updates-auto { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-soft); cursor: pointer; }

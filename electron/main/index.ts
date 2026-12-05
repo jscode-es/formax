@@ -4,6 +4,7 @@ import { registerIpcHandlers } from './ipc'
 import { registerAppProtocol, registerSchemePrivileges } from './protocol'
 import { createMainWindow } from './windows/main-window'
 import { APP_USER_MODEL_ID } from './app/app-id'
+import { registerDevAppUserModelId } from './app/register-app-id'
 
 const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
 
@@ -24,7 +25,9 @@ app.on('second-instance', () => {
   }
 })
 
-void app.whenReady().then(() => {
+void app.whenReady().then(async () => {
+  // Before the first window, so Windows already knows our icon when the taskbar button appears.
+  await registerDevAppUserModelId()
   if (!isDev) {
     registerAppProtocol(path.join(app.getAppPath(), 'out'))
   }
