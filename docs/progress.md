@@ -289,3 +289,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-04 | B18.1 tests de extremo a extremo con Playwright sobre la app Electron | ver `git log` |
 | 2026-12-04 | B13.2 trazado de rayos pasa a three-gpu-pathtracer 0.0.28 (WebGL): la 0.0.30 no compilaba con three 0.187 | ver `git log` |
 | 2026-12-05 | CI: el test del puente MCP usaba un socket Unix también en Windows (EACCES); ahora usa una tubería con nombre, como la app. checkout/setup-node a v5 (Node 24) | ver `git log` |
+| 2026-12-05 | Probado en la app: booleanas con Manifold funcionan (malla cerrada y soldada). Render: corregido que todo render de imagen fallaba (la petición se daba por no atendida antes de que el render asíncrono terminara) y el trazado de rayos ya no pide un worker de BVH; el trazado de rayos aún sale con los objetos en negro (pendiente de depurar con la consola) | ver `git log` |

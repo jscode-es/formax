@@ -63,18 +63,17 @@ export async function renderToFile(turntable: boolean): Promise<void> {
       labelParams: { width: request.width, height: request.height },
       run: ({ signal, setProgress }) =>
         new Promise<Blob | null>((resolve) => {
-          let handled = false
+          let accepted = false
           coreEvents.emit('render:still', {
             request,
             signal,
             onProgress: setProgress,
-            resolve: (b) => {
-              handled = true
-              resolve(b)
-            },
+            accept: () => (accepted = true),
+            resolve,
           })
-          // No viewport mounted (should not happen in the workbench).
-          setTimeout(() => !handled && resolve(null), 0)
+          // No viewport mounted (should not happen in the workbench). The render itself is async:
+          // only a missing listener resolves early.
+          if (!accepted) resolve(null)
         }).then((b) => {
           if (!b && !signal.aborted) throw new Error('render failed')
           return b

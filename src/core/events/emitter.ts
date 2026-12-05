@@ -26,7 +26,8 @@ export interface CoreEvents extends Record<string, unknown> {
   /** Current view of the viewport camera (to place a new camera node), null without a viewport. */
   'viewport:camera': { resolve: (view: { position: [number, number, number]; rotation: [number, number, number]; target: [number, number, number]; fov: number } | null) => void }
   /** Final render (B13.2): the viewport renders the scene with these settings. */
-  'render:still': { request: import('../render/render-types').RenderRequest; onProgress?: (fraction: number) => void; signal?: AbortSignal; resolve: (result: Blob | null) => void }
+  /** `accept` is called synchronously by the viewport that takes the job (none = no viewport). */
+  'render:still': { request: import('../render/render-types').RenderRequest; onProgress?: (fraction: number) => void; signal?: AbortSignal; accept: () => void; resolve: (result: Blob | null) => void }
   /** Progressive AI generation preview (B6.5). Positions are model-space xyz triplets. */
   'ai:preview':
     | { phase: 'start'; visual: boolean }

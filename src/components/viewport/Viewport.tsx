@@ -208,7 +208,8 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       coreEvents.on('viewport:frame', ({ nodeIds }) => engine.frame(nodeIds)),
       coreEvents.on('viewport:view', ({ preset }) => engine.viewFrom(preset)),
       coreEvents.on('viewport:camera', ({ resolve }) => resolve(engine.viewTransform())),
-      coreEvents.on('render:still', ({ request, onProgress, signal, resolve }) => {
+      coreEvents.on('render:still', ({ request, onProgress, signal, accept, resolve }) => {
+        accept()
         engine.render(request, onProgress, signal).then(resolve, (err: unknown) => {
           console.error(err)
           resolve(null)

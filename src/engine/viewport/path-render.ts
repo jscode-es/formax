@@ -72,7 +72,8 @@ export async function pathTraceStill(src: RenderScene, req: RenderRequest, onPro
     tracer.renderToCanvas = true
     tracer.rasterizeScene = false
     tracer.tiles.set(2, 2)
-    await tracer.setSceneAsync(scene, cam)
+    // Synchronous BVH build (setSceneAsync needs a BVH worker): a short pause before sampling.
+    tracer.setScene(scene, cam)
 
     const target = Math.max(1, req.samples)
     while (tracer.samples < target && !signal?.aborted) {
