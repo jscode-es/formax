@@ -889,7 +889,8 @@
     "cancel": "Cancelar",
     "create": "Crear",
     "save": "Guardar",
-    "comingSoon": "Esta función todavía no está disponible."
+    "comingSoon": "Esta función todavía no está disponible.",
+    "close": "Cerrar"
   },
   "history": {
     "aiStyle": "Estilo de IA",
@@ -1094,7 +1095,7 @@
   },
   "aiModels": {
     "title": "Modelos de IA",
-    "description": "Los modelos se descargan y se ejecutan en tu equipo: no tienes que abrir ningún servidor. ForMax comprueba tu hardware y elige la versión adecuada (NVIDIA, Apple, AMD en Linux o procesador). La primera instalación descarga Python, PyTorch y los pesos del modelo (varios GB).",
+    "description": "Los modelos locales se descargan y se ejecutan en tu equipo: no tienes que abrir ningún servidor. ForMax comprueba tu hardware y elige la versión adecuada (NVIDIA, Apple, AMD en Linux o procesador); la primera instalación descarga varios GB. Los servicios en la nube son opcionales y usan tu propia clave de API.",
     "experimental": "Experimental",
     "installed": "Instalado",
     "running": "En ejecución",
@@ -1108,9 +1109,6 @@
     "remove": "Eliminar",
     "removeTitle": "¿Eliminar {{name}}?",
     "removeDescription": "Se borrarán su entorno, su código y sus pesos. Podrás volver a descargarlo.",
-    "remoteTitle": "Servicios en la nube (API)",
-    "pending": "Pendiente de implementación",
-    "remoteNote": "Necesitará una clave de API del servicio. Aún no está implementado.",
     "notInstalled": "El modelo seleccionado no está instalado",
     "installFirst": "Descarga primero {{name}} en el gestor de modelos.",
     "jobLabel": "Instalar modelo · {{name}}",
@@ -1188,7 +1186,30 @@
     },
     "details_one": "Detalles · {{count}} aviso",
     "details_other": "Detalles · {{count}} avisos",
-    "details_zero": "Detalles"
+    "details_zero": "Detalles",
+    "search": "Buscar por nombre, tarea o licencia…",
+    "filters": {
+      "all": "Todos",
+      "local": "Locales",
+      "cloud": "Nube",
+      "installed": "Listos"
+    },
+    "noMatches": "Ningún modelo coincide con la búsqueda.",
+    "range": "{{from}}–{{to}} de {{total}}",
+    "pages": "Páginas",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "caps": {
+      "text": "Texto",
+      "image": "Imagen",
+      "multiview": "Multivista",
+      "texture": "Textura"
+    },
+    "cloudBadge": "Nube · API",
+    "configureApi": "Configurar API",
+    "editApi": "Editar API",
+    "getKey": "Conseguir una clave de {{name}}",
+    "cloudNote": "Las imágenes o la descripción se envían a este servicio y cada generación consume créditos de tu cuenta. La clave se cifra con el llavero del sistema y no se vuelve a mostrar."
   },
   "pointCloud": {
     "selectCloud": "Selecciona una nube de puntos para ver sus ajustes.",

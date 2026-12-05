@@ -1,19 +1,34 @@
 'use client'
 
-import { Ban, ChevronRight, CircleCheck, CircleStop, Cloud, Cpu, Download, FlaskConical, HardDrive, Info, Scale, Trash2, TriangleAlert, X } from 'lucide-react'
-import { useEffect } from 'react'
+import {
+  Ban, ChevronRight, CircleCheck, CircleStop, Cloud, Cpu, Download, ExternalLink, FlaskConical, HardDrive, Info, KeyRound, Scale, Search, Trash2, TriangleAlert, X,
+} from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Icon, Progress, ScrollArea,
+  Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Icon, Input, InputGroup, InputGroupAddon, InputGroupButton,
+  Pagination, PaginationButton, PaginationContent, PaginationEllipsis, PaginationItem, Progress, ScrollArea, ToggleGroup, ToggleGroupItem,
 } from '@kivora/nextjs'
-import { AI_PROVIDERS } from '@/ai/providers/registry'
+import { AI_PROVIDERS, type AiProviderInfo } from '@/ai/providers/registry'
+import { CATALOG_FILTERS, filterCatalog, pageButtons, pageOf, type CatalogEntry, type CatalogFilter } from '@/core/ai/model-catalog'
+import { useCloudKeys } from '@/hooks/use-cloud-keys'
 import { useFormaxApi } from '@/hooks/use-formax-api'
 import { checkAiHealth, installAiModel } from '@/lib/ai/generate'
 import { useAiStore } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
+import type { RemoteAiProviderId } from '@shared/types/ai'
+import type { ManagedModelEntry, ModelInstallProgress } from '@shared/types/ai-models'
+import { CloudKeyForm } from './CloudKeysSettings'
 import { HardwareSummary } from './HardwareSummary'
 
-/** AI › Models: download, install, stop and remove the local models the app runs itself. */
+const PAGE_SIZE = 4
+
+type Row = CatalogEntry & ({ local: ManagedModelEntry; cloud?: never } | { cloud: AiProviderInfo; local?: never })
+
+/**
+ * AI › Manage models: the local models the app runs itself (download, stop, remove) and the
+ * optional cloud services (their API key), in one list with search, filters and pages.
+ */
 export function ModelsDialog() {
   const { t } = useTranslation()
   const open = useDialogStore((s) => s.modelsOpen)
@@ -21,12 +36,47 @@ export function ModelsDialog() {
   const models = useAiStore((s) => s.models)
   const progress = useAiStore((s) => s.installProgress)
   const api = useFormaxApi()
+  const keys = useCloudKeys(open)
+  const keyStatus = keys.status
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<CatalogFilter>('all')
+  const [page, setPage] = useState(1)
+  const [editing, setEditing] = useState<RemoteAiProviderId | null>(null)
 
   useEffect(() => {
     if (open) void checkAiHealth()
   }, [open])
 
-  const remove = async (id: (typeof models)[number]['info']['id'], name: string) => {
+  const rows = useMemo<Row[]>(() => {
+    const local: Row[] = models.map((m) => ({
+      id: m.info.id,
+      kind: 'local',
+      ready: m.status.state === 'installed',
+      searchText: [m.info.name, m.info.provider, t(`aiModels.task.${m.info.task}`), m.info.license.name, t('aiModels.filters.local')].join(' '),
+      local: m,
+    }))
+    const cloud: Row[] = AI_PROVIDERS.filter((p) => p.kind === 'remote').map((p) => ({
+      id: p.id,
+      kind: 'cloud',
+      ready: keyStatus?.configured.includes(p.id as RemoteAiProviderId) ?? false,
+      searchText: [p.name, p.id, 'API', t('aiModels.filters.cloud'), capabilities(p, t)].join(' '),
+      cloud: p,
+    }))
+    return [...local, ...cloud]
+  }, [models, keyStatus, t])
+
+  const shown = pageOf(filterCatalog(rows, query, filter), page, PAGE_SIZE)
+  // Any change of what is listed closes an open key form (it would re-mount and grab the focus).
+  const goTo = (p: number) => {
+    setPage(p)
+    setEditing(null)
+  }
+  const changeQuery = (q: string) => {
+    setQuery(q)
+    goTo(1)
+  }
+
+  const remove = async (id: ManagedModelEntry['info']['id'], name: string) => {
     const ok = await useDialogStore.getState().askConfirm({
       title: t('aiModels.removeTitle', { name }),
       description: t('aiModels.removeDescription'),
@@ -45,149 +95,298 @@ export function ModelsDialog() {
           <DialogTitle>{t('aiModels.title')}</DialogTitle>
           <DialogDescription>{t('aiModels.description')}</DialogDescription>
         </DialogHeader>
+
+        <div className="models-toolbar">
+          <InputGroup size="sm" className="library-search models-search">
+            <InputGroupAddon side="left">
+              <Icon icon={Search} size={13} />
+            </InputGroupAddon>
+            <Input size="sm" value={query} placeholder={t('aiModels.search')} aria-label={t('aiModels.search')} onChange={(e) => changeQuery(e.currentTarget.value)} />
+            {query && (
+              <InputGroupButton side="right" aria-label={t('library.clear')} onClick={() => changeQuery('')}>
+                <Icon icon={X} size={12} />
+              </InputGroupButton>
+            )}
+          </InputGroup>
+          <ToggleGroup
+            type="single"
+            value={filter}
+            onValueChange={(v) => {
+              if (!v) return
+              setFilter(v as CatalogFilter)
+              goTo(1)
+            }}
+            className="library-origins"
+          >
+            {CATALOG_FILTERS.map((f) => (
+              <ToggleGroupItem key={f} value={f} size="sm" className="library-chip">
+                {t(`aiModels.filters.${f}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+
         <ScrollArea className="models-list">
           {!api && <p className="option-note">{t('project.desktopOnly')}</p>}
-          <HardwareSummary refreshKey={open} />
-          {models.map(({ info, status, compat }) => {
-            const unsupported = compat.level === 'unsupported'
-            const p = progress[info.id]
-            const installing = status.state === 'installing' || !!p
-            return (
-              <div key={info.id} className="model-row">
-                <Icon icon={Cpu} size={18} className="model-icon" />
-                <div className="model-body">
-                  <div className="model-title">
-                    <strong>{info.name}</strong>
-                    <Badge variant="secondary" className="model-badge">{t(`aiModels.task.${info.task}`)}</Badge>
-                    {info.experimental && (
-                      <Badge variant="outline" className="model-badge">
-                        <Icon icon={FlaskConical} size={11} />
-                        {t('aiModels.experimental')}
-                      </Badge>
-                    )}
-                    {info.license.restrictions.length > 0 && (
-                      <Badge variant="outline" className="model-badge compat-badge limited">
-                        <Icon icon={Scale} size={11} />
-                        {t('aiModels.license.restricted')}
-                      </Badge>
-                    )}
-                    {compat.level !== 'ok' && (
-                      <Badge variant="outline" className={`model-badge compat-badge ${compat.level}`}>
-                        <Icon icon={unsupported ? Ban : Info} size={11} />
-                        {t(`aiModels.compat.level.${compat.level}`)}
-                      </Badge>
-                    )}
-                    {status.state === 'installed' && (
-                      <span className="model-state ok">
-                        <Icon icon={CircleCheck} size={12} />
-                        {status.running ? t('aiModels.running') : t('aiModels.installed')}
-                      </span>
-                    )}
-                  </div>
-                  <span className="model-meta">
-                    <Icon icon={HardDrive} size={11} />~{info.diskGb} GB · {t('aiModels.vram', { gb: info.vramGb })}
-                    {compat.variant && ` · ${t(`aiModels.compat.backends.${compat.variant.backend}`)}${compat.gpu ? ` (${compat.gpu.name})` : ''}`}
-                  </span>
-                  {/* Licence and compatibility notes stay folded; open by default only when the model cannot be installed. */}
-                  <details className="model-details" open={unsupported || undefined}>
-                    <summary>
-                      <Icon icon={ChevronRight} size={12} className="model-details-chevron" />
-                      {t('aiModels.details', { count: info.license.restrictions.length + compat.issues.length })}
-                    </summary>
-                    <span className="model-meta">
-                      <Icon icon={Scale} size={11} />
-                      <span>
-                        {t('aiModels.license.label')}:{' '}
-                        <a href={info.license.url} target="_blank" rel="noreferrer">
-                          {info.license.name}
-                        </a>
-                      </span>
-                    </span>
-                    {(info.license.restrictions.length > 0 || compat.issues.length > 0) && (
-                      <ul className="compat-issues">
-                        {info.license.restrictions.map((r) => (
-                          <li key={r} className="warn">
-                            <Icon icon={Scale} size={11} />
-                            <span>{t(`aiModels.license.restriction.${r}`)}</span>
-                          </li>
-                        ))}
-                        {compat.issues.map((issue) => (
-                          <li key={issue.key} className={issue.severity}>
-                            <Icon icon={issue.severity === 'block' ? Ban : TriangleAlert} size={11} />
-                            <span>{t(`aiModels.compat.${issue.key}`, issue.params ?? {})}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </details>
-                  {installing && (
-                    <div className="model-progress">
-                      <span>
-                        {p ? `${t('aiModels.step', { step: p.step, steps: p.steps })} · ${t(p.stepKey)}` : t('aiModels.preparing')}
-                      </span>
-                      <Progress size="sm" value={p ? ((p.step - 1 + (p.progress ?? 0)) / p.steps) * 100 : undefined} />
-                    </div>
-                  )}
-                  {status.state === 'outdated' && (
-                    <p className="model-error">
-                      <Icon icon={TriangleAlert} size={12} />
-                      {t('aiModels.outdated')}
-                    </p>
-                  )}
-                  {status.state === 'error' && (
-                    <p className="model-error">
-                      <Icon icon={TriangleAlert} size={12} />
-                      <span>
-                        {t('aiModels.error')}: {status.error?.split('\n')[0]}
-                      </span>
-                    </p>
-                  )}
-                </div>
-                <div className="model-actions">
-                  {installing ? (
-                    <Button size="sm" variant="ghost" onClick={() => window.formax?.ai.models.cancel(info.id)}>
-                      <Icon icon={X} size={13} /> {t('common.cancel')}
-                    </Button>
-                  ) : status.state === 'installed' ? (
-                    <>
-                      {status.running && (
-                        <Button size="sm" variant="ghost" onClick={() => { window.formax?.ai.models.stop(info.id); void checkAiHealth() }}>
-                          <Icon icon={CircleStop} size={13} /> {t('aiModels.stop')}
-                        </Button>
-                      )}
-                      <Button size="sm" variant="ghost" onClick={() => void remove(info.id, info.name)}>
-                        <Icon icon={Trash2} size={13} /> {t('aiModels.remove')}
-                      </Button>
-                    </>
-                  ) : unsupported && status.state === 'not-installed' ? (
-                    <Button size="sm" variant="ghost" disabled title={t('aiModels.compat.useCloud')}>
-                      <Icon icon={Ban} size={13} /> {t('aiModels.compat.notAvailable')}
-                    </Button>
-                  ) : (
-                    <Button size="sm" disabled={unsupported} onClick={() => void installAiModel(info.id, info.name)}>
-                      <Icon icon={Download} size={13} /> {status.state === 'error' ? t('aiModels.retry') : status.state === 'outdated' ? t('aiModels.update') : t('aiModels.download')}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            )
-          })}
-
-          <h3 className="models-section">{t('aiModels.remoteTitle')}</h3>
-          {AI_PROVIDERS.filter((p) => p.kind === 'remote').map((p) => (
-            <div key={p.id} className="model-row muted">
-              <Icon icon={Cloud} size={18} className="model-icon" />
-              <div className="model-body">
-                <div className="model-title">
-                  <strong>{p.name}</strong>
-                  <Badge variant="secondary" className="model-badge">{t('aiModels.pending')}</Badge>
-                </div>
-                <span className="model-meta">{t('aiModels.remoteNote')}</span>
-              </div>
-            </div>
-          ))}
+          {/* What the local models are checked against; on the first page only, so pages keep their height. */}
+          {filter !== 'cloud' && shown.page === 1 && <HardwareSummary refreshKey={open} />}
+          {shown.items.map((row) =>
+            row.local ? (
+              <LocalModelRow key={row.id} entry={row.local} progress={progress[row.local.info.id]} onRemove={remove} />
+            ) : (
+              <CloudServiceRow
+                key={row.id}
+                provider={row.cloud}
+                has={row.ready}
+                keychain={keys.status?.keychain ?? true}
+                editing={editing === row.cloud.id}
+                onToggle={() => setEditing((e) => (e === row.cloud.id ? null : (row.cloud.id as RemoteAiProviderId)))}
+                onSave={async (id, name, key) => {
+                  const ok = await keys.save(id, name, key)
+                  if (ok) setEditing(null)
+                  return ok
+                }}
+                onClear={async (id, name) => {
+                  await keys.clear(id, name)
+                  setEditing(null)
+                }}
+              />
+            ),
+          )}
+          {!shown.total && <p className="models-empty">{t('aiModels.noMatches')}</p>}
         </ScrollArea>
+
+        <div className="models-footer">
+          <span className="models-count">{shown.total ? t('aiModels.range', { from: shown.from, to: shown.to, total: shown.total }) : ''}</span>
+          {shown.pages > 1 && (
+            <Pagination aria-label={t('aiModels.pages')}>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationButton aria-label={t('aiModels.previous')} disabled={shown.page <= 1} onClick={() => goTo(shown.page - 1)}>
+                    ‹
+                  </PaginationButton>
+                </PaginationItem>
+                {pageButtons(shown.page, shown.pages).map((p, i) => (
+                  <PaginationItem key={p === 'gap' ? `gap${i}` : p}>
+                    {p === 'gap' ? (
+                      <PaginationEllipsis />
+                    ) : (
+                      <PaginationButton isActive={p === shown.page} aria-current={p === shown.page ? 'page' : undefined} onClick={() => goTo(p)}>
+                        {p}
+                      </PaginationButton>
+                    )}
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationButton aria-label={t('aiModels.next')} disabled={shown.page >= shown.pages} onClick={() => goTo(shown.page + 1)}>
+                    ›
+                  </PaginationButton>
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
+  )
+}
+
+function capabilities(p: AiProviderInfo, t: (k: string) => string): string {
+  const c = p.capabilities
+  return [c.text && t('aiModels.caps.text'), c.image && t('aiModels.caps.image'), c.multiview && t('aiModels.caps.multiview'), c.texture && t('aiModels.caps.texture')]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+function LocalModelRow({
+  entry: { info, status, compat }, progress: p, onRemove,
+}: {
+  entry: ManagedModelEntry
+  progress: ModelInstallProgress | undefined
+  onRemove: (id: ManagedModelEntry['info']['id'], name: string) => Promise<void>
+}) {
+  const { t } = useTranslation()
+  const unsupported = compat.level === 'unsupported'
+  const installing = status.state === 'installing' || !!p
+  return (
+    <div className="model-row">
+      <Icon icon={Cpu} size={18} className="model-icon" />
+      <div className="model-body">
+        <div className="model-title">
+          <strong>{info.name}</strong>
+          <Badge variant="secondary" className="model-badge">{t(`aiModels.task.${info.task}`)}</Badge>
+          {info.experimental && (
+            <Badge variant="outline" className="model-badge">
+              <Icon icon={FlaskConical} size={11} />
+              {t('aiModels.experimental')}
+            </Badge>
+          )}
+          {info.license.restrictions.length > 0 && (
+            <Badge variant="outline" className="model-badge compat-badge limited">
+              <Icon icon={Scale} size={11} />
+              {t('aiModels.license.restricted')}
+            </Badge>
+          )}
+          {compat.level !== 'ok' && (
+            <Badge variant="outline" className={`model-badge compat-badge ${compat.level}`}>
+              <Icon icon={unsupported ? Ban : Info} size={11} />
+              {t(`aiModels.compat.level.${compat.level}`)}
+            </Badge>
+          )}
+          {status.state === 'installed' && (
+            <span className="model-state ok">
+              <Icon icon={CircleCheck} size={12} />
+              {status.running ? t('aiModels.running') : t('aiModels.installed')}
+            </span>
+          )}
+        </div>
+        <span className="model-meta">
+          <Icon icon={HardDrive} size={11} />~{info.diskGb} GB · {t('aiModels.vram', { gb: info.vramGb })}
+          {compat.variant && ` · ${t(`aiModels.compat.backends.${compat.variant.backend}`)}${compat.gpu ? ` (${compat.gpu.name})` : ''}`}
+        </span>
+        {/* Licence and compatibility notes stay folded; open by default only when the model cannot be installed. */}
+        <details className="model-details" open={unsupported || undefined}>
+          <summary>
+            <Icon icon={ChevronRight} size={12} className="model-details-chevron" />
+            {t('aiModels.details', { count: info.license.restrictions.length + compat.issues.length })}
+          </summary>
+          <span className="model-meta">
+            <Icon icon={Scale} size={11} />
+            <span>
+              {t('aiModels.license.label')}:{' '}
+              <a href={info.license.url} target="_blank" rel="noreferrer">
+                {info.license.name}
+              </a>
+            </span>
+          </span>
+          {(info.license.restrictions.length > 0 || compat.issues.length > 0) && (
+            <ul className="compat-issues">
+              {info.license.restrictions.map((r) => (
+                <li key={r} className="warn">
+                  <Icon icon={Scale} size={11} />
+                  <span>{t(`aiModels.license.restriction.${r}`)}</span>
+                </li>
+              ))}
+              {compat.issues.map((issue) => (
+                <li key={issue.key} className={issue.severity}>
+                  <Icon icon={issue.severity === 'block' ? Ban : TriangleAlert} size={11} />
+                  <span>{t(`aiModels.compat.${issue.key}`, issue.params ?? {})}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+        {installing && (
+          <div className="model-progress">
+            <span>{p ? `${t('aiModels.step', { step: p.step, steps: p.steps })} · ${t(p.stepKey)}` : t('aiModels.preparing')}</span>
+            <Progress size="sm" value={p ? ((p.step - 1 + (p.progress ?? 0)) / p.steps) * 100 : undefined} />
+          </div>
+        )}
+        {status.state === 'outdated' && (
+          <p className="model-error">
+            <Icon icon={TriangleAlert} size={12} />
+            {t('aiModels.outdated')}
+          </p>
+        )}
+        {status.state === 'error' && (
+          <p className="model-error">
+            <Icon icon={TriangleAlert} size={12} />
+            <span>
+              {t('aiModels.error')}: {status.error?.split('\n')[0]}
+            </span>
+          </p>
+        )}
+      </div>
+      <div className="model-actions">
+        {installing ? (
+          <Button size="sm" variant="ghost" onClick={() => window.formax?.ai.models.cancel(info.id)}>
+            <Icon icon={X} size={13} /> {t('common.cancel')}
+          </Button>
+        ) : status.state === 'installed' ? (
+          <>
+            {status.running && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  window.formax?.ai.models.stop(info.id)
+                  void checkAiHealth()
+                }}
+              >
+                <Icon icon={CircleStop} size={13} /> {t('aiModels.stop')}
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => void onRemove(info.id, info.name)}>
+              <Icon icon={Trash2} size={13} /> {t('aiModels.remove')}
+            </Button>
+          </>
+        ) : unsupported && status.state === 'not-installed' ? (
+          <Button size="sm" variant="ghost" disabled title={t('aiModels.compat.useCloud')}>
+            <Icon icon={Ban} size={13} /> {t('aiModels.compat.notAvailable')}
+          </Button>
+        ) : (
+          <Button size="sm" disabled={unsupported} onClick={() => void installAiModel(info.id, info.name)}>
+            <Icon icon={Download} size={13} /> {status.state === 'error' ? t('aiModels.retry') : status.state === 'outdated' ? t('aiModels.update') : t('aiModels.download')}
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CloudServiceRow({
+  provider, has, keychain, editing, onToggle, onSave, onClear,
+}: {
+  provider: AiProviderInfo
+  has: boolean
+  keychain: boolean
+  editing: boolean
+  onToggle: () => void
+  onSave: (id: RemoteAiProviderId, name: string, key: string) => Promise<boolean>
+  onClear: (id: RemoteAiProviderId, name: string) => Promise<void>
+}) {
+  const { t } = useTranslation()
+  const id = provider.id as RemoteAiProviderId
+  return (
+    <div className="model-row">
+      <Icon icon={Cloud} size={18} className="model-icon" />
+      <div className="model-body">
+        <div className="model-title">
+          <strong>{provider.name}</strong>
+          <Badge variant="secondary" className="model-badge">{t('aiModels.cloudBadge')}</Badge>
+          <span className={has ? 'model-state ok' : 'model-state'}>
+            <Icon icon={has ? CircleCheck : KeyRound} size={12} />
+            {has ? t('settings.cloud.configured') : t('settings.cloud.missing')}
+          </span>
+        </div>
+        <span className="model-meta">{capabilities(provider, t)}</span>
+        {editing && (
+          <div className="model-cloud-edit">
+            {keychain ? (
+              <>
+                <CloudKeyForm id={id} name={provider.name} has={has} onSave={onSave} onClear={onClear} autoFocus />
+                <span className="model-meta">
+                  <Icon icon={ExternalLink} size={11} />
+                  <a href={provider.docsUrl} target="_blank" rel="noreferrer">
+                    {t('aiModels.getKey', { name: provider.name })}
+                  </a>
+                </span>
+                <p className="option-note">{t('aiModels.cloudNote')}</p>
+              </>
+            ) : (
+              <p className="model-error">
+                <Icon icon={TriangleAlert} size={12} />
+                {t('settings.cloud.noKeychain')}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="model-actions">
+        <Button size="sm" variant={editing ? 'ghost' : has ? 'ghost' : 'outline'} onClick={onToggle} aria-expanded={editing}>
+          <Icon icon={editing ? X : KeyRound} size={13} /> {editing ? t('common.close') : has ? t('aiModels.editApi') : t('aiModels.configureApi')}
+        </Button>
+      </div>
+    </div>
   )
 }

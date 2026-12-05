@@ -889,7 +889,8 @@
     "cancel": "Cancel",
     "create": "Create",
     "save": "Save",
-    "comingSoon": "This feature is not available yet."
+    "comingSoon": "This feature is not available yet.",
+    "close": "Close"
   },
   "history": {
     "aiStyle": "AI style",
@@ -1094,7 +1095,7 @@
   },
   "aiModels": {
     "title": "AI models",
-    "description": "Models are downloaded and run on your computer: no server to start. ForMax checks your hardware and picks the right build (NVIDIA, Apple, AMD on Linux or processor). The first install downloads Python, PyTorch and the model weights (several GB).",
+    "description": "Local models are downloaded and run on your computer: no server to start. ForMax checks your hardware and picks the right build (NVIDIA, Apple, AMD on Linux or processor); the first install downloads several GB. Cloud services are optional and use your own API key.",
     "experimental": "Experimental",
     "installed": "Installed",
     "running": "Running",
@@ -1108,9 +1109,6 @@
     "remove": "Remove",
     "removeTitle": "Remove {{name}}?",
     "removeDescription": "Its environment, code and weights will be deleted. You can download it again.",
-    "remoteTitle": "Cloud services (API)",
-    "pending": "Pending implementation",
-    "remoteNote": "Will need an API key from the service. Not implemented yet.",
     "notInstalled": "The selected model is not installed",
     "installFirst": "Download {{name}} first in the model manager.",
     "jobLabel": "Install model · {{name}}",
@@ -1188,7 +1186,30 @@
     },
     "details_one": "Details · {{count}} note",
     "details_other": "Details · {{count}} notes",
-    "details_zero": "Details"
+    "details_zero": "Details",
+    "search": "Search by name, task or license…",
+    "filters": {
+      "all": "All",
+      "local": "Local",
+      "cloud": "Cloud",
+      "installed": "Ready"
+    },
+    "noMatches": "No model matches the search.",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "pages": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "caps": {
+      "text": "Text",
+      "image": "Image",
+      "multiview": "Multiview",
+      "texture": "Texture"
+    },
+    "cloudBadge": "Cloud · API",
+    "configureApi": "Set up API",
+    "editApi": "Edit API",
+    "getKey": "Get a {{name}} key",
+    "cloudNote": "Images or the description are sent to this service and each generation uses your account credits. The key is encrypted with the system keychain and never shown again."
   },
   "pointCloud": {
     "selectCloud": "Select a point cloud to see its settings.",
