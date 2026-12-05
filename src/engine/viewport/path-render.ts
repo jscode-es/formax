@@ -2,16 +2,23 @@ import * as THREE from 'three'
 import { GradientEquirectTexture, WebGLPathTracer } from 'three-gpu-pathtracer'
 import type { RenderRequest } from '@/core/render/render-types'
 import type { RenderScene } from './final-render'
+import { createFrameVideoEncoder } from './video-encoder'
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r(null)))
 
+/** Frame rate and length of a full turntable turn (the raster turntable uses the same). */
+export const TURNTABLE_FPS = 30
+export const TURNTABLE_SECONDS_PER_TURN = 6
+
 /**
- * Path-traced still (B13.2) with three-gpu-pathtracer 0.0.28 (MIT, WebGL 2; the later versions
+ * Path-traced still or turntable (B13.2) with three-gpu-pathtracer 0.0.28 (MIT, WebGL 2; the later versions
  * are WebGPU-only and need a newer three.js): physically based light transport (soft shadows,
  * bounce light, reflections, refraction), accumulated for `req.samples` samples per pixel on its
  * own renderer. The environment is the document's panorama, or a neutral studio gradient.
+ * A turntable renders every frame to `req.samples` and encodes it with WebCodecs (ADR 0016): it is
+ * not real time, so the video plays at the right speed however long each frame takes.
  */
-export async function pathTraceStill(src: RenderScene, req: RenderRequest, onProgress?: (f: number) => void, signal?: AbortSignal): Promise<Blob | null> {
+export async function pathTraceRender(src: RenderScene, req: RenderRequest, onProgress?: (f: number) => void, signal?: AbortSignal): Promise<Blob | null> {
   const transparent = req.background === 'transparent'
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: transparent, preserveDrawingBuffer: true })
   const max = renderer.capabilities.maxTextureSize
@@ -76,14 +83,49 @@ export async function pathTraceStill(src: RenderScene, req: RenderRequest, onPro
     tracer.setScene(scene, cam)
 
     const target = Math.max(1, req.samples)
-    while (tracer.samples < target && !signal?.aborted) {
-      tracer.renderSample()
-      onProgress?.(Math.min(1, tracer.samples / target))
-      await nextFrame()
+    const pathTracer = tracer
+    const accumulate = async (report: (f: number) => void) => {
+      // One whole sample per animation frame: each renderSample() call draws one of the tiles.
+      const tiles = pathTracer.tiles.x * pathTracer.tiles.y
+      while (pathTracer.samples < target && !signal?.aborted) {
+        for (let t = 0; t < tiles && pathTracer.samples < target; t++) pathTracer.renderSample()
+        report(Math.min(1, pathTracer.samples / target))
+        await nextFrame()
+      }
     }
-    if (signal?.aborted) return null
-    onProgress?.(1)
-    return await new Promise<Blob | null>((resolve) => renderer.domElement.toBlob(resolve, 'image/png'))
+
+    if (!req.turntableDegrees) {
+      await accumulate((f) => onProgress?.(f))
+      if (signal?.aborted) return null
+      onProgress?.(1)
+      return await new Promise<Blob | null>((resolve) => renderer.domElement.toBlob(resolve, 'image/png'))
+    }
+
+    // Turntable: the camera orbits the target; a full turn excludes its last frame (= the first),
+    // so the video loops without a repeated frame.
+    const encoder = await createFrameVideoEncoder(w, h, TURNTABLE_FPS)
+    if (!encoder) throw new Error('this computer cannot encode VP8/VP9 video (WebCodecs)')
+    try {
+      const full = req.turntableDegrees >= 360
+      const frames = Math.max(2, Math.round((req.turntableDegrees / 360) * TURNTABLE_FPS * TURNTABLE_SECONDS_PER_TURN))
+      const step = THREE.MathUtils.degToRad(req.turntableDegrees) / (full ? frames : frames - 1)
+      const offset = cam.position.clone().sub(src.target)
+      const axis = new THREE.Vector3(0, 1, 0)
+      for (let i = 0; i < frames && !signal?.aborted; i++) {
+        cam.position.copy(src.target).add(offset.clone().applyAxisAngle(axis, step * i))
+        cam.lookAt(src.target)
+        tracer.updateCamera() // also restarts the accumulation
+        await accumulate((f) => onProgress?.((i + f) / frames))
+        if (signal?.aborted) break
+        await encoder.addFrame(renderer.domElement, i)
+      }
+      if (signal?.aborted) return null
+      const video = await encoder.finish()
+      onProgress?.(1)
+      return video
+    } finally {
+      encoder.close()
+    }
   } finally {
     for (const o of hidden) o.visible = true
     scene.background = prev.background

@@ -1596,8 +1596,7 @@
     "hdriFiles": "Panoramas (HDR, EXR, images)",
     "hdriLarge": "The map is {{mb}} MB and is stored inside the project: saving and opening will be slower.",
     "hdriLoaded": "Environment \"{{name}}\" loaded.",
-    "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio.",
-    "pathtracingStillsOnly": "The 360° turntable renders rasterised (path tracing is for stills only)."
+    "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio."
   },
   "design2d": {
     "toolPending": "“{{name}}” is coming in a later version.",

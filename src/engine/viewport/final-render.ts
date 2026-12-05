@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { RenderRequest } from '@/core/render/render-types'
 import { prefilterEnvironment } from './environment-map'
-import { pathTraceStill } from './path-render'
+import { pathTraceRender, TURNTABLE_FPS, TURNTABLE_SECONDS_PER_TURN } from './path-render'
 
 /** Studio environment (image-based light) built from three's procedural room: no files, any GPU. */
 export function studioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
@@ -40,7 +40,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
  * More than 4 samples renders at twice the size and downsamples (supersampling).
  */
 export async function finalRender(src: RenderScene, req: RenderRequest, onProgress?: (f: number) => void, signal?: AbortSignal): Promise<Blob | null> {
-  if (req.engine === 'pathtracing' && !req.turntableDegrees) return pathTraceStill(src, req, onProgress, signal)
+  if (req.engine === 'pathtracing') return pathTraceRender(src, req, onProgress, signal)
   const transparent = req.background === 'transparent'
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: transparent, preserveDrawingBuffer: true })
   const max = renderer.capabilities.maxTextureSize
@@ -131,8 +131,8 @@ export async function finalRender(src: RenderScene, req: RenderRequest, onProgre
     }
 
     // Turntable: the camera orbits the target; recorded in real time at 30 fps.
-    const fps = 30
-    const frames = Math.max(2, Math.round((req.turntableDegrees / 360) * fps * 6)) // a full turn lasts 6 s
+    const fps = TURNTABLE_FPS
+    const frames = Math.max(2, Math.round((req.turntableDegrees / 360) * fps * TURNTABLE_SECONDS_PER_TURN))
     const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) ?? 'video/webm'
     const stream = out.captureStream(0)
     const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack

@@ -45,7 +45,6 @@ export function renderRequest(turntableDegrees = 0): RenderRequest {
 export async function renderToFile(turntable: boolean): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
-  if (opt<string>('engine', 'raster') === 'pathtracing' && turntable) toast.info(t('render.pathtracingStillsOnly'))
   if (turntable && typeof MediaRecorder === 'undefined') return void toast.error(t('render.videoUnsupported'))
   const ext = turntable ? 'webm' : 'png'
   const base = doc().history.present.name || t('project.untitled')

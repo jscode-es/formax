@@ -1596,8 +1596,7 @@
     "hdriFiles": "Panoramas (HDR, EXR, imágenes)",
     "hdriLarge": "El mapa ocupa {{mb}} MB y se guarda dentro del proyecto: guardar y abrir será más lento.",
     "hdriLoaded": "Entorno «{{name}}» cargado.",
-    "hdriFailed": "No se pudo leer el mapa de entorno «{{name}}»; se usa el estudio.",
-    "pathtracingStillsOnly": "El giro 360° se renderiza con rasterizado (el trazado de rayos es solo para imágenes)."
+    "hdriFailed": "No se pudo leer el mapa de entorno «{{name}}»; se usa el estudio."
   },
   "design2d": {
     "toolPending": "«{{name}}» llegará en una próxima versión.",
