@@ -9,6 +9,8 @@ import {
 } from '@kivora/nextjs'
 import { IconButton } from '@/components/ui/IconButton'
 import { executeCommand } from '@/lib/commands/app-commands'
+import { listClips } from '@/core/animation/clips'
+import { useDocumentStore } from '@/stores/document-store'
 import { FPS_OPTIONS, useTimelineStore } from '@/stores/timeline-store'
 import { FrameField } from './FrameField'
 import { TIMELINE_FIT_EVENT } from './timeline-events'
@@ -33,6 +35,8 @@ function ToolbarMenu({ label, children }: { label: string; children: React.React
 export function TimelineToolbar() {
   const { t } = useTranslation()
   const s = useTimelineStore()
+  const animation = useDocumentStore((d) => d.history.present.scene.animation)
+  const clips = listClips(animation, t('clips.defaultName'))
 
   return (
     <div className="timeline-toolbar">
@@ -45,6 +49,18 @@ export function TimelineToolbar() {
             {t('curves.viewCurves')}
           </Button>
         </div>
+        <ToolbarMenu label={`${t('clips.label')}: ${clips[0]!.name}`}>
+          {clips.map((c) => (
+            <MenuCheckboxItem key={c.id} checked={c.active} onCheckedChange={() => executeCommand(`animation.clip:${c.id}`)}>
+              {c.name}
+            </MenuCheckboxItem>
+          ))}
+          <MenuSeparator />
+          <MenuItem onSelect={() => executeCommand('animation.newClip')}>{t('clips.new')}</MenuItem>
+          <MenuItem onSelect={() => executeCommand('animation.clip.rename')}>{t('clips.rename')}</MenuItem>
+          <MenuItem onSelect={() => executeCommand('animation.clip.delete')}>{t('clips.delete')}</MenuItem>
+        </ToolbarMenu>
+
         <ToolbarMenu label={t('timeline.view')}>
           <MenuItem onSelect={() => window.dispatchEvent(new Event(TIMELINE_FIT_EVENT))}>
             {t('timeline.frameAll')}

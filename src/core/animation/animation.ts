@@ -10,6 +10,8 @@
  *              the curve never overshoots a key, like Blender's "auto clamped")
  * and its easing remaps time (ease in / out / in-out); 'auto' leaves bezier as is.
  */
+import { pruneClips } from './clips'
+
 export type Vec3 = [number, number, number]
 export type AnimProperty = 'position' | 'rotation' | 'scale'
 export const ANIM_PROPERTIES: AnimProperty[] = ['position', 'rotation', 'scale']
@@ -26,8 +28,13 @@ export interface Keyframe {
 export type NodeTracks = Partial<Record<AnimProperty, readonly Keyframe[]>>
 
 export interface AnimationData {
-  /** Per node id; tracks are sorted by frame with unique frames. */
+  /** Per node id; tracks are sorted by frame with unique frames. These are the active clip's. */
   tracks: Readonly<Record<string, NodeTracks>>
+  /** Active clip (ADR 0017); absent in files from before clips (= FIRST_CLIP_ID). */
+  clipId?: string
+  clipName?: string
+  /** The other clips, waiting while another one is active. */
+  clips?: readonly import('./clips').StoredClip[]
 }
 
 export const emptyAnimation = (): AnimationData => ({ tracks: {} })
@@ -103,9 +110,14 @@ export function moveKeys(anim: AnimationData, nodeId: string, from: number, to: 
 
 /** Drops tracks of nodes that no longer exist. */
 export function pruneAnimation(anim: AnimationData, nodeIds: ReadonlySet<string>): AnimationData {
+  const clips = pruneClips(anim.clips, nodeIds)
   const ids = Object.keys(anim.tracks)
-  if (ids.every((id) => nodeIds.has(id))) return anim
-  return { ...anim, tracks: Object.fromEntries(Object.entries(anim.tracks).filter(([id]) => nodeIds.has(id))) }
+  if (ids.every((id) => nodeIds.has(id)) && clips === anim.clips) return anim
+  return {
+    ...anim,
+    tracks: Object.fromEntries(Object.entries(anim.tracks).filter(([id]) => nodeIds.has(id))),
+    ...(clips ? { clips } : {}),
+  }
 }
 
 function ease(t: number, e: Easing): number {

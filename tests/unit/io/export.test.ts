@@ -3,6 +3,8 @@ import { addPrimitive } from '@/core/commands/scene-commands'
 import { createProject } from '@/core/project/factory'
 import { ExportError, exportModel } from '@/io/exporters/export-model'
 import { importModel } from '@/io/importers/import-model'
+import { setKey } from '@/core/animation/animation'
+import { newClip } from '@/core/animation/clips'
 
 const sceneWith = (...kinds: Parameters<typeof addPrimitive>[0][]) =>
   kinds.reduce((s, k) => addPrimitive(k, k).apply(s), createProject().scene)
@@ -12,6 +14,39 @@ describe('exportModel', () => {
     const text = new TextDecoder().decode(await exportModel(sceneWith('cube'), { format: 'obj', upAxis: 'y', scale: 1 }))
     expect(text.match(/^v /gm)).toHaveLength(24)
     expect(text).toContain('f ')
+  })
+
+  it('writes one glTF animation per clip, named after it', async () => {
+    // three's glTF exporter reads its buffers with FileReader, which Node does not have.
+    if (typeof (globalThis as { FileReader?: unknown }).FileReader === 'undefined') {
+      class NodeFileReader {
+        result: string | ArrayBuffer | null = null
+        onloadend: (() => void) | null = null
+        onload: (() => void) | null = null
+        readAsArrayBuffer(blob: Blob) {
+          void blob.arrayBuffer().then((b) => this.done(b))
+        }
+        readAsDataURL(blob: Blob) {
+          void blob.arrayBuffer().then((b) => this.done(`data:${blob.type || 'application/octet-stream'};base64,${Buffer.from(b).toString('base64')}`))
+        }
+        private done(result: string | ArrayBuffer) {
+          this.result = result
+          this.onload?.()
+          this.onloadend?.()
+        }
+      }
+      ;(globalThis as { FileReader?: unknown }).FileReader = NodeFileReader
+    }
+    const add = addPrimitive('cube', 'cube')
+    const base = add.apply(createProject().scene)
+    const id = add.selectAfter![0]!
+    const k = (frame: number, x: number) => ({ frame, value: [x, 0, 0] as [number, number, number], interp: 'linear' as const, easing: 'auto' as const })
+    let anim = setKey(setKey({ tracks: {}, clipName: 'Andar' }, id, 'position', k(0, 0)), id, 'position', k(10, 1))
+    anim = newClip(anim, 'c2', 'Saltar', 'Andar')
+    anim = setKey(setKey(anim, id, 'position', k(0, 0)), id, 'position', k(5, 2))
+    const bytes = await exportModel({ ...base, animation: anim }, { format: 'gltf', upAxis: 'y', scale: 1, animation: { fps: 24, start: 0 } })
+    const gltf = JSON.parse(new TextDecoder().decode(bytes)) as { animations?: { name: string }[] }
+    expect(gltf.animations?.map((a) => a.name).sort()).toEqual(['Andar', 'Saltar'])
   })
 
   it('exports binary STL sized by triangle count', async () => {

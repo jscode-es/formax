@@ -898,7 +898,11 @@
     "importMocap": "Importar captura: {{name}}",
     "quadRemesh": "Remallado en quads",
     "newMaterial": "Nuevo material",
-    "applyMaterial": "Aplicar material {{name}}"
+    "applyMaterial": "Aplicar material {{name}}",
+    "newClip": "Nuevo clip {{name}}",
+    "selectClip": "Cambiar al clip {{name}}",
+    "renameClip": "Renombrar clip a {{name}}",
+    "deleteClip": "Eliminar clip {{name}}"
   },
   "outliner": {
     "title": "Escena",
@@ -1767,5 +1771,18 @@
     "search": "Ajuste de IA",
     "keywords": "preset predefinido calidad velocidad generación",
     "applied": "Ajuste de IA «{{name}}» aplicado. Puedes cambiar cada valor en las opciones."
+  },
+  "clips": {
+    "label": "Clip",
+    "defaultName": "Clip 1",
+    "numbered": "Clip {{n}}",
+    "new": "Nuevo clip",
+    "rename": "Renombrar clip",
+    "delete": "Eliminar clip",
+    "newTitle": "Nuevo clip de animación",
+    "renameTitle": "Renombrar clip",
+    "deleteTitle": "¿Eliminar el clip «{{name}}»?",
+    "deleteDescription": "Se borran sus fotogramas clave y pasa a estar activo el siguiente clip. Puedes deshacerlo.",
+    "clearDescription": "Es el único clip: se vaciarán sus fotogramas clave. Puedes deshacerlo."
   }
 }

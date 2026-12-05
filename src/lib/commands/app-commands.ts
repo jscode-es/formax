@@ -10,6 +10,7 @@ import {
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
 import { textureSelection } from '@/lib/ai/texture'
 import { exportUvTemplate } from '@/lib/uv/uv-template'
+import { deleteActiveAnimationClip, newAnimationClip, renameActiveAnimationClip, selectClip } from '@/lib/animation/clips'
 import { useLibraryStore } from '@/stores/library-store'
 import { toast } from '@/lib/notify/toast'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -182,9 +183,11 @@ registerCommand('paint-materials.materialLibrary', () => {
   executeCommand('view.library')
 })
 registerCommand('paint-materials.saveMaterial', () => void addMaterialToLibrary())
-for (const id of ['animation.newClip']) {
-  registerCommand(id, () => toast.info(i18n.t('common.comingSoon')))
-}
+// Animation clips (ADR 0017).
+registerCommand('animation.newClip', () => void newAnimationClip())
+registerCommand('animation.clip.rename', () => void renameActiveAnimationClip())
+registerCommand('animation.clip.delete', () => void deleteActiveAnimationClip())
+registerArgCommand('animation.clip', (id) => selectClip(id))
 // Export › Profiles (sidebar): same as choosing the profile in the options.
 for (const [id, profile] of [['profileUnity', 'unity'], ['profileUnreal', 'unreal'], ['profileGodot', 'godot'], ['profileWeb', 'web'], ['profilePrint', 'print']] as const) {
   registerCommand(`export.${id}`, () => executeCommand(`export.profile:${profile}`))

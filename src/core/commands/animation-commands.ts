@@ -1,5 +1,6 @@
 import { ANIM_PROPERTIES, emptyAnimation, keyFrames, moveKeys, removeKeysAt, setKey, updateKey, type AnimProperty, type Easing, type Interpolation, type Keyframe } from '../animation/animation'
-import { createArmatureNode, createBoneNode } from '../project/factory'
+import { deleteActiveClip, newClip, renameActiveClip, switchClip } from '../animation/clips'
+import { createArmatureNode, createBoneNode, newId } from '../project/factory'
 import { addNode, setTransform as setTransformOp, uniqueName } from '../project/scene-ops'
 import type { Scene, Transform } from '../project/types'
 import type { Command } from './command'
@@ -10,6 +11,35 @@ export interface KeyOptions {
 }
 
 const anim = (scene: Scene) => scene.animation ?? emptyAnimation()
+
+/** Animation › New clip: an empty clip becomes active; the current one is kept (ADR 0017). */
+export function addAnimationClip(name: string, defaultName: string): Command {
+  const id = newId('clip') // made once, so redo recreates the same clip
+  return {
+    labelKey: 'history.newClip',
+    labelParams: { name },
+    apply: (scene) => ({ ...scene, animation: newClip(anim(scene), id, name, defaultName) }),
+  }
+}
+
+export function selectAnimationClip(id: string, name: string, defaultName: string): Command {
+  return {
+    labelKey: 'history.selectClip',
+    labelParams: { name },
+    apply: (scene) => {
+      const next = switchClip(anim(scene), id, defaultName)
+      return next === scene.animation ? scene : { ...scene, animation: next }
+    },
+  }
+}
+
+export function renameAnimationClip(name: string): Command {
+  return { labelKey: 'history.renameClip', labelParams: { name }, apply: (scene) => ({ ...scene, animation: renameActiveClip(anim(scene), name) }) }
+}
+
+export function deleteAnimationClip(name: string): Command {
+  return { labelKey: 'history.deleteClip', labelParams: { name }, apply: (scene) => ({ ...scene, animation: deleteActiveClip(anim(scene)) }) }
+}
 
 /** Keys the nodes' current transforms at `frame` (all three properties). */
 export function insertKeys(nodeIds: readonly string[], frame: number, opts: KeyOptions, props: readonly AnimProperty[] = ANIM_PROPERTIES): Command {

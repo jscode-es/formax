@@ -9,6 +9,7 @@ import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-
 import { writeObj } from './obj-writer'
 import { write3mf, type ThreeMfMesh } from './threemf'
 import { buildAnimationClip, type ClipTiming } from './animation-clip'
+import { allClips } from '@/core/animation/clips'
 
 export interface ExportSettings {
   format: ExportFormat
@@ -23,7 +24,7 @@ export interface ExportSettings {
 export class ExportError extends Error {}
 
 /** Builds a Three.js tree for the document, with the profile's axis and scale applied. */
-async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root: THREE.Group; dispose: () => void; clip: THREE.AnimationClip | null }> {
+async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root: THREE.Group; dispose: () => void; clips: THREE.AnimationClip[] }> {
   let source = scene
   if (settings.nodeIds?.length) {
     const keep = new Set(settings.nodeIds.flatMap((id) => [id, ...descendants(scene, id)]))
@@ -49,8 +50,14 @@ async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root
   content.scale.setScalar(settings.scale)
   if (settings.upAxis === 'z') content.rotation.x = Math.PI / 2 // Y-up → Z-up
   root.updateMatrixWorld(true)
-  const clip = settings.animation ? buildAnimationClip(source, (id) => sync.objectFor(id), settings.animation) : null
-  return { root, dispose: () => sync.dispose(), clip }
+  // One glTF animation per clip (ADR 0017): engines import them as separate actions.
+  const timing = settings.animation
+  const clips = timing
+    ? allClips(source.animation, 'Animation')
+        .map((c) => buildAnimationClip({ ...source, animation: { tracks: c.tracks } }, (id) => sync.objectFor(id), timing, c.name))
+        .filter((c): c is THREE.AnimationClip => !!c)
+    : []
+  return { root, dispose: () => sync.dispose(), clips }
 }
 
 /** Visible meshes as world-space triangles (profile scale and axis already in the matrices). */
@@ -83,7 +90,7 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
   if (!SUPPORTED_EXPORT_FORMATS.includes(settings.format)) {
     throw new ExportError(`Format not supported yet: ${settings.format}`)
   }
-  const { root, dispose, clip } = await buildRoot(scene, settings)
+  const { root, dispose, clips } = await buildRoot(scene, settings)
   try {
     switch (settings.format) {
       case 'glb':
@@ -93,7 +100,7 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
         root.traverse((o) => {
           if (/_LOD\d+$/.test(o.name)) o.visible = true
         })
-        const result = await new GLTFExporter().parseAsync(root, { binary, onlyVisible: true, ...(clip ? { animations: [clip] } : {}) })
+        const result = await new GLTFExporter().parseAsync(root, { binary, onlyVisible: true, ...(clips.length ? { animations: clips } : {}) })
         return binary ? new Uint8Array(result as ArrayBuffer) : new TextEncoder().encode(JSON.stringify(result, null, 2))
       }
       case 'obj':
