@@ -130,6 +130,8 @@ export class ViewportEngine {
   private box: { x0: number; y0: number; x1: number; y1: number; el: HTMLDivElement } | null = null
   private readonly sceneLights = new THREE.Group()
   private readonly studioLights = new THREE.Group()
+  /** Fill light for "lit"; the studio environment already lights from every side, so it steps aside then. */
+  private readonly sky = new THREE.HemisphereLight(0xffffff, 0x2a2a35, 1.4)
   private grid = new THREE.GridHelper(40, 40, 0x3a3d46, 0x24262b)
   private readonly observer: ResizeObserver
   private shading: ShadingMode = 'lit'
@@ -172,6 +174,11 @@ export class ViewportEngine {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
     this.renderer.setPixelRatio(window.devicePixelRatio)
     this.renderer.setClearColor(0x18191d)
+    // Lit surfaces can add up to more than full white (key light + sky + studio environment):
+    // Khronos PBR Neutral keeps colours as authored up to ~0.76 and only rolls off highlights,
+    // so a white untextured model keeps its shading instead of clipping to a flat silhouette.
+    // Helpers and diagnostic views opt out with `toneMapped: false`.
+    this.renderer.toneMapping = THREE.NeutralToneMapping
     container.appendChild(this.renderer.domElement)
     const canvas = this.renderer.domElement
 
@@ -190,7 +197,7 @@ export class ViewportEngine {
     this.viewHelper.location.right = 8
 
     // Lights: scene lights for "lit", a camera-following studio light for "solid".
-    this.sceneLights.add(new THREE.HemisphereLight(0xffffff, 0x2a2a35, 1.4))
+    this.sceneLights.add(this.sky)
     const sun = new THREE.DirectionalLight(0xffffff, 2.2)
     sun.position.set(4, 8, 5)
     this.sceneLights.add(sun)
@@ -202,6 +209,7 @@ export class ViewportEngine {
     this.perspective.add(this.studioLights)
 
     this.grid.userData.formaxHelper = true
+    for (const m of [this.grid.material].flat()) m.toneMapped = false
     this.scene.add(this.grid, this.content)
     this.preview = new GenerationPreview(this.scene)
 
@@ -678,6 +686,7 @@ export class ViewportEngine {
     const lit = this.shading === 'lit'
     this.sceneLights.visible = lit && !this.docHasLights
     this.studioLights.visible = this.shading === 'solid'
+    this.sky.visible = !this.envOn
     const custom = this.customEnv?.lit ?? null
     if (lit && this.envOn && !custom && !this.env) this.env = studioEnvironment(this.renderer)
     this.scene.environment = lit && this.envOn ? (custom ?? this.env) : null
@@ -764,6 +773,7 @@ export class ViewportEngine {
     this.grid.dispose()
     this.grid = new THREE.GridHelper(40, 40, p.gridMajor, p.gridMinor)
     this.grid.userData.formaxHelper = true
+    for (const m of [this.grid.material].flat()) m.toneMapped = false
     this.grid.visible = visible
     this.scene.add(this.grid)
   }

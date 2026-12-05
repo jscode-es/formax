@@ -41,7 +41,7 @@ export interface WeightHost {
 export class WeightPaintController {
   private binding: WeightBinding | null = null
   private target: THREE.SkinnedMesh | null = null
-  private readonly material = new THREE.MeshLambertMaterial({ vertexColors: true })
+  private readonly material = new THREE.MeshLambertMaterial({ toneMapped: false, vertexColors: true })
   private colors: THREE.BufferAttribute | null = null
   private bvh: TriangleBVH | null = null
   private stale = true
@@ -53,7 +53,7 @@ export class WeightPaintController {
 
   constructor(host: WeightHost) {
     this.host = host
-    this.cursor = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }))
+    this.cursor = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 48), new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }))
     this.cursor.renderOrder = 1000
     this.cursor.visible = false
     this.cursor.userData.formaxHelper = true

@@ -1,6 +1,6 @@
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
-import { importContent, restOnGround } from '@/core/commands/scene-commands'
+import { clayUntextured, importContent, restOnGround } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { createProject } from '@/core/project/factory'
 import { getProvider } from '@/ai/providers/registry'
@@ -158,7 +158,7 @@ export async function generateModel(): Promise<void> {
   try {
     const name = prompt ? prompt.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
     // Rest the model on the grid: generators centre it on the origin.
-    const content = restOnGround(await importModel(glb, `${name}.glb`))
+    const content = clayUntextured(restOnGround(await importModel(glb, `${name}.glb`)))
     const command = importContent(content, name)
     useDocumentStore.getState().execute(command)
     coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })

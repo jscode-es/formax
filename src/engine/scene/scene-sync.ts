@@ -21,10 +21,10 @@ const COLOR_SLOTS = new Set<TextureSlot>(['albedo', 'emission'])
 export const EDITOR_PROXY = 'formaxProxy'
 
 const proxyMaterials = {
-  light: new THREE.MeshBasicMaterial({ color: 0xf5d76e, wireframe: true }),
-  camera: new THREE.MeshBasicMaterial({ color: 0x7ec8ef, wireframe: true }),
+  light: new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xf5d76e, wireframe: true }),
+  camera: new THREE.MeshBasicMaterial({ toneMapped: false, color: 0x7ec8ef, wireframe: true }),
   // Bones draw over the mesh, like in other 3D tools.
-  bone: new THREE.MeshBasicMaterial({ color: 0xc9cbd6, wireframe: true, depthTest: false, transparent: true, opacity: 0.9 }),
+  bone: new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xc9cbd6, wireframe: true, depthTest: false, transparent: true, opacity: 0.9 }),
 }
 const proxyGeometries = {
   light: new THREE.OctahedronGeometry(0.12),
@@ -225,7 +225,7 @@ export class SceneSync {
         return skinned ? new THREE.SkinnedMesh() : new THREE.Mesh()
       case 'points':
         // Own material per object (size / colours); screen-space size so scans of any scale stay readable.
-        return new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ sizeAttenuation: false, color: 0xffffff }))
+        return new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ toneMapped: false, sizeAttenuation: false, color: 0xffffff }))
       case 'light': {
         const light = node.lightType === 'directional' ? new THREE.DirectionalLight() : node.lightType === 'spot' ? new THREE.SpotLight() : new THREE.PointLight()
         light.add(editorProxy('light'))

@@ -68,10 +68,10 @@ export class RetopoController {
     this.host = host
     this.group.userData.formaxHelper = true
     this.group.matrixAutoUpdate = false
-    this.wire = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x7cf0c8, depthTest: false, transparent: true, opacity: 0.9 }))
-    this.fill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x7cf0c8, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }))
-    this.points = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffd166, size: 8, sizeAttenuation: false, depthTest: false }))
-    this.outline = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd166, depthTest: false }))
+    this.wire = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ toneMapped: false, color: 0x7cf0c8, depthTest: false, transparent: true, opacity: 0.9 }))
+    this.fill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ toneMapped: false, color: 0x7cf0c8, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }))
+    this.points = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ toneMapped: false, color: 0xffd166, size: 8, sizeAttenuation: false, depthTest: false }))
+    this.outline = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ toneMapped: false, color: 0xffd166, depthTest: false }))
     for (const o of [this.fill, this.wire, this.outline, this.points]) {
       o.renderOrder = 997
       o.raycast = () => {}

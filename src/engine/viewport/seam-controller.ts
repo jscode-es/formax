@@ -44,12 +44,12 @@ export class SeamController {
 
   constructor(host: SeamHost) {
     this.host = host
-    this.lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xff4d4d, depthTest: false, transparent: true, opacity: 0.95 }))
+    this.lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ toneMapped: false, color: 0xff4d4d, depthTest: false, transparent: true, opacity: 0.95 }))
     this.lines.renderOrder = 999
     this.lines.userData.formaxHelper = true
     this.lines.raycast = () => {}
     this.lines.matrixAutoUpdate = false
-    this.tint = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x8b8fff, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }))
+    this.tint = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ toneMapped: false, color: 0x8b8fff, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }))
     this.tint.renderOrder = 998
     this.tint.userData.formaxHelper = true
     this.tint.raycast = () => {}

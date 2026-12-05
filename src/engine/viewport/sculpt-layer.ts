@@ -80,7 +80,7 @@ export class SculptLayer {
     // place, which is the session's `indices`, and its vertex → triangle lists stop matching.
     this.bvh = new MeshBVH(this.geometry, { indirect: true })
     this.geometry.boundsTree = this.bvh
-    this.mesh = new THREE.Mesh(this.geometry, new THREE.MeshMatcapMaterial({ matcap: this.matcap, vertexColors: true }))
+    this.mesh = new THREE.Mesh(this.geometry, new THREE.MeshMatcapMaterial({ toneMapped: false, matcap: this.matcap, vertexColors: true }))
     this.mesh.raycast = acceleratedRaycast
     this.mesh.userData.formaxHelper = true
     this.raycaster.firstHitOnly = true
@@ -88,7 +88,7 @@ export class SculptLayer {
     const ring = new THREE.RingGeometry(0.94, 1, 48)
     this.cursor = new THREE.Mesh(
       ring,
-      new THREE.MeshBasicMaterial({ color: 0xc8cbff, transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xc8cbff, transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }),
     )
     this.cursor.renderOrder = 10
     this.cursor.visible = false

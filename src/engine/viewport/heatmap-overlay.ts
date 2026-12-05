@@ -20,7 +20,7 @@ export class HeatmapOverlay {
 
   constructor(objectFor: (id: string) => THREE.Object3D | undefined) {
     this.objectFor = objectFor
-    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }))
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ toneMapped: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }))
     this.mesh.userData.formaxHelper = true
     this.mesh.raycast = () => {}
     this.mesh.matrixAutoUpdate = false

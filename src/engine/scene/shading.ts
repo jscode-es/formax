@@ -38,20 +38,20 @@ function checkerTexture(): THREE.DataTexture {
 }
 
 const shared = {
-  uv: new THREE.MeshBasicMaterial({ map: checkerTexture() }),
+  uv: new THREE.MeshBasicMaterial({ toneMapped: false, map: checkerTexture() }),
   hidden: new THREE.MeshBasicMaterial({ visible: false }),
-  pointsView: new THREE.PointsMaterial({ color: 0xc9cbd6, size: 3, sizeAttenuation: false }),
-  wireframe: new THREE.MeshBasicMaterial({ color: 0xc9cbd6, wireframe: true }),
-  quadWire: new THREE.LineBasicMaterial({ color: 0xc9cbd6 }),
-  solid: new THREE.MeshStandardMaterial({ color: 0xbfc1c9, roughness: 0.8, metalness: 0 }),
-  normals: new THREE.MeshNormalMaterial(),
+  pointsView: new THREE.PointsMaterial({ toneMapped: false, color: 0xc9cbd6, size: 3, sizeAttenuation: false }),
+  wireframe: new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xc9cbd6, wireframe: true }),
+  quadWire: new THREE.LineBasicMaterial({ toneMapped: false, color: 0xc9cbd6 }),
+  solid: new THREE.MeshStandardMaterial({ toneMapped: false, color: 0xbfc1c9, roughness: 0.8, metalness: 0 }),
+  normals: new THREE.MeshNormalMaterial({ toneMapped: false }),
 }
 
 type AnyMaterial = THREE.Material & { color?: THREE.Color; map?: THREE.Texture | null }
 
 /** Unlit copy of the original material that keeps its colour and texture. */
 function unlitFrom(original: AnyMaterial): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ color: original.color ?? new THREE.Color(0xffffff), map: original.map ?? null })
+  return new THREE.MeshBasicMaterial({ toneMapped: false, color: original.color ?? new THREE.Color(0xffffff), map: original.map ?? null })
 }
 
 /** X-ray opacity: enough to read the silhouette, see-through enough to find hidden parts. */

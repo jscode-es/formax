@@ -15,11 +15,11 @@ export interface EditView {
 export class EditOverlay {
   readonly group = new THREE.Group()
   private readonly materials = {
-    edges: new THREE.LineBasicMaterial({ color: EDGE, depthTest: true }),
-    selEdges: new THREE.LineBasicMaterial({ color: ACCENT, depthTest: false }),
-    points: new THREE.PointsMaterial({ color: VERTEX, size: 6, sizeAttenuation: false, depthTest: true }),
-    selPoints: new THREE.PointsMaterial({ color: ACCENT, size: 8, sizeAttenuation: false, depthTest: false }),
-    faces: new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    edges: new THREE.LineBasicMaterial({ toneMapped: false, color: EDGE, depthTest: true }),
+    selEdges: new THREE.LineBasicMaterial({ toneMapped: false, color: ACCENT, depthTest: false }),
+    points: new THREE.PointsMaterial({ toneMapped: false, color: VERTEX, size: 6, sizeAttenuation: false, depthTest: true }),
+    selPoints: new THREE.PointsMaterial({ toneMapped: false, color: ACCENT, size: 8, sizeAttenuation: false, depthTest: false }),
+    faces: new THREE.MeshBasicMaterial({ toneMapped: false, color: ACCENT, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
   }
 
   constructor() {

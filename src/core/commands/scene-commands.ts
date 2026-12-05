@@ -244,6 +244,20 @@ export function importContent(content: ImportedContent, fileName: string): Comma
   }
 }
 
+/** Base colour of untextured AI models: the grey of the "solid" view (shading.ts), a clay-like albedo. */
+export const AI_CLAY_COLOR = '#bfc1c9'
+
+/**
+ * Untextured AI models come with a pure white material (albedo 1.0, brighter than any real surface),
+ * which the lit view shows as a nearly flat white shape. Gives those materials a neutral clay grey;
+ * materials with any texture or a colour of their own are kept.
+ */
+export function clayUntextured(content: ImportedContent): ImportedContent {
+  const plainWhite = (m: PbrMaterial) => m.baseColor.toLowerCase() === '#ffffff' && Object.keys(m.maps).length === 0
+  if (!content.materials.some(plainWhite)) return content
+  return { ...content, materials: content.materials.map((m) => (plainWhite(m) ? { ...m, baseColor: AI_CLAY_COLOR } : m)) }
+}
+
 /**
  * Lifts (or lowers) imported content so its lowest point rests on the ground (y = 0): AI models
  * come centred on the origin, so half of them would sink below the grid. Only the root nodes move.

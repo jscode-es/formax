@@ -67,7 +67,7 @@ export class PaintController {
 
   constructor(private readonly host: PaintHost) {
     const ring = new THREE.RingGeometry(0.94, 1, 48)
-    this.cursor = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }))
+    this.cursor = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ toneMapped: false, color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }))
     this.cursor.renderOrder = 1000
     this.cursor.visible = false
     this.cursor.userData.formaxHelper = true
