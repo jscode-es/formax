@@ -819,7 +819,8 @@
   "common": {
     "cancel": "Cancelar",
     "create": "Crear",
-    "save": "Guardar"
+    "save": "Guardar",
+    "comingSoon": "Esta función todavía no está disponible."
   },
   "history": {
     "addObject": "Añadir {{name}}",
@@ -889,7 +890,8 @@
     "plugin": "Plugin: {{name}}",
     "motion": "Animación: {{name}}",
     "importMocap": "Importar captura: {{name}}",
-    "quadRemesh": "Remallado en quads"
+    "quadRemesh": "Remallado en quads",
+    "newMaterial": "Nuevo material"
   },
   "outliner": {
     "title": "Escena",
@@ -1682,7 +1684,10 @@
     "seamUnwrapDone": "«{{name}}» desplegado por costuras.",
     "noUvs": "La malla no tiene UV todavía.",
     "seamsFromIslandsDone": "{{count}} costuras marcadas en los bordes de las islas.",
-    "projected": "UV de «{{name}}» proyectadas desde la vista."
+    "projected": "UV de «{{name}}» proyectadas desde la vista.",
+    "saveTemplate": "Guardar plantilla UV",
+    "templateSaved": "Plantilla UV guardada en «{{name}}».",
+    "templateFailed": "No se ha podido crear la imagen de la plantilla UV."
   },
   "retopo": {
     "nothingYet": "Aún no hay malla de retopología: dibuja quads primero.",
@@ -1743,5 +1748,8 @@
     "installFailed": "No se pudo instalar Instant Meshes: {{error}}",
     "done": "{{name}}: {{faces}} caras, {{quads}} % quads",
     "notInstalled": "Instant Meshes no está instalado: el usuario debe usar Retopología › Remallar en quads una vez para descargarlo"
+  },
+  "materials": {
+    "newMaterialName": "Material de {{name}}"
   }
 }

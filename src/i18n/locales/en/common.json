@@ -819,7 +819,8 @@
   "common": {
     "cancel": "Cancel",
     "create": "Create",
-    "save": "Save"
+    "save": "Save",
+    "comingSoon": "This feature is not available yet."
   },
   "history": {
     "addObject": "Add {{name}}",
@@ -889,7 +890,8 @@
     "plugin": "Plugin: {{name}}",
     "motion": "Animation: {{name}}",
     "importMocap": "Import capture: {{name}}",
-    "quadRemesh": "Quad remesh"
+    "quadRemesh": "Quad remesh",
+    "newMaterial": "New material"
   },
   "outliner": {
     "title": "Scene",
@@ -1682,7 +1684,10 @@
     "seamUnwrapDone": "\"{{name}}\" unwrapped by seams.",
     "noUvs": "The mesh has no UVs yet.",
     "seamsFromIslandsDone": "{{count}} seams marked along the island borders.",
-    "projected": "UVs of \"{{name}}\" projected from the view."
+    "projected": "UVs of \"{{name}}\" projected from the view.",
+    "saveTemplate": "Save UV template",
+    "templateSaved": "UV template saved to “{{name}}”.",
+    "templateFailed": "Could not create the UV template image."
   },
   "retopo": {
     "nothingYet": "No retopology mesh yet: draw quads first.",
@@ -1743,5 +1748,8 @@
     "installFailed": "Could not install Instant Meshes: {{error}}",
     "done": "{{name}}: {{faces}} faces, {{quads}}% quads",
     "notInstalled": "Instant Meshes is not installed: the user must run Retopology › Quad remesh once to download it"
+  },
+  "materials": {
+    "newMaterialName": "{{name}} material"
   }
 }

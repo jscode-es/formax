@@ -1,4 +1,4 @@
-import { addPrimitive, deleteNodes, duplicateNodes } from '@/core/commands/scene-commands'
+import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
@@ -9,6 +9,9 @@ import {
 } from '@/lib/edit/edit-mode'
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
 import { textureSelection } from '@/lib/ai/texture'
+import { exportUvTemplate } from '@/lib/uv/uv-template'
+import { useLibraryStore } from '@/stores/library-store'
+import { toast } from '@/lib/notify/toast'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useOptionsStore } from '@/stores/options-store'
 import { useViewportStore, type ShadingMode } from '@/stores/viewport-store'
@@ -158,6 +161,26 @@ for (const [id, format] of [['glb', 'glb'], ['fbx', 'fbx'], ['obj', 'obj'], ['st
 
 registerCommand('ai.generate', () => void generateModel())
 registerCommand('ai.texture', () => void textureSelection())
+registerCommand('paint-materials.aiTexture', () => void textureSelection())
+// AI › History: generated models are saved to the library; show only those.
+registerCommand('ai.generationHistory', () => {
+  useLibraryStore.getState().setOrigin('ai')
+  executeCommand('view.library')
+})
+registerCommand('paint-materials.newMaterial', () => {
+  const ids = doc().selection.ids.filter((id) => doc().history.present.scene.nodes[id]?.kind === 'mesh')
+  if (!ids.length) return void toast.info(i18n.t('jobs.selectMesh'))
+  doc().execute(assignNewMaterials(ids, (name) => i18n.t('materials.newMaterialName', { name })))
+})
+registerCommand('uv-textures.exportTemplate', () => void exportUvTemplate())
+// Planned, not built yet: say so instead of doing nothing.
+for (const id of ['ai.aiPresets', 'animation.newClip', 'paint-materials.materialLibrary']) {
+  registerCommand(id, () => toast.info(i18n.t('common.comingSoon')))
+}
+// Export › Profiles (sidebar): same as choosing the profile in the options.
+for (const [id, profile] of [['profileUnity', 'unity'], ['profileUnreal', 'unreal'], ['profileGodot', 'godot'], ['profileWeb', 'web'], ['profilePrint', 'print']] as const) {
+  registerCommand(`export.${id}`, () => executeCommand(`export.profile:${profile}`))
+}
 registerCommand('ai.models', () => {
   useDialogStore.getState().setModelsOpen(true)
   void checkAiHealth()

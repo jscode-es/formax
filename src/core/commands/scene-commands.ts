@@ -34,6 +34,28 @@ export function deleteNodes(ids: readonly string[]): Command {
   return { labelKey: 'history.delete', labelParams: { count: ids.length }, selectAfter: [], apply: (scene) => removeNodes(scene, ids) }
 }
 
+/**
+ * Paint & materials › New material: each mesh node gets its own new default material (duplicates
+ * share their material until then). Materials no node uses any more are dropped.
+ */
+export function assignNewMaterials(nodeIds: readonly string[], materialName: (nodeName: string) => string): Command {
+  // Ids are made here, not in apply(), so redo recreates the same materials.
+  const created = nodeIds.map((id) => ({ id, material: createMaterial() }))
+  return {
+    labelKey: 'history.newMaterial',
+    apply: (scene) => {
+      let next = scene
+      for (const { id, material } of created) {
+        const node = next.nodes[id]
+        if (node?.kind !== 'mesh') continue
+        const named = { ...material, name: materialName(node.name) }
+        next = updateNode<import('../project/types').MeshNode>(putMaterial(next, named), id, { materialId: named.id })
+      }
+      return next === scene ? scene : gc(next)
+    },
+  }
+}
+
 /** Duplicates nodes (with children). Mesh data is shared (immutable); materials too. */
 export function duplicateNodes(scene: Scene, ids: readonly string[]): Command {
   // Skip ids whose ancestor is also being duplicated.
