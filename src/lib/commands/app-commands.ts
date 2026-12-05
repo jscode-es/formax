@@ -14,7 +14,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import { useViewportStore, type ShadingMode } from '@/stores/viewport-store'
 import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { analyzeSelection, decimateSelection, lodsForSelection, mergeSelectedByDistance, repairSelection, runMeshTask, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
+import { analyzeSelection, decimateSelection, lodsForSelection, mergeSelectedByDistance, repairSelection, runMeshTask, subdivideSelection, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
 import { useTimelineStore } from '@/stores/timeline-store'
 import { exportModels, importModels } from '@/lib/project/import-export'
@@ -302,6 +302,7 @@ registerCommand('print-3d.hollow', () => {
 
 // ── Voxel remesh (B9.6) ────────────────────────────────────────────────────
 registerCommand('retopology.voxelRemesh', () => void voxelRemeshSelection(retopo('voxelSize', 0.01)))
+registerCommand('sculpt.subdivide', () => void subdivideSelection())
 registerCommand('sculpt.remesh', () => void voxelRemeshSelection(Number(useOptionsStore.getState().values['sculpt.voxelSize'] ?? 0.02)))
 
 // ── Settings (gear in the activity bar, Ctrl+,) ───────────────────────────

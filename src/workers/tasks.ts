@@ -9,6 +9,7 @@ import { bakeMaps, type BakeOptions } from '@/geometry/bake/bake'
 import { printChecks, type PrintCheckOptions } from '@/geometry/print/print-checks'
 import { analyzeMesh } from '@/geometry/repair/analyze'
 import { voxelRemesh, type VoxelRemeshOptions } from '@/geometry/remesh/voxel-remesh'
+import { loopSubdivide } from '@/geometry/modifiers'
 import { repairMesh, type RepairOptions } from '@/geometry/repair/repair'
 import { packIslands, seamUnwrap, smartUnwrap, type UnwrapOptions } from '@/geometry/uv/unwrap'
 
@@ -91,6 +92,11 @@ export const TASKS = {
   'mesh.voxelRemesh': (payload: { mesh: MeshData; options: VoxelRemeshOptions }, ctx: TaskContext) => {
     const out = voxelRemesh(payload.mesh, payload.options, ctx.progress)
     return { result: out, transfer: meshTransfer(out.mesh) }
+  },
+  /** One level of Loop subdivision (sculpt › Subdivide): ×4 triangles. */
+  'mesh.subdivide': (payload: { mesh: MeshData }) => {
+    const mesh = loopSubdivide(payload.mesh)
+    return { result: mesh, transfer: meshTransfer(mesh) }
   },
   'bake.maps': (payload: { low: MeshData; high: MeshData; options: BakeOptions }, ctx: TaskContext) => {
     const out = bakeMaps(payload.low, payload.high, payload.options, ctx.progress)

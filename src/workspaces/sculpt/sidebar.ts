@@ -15,6 +15,6 @@ export const sculptSidebar: SidebarDefinition = {
       ],
     },
     { id: 'mask', layout: 'list', items: [action('maskInvert', Contrast), action('maskClear', Eraser)] },
-    { id: 'topology', layout: 'list', items: [action('remesh', Grid3x3), action('multires', Layers)] },
+    { id: 'topology', layout: 'list', items: [action('remesh', Grid3x3), action('subdivide', Layers)] },
   ],
 }

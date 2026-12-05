@@ -70,4 +70,4 @@ Equipo del usuario (Windows x64, WebGL 2), app en modo desarrollo. Esfera remall
 | 450 k | 165 | 155–159 | 2,7–3,6 | 25–26 KB/frame |
 | 1,45 M | 165 | 123–149 | 10,7–12,1 | 43–80 KB/frame |
 
-Comprobado también: Ctrl+Z deshace el trazo y el pincel Agarrar funciona con 1,45 M. Observado: con simetría X, agarrar justo en el plano de simetría deja una arista viva en el centro (los dos lados tiran a la vez). Limitaciones encontradas: «Multirresolución» aún no hace nada y el remallado por vóxeles se queda en ~400 k triángulos por el límite de 12 M de vóxeles.
+Comprobado también: Ctrl+Z deshace el trazo y el pincel Agarrar funciona con 1,45 M. Observado: con simetría X, agarrar justo en el plano de simetría deja una arista viva en el centro (los dos lados tiran a la vez). Limitación encontrada: el remallado por vóxeles se queda en ~400 k triángulos por el límite de 12 M de vóxeles (para mallas más densas, Escultura › Subdividir, añadido después).

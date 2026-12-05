@@ -2,6 +2,7 @@ import { toast } from '@/lib/notify/toast'
 import { addLodNodes, replaceNodeMesh } from '@/core/commands/scene-commands'
 import { meshTargets } from '@/core/project/scene-ops'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
+import { SUBDIVISION_TRIANGLE_LIMIT } from '@/geometry/modifiers'
 import i18n from '@/i18n'
 import type { RepairOptions } from '@/geometry/repair/repair'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
@@ -205,6 +206,39 @@ export async function repairSelection(options: RepairOptions, nodeIds?: string[]
  * Voxel remesh (B9.6): rebuilds each selected mesh on a grid (uniform topology, overlaps merged).
  * `shellThickness` > 0 hollows it instead (Print 3D). UVs are lost: the topology is new.
  */
+/**
+ * One level of Loop subdivision on the selected meshes, in a worker (sculpt › Subdivide). Refuses a
+ * mesh that would pass SUBDIVISION_TRIANGLE_LIMIT, so the viewport keeps a size it can sculpt.
+ */
+export async function subdivideSelection(): Promise<void> {
+  flushPendingEdits() // sculpt mode keeps strokes outside the document until now
+  const targets = selectedMeshes()
+  if (!targets.length) {
+    toast.info(i18n.t('jobs.selectMesh'))
+    return
+  }
+  await Promise.all(
+    targets.map(async ({ node, mesh }) => {
+      const tris = mesh.indices.length / 3
+      if (tris * 4 > SUBDIVISION_TRIANGLE_LIMIT) {
+        toast.warning(i18n.t('jobs.subdivideLimit', { name: node.name, tris: (tris * 4).toLocaleString(), limit: SUBDIVISION_TRIANGLE_LIMIT.toLocaleString() }))
+        return
+      }
+      const out = await runJob({
+        labelKey: 'jobs.tasks.subdivide',
+        labelParams: { name: node.name },
+        run: ({ signal, setProgress }) => {
+          const copy = cloneMesh(mesh)
+          return runInWorker('mesh.subdivide', { mesh: copy }, { signal, onProgress: setProgress, transfer: buffers(copy) })
+        },
+      })
+      if (!out) return
+      useDocumentStore.getState().execute(replaceNodeMesh(node.id, out, 'history.subdivide'))
+      toast.success(i18n.t('jobs.subdivided', { name: node.name, tris: (out.indices.length / 3).toLocaleString() }))
+    }),
+  )
+}
+
 export async function voxelRemeshSelection(voxelSize: number, options: { shellThickness?: number; nodeIds?: readonly string[]; labelKey?: string } = {}): Promise<void> {
   flushPendingEdits() // sculpt mode keeps strokes outside the document until now
   const targets = options.nodeIds ? meshesOf(options.nodeIds) : selectedMeshes()
