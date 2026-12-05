@@ -422,7 +422,8 @@
       }
     },
     "textNoteCloud": "{{name}} crea el modelo en sus servidores a partir de la descripción, con tu cuenta.",
-    "textNoteDirect": "{{name}} crea el modelo directamente a partir de la descripción."
+    "textNoteDirect": "{{name}} crea el modelo directamente a partir de la descripción.",
+    "textNoteSdxl": "TripoSG primero dibuja la descripción como imagen (SDXL) y luego crea el modelo a partir de ella."
   },
   "timeline": {
     "view": "Vista",

@@ -422,7 +422,8 @@
       }
     },
     "textNoteCloud": "{{name}} builds the model on its servers from the description, with your account.",
-    "textNoteDirect": "{{name}} builds the model directly from the description."
+    "textNoteDirect": "{{name}} builds the model directly from the description.",
+    "textNoteSdxl": "TripoSG first draws the description as an image (SDXL) and then builds the model from it."
   },
   "timeline": {
     "view": "View",

@@ -209,11 +209,14 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       provider: 'triposg',
       task: 'shape',
       name: 'TripoSG',
-      diskGb: 9,
+      // + SDXL base 1.0 fp16 (~7 GB) to draw the description for text → 3D.
+      diskGb: 17,
       vramGb: 8,
       experimental: true,
       // Code and weights MIT. Background removal with rembg/U²-Net (Apache-2.0) instead of the repo's
       // RMBG-1.4 (non-commercial); marching cubes instead of the diso CUDA extension (ADR 0025).
+      // Text → image with SDXL 1.0 (CreativeML Open RAIL++-M: commercial use allowed with use-based
+      // restrictions, no territorial exclusion) and its fp16 VAE fix (MIT).
       license: { name: 'MIT', url: 'https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE', restrictions: [] },
       requirements: {
         // Its image preprocessing calls .cuda(): NVIDIA only.
@@ -221,19 +224,20 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         platforms: ['win32', 'linux'],
         minGpuMemoryMb: 8 * 1024,
         minRamMb: 16 * 1024,
-        diskMb: 12 * 1024,
+        diskMb: 20 * 1024,
       },
     },
     python: '3.10',
     sourceZip: 'https://github.com/VAST-AI-Research/TripoSG/archive/refs/heads/main.zip',
     sourceDir: 'TripoSG-main',
-    revision: 1,
+    // 2: text → 3D through SDXL (weights + accelerate for its CPU offload).
+    revision: 2,
     torchExtras: {},
     // requirements.txt pins numpy==1.22.3 and needs diso (a CUDA build): the same set without them.
     skipRequirements: true,
     extraPackages: [
       'huggingface_hub', 'diffusers', 'transformers>=4.46,<5', 'einops', 'opencv-python', 'trimesh', 'omegaconf',
-      'scikit-image', 'numpy<2', 'peft', 'jaxtyping', 'typeguard', 'pymeshlab', 'rembg', 'onnxruntime',
+      'scikit-image', 'numpy<2', 'peft', 'jaxtyping', 'typeguard', 'pymeshlab', 'rembg', 'onnxruntime', 'accelerate',
     ],
     editable: false,
     patches: [
@@ -244,10 +248,19 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         why: 'diso needs a CUDA compiler on Windows; the hierarchical decoder does not use it',
       },
     ],
-    weights: [{ repo: 'VAST-AI/TripoSG', subfolders: [] }],
+    weights: [
+      { repo: 'VAST-AI/TripoSG', subfolders: [] },
+      // fp16 safetensors, configs and tokenizers only (the repo also has fp32, ONNX and OpenVINO copies).
+      { repo: 'stabilityai/stable-diffusion-xl-base-1.0', subfolders: [], patterns: ['model_index.json', '*/config.json', 'scheduler/*', 'tokenizer/*', 'tokenizer_2/*', '*/*.fp16.safetensors'] },
+      { repo: 'madebyollin/sdxl-vae-fp16-fix', subfolders: [], patterns: ['config.json', 'diffusion_pytorch_model.safetensors'] },
+    ],
     start: (weightsDir) => ({
       script: 'triposg_engine.py',
-      args: ['--model_path', path.join(weightsDir, 'VAST-AI', 'TripoSG')],
+      args: [
+        '--model_path', path.join(weightsDir, 'VAST-AI', 'TripoSG'),
+        '--t2i_model_path', path.join(weightsDir, 'stabilityai', 'stable-diffusion-xl-base-1.0'),
+        '--t2i_vae_path', path.join(weightsDir, 'madebyollin', 'sdxl-vae-fp16-fix'),
+      ],
       env: {},
     }),
   },

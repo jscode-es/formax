@@ -6,6 +6,10 @@ License-clean on purpose (ADR 0025):
   - the background is removed with rembg (U^2-Net, Apache-2.0), not RMBG-1.4 (non-commercial);
   - the mesh is extracted with marching cubes (scikit-image) instead of the `diso` CUDA
     extension, which needs a compiler on Windows (use_flash_decoder=False).
+Text → 3D: the description is drawn first with SDXL 1.0 (Open RAIL++-M, no territorial
+restriction), loaded on the first text request and kept in system memory between uses (model
+CPU offload: only the active component sits on the GPU, next to TripoSG). The drawn image is
+sent back so the app keeps it with the model as its reference.
 Real progress: one step per denoising step (callback_on_step_end). Geometry only (no texture):
 the app textures it afterwards if the user asks.
 """
@@ -23,6 +27,8 @@ from formax_protocol import log, serve  # noqa: E402
 parser = argparse.ArgumentParser()
 parser.add_argument("--model_path", required=True)
 parser.add_argument("--device", default="cuda")
+parser.add_argument("--t2i_model_path", default="")
+parser.add_argument("--t2i_vae_path", default="")
 args = parser.parse_args()
 
 # Import order matters on Windows: SciPy extensions (pulled in by scikit-image in TripoSG's
@@ -46,6 +52,49 @@ log(f"Loading {args.model_path}")
 dtype = torch.float16 if args.device == "cuda" else torch.float32
 pipe = TripoSGPipeline.from_pretrained(args.model_path).to(args.device, dtype)
 rembg_session = new_session("u2net")
+
+
+t2i = None
+DRAW_STYLE = "single object, centered, full view, 3d render, clean shapes, soft studio lighting, plain white background"
+DRAW_NEGATIVE = "multiple objects, cropped, cut off, text, watermark, logo, busy background, scenery, frame, blurry"
+
+
+def draw(job, prompt: str, negative: str, seed: int):
+    """Description → image with SDXL (loaded on first use)."""
+    global t2i
+    if not args.t2i_model_path or not os.path.isdir(args.t2i_model_path):
+        raise ValueError("The text model (SDXL) is not installed: update TripoSG in AI > Manage models")
+    if t2i is None:
+        from diffusers import AutoencoderKL, StableDiffusionXLPipeline
+
+        log("Loading SDXL")
+        kwargs = {"torch_dtype": dtype, "variant": "fp16", "use_safetensors": True}
+        if args.t2i_vae_path and os.path.isdir(args.t2i_vae_path):
+            kwargs["vae"] = AutoencoderKL.from_pretrained(args.t2i_vae_path, torch_dtype=dtype)
+        t2i = StableDiffusionXLPipeline.from_pretrained(args.t2i_model_path, **kwargs)
+        if args.device == "cuda":
+            t2i.enable_model_cpu_offload()
+        else:
+            t2i.to(args.device)
+    steps = 30
+
+    def on_step(_pipe, i, _t, kwargs):
+        job.stage("preprocess", (i + 1) / steps)
+        return kwargs
+
+    full_negative = ", ".join(x for x in (DRAW_NEGATIVE, negative) if x)
+    image = t2i(
+        prompt=f"{prompt}, {DRAW_STYLE}",
+        negative_prompt=full_negative,
+        num_inference_steps=steps,
+        guidance_scale=6.0,
+        width=1024,
+        height=1024,
+        generator=torch.Generator(device="cpu").manual_seed(seed),
+        callback_on_step_end=on_step,
+    ).images[0]
+    job.reference(image)
+    return image
 
 
 def with_alpha(image):
@@ -75,8 +124,13 @@ def simplify(mesh: trimesh.Trimesh, faces: int) -> trimesh.Trimesh:
 def generate(job):
     p = job.request["params"]
     if job.request.get("mode") == "text":
-        raise ValueError("TripoSG generates from images: use the single-image tab")
-    images = job.images()
+        prompt = str(job.request.get("prompt") or "").strip()
+        if not prompt:
+            raise ValueError("Write a description first")
+        job.stage("preprocess", 0.0)
+        images = [draw(job, prompt[:400], str(job.request.get("negative") or "").strip(), int(p["seed"]))]
+    else:
+        images = job.images()
     if not images:
         raise ValueError("TripoSG needs an image")
     steps = max(1, min(int(p["steps"]), 100))

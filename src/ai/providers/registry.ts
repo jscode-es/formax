@@ -58,8 +58,9 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     name: 'TripoSG',
     kind: 'local',
     available: true,
-    // MIT, no territorial restriction (ADR 0025). Image → shape only; texture with Texture with AI.
-    capabilities: { text: false, image: true, multiview: false, texture: false },
+    // MIT, no territorial restriction (ADR 0025). Text goes through SDXL (text → image) first.
+    // Shape only; the texture comes from Texture with AI.
+    capabilities: { text: true, image: true, multiview: false, texture: false },
     generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: [] },
     docsUrl: 'https://github.com/VAST-AI-Research/TripoSG',
   },

@@ -16,7 +16,8 @@ Se añade **TripoSG** (VAST-AI) como modelo gestionado:
   - el `requirements.txt` del repositorio se omite (opción nueva `skipRequirements`), porque fija `numpy==1.22.3` y exige `diso`; los mismos paquetes se instalan sin esas dos piezas;
   - pesos `VAST-AI/TripoSG`.
 - **Motor** (`resources/ai-engines/triposg_engine.py`): genera desde una sola imagen y da progreso real paso a paso (`callback_on_step_end`). Solo crea la forma: la textura se añade después con «Texturizar con IA».
-- **Proveedor:** `triposg`, solo con imagen (sin texto ni multivista).
+- **Proveedor:** `triposg`, desde una imagen o desde texto (sin multivista).
+- **Texto → 3D (revisión 2 de la receta):** la descripción se dibuja primero con **SDXL 1.0 base** (licencia CreativeML Open RAIL++-M: uso comercial permitido con restricciones de uso, sin exclusión territorial) y su VAE fp16 corregido (MIT). SDXL se carga en la primera petición de texto y se queda en la memoria del sistema; con `enable_model_cpu_offload` solo pasa a la GPU el componente activo, junto a TripoSG. La imagen dibujada vuelve a la app como referencia del modelo. Solo se descargan los pesos fp16 (unos 7 GB).
 
 ## Medido (2026-12-05, RTX 5070 de 11,9 GB, Windows)
 - **Instalación:** sin compilar nada; el parche de `diso` se aplicó.
@@ -29,5 +30,4 @@ Se añade **TripoSG** (VAST-AI) como modelo gestionado:
 ## Pendiente
 - **Comparar con Hunyuan3D-2 mini** usando las mismas imágenes.
 - **Si cumple, el usuario decide** si pasa a ser el modelo por defecto en la UE.
-- **Texto → 3D sin Hunyuan:** necesita un modelo de texto → imagen con licencia compatible (por ejemplo, SDXL con OpenRAIL++, sin restricción territorial) delante de TripoSG.
 - **Textura sin Hunyuan Paint:** sigue abierto (B6.8).

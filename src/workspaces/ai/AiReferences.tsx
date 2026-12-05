@@ -83,7 +83,7 @@ export function AiReferences() {
               <NumberInput className="option-number" value={variants} min={1} max={8} step={1} ariaLabel={t('ai.variants')} onCommit={setVariants} />
             </div>
           )}
-          <p className="option-note">{batchMode ? t('ai.batchNote') : provider.id === 'hunyuan3d' ? t('ai.textNote') : t(provider.kind === 'remote' ? 'ai.textNoteCloud' : 'ai.textNoteDirect', { name: provider.name })}</p>
+          <p className="option-note">{batchMode ? t('ai.batchNote') : provider.id === 'hunyuan3d' ? t('ai.textNote') : provider.id === 'triposg' ? t('ai.textNoteSdxl') : t(provider.kind === 'remote' ? 'ai.textNoteCloud' : 'ai.textNoteDirect', { name: provider.name })}</p>
         </TabsContent>
 
         <TabsContent value="single" className="ai-tab">
