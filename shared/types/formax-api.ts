@@ -1,5 +1,6 @@
 import type { UpdateInfo } from '../update/version'
 import type { PluginScan } from './plugin'
+import type { CatalogResult } from './plugin-catalog'
 import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
 import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
@@ -59,6 +60,12 @@ export interface FormaxApi {
   plugins: {
     list: () => Promise<PluginScan>
     openFolder: () => Promise<void>
+    /** The online catalog (ADR 0021); offline it comes back with an error and no plugins. */
+    catalog: () => Promise<CatalogResult>
+    /** Downloads, checks and installs (or updates) a catalog plugin by id. */
+    install: (id: string) => Promise<void>
+    /** Removes a plugin the user installed. */
+    uninstall: (id: string) => Promise<void>
   }
   /** Managed quad remesher (Instant Meshes, downloaded on demand). */
   quadRemesh: {

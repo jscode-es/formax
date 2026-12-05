@@ -19,6 +19,9 @@ const api: FormaxApi = {
   plugins: {
     list: () => ipcRenderer.invoke('plugins:list'),
     openFolder: () => ipcRenderer.invoke('plugins:open-folder'),
+    catalog: () => ipcRenderer.invoke('plugins:catalog'),
+    install: (id) => ipcRenderer.invoke('plugins:install', id),
+    uninstall: (id) => ipcRenderer.invoke('plugins:uninstall', id),
   },
   window: {
     minimize: () => ipcRenderer.send('window:minimize'),

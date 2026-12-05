@@ -62,3 +62,12 @@ Para confiar en un autor, añade su clave pública a `userData/plugins/trusted-k
 ```
 
 Ajustes › Plugins muestra el estado de cada plugin del usuario: «firmado por …», «firmado por … (clave no reconocida)» o «sin firmar». Los plugins incluidos con la app no necesitan firma: van dentro de la app, que se firma entera.
+
+## Catálogo de plugins
+
+En **Ajustes › Plugins › Catálogo de plugins**, «Ver catálogo» lista los plugins publicados en [jscode-es/formax-plugins](https://github.com/jscode-es/formax-plugins). Desde ahí se instalan, actualizan o desinstalan sin copiar carpetas (ADR 0021).
+
+- Antes de instalar se muestran los permisos que pide el plugin y si viene firmado.
+- La app descarga los archivos solo de `raw.githubusercontent.com` y comprueba su tamaño y su SHA-256. Después comprueba que el manifiesto coincide con el catálogo (id, versión y permisos) y valida la firma, si la hay.
+- El catálogo solo se consulta cuando lo abres. Sin conexión, los plugins instalados siguen funcionando.
+- Para publicar un plugin, sigue el README del repositorio del catálogo. En resumen: carpeta `plugins/<id>/`, `node scripts/build-catalog.mjs` y commit.

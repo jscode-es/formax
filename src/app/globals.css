@@ -873,3 +873,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .curve-interp { display: flex; gap: 2px; flex-wrap: wrap; }
 .curve-canvas { position: relative; min-width: 0; min-height: 0; }
 .curve-canvas canvas { position: absolute; inset: 0; display: block; }
+
+/* Settings › Plugins › Catalog (ADR 0021) */
+.plugins-catalog { display: flex; flex-direction: column; gap: 8px; }
+.plugins-catalog-actions { text-align: right; white-space: nowrap; }

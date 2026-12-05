@@ -22,7 +22,7 @@ import { useSettingsStore } from '@/stores/settings-store'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
 import type { AppInfo } from '@shared/types/formax-api'
 import { HardwareSummary } from './HardwareSummary'
-import { PluginsFolderControl, PluginsList } from './PluginsSettings'
+import { PluginsCatalog, PluginsFolderControl, PluginsList } from './PluginsSettings'
 import { AgentModelPicker } from '@/components/assistant/AgentModelPicker'
 
 interface Row {
@@ -383,6 +383,7 @@ export function SettingsDialog() {
         r('pluginsEnabled', <SwitchSetting k="pluginsEnabled" />),
         r('pluginsFolder', <PluginsFolderControl />),
         { id: 'pluginsList', label: t('settings.sections.plugins'), block: <PluginsList /> },
+        { id: 'pluginsCatalog', label: t('plugins.catalog.title'), block: <PluginsCatalog /> },
       ],
     },
     {
