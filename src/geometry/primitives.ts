@@ -163,8 +163,9 @@ export function createTorus(radius = 0.5, tube = 0.2, radialSegments = 16, tubul
   for (let j = 1; j <= radialSegments; j++) {
     for (let i = 1; i <= tubularSegments; i++) {
       const a = row * j + i - 1, bb = row * (j - 1) + i - 1, c = row * (j - 1) + i, d = row * j + i
-      b.tri(a, bb, d)
-      b.tri(bb, c, d)
+      // Counter-clockwise seen from outside (front faces point the way the normals do).
+      b.tri(a, d, bb)
+      b.tri(bb, d, c)
     }
   }
   return b.build()
