@@ -81,7 +81,10 @@ function brush(mods: { shift: boolean; ctrl: boolean }): PaintBrushState | null 
 /** Writes the painted channel (and its layers) to the document as one undoable command. */
 function commit(): void {
   if (!active?.dirty) return
-  const { session, nodeId, channel: ch } = active
+  // execute() below notifies the stores synchronously, which can re-enter stop() and clear
+  // `active`: work on this session's own reference from here on.
+  const current = active
+  const { session, nodeId, channel: ch } = current
   const scene = doc().history.present.scene
   const node = scene.nodes[nodeId]
   if (node?.kind !== 'mesh') return
@@ -103,12 +106,12 @@ function commit(): void {
     })
     layers.push({ slot: ch, set: { base: base.id, layers: docs }, extraTextures: extra })
   }
-  active.dirty = false
-  doc().execute(setMaterialMaps(nodeId, [{ slot: ch, texture: flat }], 'history.paint', commitPatch(active.material, ch), layers))
+  current.dirty = false
+  doc().execute(setMaterialMaps(nodeId, [{ slot: ch, texture: flat }], 'history.paint', commitPatch(current.material, ch), layers))
   // Remember what we wrote, so the document change is not taken for an outside edit.
   const after = doc().history.present.scene
   const n = after.nodes[nodeId]
-  if (n?.kind === 'mesh' && after.materials[n.materialId]) active.material = after.materials[n.materialId]!
+  if (n?.kind === 'mesh' && after.materials[n.materialId]) current.material = after.materials[n.materialId]!
 }
 
 function stop(): void {

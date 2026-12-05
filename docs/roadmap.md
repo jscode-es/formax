@@ -1,6 +1,6 @@
 # Roadmap
 
-> El plan detallado y el estado de cada tarea están en [progress.md](progress.md). Este archivo es solo la visión general por fases (actualizado el 2026-12-05).
+> El plan detallado y el estado de cada tarea están en [progress.md](progress.md). Este archivo es solo la visión general por fases (actualizado el 2026-12-05, tarde).
 
 ## Fase 0 — Cimientos
 - [x] Estructura de carpetas
@@ -19,10 +19,12 @@
 ## Fase 2 — IA
 - [x] Proveedores de IA locales (Hunyuan3D-2, TRELLIS) y servicios remotos opcionales
 - [x] Imagen y multivista → 3D; texturizado con IA; ajustes predefinidos
-- [~] Texto → 3D: hecho, pendiente de probar con GPU NVIDIA y de la decisión legal sobre los pesos de CLIP
+- [x] Texto → 3D (HunyuanDiT → Hunyuan3D-2), probado en GPU; los modelos guardan su imagen de referencia y su descripción
 - [x] Agentes externos por MCP (Claude Code, Copilot CLI) con herramientas de escena, edición, render y procesamiento
-- [ ] Nube de puntos y visualización progresiva (B6.5): requiere aprobar antes la propuesta técnica
-- [ ] Estilos de proyecto y generación en lote con IA (B6.7): propuesta en `docs/specs/style-kits.md`, pendiente de aprobación
+- [~] Nube de puntos y visualización progresiva (B6.5): implementada; falta medirla en el equipo del usuario
+- [~] Estilos de proyecto y generación en lote (B6.7, ADR 0020): fases 1–2 hechas y probadas; falta el estilo desde imágenes
+- [~] Mejorar el pintado con IA (B6.8): evaluación hecha (`docs/specs/ai-texturing-evaluation.md`); falta la prueba técnica
+- [ ] Director de arte con agentes CLI (B6.9)
 
 ## Fase 3 — Espacios de trabajo
 - [x] Escultura (pinceles, máscaras, simetría, grupos, color de vértice, remallado por vóxeles, subdividir) — medida a 123–149 FPS con 1,45 M triángulos
@@ -32,9 +34,10 @@
 - [x] Rigging (auto-rig, pesos, IK) y animación (claves, curvas, clips, movimientos procedurales, BVH/FBX/glTF)
 - [x] Render (rasterizado y trazado de rayos, imagen y giro 360°)
 - [x] Impresión 3D (comprobaciones, reparación, vaciado, escala)
-- [x] Diseño 2D, biblioteca de recursos y plugins (con firma)
+- [x] Diseño 2D, biblioteca de recursos y plugins (con firma y catálogo en línea, ADR 0021)
 
 ## Pendiente
-- Pruebas en el equipo del usuario: IA con GPU, simetría del remallado en quads.
+- Modelo de IA por defecto con licencia sin restricción territorial (la de Hunyuan excluye la UE).
+- Proveedores en la nube (Tripo, Meshy, Rodin) y Codex como agente externo.
+- Animación desde vídeo y movimientos generados por un modelo; herramientas internas como plugins.
 - Instaladores firmados y actualización automática (certificados de Windows y Apple).
-- Codex vía `app-server`, animación desde vídeo, catálogo de plugins.
