@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in ForMax does not work as expected.
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See the error
+  - type: textarea
+    id: system
+    attributes:
+      label: System information
+      description: Help › About ForMax › Copy information.
+      render: text

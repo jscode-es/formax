@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a new feature or an improvement for ForMax.
+title: "[Feature] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What would you like?
+      description: Describe the feature or improvement.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Why is it useful?
+      description: Your use case, the problem it solves or how you work around it today.
+  - type: textarea
+    id: system
+    attributes:
+      label: System information
+      render: text
