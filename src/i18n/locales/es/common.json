@@ -404,7 +404,8 @@
       "mesh": "Construyendo la malla",
       "texture": "Texturizando",
       "done": "Terminado",
-      "cloud": "Generando en la nube"
+      "cloud": "Generando en la nube",
+      "cloudTexture": "Texturizando en la nube"
     },
     "previewVisual": "Vista previa visual",
     "previewVisualHint": "Representación decorativa: este modelo no envía geometría intermedia.",
@@ -587,8 +588,6 @@
       "octree": "Resolución del octree",
       "seed": "Semilla",
       "aiTextureModel": "Modelo de textura",
-      "textureSteps": "Pasos",
-      "textureGuidance": "Guía (CFG)",
       "atlasResolution": "Resolución del atlas",
       "faceLimit": "Límite de caras antes de pintar",
       "delight": "Neutralizar la iluminación de la referencia",

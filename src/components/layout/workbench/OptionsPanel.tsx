@@ -17,6 +17,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import { useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { OPTIONS } from '@/workspaces/options'
+import { isFieldShown } from '@/workspaces/options-visibility'
 import { PanelHeader } from './PanelHeader'
 
 /** Details of the asset selected in the library. */
@@ -47,23 +48,24 @@ function WorkspaceOptions({ query }: { query: string }) {
   const { t } = useTranslation()
   const active = useWorkspaceStore((s) => s.active)
   const { sections } = OPTIONS[active]
+  const values = useOptionsStore((s) => s.values)
   const q = query.trim().toLowerCase()
 
-  const visible = useMemo(
-    () =>
-      sections
-        .map((section) => ({
+  const visible = useMemo(() => {
+    const all = sections.flatMap((s) => s.fields)
+    return sections
+      .map((section) => {
+        // Fields that only apply to another choice (e.g. one AI model's settings) are hidden.
+        const shown = section.fields.filter((f) => isFieldShown(f, all, values, active))
+        return {
           ...section,
           fields: q
-            ? section.fields.filter(
-                (f) =>
-                  t(`options.fields.${f.id}`).toLowerCase().includes(q) || t(`options.sections.${section.id}`).toLowerCase().includes(q),
-              )
-            : section.fields,
-        }))
-        .filter((s) => s.fields.length > 0),
-    [sections, q, t],
-  )
+            ? shown.filter((f) => t(`options.fields.${f.id}`).toLowerCase().includes(q) || t(`options.sections.${section.id}`).toLowerCase().includes(q))
+            : shown,
+        }
+      })
+      .filter((s) => s.fields.length > 0)
+  }, [sections, values, active, q, t])
 
   if (visible.length === 0) {
     return (

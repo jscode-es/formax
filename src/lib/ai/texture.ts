@@ -214,7 +214,7 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
       const off = api.ai.onProgress((p) => {
         if (p.jobId !== jobId) return
         setProgress(p.progress)
-        if (cloud && useAiStore.getState().generation?.jobId === jobId) useAiStore.getState().patchGeneration({ stage: 'cloud', progress: p.progress })
+        if (cloud && useAiStore.getState().generation?.jobId === jobId) useAiStore.getState().patchGeneration({ stage: 'cloudTexture', progress: p.progress })
       })
       const onAbort = () => api.ai.cancel(jobId)
       signal.addEventListener('abort', onAbort, { once: true })

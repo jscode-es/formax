@@ -18,6 +18,8 @@ interface FieldBase {
   id: string
   /** Optional i18n key for a help tooltip. */
   helpKey?: string
+  /** Shown only while another field of the same workspace has one of these values (e.g. options of one model). */
+  showIf?: { field: string; is: readonly string[] }
 }
 
 export type OptionField =

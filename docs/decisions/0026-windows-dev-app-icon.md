@@ -1,6 +1,6 @@
 # 0026 — Icono de la app en Windows durante el desarrollo
 
-- **Estado:** implementada; falta comprobarla en el equipo del usuario tras reiniciar `npm run dev`
+- **Estado:** implementada; el registro solo no bastó (probado el 2026-12-06: la barra de tareas seguía con el logo de Electron), así que se añadió el icono dentro del ejecutable de desarrollo; falta comprobarlo tras reiniciar `npm run dev`
 - **Fecha:** 2026-12-06
 
 ## Contexto
@@ -12,6 +12,8 @@ En desarrollo el proceso es `electron.exe`, cuyo icono incrustado es el logo de 
 - Se mantiene `setAppDetails` y, al mostrarse la ventana, se vuelve a fijar el icono con `setIcon` para que Windows refresque el botón de la barra de tareas.
 - Las rutas del icono están en un solo sitio (`electron/main/app/icon.ts`).
 - La app instalada no lo necesita: el acceso directo del instalador lleva el id y el ejecutable tiene el icono incrustado, así que no se escribe nada en el registro (y el desinstalador no tiene que limpiarlo).
+
+- **Icono dentro de `electron.exe` (añadido tras probarlo):** con solo lo anterior, Windows seguía mostrando el logo de Electron, porque cuando su caché pierde el icono del id recurre al del ejecutable. `scripts/dev-electron-icon.mjs` escribe `resources/icons/icon.ico` dentro de `node_modules/electron/dist/electron.exe` con **resedit** (JavaScript puro, la misma librería que usa electron-builder para el instalador; ya estaba en `node_modules`). Se ejecuta en `npm run dev:electron` antes de `electron .`, es idempotente (un archivo marcador junto al ejecutable guarda el hash del icono y el tamaño del exe) y nunca impide arrancar: si el exe está en uso o falla, solo avisa. Comprobado sobre una copia: el grupo de iconos queda idéntico a `icon.ico` y las secciones de código no cambian. Reinstalar Electron devuelve el original y el siguiente `npm run dev` lo vuelve a poner. La firma de Electron del ejecutable deja de ser válida, lo que no afecta al desarrollo.
 
 ## Consecuencias
 - El desarrollo deja una clave pequeña en `HKCU` del usuario; se puede borrar sin efectos (se vuelve a crear al arrancar).

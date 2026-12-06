@@ -404,7 +404,8 @@
       "mesh": "Building mesh",
       "texture": "Texturing",
       "done": "Done",
-      "cloud": "Generating in the cloud"
+      "cloud": "Generating in the cloud",
+      "cloudTexture": "Texturing in the cloud"
     },
     "previewVisual": "Visual preview",
     "previewVisualHint": "Decorative only: this model streams no intermediate geometry.",
@@ -587,8 +588,6 @@
       "octree": "Octree resolution",
       "seed": "Seed",
       "aiTextureModel": "Texture model",
-      "textureSteps": "Steps",
-      "textureGuidance": "Guidance (CFG)",
       "atlasResolution": "Atlas resolution",
       "faceLimit": "Face limit before painting",
       "delight": "Neutralize reference lighting",
