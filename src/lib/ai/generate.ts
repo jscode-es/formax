@@ -315,7 +315,7 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
     },
   }
 
-  const preview = new GenerationPreviewController(jobId, provider.name, provider.generation)
+  const preview = new GenerationPreviewController(jobId, provider.name, provider.generation, { place: { height: spec.height, minX: spec.minX } })
   // The image the model is built from: the user's reference, or the one drawn from the prompt.
   let reference: { mime: string; data: Uint8Array } | null = inputs.images[0] ? { mime: inputs.images[0].mime, data: inputs.images[0].data } : null
   // The preview is a pure observer: any failure inside it must never affect the job.

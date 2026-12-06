@@ -14,7 +14,7 @@ export interface ProviderCapabilities {
   /** Real percentage per denoising step. */
   stepProgress: boolean
   /** Real intermediate geometry it can stream. */
-  intermediatePoints: ('voxels' | 'gaussians')[]
+  intermediatePoints: ('voxels' | 'gaussians' | 'surface')[]
 }
 
 export interface AiProviderInfo {
@@ -59,9 +59,10 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     kind: 'local',
     available: true,
     // MIT, no territorial restriction (ADR 0025). Text goes through SDXL (text → image) first.
-    // Shape only; the texture comes from Texture with AI.
+    // Shape only; the texture comes from Texture with AI. Streams its estimated surface every few
+    // steps (early shape, triposg_engine.py).
     capabilities: { text: true, image: true, multiview: false, texture: false },
-    generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: [] },
+    generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: ['surface'] },
     docsUrl: 'https://github.com/VAST-AI-Research/TripoSG',
   },
   { id: 'tripo', name: 'Tripo', kind: 'remote', available: true, capabilities: { text: true, image: true, multiview: true, texture: true }, generation: { stages: ['done'], stepProgress: false, intermediatePoints: [] }, docsUrl: 'https://platform.tripo3d.ai/docs' },

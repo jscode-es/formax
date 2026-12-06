@@ -12,6 +12,10 @@ CPU offload: only the active component sits on the GPU, next to TripoSG). The dr
 sent back so the app keeps it with the model as its reference.
 Real progress: one step per denoising step (callback_on_step_end). Geometry only (no texture):
 the app textures it afterwards if the user asks.
+Early shape: every few steps the engine estimates the finished latents from the current step
+(rectified flow: x0 = x_t + sigma * velocity), decodes them on a coarse 64^3 grid and sends the
+surface as points (source=surface), so the viewport shows the object's silhouette from the first
+steps and refines it while the real mesh is being made.
 """
 import argparse
 import faulthandler
@@ -121,6 +125,36 @@ def simplify(mesh: trimesh.Trimesh, faces: int) -> trimesh.Trimesh:
         return mesh
 
 
+# Early shape preview (see the module docstring): grid resolution, updates per generation, cap.
+PREVIEW_DEPTH = 6  # 2^6 = 64 cells per side: ~262k queries, a fraction of a second on a consumer GPU
+PREVIEW_UPDATES = 8
+PREVIEW_BOUNDS = 1.005  # same box the pipeline extracts the final mesh from
+
+
+def send_preview_shape(job, latents, velocity, sigma_next) -> None:
+    """Estimated final latents → surface points of a coarse grid → job.points(surface)."""
+    x0 = latents.float() if velocity is None else latents.float() + float(sigma_next) * velocity.float()
+    x0 = x0.to(pipe.vae.dtype)
+    n = 2 ** PREVIEW_DEPTH
+    axis = torch.linspace(-PREVIEW_BOUNDS, PREVIEW_BOUNDS, n, device=x0.device, dtype=x0.dtype)
+    grid = torch.stack(torch.meshgrid(axis, axis, axis, indexing="ij"), dim=-1).view(1, -1, 3)
+    logits = pipe.vae.decode(x0, sampled_points=grid).sample.view(n, n, n).float()
+    # Whatever the model's sign convention, the box corner is outside the object.
+    inside = (logits > 0) != bool(logits[0, 0, 0] > 0)
+    # Surface cells: inside, with at least one of the six neighbours outside.
+    pad = torch.nn.functional.pad(inside[None, None].float(), (1, 1, 1, 1, 1, 1), value=0.0)[0, 0] > 0.5
+    neighbours_inside = (
+        pad[2:, 1:-1, 1:-1] & pad[:-2, 1:-1, 1:-1] & pad[1:-1, 2:, 1:-1] & pad[1:-1, :-2, 1:-1] & pad[1:-1, 1:-1, 2:] & pad[1:-1, 1:-1, :-2]
+    )
+    cells = torch.nonzero(inside & ~neighbours_inside)
+    if cells.shape[0] < 32 or cells.shape[0] > n * n * 12:
+        return  # nothing recognisable yet (empty or a noisy blob filling the box)
+    cell = 2 * PREVIEW_BOUNDS / (n - 1)
+    # Jitter inside each cell so the cloud does not look like a voxel grid.
+    xyz = -PREVIEW_BOUNDS + cells.float() * cell + (torch.rand(cells.shape, device=cells.device) - 0.5) * cell
+    job.points("surface", xyz.cpu().numpy(), resolution=n)
+
+
 def generate(job):
     p = job.request["params"]
     if job.request.get("mode") == "text":
@@ -144,8 +178,20 @@ def generate(job):
 
     job.stage("condition", None)
 
-    def on_step(_pipe, i, _t, kwargs):
+    every = max(1, steps // PREVIEW_UPDATES)
+    preview = {"on": True}
+
+    def on_step(pipeline, i, _t, kwargs):
         job.stage("latent", (i + 1) / steps)
+        # The silhouette: on the first step and every few after it, never on the last (the real mesh follows).
+        if preview["on"] and i < steps - 1 and (i == 0 or (i + 1) % every == 0):
+            try:
+                sched = pipeline.scheduler
+                sigma_next = sched.sigmas[sched.step_index] if sched.step_index is not None else 0.0
+                send_preview_shape(job, kwargs["latents"], kwargs.get("noise_pred"), sigma_next)
+            except Exception as exc:  # noqa: BLE001 — the preview must never break a generation
+                preview["on"] = False
+                log(f"Early shape preview turned off: {type(exc).__name__}: {exc}")
         return kwargs
 
     with torch.inference_mode():
@@ -156,6 +202,7 @@ def generate(job):
             guidance_scale=float(p["guidance"]) or 7.0,
             use_flash_decoder=False,
             callback_on_step_end=on_step,
+            callback_on_step_end_tensor_inputs=["latents", "noise_pred"],
         ).samples[0]
 
     job.stage("mesh", None)

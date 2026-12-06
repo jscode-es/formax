@@ -16,7 +16,7 @@ function record() {
 afterEach(() => useAiStore.getState().setGeneration(null))
 
 describe('GenerationPreviewController', () => {
-  it('starts a visual cloud only for providers without real geometry', () => {
+  it('starts with the visual cloud; providers with real geometry turn it into points later', () => {
     const a = record()
     new GenerationPreviewController('j', 'Hunyuan', hunyuan).start()
     expect(a.events).toEqual([{ phase: 'start', visual: true }])
@@ -24,10 +24,18 @@ describe('GenerationPreviewController', () => {
     a.off()
 
     const b = record()
-    new GenerationPreviewController('k', 'TRELLIS', trellis).start()
-    expect(b.events).toEqual([])
+    const t = new GenerationPreviewController('k', 'TRELLIS', trellis)
+    t.start()
+    expect(b.events).toEqual([{ phase: 'start', visual: true }])
+    expect(useAiStore.getState().generation?.representation).toBe('visual')
+    t.handle({ type: 'points', jobId: 'k', source: 'voxels', positions: new Float32Array(3) })
     expect(useAiStore.getState().generation?.representation).toBe('geometry')
     b.off()
+
+    const c = record()
+    new GenerationPreviewController('m', 'Paint', hunyuan, { visualParticles: false }).start()
+    expect(c.events).toEqual([])
+    c.off()
   })
 
   it('forwards real step progress, never for providers that cannot report it', () => {
@@ -41,7 +49,7 @@ describe('GenerationPreviewController', () => {
     const t = new GenerationPreviewController('k', 'TRELLIS', trellis)
     t.start()
     t.handle({ type: 'stage', jobId: 'k', stage: 'structure', progress: null })
-    expect(b.events).toEqual([])
+    expect(b.events).toEqual([{ phase: 'start', visual: true }])
     expect(useAiStore.getState().generation).toMatchObject({ stage: 'structure', progress: null })
     b.off()
   })
@@ -55,7 +63,7 @@ describe('GenerationPreviewController', () => {
     c.finish(['n1'])
     c.handle({ type: 'points', jobId: 'j', source: 'gaussians', positions: new Float32Array(3) })
     c.end()
-    expect(r.events.map((e) => e.phase)).toEqual(['points', 'finish'])
+    expect(r.events.map((e) => e.phase)).toEqual(['start', 'points', 'finish'])
     expect(useAiStore.getState().generation).toBeNull()
     r.off()
   })

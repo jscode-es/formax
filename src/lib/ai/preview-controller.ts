@@ -1,4 +1,5 @@
 import type { ProviderCapabilities } from '@/ai/providers/registry'
+import { placePreviewPoints, type PreviewPlacement } from '@/core/ai/preview-place'
 import { coreEvents } from '@/core/events/emitter'
 import { useAiStore } from '@/stores/ai-store'
 import type { GenerationEvent } from '@shared/ai/engine-protocol'
@@ -16,14 +17,18 @@ export class GenerationPreviewController {
     private readonly jobId: string,
     private readonly provider: string,
     private readonly caps: ProviderCapabilities,
-    /** Decorative particles while nothing real is streamed (off for jobs on an existing model). */
-    private readonly options: { visualParticles?: boolean } = {},
+    /**
+     * visualParticles: decorative particles until real geometry arrives (off for jobs on an existing model).
+     * place: where the finished model will land, so streamed points appear there (see preview-place).
+     */
+    private readonly options: { visualParticles?: boolean; place?: PreviewPlacement } = {},
   ) {}
 
   start(): void {
-    const visual = this.caps.intermediatePoints.length === 0 && this.options.visualParticles !== false
+    const visual = this.options.visualParticles !== false
     useAiStore.getState().setGeneration({ jobId: this.jobId, provider: this.provider, stage: null, progress: null, representation: visual ? 'visual' : 'geometry', startedAt: Date.now() })
-    // Providers with real intermediate geometry start empty and fill in when data arrives.
+    // The decorative cloud fills the wait (model loading, preparing the image); providers that stream
+    // real geometry then turn it into the object's shape as soon as the first points arrive.
     if (visual) coreEvents.emit('ai:preview', { phase: 'start', visual: true })
   }
 
@@ -41,7 +46,8 @@ export class GenerationPreviewController {
       this.hasGeometry = true
       useAiStore.getState().patchGeneration({ representation: 'geometry' })
     }
-    coreEvents.emit('ai:preview', { phase: 'points', positions: event.positions, ...(event.colors ? { colors: event.colors } : {}) })
+    const positions = this.options.place ? placePreviewPoints(event.positions, this.options.place) : event.positions
+    coreEvents.emit('ai:preview', { phase: 'points', positions, ...(event.colors ? { colors: event.colors } : {}) })
   }
 
   /** The model was imported: the cloud flows onto it and fades out. */
