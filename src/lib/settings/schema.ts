@@ -2,6 +2,7 @@
  * App settings (Settings dialog). One flat, validated object persisted to userData/settings.json.
  * Unknown or invalid values fall back to the defaults, so old or hand-edited files never break boot.
  */
+import { AGENT_DEFAULTS, AGENT_EFFORTS } from '@shared/types/agent'
 import { z } from 'zod'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
 
@@ -24,10 +25,11 @@ export const settingsSchema = z.object({
   workers: z.number().int().min(0).max(16).catch(0),
   localLlmAuto: z.boolean().catch(true),
   /** Model and effort per agent CLI ('' = the CLI's own default). */
-  claudeModel: z.string().max(80).catch(''),
-  claudeEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
-  copilotModel: z.string().max(80).catch(''),
-  copilotEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
+  // Settings saved before there were defaults have '' here: they get the defaults too.
+  claudeModel: z.string().max(80).catch('').transform((v) => v.trim() || AGENT_DEFAULTS.claude.model),
+  claudeEffort: z.enum(['', ...AGENT_EFFORTS]).catch('').transform((v) => v || AGENT_DEFAULTS.claude.effort),
+  copilotModel: z.string().max(80).catch('').transform((v) => v.trim() || AGENT_DEFAULTS.copilot.model),
+  copilotEffort: z.enum(['', ...AGENT_EFFORTS]).catch('').transform((v) => v || AGENT_DEFAULTS.copilot.effort),
   /** Activity log (Help › Activity log): sessions kept and size cap per session (MB). */
   logKeepSessions: z.number().int().min(1).max(50).catch(10),
   logMaxSessionMb: z.number().int().min(1).max(100).catch(5),

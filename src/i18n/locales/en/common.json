@@ -1367,12 +1367,8 @@
       "done_other": "{{count}} steps done"
     },
     "model": "Model",
-    "modelDefault": "Default model",
-    "modelHint": "Alias (opus, sonnet…) or full name; empty = the CLI's own",
-    "modelInvalid": "Only letters, digits and . _ - : [ ]",
     "effortLabel": "Effort",
     "effort": {
-      "default": "Default effort",
       "low": "Low",
       "medium": "Medium",
       "high": "High",
@@ -1515,7 +1511,7 @@
       "themeDesc": "Dark for viewport work, light, or whatever your system uses.",
       "claudeAgent": "Claude Code: model and effort",
       "copilotAgent": "Copilot CLI: model and effort",
-      "agentModelDesc": "Used for the next request to {{name}}. Empty = whatever the CLI itself is set to. Also changeable from the assistant.",
+      "agentModelDesc": "Used by the next request to {{name}}. They can also be changed from the assistant.",
       "checkUpdatesOnStart": "Check for updates at startup",
       "checkUpdatesOnStartDesc": "Asks GitHub for a newer version when ForMax opens. Off: the app never connects on its own.",
       "pluginsEnabled": "Enable plugins",

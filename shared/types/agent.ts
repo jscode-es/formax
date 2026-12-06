@@ -42,7 +42,13 @@ export interface AgentRunRequest {
 export const AGENT_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
 export type AgentEffort = (typeof AGENT_EFFORTS)[number]
 
-/** Suggested models per agent (the field also accepts any full model name). */
+/** Model and effort used until the user picks others (Settings › AI or the assistant). */
+export const AGENT_DEFAULTS = {
+  claude: { model: 'sonnet', effort: 'medium' },
+  copilot: { model: 'claude-sonnet-4.6', effort: 'medium' },
+} as const
+
+/** Models offered per agent (a model saved by hand that is not listed is kept and shown too). */
 export const AGENT_MODEL_SUGGESTIONS: Record<AgentId, string[]> = {
   claude: ['opus', 'sonnet', 'haiku', 'fable', 'opusplan', 'opus[1m]', 'sonnet[1m]'],
   copilot: ['auto', 'claude-sonnet-4.6', 'claude-haiku-4.5', 'gpt-5.4', 'gpt-5.4-mini', 'gpt-5.3-codex'],

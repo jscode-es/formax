@@ -1,12 +1,10 @@
 'use client'
 
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppSelect } from '@/components/ui/AppSelect'
-import { VALID_MODEL } from '@/lib/agent/agent-session'
 import type { Settings } from '@/lib/settings/schema'
 import { useSettingsStore } from '@/stores/settings-store'
-import { AGENT_EFFORTS, AGENT_MODEL_SUGGESTIONS, type AgentId } from '@shared/types/agent'
+import { AGENT_DEFAULTS, AGENT_EFFORTS, AGENT_MODEL_SUGGESTIONS, type AgentId } from '@shared/types/agent'
 
 type Configurable = Extract<AgentId, 'claude' | 'copilot'>
 
@@ -16,57 +14,40 @@ const KEYS = {
 } as const
 
 /**
- * Model (free text with suggestions) and reasoning effort of an agent CLI. Saved in settings and
- * used by the next run; empty = the CLI's own default. Shared by Settings › AI and the assistant.
+ * Model and reasoning effort of an agent CLI, as two selects. Saved in settings and used by the
+ * next run (defaults in AGENT_DEFAULTS). Shared by Settings › AI and the assistant panel.
  */
 export function AgentModelPicker({ agent, compact = false }: { agent: Configurable; compact?: boolean }) {
   const { t } = useTranslation()
   const keys = KEYS[agent]
-  const model = useSettingsStore((s) => s.values[keys.model])
-  const effort = useSettingsStore((s) => s.values[keys.effort])
+  // Settings loaded before the defaults existed may still hold '' until the next start.
+  const model = useSettingsStore((s) => s.values[keys.model]) || AGENT_DEFAULTS[agent].model
+  const effort = useSettingsStore((s) => s.values[keys.effort]) || AGENT_DEFAULTS[agent].effort
   const set = useSettingsStore((s) => s.set)
-  const [draft, setDraft] = useState<string | null>(null)
-  const value = draft ?? model
-  const invalid = value.trim() !== '' && !VALID_MODEL.test(value.trim())
-  const listId = `agent-models-${agent}`
 
-  const commit = () => {
-    if (draft === null) return
-    const v = draft.trim()
-    if (v === '' || VALID_MODEL.test(v)) set(keys.model, v)
-    setDraft(null)
-  }
-
-  const efforts = [{ value: '', label: t('assistant.effort.default') }, ...AGENT_EFFORTS.map((e) => ({ value: e, label: t(`assistant.effort.${e}`) }))]
+  // A model saved by hand (older versions had a text field) stays selectable.
+  const names = AGENT_MODEL_SUGGESTIONS[agent].includes(model) ? AGENT_MODEL_SUGGESTIONS[agent] : [model, ...AGENT_MODEL_SUGGESTIONS[agent]]
+  const models = names.map((m) => ({ value: m, label: m }))
+  const efforts = AGENT_EFFORTS.map((e) => ({ value: e, label: t(`assistant.effort.${e}`) }))
 
   return (
     <div className={compact ? 'agent-model-picker compact' : 'agent-model-picker'}>
-      <input
-        className={invalid ? 'agent-model-input invalid' : 'agent-model-input'}
-        list={listId}
-        value={value}
-        placeholder={t('assistant.modelDefault')}
-        aria-label={t('assistant.model')}
-        aria-invalid={invalid}
-        title={invalid ? t('assistant.modelInvalid') : t('assistant.modelHint')}
-        onChange={(e) => setDraft(e.currentTarget.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') commit()
-          if (e.key === 'Escape') setDraft(null)
-        }}
-      />
-      <datalist id={listId}>
-        {AGENT_MODEL_SUGGESTIONS[agent].map((m) => (
-          <option key={m} value={m} />
-        ))}
-      </datalist>
+      <div className="agent-model-select">
+        <AppSelect
+          aria-label={t('assistant.model')}
+          isSearchable={false}
+          options={models}
+          value={models.find((o) => o.value === model) ?? null}
+          onChange={(o) => o && set(keys.model, o.value)}
+          menuPlacement="auto"
+        />
+      </div>
       <div className="agent-effort-select">
         <AppSelect
           aria-label={t('assistant.effortLabel')}
           isSearchable={false}
           options={efforts}
-          value={efforts.find((o) => o.value === effort) ?? efforts[0]!}
+          value={efforts.find((o) => o.value === effort) ?? null}
           onChange={(o) => o && set(keys.effort, o.value as Settings['claudeEffort'])}
           menuPlacement="auto"
         />

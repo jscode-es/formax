@@ -3,7 +3,7 @@ import { errorText, log } from '@/lib/logging/logger'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
-import type { AgentEffort, AgentId } from '@shared/types/agent'
+import { AGENT_DEFAULTS, type AgentEffort, type AgentId } from '@shared/types/agent'
 import { useSettingsStore } from '@/stores/settings-store'
 import { mcpToolList, toolByName } from './scene-tools'
 import { flushPendingEdits } from '@/lib/document/pending-edits'
@@ -57,8 +57,9 @@ function contextLine(): string {
 /** Model and effort the user picked for this agent (Settings or the assistant panel). */
 export function agentChoice(agent: AgentId): { model?: string; effort?: AgentEffort } {
   const s = useSettingsStore.getState().values
-  const model = (agent === 'claude' ? s.claudeModel : agent === 'copilot' ? s.copilotModel : '').trim()
-  const effort = agent === 'claude' ? s.claudeEffort : agent === 'copilot' ? s.copilotEffort : ''
+  const defaults = agent === 'claude' || agent === 'copilot' ? AGENT_DEFAULTS[agent] : null
+  const model = (agent === 'claude' ? s.claudeModel : agent === 'copilot' ? s.copilotModel : '').trim() || (defaults?.model ?? '')
+  const effort = (agent === 'claude' ? s.claudeEffort : agent === 'copilot' ? s.copilotEffort : '') || (defaults?.effort ?? '')
   return { ...(VALID_MODEL.test(model) ? { model } : {}), ...(effort ? { effort } : {}) }
 }
 

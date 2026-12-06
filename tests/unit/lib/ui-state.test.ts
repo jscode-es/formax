@@ -45,7 +45,9 @@ describe('agent model and effort settings', () => {
     const s = parseSettings({ claudeModel: 'opus', claudeEffort: 'high', copilotEffort: 'ultra' })
     expect(s.claudeModel).toBe('opus')
     expect(s.claudeEffort).toBe('high')
-    expect(s.copilotEffort).toBe('')
-    expect(parseSettings({}).copilotModel).toBe('')
+    // Invalid or empty values get the defaults (sonnet / claude-sonnet-4.6, medium effort).
+    expect(s.copilotEffort).toBe('medium')
+    expect(parseSettings({}).copilotModel).toBe('claude-sonnet-4.6')
+    expect(parseSettings({ claudeModel: '', claudeEffort: '' })).toMatchObject({ claudeModel: 'sonnet', claudeEffort: 'medium' })
   })
 })
