@@ -420,7 +420,9 @@
         "rate-limit": "demasiadas peticiones; prueba dentro de un momento",
         "timeout": "el servicio tardó más de 30 minutos",
         "network": "no hay conexión con el servicio"
-      }
+      },
+      "disabled": "Los modelos de pago están desactivados. Actívalos en Gestionar modelos para usar {{name}}.",
+      "switchedToLocal": "Modelos de pago desactivados: se ha cambiado {{names}} por el modelo local."
     },
     "textNoteCloud": "{{name}} crea el modelo en sus servidores a partir de la descripción, con tu cuenta.",
     "textNoteDirect": "{{name}} crea el modelo directamente a partir de la descripción.",
@@ -886,7 +888,8 @@
     "pending": "pendiente",
     "placeholders": {
       "motionPrompt": "p. ej. «andar rápido 4 segundos»"
-    }
+    },
+    "paidOff": "desactivado"
   },
   "common": {
     "cancel": "Cancelar",
@@ -1212,7 +1215,11 @@
     "configureApi": "Configurar API",
     "editApi": "Editar API",
     "getKey": "Conseguir una clave de {{name}}",
-    "cloudNote": "Las imágenes o la descripción se envían a este servicio y cada generación consume créditos de tu cuenta. La clave se cifra con el llavero del sistema y no se vuelve a mostrar."
+    "cloudNote": "Las imágenes o la descripción se envían a este servicio y cada generación consume créditos de tu cuenta. La clave se cifra con el llavero del sistema y no se vuelve a mostrar.",
+    "paidSwitch": "Modelos de pago (Tripo, Meshy, Rodin)",
+    "paidOnDesc": "Activados: se pueden elegir y gastan créditos de tu cuenta de cada servicio.",
+    "paidOffDesc": "Desactivados: la app no los usa ni gasta créditos. Tus claves se conservan.",
+    "paidOffBadge": "Desactivado"
   },
   "pointCloud": {
     "selectCloud": "Selecciona una nube de puntos para ver sus ajustes.",
@@ -1516,7 +1523,9 @@
       "pluginsEnabled": "Activar plugins",
       "pluginsEnabledDesc": "Ejecuta los plugins instalados. Cada uno corre aislado, sin red, y solo toca la escena con los permisos que declara.",
       "pluginsFolder": "Carpeta de plugins",
-      "pluginsFolderDesc": "Copia aquí una carpeta con plugin.json y su script, y pulsa Recargar."
+      "pluginsFolderDesc": "Copia aquí una carpeta con plugin.json y su script, y pulsa Recargar.",
+      "cloudAiEnabled": "Modelos de pago en la nube",
+      "cloudAiEnabledDesc": "Tripo, Meshy y Rodin. Desactivado, nada de la app puede usarlos ni gastar créditos; las claves se conservan."
     },
     "accents": {
       "violet": "Violeta",

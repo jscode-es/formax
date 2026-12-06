@@ -7,15 +7,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Icon, Input, InputGroup, InputGroupAddon, InputGroupButton,
-  Pagination, PaginationButton, PaginationContent, PaginationEllipsis, PaginationItem, Progress, ScrollArea, ToggleGroup, ToggleGroupItem,
+  Pagination, PaginationButton, PaginationContent, PaginationEllipsis, PaginationItem, Progress, ScrollArea, Switch, ToggleGroup, ToggleGroupItem,
 } from '@kivora/nextjs'
 import { AI_PROVIDERS, type AiProviderInfo } from '@/ai/providers/registry'
 import { CATALOG_FILTERS, filterCatalog, pageButtons, pageOf, type CatalogEntry, type CatalogFilter } from '@/core/ai/model-catalog'
 import { useCloudKeys } from '@/hooks/use-cloud-keys'
 import { useFormaxApi } from '@/hooks/use-formax-api'
+import { setCloudAiEnabled } from '@/lib/ai/cloud-switch'
 import { checkAiHealth, installAiModel } from '@/lib/ai/generate'
 import { useAiStore } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
+import { useSettingsStore } from '@/stores/settings-store'
 import type { RemoteAiProviderId } from '@shared/types/ai'
 import type { ManagedModelEntry, ModelInstallProgress } from '@shared/types/ai-models'
 import { CloudKeyForm } from './CloudKeyForm'
@@ -38,6 +40,7 @@ export function ModelsDialog() {
   const keys = useCloudKeys(open)
   const keyStatus = keys.status
   const [query, setQuery] = useState('')
+  const paidOn = useSettingsStore((s) => s.values.cloudAiEnabled)
   const [filter, setFilter] = useState<CatalogFilter>('all')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<RemoteAiProviderId | null>(null)
@@ -104,6 +107,20 @@ export function ModelsDialog() {
           <DialogDescription>{t('aiModels.description')}</DialogDescription>
         </DialogHeader>
 
+        <label className="models-paid-switch">
+          <Switch
+            checked={paidOn}
+            onCheckedChange={(v: boolean) => {
+              setCloudAiEnabled(v)
+              void checkAiHealth()
+            }}
+          />
+          <span className="models-paid-text">
+            <strong>{t('aiModels.paidSwitch')}</strong>
+            <span>{paidOn ? t('aiModels.paidOnDesc') : t('aiModels.paidOffDesc')}</span>
+          </span>
+        </label>
+
         <div className="models-toolbar">
           <InputGroup size="sm" className="library-search models-search">
             <InputGroupAddon side="left">
@@ -143,6 +160,7 @@ export function ModelsDialog() {
               <CloudServiceRow
                 key={row.id}
                 provider={row.cloud}
+                off={!paidOn}
                 has={row.ready}
                 keychain={keys.status?.keychain ?? true}
                 editing={editing === row.cloud.id}
@@ -341,9 +359,11 @@ function LocalModelRow({
 }
 
 function CloudServiceRow({
-  provider, has, keychain, editing, onToggle, onSave, onClear,
+  provider, off, has, keychain, editing, onToggle, onSave, onClear,
 }: {
   provider: AiProviderInfo
+  /** Paid models are turned off: shown dimmed, the key can still be edited. */
+  off: boolean
   has: boolean
   keychain: boolean
   editing: boolean
@@ -354,12 +374,13 @@ function CloudServiceRow({
   const { t } = useTranslation()
   const id = provider.id as RemoteAiProviderId
   return (
-    <div className="model-row">
+    <div className={off ? 'model-row muted' : 'model-row'}>
       <Icon icon={Cloud} size={18} className="model-icon" />
       <div className="model-body">
         <div className="model-title">
           <strong>{provider.name}</strong>
           <Badge variant="secondary" className="model-badge">{t('aiModels.cloudBadge')}</Badge>
+          {off && <span className="model-state">{t('aiModels.paidOffBadge')}</span>}
           <span className={has ? 'model-state ok' : 'model-state'}>
             <Icon icon={has ? CircleCheck : KeyRound} size={12} />
             {has ? t('settings.cloud.configured') : t('settings.cloud.missing')}

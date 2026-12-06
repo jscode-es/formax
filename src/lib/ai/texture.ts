@@ -1,3 +1,4 @@
+import { cloudAiEnabled } from './cloud-switch'
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
 import { aiPromptOf, aiReferenceOf, applyTexturedMesh, setAiReference } from '@/core/commands/scene-commands'
@@ -140,6 +141,10 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
   const cloud = isRemoteTextureProvider(choice) ? { id: choice, name: getProvider(choice).name } : null
   let painterName: string
   if (cloud) {
+    if (!cloudAiEnabled()) {
+      if (opts.interactive) useDialogStore.getState().setModelsOpen(true)
+      return { refused: { key: 'ai.cloud.disabled', params: { name: cloud.name } } }
+    }
     const keys = await api.ai.keys.status()
     if (!keys.configured.includes(cloud.id)) {
       if (opts.interactive) useDialogStore.getState().setModelsOpen(true)

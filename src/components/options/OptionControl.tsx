@@ -19,6 +19,7 @@ import { PointCloudField } from './PointCloudField'
 import { TransformField } from './TransformField'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useOptionsStore } from '@/stores/options-store'
+import { useSettingsStore } from '@/stores/settings-store'
 import type { OptionField, OptionValue, SelectChoice } from '@/workspaces/options-types'
 
 function Help({ helpKey }: { helpKey?: string }) {
@@ -45,6 +46,8 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
   const { t } = useTranslation()
   const stored = useOptionsStore((s) => s.values[storeKey])
   const setValue = useOptionsStore((s) => s.setValue)
+  // Paid cloud models can be turned off (Settings › AI, AI › Manage models).
+  const paidOff = useSettingsStore((s) => !s.values.cloudAiEnabled)
   const label = t(`options.fields.${field.id}`)
   const set = (v: OptionValue) => setValue(storeKey, v)
 
@@ -162,11 +165,14 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
 
     case 'select': {
       const value = (stored as string | undefined) ?? field.default
-      const options = field.choices.map((c: SelectChoice) => ({
-        value: c.value,
-        label: `${c.label ?? t(c.labelKey ?? c.value)}${c.disabled ? ` · ${t('options.pending')}` : ''}`,
-        isDisabled: c.disabled,
-      }))
+      const options = field.choices.map((c: SelectChoice) => {
+        const off = Boolean(c.paid && paidOff)
+        return {
+          value: c.value,
+          label: `${c.label ?? t(c.labelKey ?? c.value)}${c.disabled ? ` · ${t('options.pending')}` : off ? ` · ${t('options.paidOff')}` : ''}`,
+          isDisabled: c.disabled || off,
+        }
+      })
       return (
         <div className="option-stack">
           {labelEl}

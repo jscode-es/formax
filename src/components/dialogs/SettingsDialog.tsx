@@ -10,6 +10,7 @@ import { toast } from '@/lib/notify/toast'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { refreshAgents } from '@/lib/agent/agent-session'
 import { downloadLocalLlm, refreshLocalLlm } from '@/lib/ai/local-llm'
+import { isPaidModel, setCloudAiEnabled } from '@/lib/ai/cloud-switch'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { commandLabels } from '@/lib/commands/palette'
 import { comboFromEvent, effectiveKeymap, getKeymapWithDisabled, isModifierOnly, keyConflicts, type EffectiveBinding } from '@/lib/keymap/keymap'
@@ -248,6 +249,9 @@ export function SettingsDialog() {
   const agents = useAssistantStore((s) => s.agents)
   const llmInfo = useAssistantStore((s) => s.llm)
   const shapeModel = useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d')
+  const paidOn = useSettingsStore((s) => s.values.cloudAiEnabled)
+  // Paid cloud models cannot be chosen while they are turned off.
+  const shapeChoices = SHAPE_CHOICES.map((o) => (isPaidModel(o.value) && !paidOn ? { ...o, label: `${o.label} · ${t('options.paidOff')}`, isDisabled: true } : o))
 
   useEffect(() => {
     if (!open) return
@@ -340,8 +344,8 @@ export function SettingsDialog() {
           <div className="settings-select">
             <Select
               isSearchable={false}
-              options={SHAPE_CHOICES}
-              value={SHAPE_CHOICES.find((o) => o.value === shapeModel) ?? null}
+              options={shapeChoices}
+              value={shapeChoices.find((o) => o.value === shapeModel) ?? null}
               onChange={(o) => o && useOptionsStore.getState().setValue('ai.aiShapeModel', o.value)}
               menuPlacement="auto"
             />
@@ -352,6 +356,7 @@ export function SettingsDialog() {
           description: llmInfo ? `${llmInfo.model.name} · ${(llmInfo.model.sizeBytes / 1e9).toFixed(1)} GB · ${llmInfo.model.license} · ${llmInfo.backend.toUpperCase()}${llmInfo.error ? ` · ${llmInfo.error}` : ''}` : t('settings.rows.localLlmDesc'),
         },
         r('localLlmAuto', <SwitchSetting k="localLlmAuto" />),
+        r('cloudAiEnabled', <Switch checked={paidOn} onCheckedChange={(v: boolean) => setCloudAiEnabled(v)} />),
         r(
           'models',
           <Button size="sm" variant="outline" onClick={() => useDialogStore.getState().setModelsOpen(true)}>

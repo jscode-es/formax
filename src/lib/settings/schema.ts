@@ -28,6 +28,8 @@ export const settingsSchema = z.object({
   claudeEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
   copilotModel: z.string().max(80).catch(''),
   copilotEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
+  /** Paid cloud AI models (Tripo, Meshy, Rodin) can be chosen and called; off keeps their keys. */
+  cloudAiEnabled: z.boolean().catch(true),
   /** OS notification when a long task ends while the app is in the background. */
   systemNotifications: z.boolean().catch(true),
   /** Ask GitHub for a newer release at startup (off: ForMax never needs the network). */

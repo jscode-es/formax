@@ -1,3 +1,4 @@
+import { cloudAiEnabled } from './cloud-switch'
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
 import { clayUntextured, deleteNodes, importContent, placeContent, sceneBounds, setTransform, withAiReference } from '@/core/commands/scene-commands'
@@ -74,6 +75,7 @@ export async function providerRefusal(provider: AiProviderInfo): Promise<AiRefus
   if (!api) return { key: 'project.desktopOnly' }
   if (!provider.available) return { key: 'ai.providerPending', params: { name: provider.name } }
   if (provider.kind === 'remote') {
+    if (!cloudAiEnabled()) return { key: 'ai.cloud.disabled', params: { name: provider.name } }
     const keys = await api.ai.keys.status()
     return keys.configured.includes(provider.id as RemoteAiProviderId) ? null : { key: 'ai.cloud.noKey', params: { name: provider.name } }
   }
@@ -84,7 +86,7 @@ export async function providerRefusal(provider: AiProviderInfo): Promise<AiRefus
 
 /** Opens what fixes a refusal: the models dialog (install a model or save a cloud API key). */
 function openFix(refusal: AiRefusal): void {
-  if (refusal.key === 'ai.cloud.noKey' || refusal.key.startsWith('aiModels.')) useDialogStore.getState().setModelsOpen(true)
+  if (refusal.key === 'ai.cloud.noKey' || refusal.key === 'ai.cloud.disabled' || refusal.key.startsWith('aiModels.')) useDialogStore.getState().setModelsOpen(true)
 }
 
 /** Readable reason of a failed cloud generation (the main process sends a short code or the service's message). */

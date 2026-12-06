@@ -10,7 +10,7 @@ export const aiOptions: OptionsDefinition = {
           id: 'aiShapeModel',
           type: 'select',
           default: 'hunyuan3d',
-          choices: AI_PROVIDERS.map((p) => ({ value: p.id, label: `${p.name} (${p.kind === 'local' ? 'local' : 'API'})`, disabled: !p.available })),
+          choices: AI_PROVIDERS.map((p) => ({ value: p.id, label: `${p.name} (${p.kind === 'local' ? 'local' : 'API'})`, disabled: !p.available, paid: p.kind === 'remote' })),
           helpKey: 'options.help.aiProvider',
         },
         { id: 'manageModels', type: 'button', command: 'ai.models', variant: 'outline' },
@@ -24,7 +24,7 @@ export const aiOptions: OptionsDefinition = {
       id: 'aiTexture',
       fields: [
         { id: 'generateTexture', type: 'switch', default: false, helpKey: 'options.help.generateTexture' },
-        { id: 'aiTextureModel', type: 'select', default: 'hunyuan3d-2paint', choices: [lit('hunyuan3d-2paint', 'Hunyuan3D-2 Paint (local)'), lit('meshy', 'Meshy (API)'), lit('tripo', 'Tripo (API)')], helpKey: 'options.help.aiTextureModel' },
+        { id: 'aiTextureModel', type: 'select', default: 'hunyuan3d-2paint', choices: [lit('hunyuan3d-2paint', 'Hunyuan3D-2 Paint (local)'), { ...lit('meshy', 'Meshy (API)'), paid: true }, { ...lit('tripo', 'Tripo (API)'), paid: true }], helpKey: 'options.help.aiTextureModel' },
         { id: 'atlasResolution', type: 'select', default: '1024', choices: [lit('1024', '1024 px'), lit('2048', '2048 px'), lit('4096', '4096 px')] },
         { id: 'faceLimit', type: 'number', default: 40000, min: 0, step: 1000, helpKey: 'options.help.faceLimit' },
         // Only the local painter removes the lighting baked into the reference; cloud services do their own thing.

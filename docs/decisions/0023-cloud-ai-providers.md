@@ -49,3 +49,6 @@ Restricciones:
 - **Llamar desde el renderer:** expondría la clave a la página y rompería la regla de que la interfaz no accede a la red.
 - **Guardar la clave en los ajustes en claro:** inaceptable.
 - **Un agregador (fal.ai, Comfy):** añadiría un intermediario y otro coste sin necesidad.
+
+## Añadido (2026-12-06): interruptor de modelos de pago
+El usuario puede apagar todos los servicios de pago a la vez (`cloudAiEnabled`, en Gestionar modelos y en Ajustes › IA; activado por defecto). Apagado, no se pueden elegir ni los puede llamar ninguna parte de la app (botones, asistente, agentes, director de arte); las claves se conservan. El control está en el proceso de la interfaz, en los mismos puntos que ya comprueban si hay clave (`providerRefusal`, `textureNode`), que es por donde pasan todas las llamadas.

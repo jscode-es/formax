@@ -1,3 +1,4 @@
+import { cloudAiEnabled } from './cloud-switch'
 import { improvePromptRequest, reviewPrompt, type ReviewFocus } from '@/core/ai/art-director'
 import { aiPromptOf, aiReferenceOf } from '@/core/commands/scene-commands'
 import { primaryMesh } from '@/core/project/scene-ops'
@@ -54,6 +55,7 @@ function showAssistant(): void {
 async function canTexture(installed: (modelId: string) => boolean): Promise<boolean> {
   const choice = opt<string>('aiTextureModel', TEXTURE_MODEL)
   if (!isRemoteTextureProvider(choice)) return installed(TEXTURE_MODEL)
+  if (!cloudAiEnabled()) return false
   const keys = await window.formax!.ai.keys.status().catch(() => null)
   return keys?.configured.includes(choice) ?? false
 }

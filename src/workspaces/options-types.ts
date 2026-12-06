@@ -12,6 +12,8 @@ export interface SelectChoice {
   labelKey?: string
   /** Shown but not selectable (e.g. providers pending implementation). */
   disabled?: boolean
+  /** Paid cloud service: not selectable while paid models are turned off. */
+  paid?: boolean
 }
 
 interface FieldBase {
