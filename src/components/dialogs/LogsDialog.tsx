@@ -3,7 +3,8 @@
 import { ClipboardCopy, FolderOpen, ScrollText, Search, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, Select, Switch, ToggleGroup, ToggleGroupItem } from '@kivora/nextjs'
+import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, Switch, ToggleGroup, ToggleGroupItem } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import { toast } from '@/lib/notify/toast'
 import { useDialogStore } from '@/stores/dialog-store'
 import { formatEntry, LOG_SOURCES, LOG_VIEW_LIMIT, type LogEntry, type LogLevel, type LogSource } from '@shared/logging/log-entry'
@@ -124,7 +125,7 @@ function LogsContent() {
       </DialogTitle>
       <div className="logs-toolbar">
         <div className="logs-session">
-          <Select
+          <AppSelect
             aria-label={t('logs.session')}
             isSearchable={false}
             options={sessionOptions}
@@ -141,7 +142,7 @@ function LogsContent() {
           ))}
         </ToggleGroup>
         <div className="logs-source">
-          <Select aria-label={t('logs.source')} isSearchable={false} options={sourceOptions} value={sourceOptions.find((o) => o.value === source) ?? null} onChange={(o) => o && setSource(o.value as LogSource | 'all')} menuPlacement="auto" />
+          <AppSelect aria-label={t('logs.source')} isSearchable={false} options={sourceOptions} value={sourceOptions.find((o) => o.value === source) ?? null} onChange={(o) => o && setSource(o.value as LogSource | 'all')} menuPlacement="auto" />
         </div>
         <div className="settings-search logs-search">
           <Icon icon={Search} size={14} />

@@ -5,7 +5,8 @@ import {
 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Select, Switch } from '@kivora/nextjs'
+import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Switch } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import { toast } from '@/lib/notify/toast'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { refreshAgents } from '@/lib/agent/agent-session'
@@ -57,7 +58,7 @@ function SelectSetting<K extends SettingKey>({ k, options }: { k: K; options: { 
   const [value, set] = useSetting(k)
   return (
     <div className="settings-select">
-      <Select
+      <AppSelect
         isSearchable={false}
         options={options}
         value={options.find((o) => o.value === value) ?? null}
@@ -342,7 +343,7 @@ export function SettingsDialog() {
         r(
           'shapeModel',
           <div className="settings-select">
-            <Select
+            <AppSelect
               isSearchable={false}
               options={shapeChoices}
               value={shapeChoices.find((o) => o.value === shapeModel) ?? null}
