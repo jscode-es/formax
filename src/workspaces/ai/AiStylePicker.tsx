@@ -3,7 +3,8 @@
 import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Select, Switch, Textarea } from '@kivora/nextjs'
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Switch, Textarea } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import { IconButton } from '@/components/ui/IconButton'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { setAiStyle } from '@/core/commands/scene-commands'
@@ -121,7 +122,7 @@ export function AiStylePicker() {
     <div className="ai-style">
       <span className="option-label">{t('ai.style.label')}</span>
       <div className="ai-style-row">
-        <Select
+        <AppSelect
           aria-label={t('ai.style.label')}
           isSearchable={false}
           options={options}

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Select } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import { VALID_MODEL } from '@/lib/agent/agent-session'
 import type { Settings } from '@/lib/settings/schema'
 import { useSettingsStore } from '@/stores/settings-store'
@@ -62,7 +62,7 @@ export function AgentModelPicker({ agent, compact = false }: { agent: Configurab
         ))}
       </datalist>
       <div className="agent-effort-select">
-        <Select
+        <AppSelect
           aria-label={t('assistant.effortLabel')}
           isSearchable={false}
           options={efforts}

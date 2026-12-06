@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Select } from '@kivora/nextjs'
+import { Button } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import { ANIM_PROPERTIES, evaluateTrack, type AnimProperty, type Easing, type Interpolation, type Keyframe } from '@/core/animation/animation'
 import { editKeys } from '@/core/commands/animation-commands'
 import { canvasPalette, THEME_EVENT } from '@/engine/theme/palette'
@@ -306,7 +307,7 @@ export function CurveEditor() {
                 </Button>
               ))}
             </div>
-            <Select
+            <AppSelect
               aria-label={t('options.fields.easing')}
               isSearchable={false}
               options={easings.map((e) => ({ value: e, label: t(`options.choices.${e}`) }))}

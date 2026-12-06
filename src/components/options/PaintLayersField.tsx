@@ -2,7 +2,8 @@
 
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, SquareDashed, Trash2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Icon, Select, Slider } from '@kivora/nextjs'
+import { Button, Icon, Slider } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import { BASE_LAYER, type BlendMode } from '@/geometry/paint/layer-stack'
 import { addPaintLayer, addPaintMask, focusPaint, movePaintLayer, removePaintLayer, removePaintMask, setPaintLayer } from '@/lib/paint/paint-mode'
 import { useDialogStore } from '@/stores/dialog-store'
@@ -96,7 +97,7 @@ export function PaintLayersField() {
           </div>
           <div className="option-stack">
             <span className="option-label">{t('paint.blend')}</span>
-            <Select
+            <AppSelect
               aria-label={t('paint.blend')}
               isSearchable={false}
               options={BLENDS.map((b) => ({ value: b, label: t(`paint.blends.${b}`) }))}

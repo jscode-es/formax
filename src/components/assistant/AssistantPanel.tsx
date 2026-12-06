@@ -3,7 +3,8 @@
 import { Bot, ChevronRight, CircleCheck, CircleStop, Eraser, Info, Lightbulb, Send, Sparkles, TriangleAlert, Wrench } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Icon, ScrollArea, Select, Textarea } from '@kivora/nextjs'
+import { Button, Icon, ScrollArea, Textarea } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import { AgentModelPicker } from './AgentModelPicker'
 import { PanelHeader } from '@/components/layout/workbench/PanelHeader'
 import { IconButton } from '@/components/ui/IconButton'
@@ -138,7 +139,7 @@ export function AssistantPanel() {
           <h3 className="assistant-heading">
             <Icon icon={Sparkles} size={12} /> {t('assistant.chat')}
           </h3>
-          <Select
+          <AppSelect
             aria-label={t('assistant.engines.label')}
             isSearchable={false}
             options={engineOptions}

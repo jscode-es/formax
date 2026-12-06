@@ -2,7 +2,8 @@
 
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Icon, Select, Slider } from '@kivora/nextjs'
+import { Button, Icon, Slider } from '@kivora/nextjs'
+import { AppSelect } from '@/components/ui/AppSelect'
 import type { Blend2D } from '@/geometry/raster/canvas-session'
 import { addLayer2D, focusLayer2D, moveLayer2D, removeLayer2D, setLayer2D } from '@/lib/canvas2d/canvas-mode'
 import { useCanvas2DStore } from '@/stores/canvas2d-store'
@@ -68,7 +69,7 @@ export function Layers2DField() {
           </div>
           <div className="option-stack">
             <span className="option-label">{t('paint.blend')}</span>
-            <Select
+            <AppSelect
               aria-label={t('paint.blend')}
               isSearchable={false}
               options={BLENDS.map((b) => ({ value: b, label: t(`paint.blends.${b}`) }))}
