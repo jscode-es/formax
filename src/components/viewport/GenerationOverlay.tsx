@@ -8,7 +8,7 @@ import { useElapsed } from '@/components/ai/AiTaskButton'
 
 /**
  * Generation status over the viewport: real stage, real percentage when the
- * provider reports one (no bar otherwise), and what the points represent.
+ * provider reports one (no bar otherwise) and the elapsed time.
  */
 export function GenerationOverlay() {
   const { t } = useTranslation()
@@ -30,9 +30,6 @@ export function GenerationOverlay() {
           <span style={{ width: `${g.progress * 100}%` }} />
         </div>
       )}
-      <p className="generation-overlay-note" title={g.representation === 'visual' ? t('ai.previewVisualHint') : undefined}>
-        {g.representation === 'visual' ? t('ai.previewVisual') : t('ai.previewGeometry')}
-      </p>
     </div>
   )
 }

@@ -407,9 +407,6 @@
       "cloud": "Generating in the cloud",
       "cloudTexture": "Texturing in the cloud"
     },
-    "previewVisual": "Visual preview",
-    "previewVisualHint": "Decorative only: this model streams no intermediate geometry.",
-    "previewGeometry": "Real intermediate geometry",
     "cloud": {
       "noKey": "To use {{name}}, save your API key in AI › Manage models.",
       "failed": "{{name}} could not generate the model: {{reason}}",

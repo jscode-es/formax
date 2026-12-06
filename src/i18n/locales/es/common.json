@@ -407,9 +407,6 @@
       "cloud": "Generando en la nube",
       "cloudTexture": "Texturizando en la nube"
     },
-    "previewVisual": "Vista previa visual",
-    "previewVisualHint": "Representación decorativa: este modelo no envía geometría intermedia.",
-    "previewGeometry": "Geometría intermedia real",
     "cloud": {
       "noKey": "Para usar {{name}} guarda tu clave de API en IA › Gestionar modelos.",
       "failed": "{{name}} no pudo generar el modelo: {{reason}}",
