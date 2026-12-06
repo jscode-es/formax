@@ -394,6 +394,7 @@ Idioma, tema claro u oscuro, color de acento, valores del visor, memoria de escu
 ### Si algo va mal
 - **Ctrl+Z** deshace casi todo, también lo que hacen la IA, los agentes y los plugins.
 - Las tareas largas se cancelan desde la barra de estado.
+- **Ayuda › Registro de actividad** muestra lo que hace la app en cada momento (comandos, tareas, IA, agentes, errores), en directo y de sesiones anteriores. Se guarda en tu equipo, sin claves ni tokens.
 - Si un modelo de IA falla, **IA › Gestionar modelos** permite repararlo o reinstalarlo. Los registros están en la carpeta de datos, dentro de \`ai/logs\`.
 - Para reportar un fallo, **Ayuda › Acerca de › Copiar información** copia la versión de la app y los datos de tu equipo.
 

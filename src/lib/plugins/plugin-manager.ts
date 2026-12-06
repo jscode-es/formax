@@ -4,6 +4,7 @@
  * (`plugin.<id>.<command>`) listed in the command palette. Scene edits made by one command run
  * are one undo step.
  */
+import { errorText, log } from '@/lib/logging/logger'
 import i18n from '@/i18n'
 import { addMeshNode, replaceNodeMesh } from '@/core/commands/scene-commands'
 import { meshForPlugin, mergePluginMesh } from '@/plugins/mesh-merge'
@@ -99,10 +100,16 @@ function syncCommands(): void {
       const id = commandId(pkg.manifest.id, command)
       const title = localizedText(pkg.manifest.contributes.commands.find((c) => c.id === command)?.title) || command
       registerCommand(id, () => {
-        host.run(command, title).catch((err: unknown) => {
-          toast.error(i18n.t('plugins.runFailed', { name: localizedText(pkg.manifest.name), error: err instanceof Error ? err.message : String(err) }))
-          publish()
-        })
+        const started = Date.now()
+        log('info', 'plugin', `${pkg.manifest.id}: running ${command}`)
+        host.run(command, title).then(
+          () => log('info', 'plugin', `${pkg.manifest.id}: ${command} finished (${Date.now() - started} ms)`),
+          (err: unknown) => {
+            log('error', 'plugin', `${pkg.manifest.id}: ${command} failed: ${errorText(err)}`)
+            toast.error(i18n.t('plugins.runFailed', { name: localizedText(pkg.manifest.name), error: err instanceof Error ? err.message : String(err) }))
+            publish()
+          },
+        )
       })
       registered.push(id)
     }
@@ -151,6 +158,7 @@ export async function loadPlugins(): Promise<void> {
       return { pkg, host: null }
     }
   })
+  log('info', 'plugin', `Loaded ${hosts.filter((h) => h.host).length} of ${scan.plugins.length} plugin(s)${scan.errors.length ? `, ${scan.errors.length} with errors` : ''}`)
   publish(scan.errors)
 }
 

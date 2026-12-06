@@ -11,6 +11,7 @@ import { VersionsDialog } from './VersionsDialog'
 import { AboutDialog } from './AboutDialog'
 import { DocsDialog } from './DocsDialog'
 import { ShortcutsDialog } from './ShortcutsDialog'
+import { LogsDialog } from './LogsDialog'
 import { UpdatesDialog } from './UpdatesDialog'
 
 function ConfirmDialog() {
@@ -90,6 +91,7 @@ export function AppDialogs() {
       <SettingsDialog />
       <DocsDialog />
       <ShortcutsDialog />
+      <LogsDialog />
       <AboutDialog />
       <UpdatesDialog />
       <CommandPalette />

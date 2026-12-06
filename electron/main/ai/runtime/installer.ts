@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises'
 import type { ManagedModelId, ModelInstallProgress, ModelStatus } from '../../../../shared/types/ai-models'
 import { evaluateModel, type Compatibility, type TorchVariant } from '../../../../shared/ai/compatibility'
 import { detectHardware, msvcInstallPath, nvccInfo } from '../../system/hardware'
+import { appLog } from '../../logging/app-log'
 import { RECIPES } from './models'
 
 /** Paths of the managed AI runtime. */
@@ -217,8 +218,13 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
   const begin = (name: (typeof STEPS)[number]) => {
     step = STEPS.indexOf(name) + 1
     progress({ stepKey: `aiModels.steps.${name}`, step, progress: null })
+    appLog('info', 'ai', `${id}: install step ${step}/${STEPS.length} (${name})`)
   }
-  const log = (line: string) => progress({ stepKey: `aiModels.steps.${STEPS[step - 1]}`, step, progress: null, log: line })
+  const log = (line: string) => {
+    progress({ stepKey: `aiModels.steps.${STEPS[step - 1]}`, step, progress: null, log: line })
+    appLog('debug', 'ai', `${id} install: ${line}`)
+  }
+  appLog('info', 'ai', `${id}: install started`)
 
   await fsp.mkdir(path.dirname(installLogPath(id)), { recursive: true })
   const logFile = createWriteStream(installLogPath(id), { flags: 'w' })
@@ -308,8 +314,10 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     }
 
     await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id, revision: recipe.revision, variant }), 'utf8')
+    appLog('info', 'ai', `${id}: install finished (revision ${recipe.revision}, ${variant})`)
   } catch (err) {
     if (!(err instanceof Cancelled)) errors.set(id, err instanceof Error ? err.message : String(err))
+    appLog(err instanceof Cancelled ? 'info' : 'error', 'ai', `${id}: install ${err instanceof Cancelled ? 'cancelled' : `failed: ${err instanceof Error ? err.message : String(err)}`}`)
     logFile.write(`\n[failed] ${err instanceof Error ? err.message : String(err)}\n`)
     throw err
   } finally {

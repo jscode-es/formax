@@ -1,3 +1,4 @@
+import type { LogEntry } from '../logging/log-entry'
 import type { UpdateInfo } from '../update/version'
 import type { PluginScan } from './plugin'
 import type { CatalogResult } from './plugin-catalog'
@@ -39,6 +40,14 @@ export interface AppPaths {
   userData: string
 }
 
+/** A session of the activity log (one file per app start). */
+export interface LogSessionInfo {
+  name: string
+  startedAt: number
+  bytes: number
+  current: boolean
+}
+
 export interface RecentProject {
   path: string
   name: string
@@ -55,6 +64,20 @@ export interface FormaxApi {
     getHardware: () => Promise<HardwareProfile>
     /** Latest published release vs this version (asks GitHub; nothing is downloaded). */
     checkUpdate: () => Promise<UpdateInfo>
+  }
+  /** Activity log (Help › Activity log, ADR 0027). */
+  log: {
+    /** Sends the renderer's entries (batched by src/lib/logging). */
+    write: (entries: LogEntry[]) => void
+    /** New entries of the current session, as they happen. */
+    onEntries: (callback: (entries: LogEntry[]) => void) => () => void
+    sessions: () => Promise<LogSessionInfo[]>
+    /** Entries of a session (the newest ones, up to the view limit); no name = current session. */
+    read: (name?: string) => Promise<LogEntry[]>
+    openFolder: () => Promise<void>
+    /** Deletes every session but the current one; returns how many. */
+    deleteOld: () => Promise<number>
+    configure: (limits: { keepSessions: number; maxSessionMb: number }) => void
   }
   /** Plugins (B17.1): manifests and scripts found; the renderer runs them in workers. */
   plugins: {

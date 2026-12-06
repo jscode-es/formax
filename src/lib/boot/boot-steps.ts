@@ -3,6 +3,7 @@ import { checkAiHealth } from '@/lib/ai/generate'
 import { checkLocalLlm } from '@/lib/ai/local-llm'
 import { loadConversation } from '@/lib/assistant/conversation-persistence'
 import { loadSettings } from '@/lib/settings/persistence'
+import { installUiLogging } from '@/lib/logging/logger'
 import { loadUiState } from '@/lib/layout/ui-state'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
@@ -39,7 +40,11 @@ export const BOOT_STEPS: BootStep[] = [
   {
     id: 'settings',
     labelKey: 'boot.settings',
-    run: () => loadSettings(),
+    run: async () => {
+      await loadSettings()
+      // Activity log: after the settings, so it starts with the limits the user chose.
+      installUiLogging()
+    },
   },
   {
     id: 'layout',

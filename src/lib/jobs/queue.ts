@@ -1,4 +1,5 @@
 import { notifyDesktop } from '@/lib/notify/desktop'
+import { errorText, log } from '@/lib/logging/logger'
 import { toast } from '@/lib/notify/toast'
 import { JobCancelledError, JobQueue, type JobSpec } from '@/core/jobs/job-queue'
 import i18n from '@/i18n'
@@ -25,14 +26,19 @@ const DESKTOP_MIN_MS = 10_000
 export async function runJob<T>(spec: JobSpec<T>, { notifySuccess = false, desktopOnSuccess = true }: RunOptions = {}): Promise<T | null> {
   const label = i18n.t(spec.labelKey, spec.labelParams ?? {})
   const started = Date.now()
+  const took = () => `${((Date.now() - started) / 1000).toFixed(1)} s`
+  log('info', 'job', `Started: ${label}`)
   // Long tasks (AI, baking, remeshing…) also tell the OS when the user is in another window.
   const desktop = (key: string) => Date.now() - started >= DESKTOP_MIN_MS && notifyDesktop(i18n.t(key, { label }))
   try {
     const result = await jobQueue.enqueue(spec).promise
+    log('info', 'job', `Finished: ${label} (${took()})`)
     if (notifySuccess) toast.success(i18n.t('jobs.finished', { label }))
     if (desktopOnSuccess) desktop('jobs.finished')
     return result
   } catch (err) {
+    if (err instanceof JobCancelledError) log('info', 'job', `Cancelled: ${label} (${took()})`)
+    else log('error', 'job', `Failed: ${label} (${took()}): ${errorText(err)}`, err instanceof Error ? err.stack : undefined)
     if (!(err instanceof JobCancelledError)) {
       console.error(err)
       toast.error(i18n.t('jobs.failed', { label }))

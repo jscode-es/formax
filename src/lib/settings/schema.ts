@@ -28,6 +28,9 @@ export const settingsSchema = z.object({
   claudeEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
   copilotModel: z.string().max(80).catch(''),
   copilotEffort: z.enum(['', 'low', 'medium', 'high', 'xhigh', 'max']).catch(''),
+  /** Activity log (Help › Activity log): sessions kept and size cap per session (MB). */
+  logKeepSessions: z.number().int().min(1).max(50).catch(10),
+  logMaxSessionMb: z.number().int().min(1).max(100).catch(5),
   /** Paid cloud AI models (Tripo, Meshy, Rodin) can be chosen and called; off keeps their keys. */
   cloudAiEnabled: z.boolean().catch(true),
   /** OS notification when a long task ends while the app is in the background. */

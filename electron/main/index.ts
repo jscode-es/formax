@@ -5,10 +5,13 @@ import { registerAppProtocol, registerSchemePrivileges } from './protocol'
 import { createMainWindow } from './windows/main-window'
 import { APP_USER_MODEL_ID } from './app/app-id'
 import { registerDevAppUserModelId } from './app/register-app-id'
+import { initAppLog } from './logging/app-log'
 
 const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
 
 registerSchemePrivileges()
+// First of all, so every later message (and crash) of this run ends up in the activity log.
+initAppLog()
 
 // Windows: own taskbar identity/icon instead of being grouped as "Electron".
 if (process.platform === 'win32') app.setAppUserModelId(APP_USER_MODEL_ID)

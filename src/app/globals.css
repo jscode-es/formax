@@ -946,3 +946,27 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .models-paid-switch { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--panel-border); border-radius: 10px; cursor: pointer; }
 .models-paid-text { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
 .models-paid-text strong { font-size: 13px; font-weight: 600; color: var(--text); }
+
+/* Activity log (Help › Activity log). */
+.logs-dialog { width: min(1180px, 95vw); }
+.logs-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--panel-border); }
+.logs-session { width: 240px; }
+.logs-source { width: 170px; }
+.logs-search { flex: 1; min-width: 180px; margin: 0; }
+.logs-follow { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-soft); cursor: pointer; }
+.logs-list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; }
+.logs-row { display: grid; grid-template-columns: 92px 52px 74px 1fr; gap: 10px; padding: 2px 16px; color: var(--text-soft); line-height: 1.5; }
+.logs-row:hover { background: var(--surface); }
+.logs-row.has-detail { cursor: pointer; }
+.logs-row.level-debug { color: var(--muted); }
+.logs-time, .logs-src { color: var(--muted); white-space: nowrap; }
+.logs-level { font-weight: 600; white-space: nowrap; }
+.logs-level.level-debug { color: var(--muted); }
+.logs-level.level-info { color: var(--accent); }
+.logs-level.level-warn { color: var(--warn); }
+.logs-level.level-error { color: var(--danger); }
+.logs-row.level-error .logs-msg { color: var(--danger); }
+.logs-msg { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.logs-detail { grid-column: 1 / -1; margin: 2px 0 4px 92px; padding: 6px 10px; border-radius: 6px; background: color-mix(in srgb, var(--panel-border) 40%, transparent); color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; }
+.logs-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--panel-border); }
+.logs-count { margin-right: auto; font-size: 12px; color: var(--muted); }

@@ -1,6 +1,14 @@
 /** IPC channel names shared by the main process, preload and renderer. */
 export const IpcChannels = {
   appGetInfo: 'app:get-info',
+  /** Activity log (ADR 0027). */
+  logWrite: 'log:write',
+  logEntries: 'log:entries',
+  logSessions: 'log:sessions',
+  logRead: 'log:read',
+  logOpenFolder: 'log:open-folder',
+  logDeleteOld: 'log:delete-old',
+  logConfigure: 'log:configure',
   appCheckUpdate: 'app:check-update',
   pluginsList: 'plugins:list',
   pluginsOpenFolder: 'plugins:open-folder',

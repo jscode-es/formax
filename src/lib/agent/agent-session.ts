@@ -1,4 +1,5 @@
 import i18n from '@/i18n'
+import { errorText, log } from '@/lib/logging/logger'
 import { useAssistantStore } from '@/stores/assistant-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -20,10 +21,18 @@ export function installAgentToolHost(): () => void {
     if (req.kind === 'list') return api.agent.respondTool({ requestId: req.requestId, tools: mcpToolList() })
     const tool = req.name ? toolByName(req.name) : undefined
     if (!tool) return api.agent.respondTool({ requestId: req.requestId, error: `Unknown tool: ${req.name}` })
+    const started = Date.now()
+    log('info', 'agent', `Tool ${req.name}`, safeArgs(req.args))
     tool
       .run(req.args)
-      .then((result) => api.agent.respondTool({ requestId: req.requestId, result }))
-      .catch((err: unknown) => api.agent.respondTool({ requestId: req.requestId, error: (err as Error).message }))
+      .then((result) => {
+        log('debug', 'agent', `Tool ${req.name} done (${Date.now() - started} ms)`)
+        return api.agent.respondTool({ requestId: req.requestId, result })
+      })
+      .catch((err: unknown) => {
+        log('warn', 'agent', `Tool ${req.name} failed: ${errorText(err)}`)
+        return api.agent.respondTool({ requestId: req.requestId, error: (err as Error).message })
+      })
   })
 }
 
@@ -69,11 +78,14 @@ export async function runAgentSession(agent: AgentId, prompt: string): Promise<v
   let changed = false
 
   store.setRunning(sessionId)
+  const startedAt = Date.now()
+  log('info', 'agent', `${name}: session started`, prompt.slice(0, 500))
   doc.setGroup({ key: sessionId, labelKey: 'history.agent', labelParams: { agent: name } })
   store.push({ from: 'status', textKey: 'assistant.agent.started', params: { agent: name } })
 
   const end = (ok: boolean, message?: string) => {
     off()
+    log(message ? 'error' : 'info', 'agent', `${name}: session ${message ? `failed: ${message}` : ok ? 'finished' : 'ended'} (${((Date.now() - startedAt) / 1000).toFixed(1)} s)`)
     useDocumentStore.getState().setGroup(null)
     changed = useDocumentStore.getState().history.past.length > before
     const s = useAssistantStore.getState()
@@ -128,4 +140,14 @@ export function discardAgentSession(messageId: number, sessionId: string): void 
 
 export function keepAgentSession(messageId: number): void {
   useAssistantStore.getState().resolveProposal(messageId, 'kept')
+}
+
+/** Tool arguments for the log, short (images and meshes are not worth logging). */
+function safeArgs(args: unknown): string | undefined {
+  try {
+    const text = JSON.stringify(args, (_k, v: unknown) => (typeof v === 'string' && v.length > 200 ? `${v.slice(0, 200)}…` : v))
+    return text && text !== '{}' ? text.slice(0, 1000) : undefined
+  } catch {
+    return undefined
+  }
 }

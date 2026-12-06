@@ -1,4 +1,5 @@
 import { cloudAiEnabled } from './cloud-switch'
+import { log } from '@/lib/logging/logger'
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
 import { clayUntextured, deleteNodes, importContent, placeContent, sceneBounds, setTransform, withAiReference } from '@/core/commands/scene-commands'
@@ -315,6 +316,7 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
     },
   }
 
+  log('info', 'ai', `Generate with ${provider.name}: ${request.mode}, ${request.params.steps} steps, seed ${request.params.seed}`, prompt ? prompt.slice(0, 400) : undefined)
   const preview = new GenerationPreviewController(jobId, provider.name, provider.generation, { place: { height: spec.height, minX: spec.minX } })
   // The image the model is built from: the user's reference, or the one drawn from the prompt.
   let reference: { mime: string; data: Uint8Array } | null = inputs.images[0] ? { mime: inputs.images[0].mime, data: inputs.images[0].data } : null

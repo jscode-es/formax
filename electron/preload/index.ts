@@ -5,6 +5,7 @@ import type { AgentEvent, AgentToolRequest } from '../../shared/types/agent'
 import type { ModelInstallProgress } from '../../shared/types/ai-models'
 import type { FormaxApi } from '../../shared/types/formax-api'
 import type { LlmProgress } from '../../shared/types/llm'
+import type { LogEntry } from '../../shared/logging/log-entry'
 
 // Sandboxed preloads cannot require local modules, so channel names are inlined.
 // Keep them in sync with shared/ipc/channels.ts.
@@ -15,6 +16,19 @@ const api: FormaxApi = {
     getPaths: () => ipcRenderer.invoke('app:get-paths'),
     getHardware: () => ipcRenderer.invoke('app:get-hardware'),
     checkUpdate: () => ipcRenderer.invoke('app:check-update'),
+  },
+  log: {
+    write: (entries) => ipcRenderer.send('log:write', entries),
+    onEntries: (callback) => {
+      const listener = (_e: IpcRendererEvent, entries: LogEntry[]) => callback(entries)
+      ipcRenderer.on('log:entries', listener)
+      return () => ipcRenderer.removeListener('log:entries', listener)
+    },
+    sessions: () => ipcRenderer.invoke('log:sessions'),
+    read: (name) => ipcRenderer.invoke('log:read', name),
+    openFolder: () => ipcRenderer.invoke('log:open-folder'),
+    deleteOld: () => ipcRenderer.invoke('log:delete-old'),
+    configure: (limits) => ipcRenderer.send('log:configure', limits),
   },
   plugins: {
     list: () => ipcRenderer.invoke('plugins:list'),

@@ -128,6 +128,7 @@ export const MENUS: MenuDefinition[] = [
     entries: [
       item('menu.docs', 'help.docs', 'F1'),
       item('menu.shortcuts', 'help.shortcuts'),
+      item('menu.logs', 'help.logs'),
       sep,
       item('menu.checkUpdates', 'app.checkUpdates'),
       item('menu.about', 'app.about'),

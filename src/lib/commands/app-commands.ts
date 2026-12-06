@@ -35,6 +35,7 @@ import { bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
 import { checkUpdates } from '@/lib/app/updates'
+import { log } from '@/lib/logging/logger'
 import { compareWithOriginal } from '@/lib/retopo/compare'
 import { reconstructFromPoints } from '@/lib/retopo/reconstruct'
 import { quadRemeshSelection } from '@/lib/retopo/quad-remesh'
@@ -86,12 +87,19 @@ export function canExecute(id: string): boolean {
 
 export function executeCommand(id: string): void {
   const handler = handlers.get(id)
-  if (handler) return handler()
+  if (handler) {
+    log('info', 'command', id)
+    return handler()
+  }
   const sep = id.indexOf(':')
   if (sep > 0) {
     const argHandler = argHandlers.get(id.slice(0, sep))
-    if (argHandler) return argHandler(id.slice(sep + 1))
+    if (argHandler) {
+      log('info', 'command', id)
+      return argHandler(id.slice(sep + 1))
+    }
   }
+  log('warn', 'command', `${id} (not implemented yet)`)
   console.info(`[commands] "${id}" not implemented yet`)
 }
 
@@ -367,6 +375,7 @@ registerCommand('app.checkUpdates', () => void checkUpdates(true))
 // Help menu: documentation (opens on the active workspace's topic), shortcuts and about.
 registerCommand('help.docs', () => useDialogStore.getState().openHelp('docs'))
 registerCommand('help.shortcuts', () => useDialogStore.getState().openHelp('shortcuts'))
+registerCommand('help.logs', () => useDialogStore.getState().openHelp('logs'))
 registerCommand('app.about', () => useDialogStore.getState().openHelp('about'))
 registerCommand('layout.reset', () => resetLayout())
 registerCommand('notifications.open', () => {

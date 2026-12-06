@@ -73,7 +73,7 @@ function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOr
   return <Switch checked={value} onCheckedChange={set} />
 }
 
-function NumberSetting({ k, min, max, step, unit }: { k: 'sculptUndoMb' | 'sculptHeavyMillions' | 'workers'; min: number; max: number; step: number; unit?: string }) {
+function NumberSetting({ k, min, max, step, unit }: { k: 'sculptUndoMb' | 'sculptHeavyMillions' | 'workers' | 'logKeepSessions' | 'logMaxSessionMb'; min: number; max: number; step: number; unit?: string }) {
   const { t } = useTranslation()
   const [value, set] = useSetting(k)
   return <NumberInput className="settings-number" value={value} min={min} max={max} step={step} unit={unit} ariaLabel={t(`settings.rows.${k}`)} onCommit={set} />
@@ -413,6 +413,8 @@ export function SettingsDialog() {
             {t('settings.data.clear')}
           </Button>,
         ),
+        r('logKeepSessions', <NumberSetting k="logKeepSessions" min={1} max={50} step={1} />),
+        r('logMaxSessionMb', <NumberSetting k="logMaxSessionMb" min={1} max={100} step={1} unit="MB" />),
         r(
           'layout',
           <Button size="sm" variant="outline" onClick={() => executeCommand('layout.reset')}>

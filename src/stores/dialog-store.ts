@@ -3,7 +3,7 @@ import { create } from 'zustand'
 export type UnsavedChoice = 'save' | 'discard' | 'cancel'
 
 /** Modals of the Help menu. */
-export type HelpDialog = 'docs' | 'shortcuts' | 'about' | 'updates'
+export type HelpDialog = 'docs' | 'shortcuts' | 'logs' | 'about' | 'updates'
 
 export interface ConfirmRequest {
   title: string

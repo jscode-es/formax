@@ -4,6 +4,7 @@ import {
   type HttpCall, type RemoteAiProviderId, type RemoteDeps, type RemoteTextureProviderId, type RemoteTextureRequest,
 } from '../../../../shared/ai/remote-providers'
 import type { AiGenerateRequest } from '../../../../shared/types/ai'
+import { appLog } from '../../logging/app-log'
 import { getKey } from './keys'
 
 /**
@@ -58,6 +59,8 @@ async function remoteDeps(provider: RemoteAiProviderId, onProgress: (p: number |
     call: async (call) => {
       if (!API_BASES[provider].some((base) => call.url.startsWith(`${base}/`))) throw new RemoteAiError('Blocked request to an unexpected host')
       const { body: b, headers } = body(call)
+      // Method and path only: query strings can carry signed tokens; the key never reaches the log.
+      appLog('debug', 'ai', `${provider}: ${call.method} ${call.url.split('?')[0]}`)
       let res: Response
       try {
         res = await net.fetch(call.url, {
@@ -71,7 +74,10 @@ async function remoteDeps(provider: RemoteAiProviderId, onProgress: (p: number |
         if (signal.aborted) throw new RemoteAiError('cancelled')
         throw new RemoteAiError(`network: ${(err as Error).message}`)
       }
-      if (!res.ok) await failure(res)
+      if (!res.ok) {
+        appLog('warn', 'ai', `${provider}: HTTP ${res.status} on ${call.url.split('?')[0]}`)
+        await failure(res)
+      }
       const retry = Number(res.headers.get('retry-after'))
       return { json: (await res.json()) as unknown, retryAfter: Number.isFinite(retry) && retry > 0 ? retry : null }
     },

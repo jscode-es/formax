@@ -9,6 +9,7 @@ import type { ManagedModelId } from '../../../../shared/types/ai-models'
 import { aiRoot, installedVariant, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
 import { RECIPES } from './models'
 import { enginesToStop } from './engine-policy'
+import { appLog } from '../../logging/app-log'
 
 /**
  * Managed model engines: one hidden Python process per model, talking the
@@ -58,6 +59,7 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
   await fsp.mkdir(path.join(aiRoot(), 'logs'), { recursive: true })
   const log = createWriteStream(logPath(id), { flags: 'a' })
   log.write(`\n--- ${new Date().toISOString()} start ${scriptPath}\n`)
+  appLog('info', 'ai', `${id}: starting engine (${script})`)
 
   const child = spawn(pythonOf(id), ['-u', scriptPath, ...args], {
     cwd: srcDir(id),
@@ -73,6 +75,9 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
       if (!line.trim()) continue
       tail.push(line.length > 400 ? `${line.slice(0, 400)}…` : line)
       if (tail.length > 40) tail.shift()
+      // Library output (progress bars, warnings) as detail; Python errors stand out.
+      const isError = /^[A-Za-z_.]*(Error|Exception)\b|Traceback \(most recent call last\)/.test(line.trim())
+      appLog(isError ? 'error' : 'debug', 'ai', `${id}: ${line.length > 400 ? `${line.slice(0, 400)}…` : line}`)
     }
   })
 
@@ -110,20 +115,25 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
     switch (msg.type) {
       case 'ready':
         markReady()
+        appLog('info', 'ai', `${id}: engine ready`)
         break
       case 'log':
         log.write(`[engine] ${msg.message}\n`)
+        appLog('info', 'ai', `${id}: ${msg.message}`)
         break
       case 'result': {
         const job = pending.get(msg.jobId)
         pending.delete(msg.jobId)
-        job?.resolve(decodeBytes(msg.glb))
+        const glb = decodeBytes(msg.glb)
+        job?.resolve(glb)
+        appLog('info', 'ai', `${id}: job ${msg.jobId} finished (${(glb.byteLength / 1048576).toFixed(1)} MB)`)
         break
       }
       case 'error': {
         const job = pending.get(msg.jobId)
         pending.delete(msg.jobId)
         job?.reject(new Error(msg.message))
+        appLog(msg.message === 'cancelled' ? 'info' : 'error', 'ai', `${id}: job ${msg.jobId} ${msg.message === 'cancelled' ? 'cancelled' : `failed: ${msg.message}`}`)
         break
       }
       default: {
@@ -149,6 +159,7 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
     pending.clear()
     if (engines.get(id)?.child === child) engines.delete(id)
     log.end(`--- exit ${code}\n`)
+    appLog(code === 0 || code === null ? 'info' : 'error', 'ai', `${id}: engine stopped (code ${code})${cause ? `: ${cause}` : ''}`)
   })
   child.on('error', (err) => failReady(err))
 

@@ -101,7 +101,8 @@
     "checkUpdates": "Check for Updates",
     "about": "About ForMax",
     "versions": "Versions…",
-    "toggleXray": "X-ray"
+    "toggleXray": "X-ray",
+    "logs": "Activity log"
   },
   "project": {
     "untitled": "Untitled",
@@ -1522,7 +1523,11 @@
       "pluginsFolder": "Plugins folder",
       "pluginsFolderDesc": "Copy a folder with plugin.json and its script here, then press Reload.",
       "cloudAiEnabled": "Paid cloud models",
-      "cloudAiEnabledDesc": "Tripo, Meshy and Rodin. Off, nothing in the app can use them or spend credits; keys are kept."
+      "cloudAiEnabledDesc": "Tripo, Meshy and Rodin. Off, nothing in the app can use them or spend credits; keys are kept.",
+      "logKeepSessions": "Log sessions",
+      "logKeepSessionsDesc": "How many app starts the activity log keeps; the oldest are deleted.",
+      "logMaxSessionMb": "Maximum size per session",
+      "logMaxSessionMbDesc": "At the limit only warnings and errors are kept (then nothing) until the next start."
     },
     "accents": {
       "violet": "Violet",
@@ -2012,6 +2017,44 @@
       "workspaces": "Workspaces",
       "ai": "Artificial intelligence",
       "more": "More"
+    }
+  },
+  "logs": {
+    "session": "Session",
+    "current": "current",
+    "source": "Source",
+    "allSources": "All sources",
+    "search": "Search the log…",
+    "follow": "Follow live",
+    "empty": "No entries match these filters.",
+    "count": "{{shown}} of {{total}} entries",
+    "copy": "Copy visible",
+    "copied": "{{count}} lines copied.",
+    "openFolder": "Open folder",
+    "deleteOld": "Delete old sessions",
+    "deleteOldConfirm": "The logs of every previous session are deleted. This session's log is kept.",
+    "delete": "Delete",
+    "deleted": "{{count}} sessions deleted.",
+    "levels": {
+      "all": "All",
+      "info": "Info",
+      "warn": "Warnings",
+      "error": "Errors"
+    },
+    "levelShort": {
+      "debug": "DBG",
+      "info": "INFO",
+      "warn": "WARN",
+      "error": "ERROR"
+    },
+    "sources": {
+      "app": "App",
+      "ui": "Interface",
+      "command": "Command",
+      "job": "Task",
+      "ai": "AI",
+      "agent": "Agent",
+      "plugin": "Plugin"
     }
   }
 }

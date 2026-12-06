@@ -101,7 +101,8 @@
     "checkUpdates": "Buscar actualizaciones",
     "about": "Acerca de ForMax",
     "versions": "Versiones…",
-    "toggleXray": "Rayos X"
+    "toggleXray": "Rayos X",
+    "logs": "Registro de actividad"
   },
   "project": {
     "untitled": "Sin título",
@@ -1522,7 +1523,11 @@
       "pluginsFolder": "Carpeta de plugins",
       "pluginsFolderDesc": "Copia aquí una carpeta con plugin.json y su script, y pulsa Recargar.",
       "cloudAiEnabled": "Modelos de pago en la nube",
-      "cloudAiEnabledDesc": "Tripo, Meshy y Rodin. Desactivado, nada de la app puede usarlos ni gastar créditos; las claves se conservan."
+      "cloudAiEnabledDesc": "Tripo, Meshy y Rodin. Desactivado, nada de la app puede usarlos ni gastar créditos; las claves se conservan.",
+      "logKeepSessions": "Sesiones del registro",
+      "logKeepSessionsDesc": "Cuántos arranques de la app se guardan en el registro de actividad; los más antiguos se borran.",
+      "logMaxSessionMb": "Tamaño máximo por sesión",
+      "logMaxSessionMbDesc": "Al llegar al límite solo se guardan avisos y errores (y después nada) hasta el siguiente arranque."
     },
     "accents": {
       "violet": "Violeta",
@@ -2012,6 +2017,44 @@
       "workspaces": "Espacios de trabajo",
       "ai": "Inteligencia artificial",
       "more": "Más"
+    }
+  },
+  "logs": {
+    "session": "Sesión",
+    "current": "actual",
+    "source": "Origen",
+    "allSources": "Todos los orígenes",
+    "search": "Buscar en el registro…",
+    "follow": "Seguir en directo",
+    "empty": "No hay entradas con estos filtros.",
+    "count": "{{shown}} de {{total}} entradas",
+    "copy": "Copiar lo visible",
+    "copied": "{{count}} líneas copiadas.",
+    "openFolder": "Abrir carpeta",
+    "deleteOld": "Borrar sesiones antiguas",
+    "deleteOldConfirm": "Se borran los registros de todas las sesiones anteriores. El de esta sesión se conserva.",
+    "delete": "Borrar",
+    "deleted": "{{count}} sesiones borradas.",
+    "levels": {
+      "all": "Todo",
+      "info": "Info",
+      "warn": "Avisos",
+      "error": "Errores"
+    },
+    "levelShort": {
+      "debug": "DET",
+      "info": "INFO",
+      "warn": "AVISO",
+      "error": "ERROR"
+    },
+    "sources": {
+      "app": "App",
+      "ui": "Interfaz",
+      "command": "Comando",
+      "job": "Tarea",
+      "ai": "IA",
+      "agent": "Agente",
+      "plugin": "Plugin"
     }
   }
 }

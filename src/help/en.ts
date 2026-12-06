@@ -394,6 +394,7 @@ Language, light or dark theme, accent color, viewport defaults, sculpt memory, A
 ### If something goes wrong
 - **Ctrl+Z** undoes almost everything, including what AI, agents and plugins do.
 - Long tasks can be cancelled from the status bar.
+- **Help › Activity log** shows what the app does at every moment (commands, tasks, AI, agents, errors), live and from previous sessions. It stays on your computer, without keys or tokens.
 - If an AI model fails, **AI › Manage models** lets you repair or reinstall it. Logs are in the data folder, under \`ai/logs\`.
 - To report a bug, **Help › About › Copy information** copies the app version and your computer's details.
 
