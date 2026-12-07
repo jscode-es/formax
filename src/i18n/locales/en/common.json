@@ -816,7 +816,10 @@
       "spriteSize": "Sprite sheet: frame width",
       "spriteStep": "Sprite sheet: every N frames",
       "renderSpriteSheetButton": "Render sprite sheet",
-      "bevelSegments": "Bevel segments"
+      "bevelSegments": "Bevel segments",
+      "paintMask": "Mask",
+      "paintMaskSharpness": "Mask sharpness",
+      "bakeCurvatureButton": "Bake curvature map"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -899,7 +902,10 @@
       "snapIncrement": "Increments",
       "snapVertex": "Vertex",
       "snapEdge": "Edge",
-      "snapFace": "Face"
+      "snapFace": "Face",
+      "paintMask_none": "None",
+      "paintMask_convex": "Edges (convex)",
+      "paintMask_concave": "Cavities (concave)"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -938,7 +944,9 @@
       "ikMaxAngle": "Each joint of the chain can turn at most this much from its rest pose on each axis. 0 = no limit.",
       "bakeHeight": "Distance from the simple surface to the detailed one along its normal, as a grey map (mid grey = no change). Shown as relief when the object has no normal map.",
       "spriteSize": "Width of each frame. The height follows the render resolution's aspect ratio. Frames use the timeline range with a transparent background.",
-      "bevelSegments": "Rows across each beveled edge. 1 is a flat chamfer; more rows give a rounded edge."
+      "bevelSegments": "Rows across each beveled edge. 1 is a flat chamfer; more rows give a rounded edge.",
+      "paintMask": "Paint only where the surface curves: on edges and bumps (convex) or in cavities and creases (concave). Higher sharpness keeps only the strongest curvature.",
+      "bakeCurvature": "Saves a grey PNG of the active mesh's curvature over its UVs (white = edges, black = cavities), for masks in other tools. Uses the texture resolution above."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1734,7 +1742,9 @@
     "nothing": "Turn on at least one map (normals or ambient occlusion).",
     "jobLabel": "Bake maps · {{name}} ({{size}} px)",
     "done": "Maps baked on \"{{name}}\": {{maps}}",
-    "lowCoverage": "Only {{coverage}} % of the surface found the detailed mesh: increase the cage distance."
+    "lowCoverage": "Only {{coverage}} % of the surface found the detailed mesh: increase the cage distance.",
+    "saveCurvature": "Save curvature map",
+    "curvatureSaved": "Curvature map saved to {{name}}"
   },
   "palette": {
     "placeholder": "Search for a command, tool or workspace…",

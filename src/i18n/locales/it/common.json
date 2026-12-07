@@ -840,7 +840,10 @@
       "spriteSize": "Sprite sheet: larghezza fotogramma",
       "spriteStep": "Sprite sheet: ogni N fotogrammi",
       "renderSpriteSheetButton": "Renderizza sprite sheet",
-      "bevelSegments": "Segmenti smusso"
+      "bevelSegments": "Segmenti smusso",
+      "paintMask": "Maschera",
+      "paintMaskSharpness": "Nitidezza maschera",
+      "bakeCurvatureButton": "Calcola mappa di curvatura"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -923,7 +926,10 @@
       "snapIncrement": "Incrementi",
       "snapVertex": "Vertice",
       "snapEdge": "Spigolo",
-      "snapFace": "Faccia"
+      "snapFace": "Faccia",
+      "paintMask_none": "Nessuna",
+      "paintMask_convex": "Spigoli (convesso)",
+      "paintMask_concave": "Cavità (concavo)"
     },
     "help": {
       "guidance": "Quanto il modello segue il riferimento. Più alto: più fedele, meno vario.",
@@ -962,7 +968,9 @@
       "ikMaxAngle": "Ogni articolazione della catena può ruotare al massimo di questo valore dalla posa di riposo su ogni asse. 0 = nessun limite.",
       "bakeHeight": "Distanza dalla superficie semplice a quella dettagliata lungo la sua normale, come mappa in scala di grigi (grigio medio = nessun cambiamento). Appare come rilievo se l'oggetto non ha una normal map.",
       "spriteSize": "Larghezza di ogni fotogramma. L'altezza segue le proporzioni della risoluzione di render. Usa l'intervallo della timeline con sfondo trasparente.",
-      "bevelSegments": "Righe sulla larghezza di ogni spigolo smussato. 1 è uno smusso piatto; più righe arrotondano lo spigolo."
+      "bevelSegments": "Righe sulla larghezza di ogni spigolo smussato. 1 è uno smusso piatto; più righe arrotondano lo spigolo.",
+      "paintMask": "Dipinge solo dove la superficie si curva: su spigoli e rilievi (convesso) o in cavità e pieghe (concavo). Più nitidezza tiene solo la curvatura più forte.",
+      "bakeCurvature": "Salva un PNG in scala di grigi della curvatura della mesh attiva sulle sue UV (bianco = spigoli, nero = cavità), come maschera per altri strumenti. Usa la risoluzione della texture qui sopra."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -1812,7 +1820,9 @@
     "nothing": "Attiva almeno una mappa (normali o occlusione ambientale).",
     "jobLabel": "Bake delle mappe · {{name}} ({{size}} px)",
     "done": "Mappe create su «{{name}}»: {{maps}}",
-    "lowCoverage": "Solo il {{coverage}}% della superficie ha trovato la mesh dettagliata: aumenta la distanza della gabbia."
+    "lowCoverage": "Solo il {{coverage}}% della superficie ha trovato la mesh dettagliata: aumenta la distanza della gabbia.",
+    "saveCurvature": "Salva mappa di curvatura",
+    "curvatureSaved": "Mappa di curvatura salvata in {{name}}"
   },
   "palette": {
     "placeholder": "Cerca un comando, uno strumento o un'area di lavoro…",

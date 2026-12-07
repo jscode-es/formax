@@ -816,7 +816,10 @@
       "spriteSize": "Hoja de sprites: ancho del fotograma",
       "spriteStep": "Hoja de sprites: cada N fotogramas",
       "renderSpriteSheetButton": "Renderizar hoja de sprites",
-      "bevelSegments": "Segmentos del bisel"
+      "bevelSegments": "Segmentos del bisel",
+      "paintMask": "Máscara",
+      "paintMaskSharpness": "Nitidez de la máscara",
+      "bakeCurvatureButton": "Hornear mapa de curvatura"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -899,7 +902,10 @@
       "snapIncrement": "Incrementos",
       "snapVertex": "Vértice",
       "snapEdge": "Arista",
-      "snapFace": "Cara"
+      "snapFace": "Cara",
+      "paintMask_none": "Ninguna",
+      "paintMask_convex": "Bordes (convexo)",
+      "paintMask_concave": "Cavidades (cóncavo)"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -938,7 +944,9 @@
       "ikMaxAngle": "Cada articulación de la cadena puede girar como mucho esto desde su pose de reposo en cada eje. 0 = sin límite.",
       "bakeHeight": "Distancia de la superficie simple a la detallada a lo largo de su normal, como mapa en grises (gris medio = sin cambio). Se ve como relieve si el objeto no tiene mapa de normales.",
       "spriteSize": "Ancho de cada fotograma. El alto sigue la proporción de la resolución de render. Usa el rango de la línea de tiempo con fondo transparente.",
-      "bevelSegments": "Filas a lo ancho de cada arista biselada. 1 es un chaflán plano; más filas redondean la arista."
+      "bevelSegments": "Filas a lo ancho de cada arista biselada. 1 es un chaflán plano; más filas redondean la arista.",
+      "paintMask": "Pinta solo donde la superficie se curva: en bordes y relieves (convexo) o en cavidades y pliegues (cóncavo). Más nitidez deja solo la curvatura más fuerte.",
+      "bakeCurvature": "Guarda un PNG en grises con la curvatura de la malla activa sobre sus UV (blanco = bordes, negro = cavidades), para usarlo como máscara en otras herramientas. Usa la resolución de textura de arriba."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1734,7 +1742,9 @@
     "nothing": "Activa al menos un mapa (normales u oclusión ambiental).",
     "jobLabel": "Hornear mapas · {{name}} ({{size}} px)",
     "done": "Mapas horneados en «{{name}}»: {{maps}}",
-    "lowCoverage": "Solo el {{coverage}} % de la superficie encontró la malla detallada: aumenta la distancia de la jaula."
+    "lowCoverage": "Solo el {{coverage}} % de la superficie encontró la malla detallada: aumenta la distancia de la jaula.",
+    "saveCurvature": "Guardar mapa de curvatura",
+    "curvatureSaved": "Mapa de curvatura guardado en {{name}}"
   },
   "palette": {
     "placeholder": "Busca un comando, herramienta o espacio de trabajo…",

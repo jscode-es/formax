@@ -11,6 +11,8 @@ import type { PaintLayerDoc, PbrMaterial, TextureAsset } from '@/core/project/ty
 import type { PaintBinding, PaintBrushState } from '@/engine/viewport/paint-controller'
 import { BASE_LAYER, LayerStack, type BlendMode, type LayerInit, type PaintFocus } from '@/geometry/paint/layer-stack'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
+import { curvatureMask, vertexCurvature } from '@/geometry/analysis/curvature'
+import type { MeshData } from '@/geometry/mesh/mesh-data'
 import i18n from '@/i18n'
 import { registerPendingFlush } from '@/lib/document/pending-edits'
 import { toast } from '@/lib/notify/toast'
@@ -75,7 +77,27 @@ function brush(mods: { shift: boolean; ctrl: boolean }): PaintBrushState | null 
     color: onMask ? [0, 0, 0] : gray ? [v, v, v] : hexToRgb(opt('paintColor', '#8b8fff')),
     opacity: opt('opacity', 100) / 100,
     hardness: opt('brushHardness', 0.5),
+    mask: paintMask(),
   }
+}
+
+/** Curvature of the painted mesh, computed once per mesh. */
+let curvatureCache: { mesh: MeshData; curvature: Float32Array } | null = null
+let maskCache: { curvature: Float32Array; mode: string; sharpness: number; mask: Float32Array } | null = null
+
+/** Paint › Mask: only on edges (convex) or in cavities (concave), from the mesh curvature. */
+function paintMask(): Float32Array | null {
+  const mode = opt<string>('paintMask', 'none')
+  if ((mode !== 'convex' && mode !== 'concave') || !active) return null
+  const scene = doc().history.present.scene
+  const node = scene.nodes[active.nodeId]
+  const mesh = node?.kind === 'mesh' ? scene.meshes[node.meshId] : undefined
+  if (!mesh) return null
+  if (curvatureCache?.mesh !== mesh) curvatureCache = { mesh, curvature: vertexCurvature(mesh) }
+  const sharpness = opt('paintMaskSharpness', 1)
+  const c = curvatureCache.curvature
+  if (maskCache?.curvature !== c || maskCache.mode !== mode || maskCache.sharpness !== sharpness) maskCache = { curvature: c, mode, sharpness, mask: curvatureMask(c, mode, sharpness) }
+  return maskCache.mask
 }
 
 /** Writes the painted channel (and its layers) to the document as one undoable command. */

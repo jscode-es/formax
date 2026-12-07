@@ -840,7 +840,10 @@
       "spriteSize": "精灵图集：帧宽度",
       "spriteStep": "精灵图集：每 N 帧",
       "renderSpriteSheetButton": "渲染精灵图集",
-      "bevelSegments": "倒角段数"
+      "bevelSegments": "倒角段数",
+      "paintMask": "遮罩",
+      "paintMaskSharpness": "遮罩锐度",
+      "bakeCurvatureButton": "烘焙曲率贴图"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -923,7 +926,10 @@
       "snapIncrement": "增量",
       "snapVertex": "顶点",
       "snapEdge": "边",
-      "snapFace": "面"
+      "snapFace": "面",
+      "paintMask_none": "无",
+      "paintMask_convex": "边缘（凸）",
+      "paintMask_concave": "凹陷（凹）"
     },
     "help": {
       "guidance": "模型遵循参考的程度。越高：越忠实，变化越少。",
@@ -962,7 +968,9 @@
       "ikMaxAngle": "骨链中每个关节在每个轴上相对静置姿势最多可旋转此角度。0 = 不限制。",
       "bakeHeight": "沿法线方向从简单表面到精细表面的距离，生成灰度贴图（中灰 = 无变化）。物体没有法线贴图时显示为凹凸。",
       "spriteSize": "每帧的宽度。高度按渲染分辨率的宽高比计算。使用时间轴范围并采用透明背景。",
-      "bevelSegments": "每条倒角边横向的分段数。1 为平直倒角，段数越多越圆滑。"
+      "bevelSegments": "每条倒角边横向的分段数。1 为平直倒角，段数越多越圆滑。",
+      "paintMask": "只在表面弯曲处绘制：边缘和凸起（凸）或凹陷和褶皱（凹）。锐度越高，只保留越强的曲率。",
+      "bakeCurvature": "将活动网格在其 UV 上的曲率保存为灰度 PNG（白 = 边缘，黑 = 凹陷），可在其他工具中用作遮罩。使用上方的纹理分辨率。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1812,7 +1820,9 @@
     "nothing": "请至少开启一种贴图（法线或环境光遮蔽）。",
     "jobLabel": "烘焙贴图 · {{name}}（{{size}} px）",
     "done": "已在“{{name}}”上创建贴图：{{maps}}",
-    "lowCoverage": "只有 {{coverage}}% 的表面找到了高模：请增大笼体距离。"
+    "lowCoverage": "只有 {{coverage}}% 的表面找到了高模：请增大笼体距离。",
+    "saveCurvature": "保存曲率贴图",
+    "curvatureSaved": "曲率贴图已保存到 {{name}}"
   },
   "palette": {
     "placeholder": "搜索命令、工具或工作区…",

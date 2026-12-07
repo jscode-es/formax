@@ -840,7 +840,10 @@
       "spriteSize": "Sprite orria: fotogramaren zabalera",
       "spriteStep": "Sprite orria: N fotogramatik behin",
       "renderSpriteSheetButton": "Errendatu sprite orria",
-      "bevelSegments": "Alakaren segmentuak"
+      "bevelSegments": "Alakaren segmentuak",
+      "paintMask": "Maskara",
+      "paintMaskSharpness": "Maskararen zorroztasuna",
+      "bakeCurvatureButton": "Labetu kurbadura-mapa"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -923,7 +926,10 @@
       "snapIncrement": "Gehikuntzak",
       "snapVertex": "Erpina",
       "snapEdge": "Ertza",
-      "snapFace": "Aurpegia"
+      "snapFace": "Aurpegia",
+      "paintMask_none": "Bat ere ez",
+      "paintMask_convex": "Ertzak (ganbila)",
+      "paintMask_concave": "Barrunbeak (ahurra)"
     },
     "help": {
       "guidance": "Ereduak zenbateraino jarraitzen dion erreferentziari. Handiagoa: fidelagoa, aldakortasun txikiagoa.",
@@ -962,7 +968,9 @@
       "ikMaxAngle": "Kateko artikulazio bakoitzak gehienez hainbeste biratu dezake atseden-posetik ardatz bakoitzean. 0 = mugarik gabe.",
       "bakeHeight": "Gainazal sinpletik xehatura dagoen distantzia bere normalean zehar, gris-mapa gisa (gris ertaina = aldaketarik ez). Erliebe gisa ikusten da objektuak normal-maparik ez badu.",
       "spriteSize": "Fotograma bakoitzaren zabalera. Altuera errendatze-bereizmenaren proportzioari jarraitzen dio. Denbora-lerroaren tartea erabiltzen du atzeko plano gardenarekin.",
-      "bevelSegments": "Alakatutako ertz bakoitzaren zabalerako errenkadak. 1 alaka laua da; errenkada gehiagok ertza biribiltzen dute."
+      "bevelSegments": "Alakatutako ertz bakoitzaren zabalerako errenkadak. 1 alaka laua da; errenkada gehiagok ertza biribiltzen dute.",
+      "paintMask": "Gainazala kurbatzen den lekuan bakarrik margotzen du: ertz eta erliebeetan (ganbila) edo barrunbe eta tolesturetan (ahurra). Zorroztasun handiagoak kurbadura indartsuena bakarrik uzten du.",
+      "bakeCurvature": "Sare aktiboaren kurbaduraren PNG gris bat gordetzen du bere UVen gainean (zuria = ertzak, beltza = barrunbeak), beste tresnetan maskara gisa erabiltzeko. Goiko testura-bereizmena erabiltzen du."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1812,7 +1820,9 @@
     "nothing": "Aktibatu gutxienez mapa bat (normalak edo giro-oklusioa).",
     "jobLabel": "Egin mapen bake-a · {{name}} ({{size}} px)",
     "done": "«{{name}}»-(e)n egindako mapak: {{maps}}",
-    "lowCoverage": "Gainazalaren % {{coverage}}ek bakarrik aurkitu du sare xehatua: handitu kaiolaren distantzia."
+    "lowCoverage": "Gainazalaren % {{coverage}}ek bakarrik aurkitu du sare xehatua: handitu kaiolaren distantzia.",
+    "saveCurvature": "Gorde kurbadura-mapa",
+    "curvatureSaved": "Kurbadura-mapa {{name}} fitxategian gorde da"
   },
   "palette": {
     "placeholder": "Bilatu komando, tresna edo lan-eremu bat…",

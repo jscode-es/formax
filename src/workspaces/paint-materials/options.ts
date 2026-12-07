@@ -17,6 +17,8 @@ export const paintMaterialsOptions: OptionsDefinition = {
         { id: 'brushSize', type: 'slider', default: 30, min: 1, max: 500, unit: 'px' },
         { id: 'brushHardness', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.05 },
         { id: 'opacity', type: 'slider', default: 100, min: 0, max: 100, unit: '%' },
+        { id: 'paintMask', type: 'select', default: 'none', choices: ['none', 'convex', 'concave'].map((c) => key(c, `options.choices.paintMask_${c}`)), helpKey: 'options.help.paintMask' },
+        { id: 'paintMaskSharpness', type: 'slider', default: 1, min: 0.25, max: 4, step: 0.25, showIf: { field: 'paintMask', is: ['convex', 'concave'] } },
         { id: 'paintResolution', type: 'select', default: '2048', choices: ['1024', '2048', '4096'].map((v) => ({ value: v, label: `${v} × ${v} px` })), helpKey: 'options.help.paintResolution' },
         { id: 'paintHint', type: 'note' },
       ],

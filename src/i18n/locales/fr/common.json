@@ -840,7 +840,10 @@
       "spriteSize": "Feuille de sprites : largeur d'image",
       "spriteStep": "Feuille de sprites : toutes les N images",
       "renderSpriteSheetButton": "Rendre une feuille de sprites",
-      "bevelSegments": "Segments du biseau"
+      "bevelSegments": "Segments du biseau",
+      "paintMask": "Masque",
+      "paintMaskSharpness": "Netteté du masque",
+      "bakeCurvatureButton": "Précalculer la courbure"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -923,7 +926,10 @@
       "snapIncrement": "Pas",
       "snapVertex": "Sommet",
       "snapEdge": "Arête",
-      "snapFace": "Face"
+      "snapFace": "Face",
+      "paintMask_none": "Aucun",
+      "paintMask_convex": "Arêtes (convexe)",
+      "paintMask_concave": "Cavités (concave)"
     },
     "help": {
       "guidance": "Fidélité du modèle à la référence. Plus élevé : plus fidèle, moins varié.",
@@ -962,7 +968,9 @@
       "ikMaxAngle": "Chaque articulation de la chaîne peut tourner au plus de cette valeur depuis sa pose de repos sur chaque axe. 0 = sans limite.",
       "bakeHeight": "Distance de la surface simple à la surface détaillée le long de sa normale, en carte de gris (gris moyen = aucun changement). Affichée en relief si l'objet n'a pas de carte de normales.",
       "spriteSize": "Largeur de chaque image. La hauteur suit le rapport de la résolution de rendu. Utilise la plage de la timeline avec un fond transparent.",
-      "bevelSegments": "Rangées sur la largeur de chaque arête biseautée. 1 donne un chanfrein plat ; plus de rangées arrondissent l'arête."
+      "bevelSegments": "Rangées sur la largeur de chaque arête biseautée. 1 donne un chanfrein plat ; plus de rangées arrondissent l'arête.",
+      "paintMask": "Peint seulement là où la surface se courbe : sur les arêtes et reliefs (convexe) ou dans les cavités et plis (concave). Plus de netteté ne garde que la courbure la plus forte.",
+      "bakeCurvature": "Enregistre un PNG en niveaux de gris de la courbure du maillage actif sur ses UV (blanc = arêtes, noir = cavités), comme masque pour d'autres outils. Utilise la résolution de texture ci-dessus."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",
@@ -1812,7 +1820,9 @@
     "nothing": "Activez au moins une map (normales ou occlusion ambiante).",
     "jobLabel": "Baker les maps · {{name}} ({{size}} px)",
     "done": "Maps bakées sur « {{name}} » : {{maps}}",
-    "lowCoverage": "Seulement {{coverage}} % de la surface a trouvé le maillage détaillé : augmentez la distance de la cage."
+    "lowCoverage": "Seulement {{coverage}} % de la surface a trouvé le maillage détaillé : augmentez la distance de la cage.",
+    "saveCurvature": "Enregistrer la carte de courbure",
+    "curvatureSaved": "Carte de courbure enregistrée dans {{name}}"
   },
   "palette": {
     "placeholder": "Rechercher une commande, un outil ou un espace de travail…",

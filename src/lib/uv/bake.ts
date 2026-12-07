@@ -9,6 +9,7 @@ import { setMaterialMaps } from '@/core/commands/scene-commands'
 import { createTexture } from '@/core/project/factory'
 import { meshTargets, primaryMesh } from '@/core/project/scene-ops'
 import { worldMatrix } from '@/core/project/world'
+import { rasterCurvature, vertexCurvature } from '@/geometry/analysis/curvature'
 import { dilate, heightToRgba, mergeBake, type BakeOptions, type BakeResult } from '@/geometry/bake/bake'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { invert, mirrors, multiply, transformPositions } from '@/geometry/mesh/transform'
@@ -122,4 +123,30 @@ export async function bakeSelection(): Promise<void> {
   const coverage = result.texels ? Math.round((result.hits / result.texels) * 100) : 0
   if (!fromSelf && coverage < 90) toast.warning(i18n.t('bake.lowCoverage', { coverage }))
   else toast.success(i18n.t('bake.done', { name: target.name, maps: maps.map((m) => m.slot.toUpperCase()).join(' + ') }))
+}
+
+/**
+ * UV › Bake curvature: a grey map of the active mesh's curvature (white = convex edges, black =
+ * cavities, mid grey = flat) saved as a PNG, for masks in other tools. The same curvature
+ * drives Paint › Mask inside the app.
+ */
+export async function bakeCurvatureMap(): Promise<void> {
+  const api = window.formax
+  if (!api) return void toast.error(i18n.t('project.desktopOnly'))
+  flushPendingEdits()
+  const { history, selection } = useDocumentStore.getState()
+  const scene = history.present.scene
+  const targetId = primaryMesh(scene, selection.activeId)
+  const target = targetId ? scene.nodes[targetId] : undefined
+  const mesh = target?.kind === 'mesh' ? scene.meshes[target.meshId] : undefined
+  if (!target || !mesh) return void toast.info(i18n.t('bake.selectMesh'))
+  if (!mesh.uvs) return void toast.info(i18n.t('bake.needUv', { name: target.name }))
+  const file = await api.fs.showSaveDialog({ title: i18n.t('bake.saveCurvature'), defaultPath: `${target.name} curvature.png`, filters: [{ name: 'PNG', extensions: ['png'] }] })
+  if (!file) return
+  const size = Number(opt('textureResolution', '1024'))
+  const { rgba, mask } = rasterCurvature(mesh.uvs, mesh.indices, vertexCurvature(mesh), size)
+  dilate(rgba, mask, size, Math.max(2, Math.round(size / 128)), [128, 128, 128])
+  for (let i = 3; i < rgba.length; i += 4) rgba[i] = 255
+  await api.fs.writeFile(file, await encodePng(rgba, size))
+  toast.success(i18n.t('bake.curvatureSaved', { name: file.split(/[\\/]/).pop() ?? file }))
 }

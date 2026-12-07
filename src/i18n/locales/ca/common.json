@@ -840,7 +840,10 @@
       "spriteSize": "Full de sprites: amplada del fotograma",
       "spriteStep": "Full de sprites: cada N fotogrames",
       "renderSpriteSheetButton": "Renderitzar full de sprites",
-      "bevelSegments": "Segments del bisell"
+      "bevelSegments": "Segments del bisell",
+      "paintMask": "Màscara",
+      "paintMaskSharpness": "Nitidesa de la màscara",
+      "bakeCurvatureButton": "Cou el mapa de curvatura"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -923,7 +926,10 @@
       "snapIncrement": "Increments",
       "snapVertex": "Vèrtex",
       "snapEdge": "Aresta",
-      "snapFace": "Cara"
+      "snapFace": "Cara",
+      "paintMask_none": "Cap",
+      "paintMask_convex": "Vores (convex)",
+      "paintMask_concave": "Cavitats (còncau)"
     },
     "help": {
       "guidance": "Fins a quin punt el model segueix la referència. Més alt: més fidel, menys variat.",
@@ -962,7 +968,9 @@
       "ikMaxAngle": "Cada articulació de la cadena pot girar com a màxim això des de la seva postura de repòs en cada eix. 0 = sense límit.",
       "bakeHeight": "Distància de la superfície simple a la detallada al llarg de la seva normal, com a mapa en grisos (gris mitjà = sense canvi). Es veu com a relleu si l'objecte no té mapa de normals.",
       "spriteSize": "Amplada de cada fotograma. L'alçada segueix la proporció de la resolució de render. Fa servir el rang de la línia de temps amb fons transparent.",
-      "bevelSegments": "Files a l'amplada de cada aresta bisellada. 1 és un xamfrà pla; més files arrodoneixen l'aresta."
+      "bevelSegments": "Files a l'amplada de cada aresta bisellada. 1 és un xamfrà pla; més files arrodoneixen l'aresta.",
+      "paintMask": "Pinta només on la superfície es corba: a les vores i relleus (convex) o a les cavitats i plecs (còncau). Més nitidesa deixa només la curvatura més forta.",
+      "bakeCurvature": "Desa un PNG en grisos amb la curvatura de la malla activa sobre les seves UV (blanc = vores, negre = cavitats), per fer-lo servir com a màscara en altres eines. Fa servir la resolució de textura de dalt."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -1812,7 +1820,9 @@
     "nothing": "Activa almenys un mapa (normals o oclusió ambiental).",
     "jobLabel": "Fes el bake dels mapes · {{name}} ({{size}} px)",
     "done": "Mapes fets a «{{name}}»: {{maps}}",
-    "lowCoverage": "Només el {{coverage}} % de la superfície ha trobat la malla detallada: augmenta la distància de la gàbia."
+    "lowCoverage": "Només el {{coverage}} % de la superfície ha trobat la malla detallada: augmenta la distància de la gàbia.",
+    "saveCurvature": "Desa el mapa de curvatura",
+    "curvatureSaved": "Mapa de curvatura desat a {{name}}"
   },
   "palette": {
     "placeholder": "Cerca una ordre, una eina o un espai de treball…",

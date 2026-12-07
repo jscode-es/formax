@@ -25,6 +25,14 @@ describe('paint session', () => {
     expect(s.changed).toBe(true)
   })
 
+  it('scales the dab by a per-vertex mask', () => {
+    const s = quad()
+    // Only vertex 1 (x = 1, y = 0) is unmasked: paint fades towards it.
+    s.dab({ center: [0.5, 0.5, 0], radius: 1, color: [255, 0, 0], opacity: 1, hardness: 1, mask: Float32Array.from([0, 1, 0, 0]) })
+    expect(px(s, 60, 2)[0]).toBeGreaterThan(200)
+    expect(px(s, 2, 60)[0]).toBe(0)
+  })
+
   it('never builds up past the brush opacity within one stroke', () => {
     const s = quad()
     s.beginStroke()

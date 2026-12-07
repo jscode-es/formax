@@ -840,7 +840,10 @@
       "spriteSize": "Folla de sprites: ancho do fotograma",
       "spriteStep": "Folla de sprites: cada N fotogramas",
       "renderSpriteSheetButton": "Renderizar folla de sprites",
-      "bevelSegments": "Segmentos do bisel"
+      "bevelSegments": "Segmentos do bisel",
+      "paintMask": "Máscara",
+      "paintMaskSharpness": "Nitidez da máscara",
+      "bakeCurvatureButton": "Cocer mapa de curvatura"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -923,7 +926,10 @@
       "snapIncrement": "Incrementos",
       "snapVertex": "Vértice",
       "snapEdge": "Aresta",
-      "snapFace": "Cara"
+      "snapFace": "Cara",
+      "paintMask_none": "Ningunha",
+      "paintMask_convex": "Bordos (convexo)",
+      "paintMask_concave": "Cavidades (cóncavo)"
     },
     "help": {
       "guidance": "Ata que punto o modelo segue a referencia. Máis alto: máis fiel, menos variado.",
@@ -962,7 +968,9 @@
       "ikMaxAngle": "Cada articulación da cadea pode xirar como moito isto desde a súa pose de repouso en cada eixe. 0 = sen límite.",
       "bakeHeight": "Distancia da superficie simple á detallada ao longo da súa normal, como mapa en grises (gris medio = sen cambio). Vese como relevo se o obxecto non ten mapa de normais.",
       "spriteSize": "Ancho de cada fotograma. O alto segue a proporción da resolución de render. Usa o rango da liña de tempo con fondo transparente.",
-      "bevelSegments": "Filas ao longo do ancho de cada aresta biselada. 1 é un chafrán plano; máis filas arredondan a aresta."
+      "bevelSegments": "Filas ao longo do ancho de cada aresta biselada. 1 é un chafrán plano; máis filas arredondan a aresta.",
+      "paintMask": "Pinta só onde a superficie se curva: en bordos e relevos (convexo) ou en cavidades e pregues (cóncavo). Máis nitidez deixa só a curvatura máis forte.",
+      "bakeCurvature": "Garda un PNG en grises coa curvatura da malla activa sobre as súas UV (branco = bordos, negro = cavidades), para usalo como máscara noutras ferramentas. Usa a resolución de textura de arriba."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",
@@ -1812,7 +1820,9 @@
     "nothing": "Activa polo menos un mapa (normais ou oclusión ambiental).",
     "jobLabel": "Facer o bake dos mapas · {{name}} ({{size}} px)",
     "done": "Mapas feitos en «{{name}}»: {{maps}}",
-    "lowCoverage": "Só o {{coverage}} % da superficie atopou a malla detallada: aumenta a distancia da gaiola."
+    "lowCoverage": "Só o {{coverage}} % da superficie atopou a malla detallada: aumenta a distancia da gaiola.",
+    "saveCurvature": "Gardar mapa de curvatura",
+    "curvatureSaved": "Mapa de curvatura gardado en {{name}}"
   },
   "palette": {
     "placeholder": "Busca unha orde, unha ferramenta ou un espazo de traballo…",

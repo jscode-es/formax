@@ -32,6 +32,7 @@ export const uvTexturesOptions: OptionsDefinition = {
         { id: 'aoSamples', type: 'number', default: 16, min: 1, max: 256 },
         { id: 'aoDistance', type: 'number', default: 0.5, min: 0, step: 0.05, unit: 'm' },
         { id: 'bakeApply', type: 'button', command: 'uv-textures.bakeMaps', variant: 'primary' },
+        { id: 'bakeCurvatureButton', type: 'button', command: 'uv-textures.bakeCurvature', variant: 'outline', helpKey: 'options.help.bakeCurvature' },
         { id: 'bakeHint', type: 'note' },
       ],
     },

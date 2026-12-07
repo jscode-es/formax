@@ -31,7 +31,7 @@ import { useLayoutStore } from '@/stores/layout-store'
 import { useToolStore } from '@/stores/tool-store'
 import { editSculptMask, sculptRedo, sculptUndo, loadBrushAlpha, makeSculptPolygroups, clearSculptPolygroups, maskSculptPolygroup } from '@/lib/sculpt/sculpt-mode'
 import { makeSolid, runPrintChecks, scaleToSize } from '@/lib/print/print-3d'
-import { bakeSelection } from '@/lib/uv/bake'
+import { bakeCurvatureMap, bakeSelection } from '@/lib/uv/bake'
 import { paintRedo, paintUndo } from '@/lib/paint/paint-mode'
 import { weightRedo, weightUndo } from '@/lib/rig/weight-paint-mode'
 import { checkUpdates } from '@/lib/app/updates'
@@ -424,6 +424,7 @@ registerCommand('view.commandPalette', () => {
 
 // ── UV & textures › bake (B7.3) ───────────────────────────────────────────
 registerCommand('uv-textures.bakeMaps', () => void bakeSelection())
+registerCommand('uv-textures.bakeCurvature', () => void bakeCurvatureMap())
 registerCommand('animation.aiAnimation', generateArmatureMotion)
 registerCommand('animation.importMocap', () => void importMocap())
 registerCommand('retopology.quadRemesh', () => void quadRemeshSelection())

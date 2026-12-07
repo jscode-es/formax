@@ -40,6 +40,8 @@ export interface DabParams {
   hardness: number
   /** Erase back to the texture as it was when painting started. */
   erase?: boolean
+  /** Per-vertex strength 0–1 (e.g. a curvature mask), interpolated over each triangle. */
+  mask?: Float32Array
 }
 
 export interface PaintHit {
@@ -265,15 +267,18 @@ export class PaintSession implements PaintTarget {
     const opacity = Math.min(1, Math.max(0, p.opacity))
     let rect: DirtyRect | null = null
     const tris = this.bvh.trianglesNearSphere(hx, hy, hz, r, this.tris)
+    const mask = p.mask && p.mask.length * 3 === positions.length ? p.mask : null
     for (const t of tris) {
       const a = indices[t * 3]! * 3, b = indices[t * 3 + 1]! * 3, c = indices[t * 3 + 2]! * 3
+      const ma = mask ? mask[a / 3]! : 1, mb = mask ? mask[b / 3]! : 1, mc = mask ? mask[c / 3]! : 1
+      if (mask && ma <= 0 && mb <= 0 && mc <= 0) continue
       this.rasterTri(t, (i, x, y, w0, w1, w2) => {
         const px = w0 * positions[a]! + w1 * positions[b]! + w2 * positions[c]!
         const py = w0 * positions[a + 1]! + w1 * positions[b + 1]! + w2 * positions[c + 1]!
         const pz = w0 * positions[a + 2]! + w1 * positions[b + 2]! + w2 * positions[c + 2]!
         const d = Math.hypot(px - hx, py - hy, pz - hz) / r
         if (d >= 1) return
-        const f = d <= hard ? 1 : 1 - smoothstep((d - hard) / (1 - hard))
+        const f = (d <= hard ? 1 : 1 - smoothstep((d - hard) / (1 - hard))) * (mask ? w0 * ma + w1 * mb + w2 * mc : 1)
         const alpha = Math.round(opacity * f * 255)
         if (alpha <= this.strokeAlpha[i]!) return
         this.touch(x, y)

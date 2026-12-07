@@ -13,6 +13,8 @@ export interface PaintBrushState {
   /** 0–1. */
   opacity: number
   hardness: number
+  /** Per-vertex strength 0–1 (curvature mask), or none. */
+  mask?: Float32Array | null
 }
 
 /** What the app hands the viewport while painting (lib/paint/paint-mode). */
@@ -239,6 +241,7 @@ export class PaintController {
       opacity: state.opacity * pressure,
       hardness: state.hardness,
       erase: state.tool === 'eraser',
+      ...(state.mask ? { mask: state.mask } : {}),
     })
     this.markDirty(rect)
   }
