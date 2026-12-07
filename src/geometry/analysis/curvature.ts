@@ -63,7 +63,7 @@ export function vertexCurvature(mesh: CurvatureInput): Float32Array {
     const dx = p[a * 3]! - p[b * 3]!, dy = p[a * 3 + 1]! - p[b * 3 + 1]!, dz = p[a * 3 + 2]! - p[b * 3 + 2]!
     const len2 = dx * dx + dy * dy + dz * dz
     if (len2 < 1e-30) return
-    const k = ((nrm[a * 3]! - nrm[b * 3]!) * dx + (nrm[a * 3 + 1]! - nrm[b * 3 + 1]!) * dy + (nrm[a * 3 + 2]! - nrm[b * 3 + 2]!) * dz) / Math.sqrt(len2)
+    const k = ((nrm[a * 3]! - nrm[b * 3]!) * dx + (nrm[a * 3 + 1]! - nrm[b * 3 + 1]!) * dy + (nrm[a * 3 + 2]! - nrm[b * 3 + 2]!) * dz) / len2
     sum[a] = sum[a]! + k
     sum[b] = sum[b]! + k
     deg[a]!++

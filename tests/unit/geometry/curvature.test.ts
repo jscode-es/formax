@@ -20,6 +20,26 @@ describe('curvature', () => {
     expect(Math.max(...c)).toBeLessThan(0)
   })
 
+  it('is everywhere convex on a torus but strongest on the outer rim', () => {
+    const torus = createPrimitive('torus')
+    const c = vertexCurvature(torus)
+    let outer = -Infinity, inner = Infinity, minAll = Infinity
+    let rMax = 0, rMin = Infinity
+    for (let i = 0; i < c.length; i++) {
+      const r = Math.hypot(torus.positions[i * 3]!, torus.positions[i * 3 + 2]!)
+      rMax = Math.max(rMax, r)
+      rMin = Math.min(rMin, r)
+    }
+    for (let i = 0; i < c.length; i++) {
+      const r = Math.hypot(torus.positions[i * 3]!, torus.positions[i * 3 + 2]!)
+      if (r > rMax - 1e-3) outer = Math.max(outer, c[i]!)
+      if (r < rMin + 1e-3) inner = Math.min(inner, c[i]!)
+      minAll = Math.min(minAll, c[i]!)
+    }
+    expect(minAll).toBeGreaterThan(0)
+    expect(outer).toBeGreaterThan(inner)
+  })
+
   it('turns curvature into a convex or concave mask', () => {
     const c = Float32Array.from([-1, -0.5, 0, 0.5, 1])
     expect(Array.from(curvatureMask(c, 'convex'))).toEqual([0, 0, 0, 0.5, 1])
