@@ -514,7 +514,11 @@
       "viewSet": "Irudia «Ikuspegi anitza»ren {{view}} ikuspegi gisa jarri da.",
       "split": "Orria aurreko, alboko eta atzeko ikuspegietan zatitu da.",
       "needPrompt": "Idatzi lehenik zer marraztu nahi duzun.",
-      "failed": "Ezin izan da irudia marraztu: {{error}}"
+      "failed": "Ezin izan da irudia marraztu: {{error}}",
+      "model": "Eredua",
+      "notInstalled": "instalatu gabe",
+      "installHint": "Instalatu {{name}} irudiak marrazteko.",
+      "manageModels": "Kudeatu ereduak"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "Quad bidezko birsaretzea",
       "artDirector": "Arte-zuzendaria (agentea)",
       "aiPrep": "Prestatu irudia",
-      "brushDynamics": "Pintzelaren dinamika"
+      "brushDynamics": "Pintzelaren dinamika",
+      "aiImage": "IA irudia"
     },
     "fields": {
       "aiProvider": "Hornitzailea",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "Tamainaren aldakuntza",
       "brushAngleJitter": "Angeluaren aldakuntza",
       "brushOpacityJitter": "Opakutasunaren aldakuntza",
-      "brushPressureSize": "Presioak tamaina aldatzen du"
+      "brushPressureSize": "Presioak tamaina aldatzen du",
+      "aiImageModel": "Irudi-eredua"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -986,7 +992,8 @@
       "snapFace": "Aurpegia",
       "paintMask_none": "Bat ere ez",
       "paintMask_convex": "Ertzak (ganbila)",
-      "paintMask_concave": "Barrunbeak (ahurra)"
+      "paintMask_concave": "Barrunbeak (ahurra)",
+      "imageAuto": "Automatikoa (instalatutako onena)"
     },
     "help": {
       "guidance": "Ereduak zenbateraino jarraitzen dion erreferentziari. Handiagoa: fidelagoa, aldakortasun txikiagoa.",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "Sare aktiboaren kurbaduraren PNG gris bat gordetzen du bere UVen gainean (zuria = ertzak, beltza = barrunbeak), beste tresnetan maskara gisa erabiltzeko. Goiko testura-bereizmena erabiltzen du.",
       "brushSpacing": "Ukituen arteko distantzia, diametroaren proportzioan. Txikia = lerro jarraitua; handia = zigilu bereiziak.",
       "brushFollow": "Punta margotzen duzun norabidean biratzen du (zurdak, pintzel lauak).",
-      "brushPressureSize": "Arkatz batekin, gehiago sakatzean pintzela handitzen da (opakutasunak beti jarraitzen dio presioari)."
+      "brushPressureSize": "Arkatz batekin, gehiago sakatzean pintzela handitzen da (opakutasunak beti jarraitzen dio presioari).",
+      "aiImageModel": "Zein eredu lokalek marrazten dituen irudi-estudioko irudiak eta testuratzeko erreferentziak. Automatikoak instalatutako onena erabiltzen du: ForMax Image Pro, gero Image Lite eta azkenik ForMax Shape Medium."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "3D forma",
-      "texture": "Testura"
+      "texture": "Testura",
+      "image": "Irudia"
     },
     "license": {
       "label": "Lizentzia",

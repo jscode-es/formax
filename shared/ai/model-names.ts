@@ -25,6 +25,8 @@ export const MODEL_NAMES: Record<ManagedModelId, ModelNaming> = {
   triposg: { alias: 'ForMax Shape Pro', cdnId: 'shape-pro', upstream: 'TripoSG (VAST-AI Research)', license: { name: 'MIT', url: 'https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE' } },
   'trellis-image-large': { alias: 'ForMax Shape Max', cdnId: 'shape-max', upstream: 'TRELLIS (Microsoft)', license: { name: 'MIT', url: 'https://github.com/microsoft/TRELLIS/blob/main/LICENSE' } },
   'hunyuan3d-2paint': { alias: 'ForMax Paint Pro', cdnId: 'paint-pro', upstream: 'Hunyuan3D-2 Paint (Tencent)', license: { name: HUNYUAN_LICENSE, url: 'https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE' } },
+  'z-image-turbo': { alias: 'ForMax Image Pro', cdnId: 'image-pro', upstream: 'Z-Image Turbo (Tongyi-MAI, Alibaba)', license: { name: 'Apache-2.0', url: 'https://huggingface.co/Tongyi-MAI/Z-Image-Turbo' } },
+  'sdxl-image': { alias: 'ForMax Image Lite', cdnId: 'image-lite', upstream: 'Stable Diffusion XL base 1.0 (Stability AI)', license: { name: 'CreativeML Open RAIL++-M', url: 'https://github.com/Stability-AI/generative-models/blob/main/model_licenses/LICENSE-SDXL1.0' } },
   'trellis2-texture': { alias: 'ForMax Paint Max', cdnId: 'paint-max', upstream: 'TRELLIS.2 (Microsoft) + DINOv3 (Meta)', license: { name: 'MIT (+ DINOv3 License)', url: 'https://github.com/microsoft/TRELLIS.2/blob/main/LICENSE' } },
 }
 
@@ -33,6 +35,8 @@ export const BUNDLED_COMPONENTS: readonly { name: string; usedBy: ManagedModelId
   { name: 'DINOv3 ViT-L/16 (Meta)', usedBy: 'trellis2-texture', license: { name: 'DINOv3 License', url: 'https://ai.meta.com/resources/models-and-libraries/dinov3-license' } },
   { name: 'HunyuanDiT (Tencent)', usedBy: 'hunyuan3d-2mini', license: { name: 'Tencent Hunyuan Community License', url: 'https://huggingface.co/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled' } },
   { name: 'Stable Diffusion XL base 1.0 (Stability AI)', usedBy: 'triposg', license: { name: 'CreativeML Open RAIL++-M', url: 'https://github.com/Stability-AI/generative-models/blob/main/model_licenses/LICENSE-SDXL1.0' } },
+  { name: 'Qwen3-4B text encoder (Alibaba Qwen)', usedBy: 'z-image-turbo', license: { name: 'Apache-2.0', url: 'https://huggingface.co/Qwen/Qwen3-4B' } },
+  { name: 'SDXL VAE fp16 fix (madebyollin)', usedBy: 'sdxl-image', license: { name: 'MIT', url: 'https://huggingface.co/madebyollin/sdxl-vae-fp16-fix' } },
   { name: 'CLIP ViT-L/14 (OpenAI)', usedBy: 'trellis-image-large', license: { name: 'MIT', url: 'https://github.com/openai/CLIP/blob/main/LICENSE' } },
 ]
 

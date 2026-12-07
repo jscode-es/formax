@@ -499,7 +499,11 @@
       "viewSet": "Image set as the {{view}} view of “Multiview”.",
       "split": "Sheet split into front, side and back views.",
       "needPrompt": "Write what you want to draw first.",
-      "failed": "Could not draw the image: {{error}}"
+      "failed": "Could not draw the image: {{error}}",
+      "model": "Model",
+      "notInstalled": "not installed",
+      "installHint": "Install {{name}} to draw images.",
+      "manageModels": "Manage models"
     }
   },
   "timeline": {
@@ -663,7 +667,8 @@
       "quadRemeshSettings": "Quad remesh",
       "artDirector": "Art director (agent)",
       "aiPrep": "Prepare image",
-      "brushDynamics": "Brush dynamics"
+      "brushDynamics": "Brush dynamics",
+      "aiImage": "AI image"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -876,7 +881,8 @@
       "brushSizeJitter": "Size jitter",
       "brushAngleJitter": "Angle jitter",
       "brushOpacityJitter": "Opacity jitter",
-      "brushPressureSize": "Pressure changes size"
+      "brushPressureSize": "Pressure changes size",
+      "aiImageModel": "Image model"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -962,7 +968,8 @@
       "snapFace": "Face",
       "paintMask_none": "None",
       "paintMask_convex": "Edges (convex)",
-      "paintMask_concave": "Cavities (concave)"
+      "paintMask_concave": "Cavities (concave)",
+      "imageAuto": "Automatic (best installed)"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -1006,7 +1013,8 @@
       "bakeCurvature": "Saves a grey PNG of the active mesh's curvature over its UVs (white = edges, black = cavities), for masks in other tools. Uses the texture resolution above.",
       "brushSpacing": "Distance between dabs, as a share of the brush diameter. Low = continuous line, high = separate stamps.",
       "brushFollow": "Turns the tip along the direction you paint (bristles, flat brushes).",
-      "brushPressureSize": "With a pen, pressing harder makes the brush bigger (opacity always follows pressure)."
+      "brushPressureSize": "With a pen, pressing harder makes the brush bigger (opacity always follows pressure).",
+      "aiImageModel": "Which local model draws the image studio's pictures and the references for texturing. Automatic uses the best one installed: ForMax Image Pro, then Image Lite, then ForMax Shape Medium."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1353,7 +1361,8 @@
     },
     "task": {
       "shape": "3D shape",
-      "texture": "Texture"
+      "texture": "Texture",
+      "image": "Image"
     },
     "license": {
       "label": "License",

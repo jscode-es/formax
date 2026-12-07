@@ -56,6 +56,27 @@
         "microsoft/TRELLIS.2-4B",
         "facebook/dinov3-vitl16-pretrain-lvd1689m"
       ]
+    },
+    {
+      "id": "image-pro",
+      "name": "ForMax Image Pro",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "folders": [
+        "Tongyi-MAI/Z-Image-Turbo"
+      ]
+    },
+    {
+      "id": "image-lite",
+      "name": "ForMax Image Lite",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "folders": [
+        "stabilityai/stable-diffusion-xl-base-1.0",
+        "madebyollin/sdxl-vae-fp16-fix"
+      ]
     }
   ]
 }

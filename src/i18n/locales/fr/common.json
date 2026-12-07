@@ -514,7 +514,11 @@
       "viewSet": "Image placée comme vue {{view}} du « Multivue ».",
       "split": "Planche découpée en vues de face, de profil et de dos.",
       "needPrompt": "Écrivez d'abord ce que vous voulez dessiner.",
-      "failed": "Impossible de dessiner l'image : {{error}}"
+      "failed": "Impossible de dessiner l'image : {{error}}",
+      "model": "Modèle",
+      "notInstalled": "non installé",
+      "installHint": "Installez {{name}} pour dessiner des images.",
+      "manageModels": "Gérer les modèles"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "Remaillage en quads",
       "artDirector": "Directeur artistique (agent)",
       "aiPrep": "Préparer l'image",
-      "brushDynamics": "Dynamique du pinceau"
+      "brushDynamics": "Dynamique du pinceau",
+      "aiImage": "Image IA"
     },
     "fields": {
       "aiProvider": "Fournisseur",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "Variation de taille",
       "brushAngleJitter": "Variation d'angle",
       "brushOpacityJitter": "Variation d'opacité",
-      "brushPressureSize": "La pression change la taille"
+      "brushPressureSize": "La pression change la taille",
+      "aiImageModel": "Modèle d'image"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -986,7 +992,8 @@
       "snapFace": "Face",
       "paintMask_none": "Aucun",
       "paintMask_convex": "Arêtes (convexe)",
-      "paintMask_concave": "Cavités (concave)"
+      "paintMask_concave": "Cavités (concave)",
+      "imageAuto": "Automatique (le meilleur installé)"
     },
     "help": {
       "guidance": "Fidélité du modèle à la référence. Plus élevé : plus fidèle, moins varié.",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "Enregistre un PNG en niveaux de gris de la courbure du maillage actif sur ses UV (blanc = arêtes, noir = cavités), comme masque pour d'autres outils. Utilise la résolution de texture ci-dessus.",
       "brushSpacing": "Distance entre les touches, en proportion du diamètre. Bas = ligne continue, haut = empreintes séparées.",
       "brushFollow": "Oriente la forme dans la direction du tracé (poils, pinceaux plats).",
-      "brushPressureSize": "Avec un stylet, appuyer plus fort agrandit le pinceau (l'opacité suit toujours la pression)."
+      "brushPressureSize": "Avec un stylet, appuyer plus fort agrandit le pinceau (l'opacité suit toujours la pression).",
+      "aiImageModel": "Le modèle local qui dessine les images du studio d'image et les références pour texturer. Automatique utilise le meilleur installé : ForMax Image Pro, puis Image Lite, puis ForMax Shape Medium."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "Forme 3D",
-      "texture": "Texture"
+      "texture": "Texture",
+      "image": "Image"
     },
     "license": {
       "label": "Licence",

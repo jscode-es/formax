@@ -22,6 +22,24 @@ export const aiOptions: OptionsDefinition = {
       ],
     },
     {
+      // Who draws images (image studio, references for texturing): ADR 0034.
+      id: 'aiImage',
+      fields: [
+        {
+          id: 'aiImageModel',
+          type: 'select',
+          default: 'auto',
+          choices: [
+            key('auto', 'options.choices.imageAuto'),
+            lit('z-image-turbo', `${MODEL_NAMES['z-image-turbo'].alias} (local)`),
+            lit('sdxl-image', `${MODEL_NAMES['sdxl-image'].alias} (local)`),
+            lit('hunyuan3d-2mini', `${MODEL_NAMES['hunyuan3d-2mini'].alias} (local)`),
+          ],
+          helpKey: 'options.help.aiImageModel',
+        },
+      ],
+    },
+    {
       id: 'aiPrep',
       fields: [
         { id: 'prepFrame', type: 'switch', default: true, helpKey: 'options.help.prepFrame' },

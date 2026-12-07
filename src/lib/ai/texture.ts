@@ -27,6 +27,7 @@ import { composeNegative, composePrompt } from '@/core/ai/style'
 import { getProvider } from '@/ai/providers/registry'
 import { isRemoteTextureProvider } from '@shared/ai/remote-providers'
 import { MODEL_NAMES } from '@shared/ai/model-names'
+import { currentImageModel } from './image-model'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
@@ -62,15 +63,23 @@ async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
   return exportModel(temp, { format: 'glb', upAxis: 'y', scale: 1 })
 }
 
-/** Model whose engine draws reference images from a description (HunyuanDiT ships with it). */
-const DRAW_MODEL: ManagedModelId = 'hunyuan3d-2mini'
-
-/** Draws a reference image from a description with the local engine, as a background job. */
+/**
+ * Draws a reference image from a description with the local image model chosen in AI › Image
+ * (ADR 0034), as a background job. Throws when that model is not installed.
+ */
 export async function drawReference(prompt: string, name: string, negative?: string, seed?: number): Promise<{ mime: string; data: Uint8Array } | null> {
   const api = window.formax
   if (!api) return null
+  const models = await api.ai.models.list()
+  useAiStore.setState({ models })
+  const model = currentImageModel(models)
+  const entry = models.find((m) => m.info.id === model)
+  if (entry?.status.state !== 'installed') {
+    useDialogStore.getState().setModelsOpen(true)
+    throw new Error(i18n.t(entry?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', { name: MODEL_NAMES[model].alias }))
+  }
   const jobId = `img_${Date.now().toString(36)}`
-  const preview = new GenerationPreviewController(jobId, MODEL_NAMES[DRAW_MODEL].alias, { stages: ['preprocess', 'done'], stepProgress: false, intermediatePoints: [] }, { visualParticles: false })
+  const preview = new GenerationPreviewController(jobId, MODEL_NAMES[model].alias, { stages: ['preprocess', 'done'], stepProgress: false, intermediatePoints: [] }, { visualParticles: false })
   const offEvents = api.ai.onEvent((ev) => {
     try {
       preview.handle(ev)
@@ -88,7 +97,7 @@ export async function drawReference(prompt: string, name: string, negative?: str
         const onAbort = () => api.ai.cancel(jobId)
         signal.addEventListener('abort', onAbort, { once: true })
         try {
-          return await whileInferring(() => api.ai.image({ jobId, prompt, ...(negative ? { negative } : {}), seed: seed ?? activeStyle()?.seed ?? opt('seed', 42) }))
+          return await whileInferring(() => api.ai.image({ jobId, model, prompt, ...(negative ? { negative } : {}), seed: seed ?? activeStyle()?.seed ?? opt('seed', 42) }))
         } finally {
           off()
           signal.removeEventListener('abort', onAbort)
@@ -189,7 +198,8 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
     const full = style?.prompt.trim() && !prompt.includes(style.prompt.trim()) ? composePrompt(prompt, style) : prompt
     if (cloud) description = full
     else {
-      const noDraw = missing(DRAW_MODEL, MODEL_NAMES[DRAW_MODEL].alias)
+      const drawer = currentImageModel(models)
+      const noDraw = missing(drawer, MODEL_NAMES[drawer].alias)
       if (noDraw) return { refused: noDraw }
       image = await drawReference(full, node.name, composeNegative(style))
       if (!image) return { cancelled: true }

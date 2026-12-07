@@ -514,7 +514,11 @@
       "viewSet": "Imatge posada com a vista {{view}} del «Multivista».",
       "split": "Full dividit en vistes frontal, lateral i posterior.",
       "needPrompt": "Escriu primer què vols dibuixar.",
-      "failed": "No s'ha pogut dibuixar la imatge: {{error}}"
+      "failed": "No s'ha pogut dibuixar la imatge: {{error}}",
+      "model": "Model",
+      "notInstalled": "no instal·lat",
+      "installHint": "Instal·la {{name}} per dibuixar imatges.",
+      "manageModels": "Gestiona els models"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "Remallat en quads",
       "artDirector": "Director d'art (agent)",
       "aiPrep": "Prepara la imatge",
-      "brushDynamics": "Dinàmica del pinzell"
+      "brushDynamics": "Dinàmica del pinzell",
+      "aiImage": "Imatge IA"
     },
     "fields": {
       "aiProvider": "Proveïdor",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "Variació de mida",
       "brushAngleJitter": "Variació d'angle",
       "brushOpacityJitter": "Variació d'opacitat",
-      "brushPressureSize": "La pressió canvia la mida"
+      "brushPressureSize": "La pressió canvia la mida",
+      "aiImageModel": "Model d'imatge"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -986,7 +992,8 @@
       "snapFace": "Cara",
       "paintMask_none": "Cap",
       "paintMask_convex": "Vores (convex)",
-      "paintMask_concave": "Cavitats (còncau)"
+      "paintMask_concave": "Cavitats (còncau)",
+      "imageAuto": "Automàtic (el millor instal·lat)"
     },
     "help": {
       "guidance": "Fins a quin punt el model segueix la referència. Més alt: més fidel, menys variat.",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "Desa un PNG en grisos amb la curvatura de la malla activa sobre les seves UV (blanc = vores, negre = cavitats), per fer-lo servir com a màscara en altres eines. Fa servir la resolució de textura de dalt.",
       "brushSpacing": "Distància entre tocs, en proporció al diàmetre. Baix = línia contínua; alt = estampes separades.",
       "brushFollow": "Gira la punta en la direcció en què pintes (truges, pinzells plans).",
-      "brushPressureSize": "Amb un llapis, en prémer més el pinzell creix (l'opacitat sempre segueix la pressió)."
+      "brushPressureSize": "Amb un llapis, en prémer més el pinzell creix (l'opacitat sempre segueix la pressió).",
+      "aiImageModel": "Quin model local dibuixa les imatges de l'estudi d'imatge i les referències per texturitzar. Automàtic fa servir el millor instal·lat: ForMax Image Pro, després Image Lite i finalment ForMax Shape Medium."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "Forma 3D",
-      "texture": "Textura"
+      "texture": "Textura",
+      "image": "Imatge"
     },
     "license": {
       "label": "Llicència",

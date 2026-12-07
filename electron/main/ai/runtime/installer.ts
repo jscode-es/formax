@@ -291,15 +291,20 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     const py = pythonOf(id)
 
     begin('source')
-    const zip = path.join(aiRoot(), 'downloads', `${id}.zip`)
-    await download(recipe.sourceZip, zip, abort.signal, (p) => progress({ stepKey: 'aiModels.steps.source', step, progress: p }))
-    const srcRoot = path.join(aiRoot(), 'src', id)
-    await fsp.rm(srcRoot, { recursive: true, force: true })
-    await extract(zip, srcRoot)
-    // A commit archive unpacks to "<repo>-<sha>": keep the recipe's fixed folder name.
-    if (!(await exists(srcDir(id)))) {
-      const dirs = (await fsp.readdir(srcRoot, { withFileTypes: true })).filter((d) => d.isDirectory())
-      if (dirs.length === 1) await fsp.rename(path.join(srcRoot, dirs[0]!.name), srcDir(id))
+    if (recipe.sourceZip) {
+      const zip = path.join(aiRoot(), 'downloads', `${id}.zip`)
+      await download(recipe.sourceZip, zip, abort.signal, (p) => progress({ stepKey: 'aiModels.steps.source', step, progress: p }))
+      const srcRoot = path.join(aiRoot(), 'src', id)
+      await fsp.rm(srcRoot, { recursive: true, force: true })
+      await extract(zip, srcRoot)
+      // A commit archive unpacks to "<repo>-<sha>": keep the recipe's fixed folder name.
+      if (!(await exists(srcDir(id)))) {
+        const dirs = (await fsp.readdir(srcRoot, { withFileTypes: true })).filter((d) => d.isDirectory())
+        if (dirs.length === 1) await fsp.rename(path.join(srcRoot, dirs[0]!.name), srcDir(id))
+      }
+    } else {
+      // Pip-only models: an empty working folder (the engine runs with it as cwd).
+      await fsp.mkdir(srcDir(id), { recursive: true })
     }
 
     begin('torch')

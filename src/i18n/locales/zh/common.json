@@ -514,7 +514,11 @@
       "viewSet": "已将图像设为“多视图”的{{view}}视图。",
       "split": "设定图已拆分为正面、侧面和背面视图。",
       "needPrompt": "请先写下要绘制的内容。",
-      "failed": "无法绘制图像：{{error}}"
+      "failed": "无法绘制图像：{{error}}",
+      "model": "模型",
+      "notInstalled": "未安装",
+      "installHint": "安装 {{name}} 以绘制图像。",
+      "manageModels": "管理模型"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "四边形重网格",
       "artDirector": "美术指导（智能体）",
       "aiPrep": "准备图像",
-      "brushDynamics": "画笔动态"
+      "brushDynamics": "画笔动态",
+      "aiImage": "AI 图像"
     },
     "fields": {
       "aiProvider": "提供方",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "大小抖动",
       "brushAngleJitter": "角度抖动",
       "brushOpacityJitter": "不透明度抖动",
-      "brushPressureSize": "压力改变大小"
+      "brushPressureSize": "压力改变大小",
+      "aiImageModel": "图像模型"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -986,7 +992,8 @@
       "snapFace": "面",
       "paintMask_none": "无",
       "paintMask_convex": "边缘（凸）",
-      "paintMask_concave": "凹陷（凹）"
+      "paintMask_concave": "凹陷（凹）",
+      "imageAuto": "自动（已安装的最佳）"
     },
     "help": {
       "guidance": "模型遵循参考的程度。越高：越忠实，变化越少。",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "将活动网格在其 UV 上的曲率保存为灰度 PNG（白 = 边缘，黑 = 凹陷），可在其他工具中用作遮罩。使用上方的纹理分辨率。",
       "brushSpacing": "笔迹之间的距离（占画笔直径的比例）。低 = 连续线条，高 = 分开的印章。",
       "brushFollow": "让笔尖沿绘制方向旋转（鬃毛、平头刷）。",
-      "brushPressureSize": "使用数位笔时，按得越重画笔越大（不透明度始终跟随压力）。"
+      "brushPressureSize": "使用数位笔时，按得越重画笔越大（不透明度始终跟随压力）。",
+      "aiImageModel": "由哪个本地模型绘制图像工作室的图片和贴图参考。自动会使用已安装的最佳模型：ForMax Image Pro，其次 Image Lite，最后 ForMax Shape Medium。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "3D 形状",
-      "texture": "纹理"
+      "texture": "纹理",
+      "image": "图像"
     },
     "license": {
       "label": "许可证",

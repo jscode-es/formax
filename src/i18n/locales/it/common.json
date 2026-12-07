@@ -514,7 +514,11 @@
       "viewSet": "Immagine impostata come vista {{view}} del «Multivista».",
       "split": "Scheda divisa in viste frontale, laterale e posteriore.",
       "needPrompt": "Scrivi prima cosa vuoi disegnare.",
-      "failed": "Impossibile disegnare l'immagine: {{error}}"
+      "failed": "Impossibile disegnare l'immagine: {{error}}",
+      "model": "Modello",
+      "notInstalled": "non installato",
+      "installHint": "Installa {{name}} per disegnare immagini.",
+      "manageModels": "Gestisci modelli"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "Remesh a quad",
       "artDirector": "Art director (agente)",
       "aiPrep": "Prepara immagine",
-      "brushDynamics": "Dinamica del pennello"
+      "brushDynamics": "Dinamica del pennello",
+      "aiImage": "Immagine IA"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "Variazione dimensione",
       "brushAngleJitter": "Variazione angolo",
       "brushOpacityJitter": "Variazione opacità",
-      "brushPressureSize": "La pressione cambia la dimensione"
+      "brushPressureSize": "La pressione cambia la dimensione",
+      "aiImageModel": "Modello di immagine"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -986,7 +992,8 @@
       "snapFace": "Faccia",
       "paintMask_none": "Nessuna",
       "paintMask_convex": "Spigoli (convesso)",
-      "paintMask_concave": "Cavità (concavo)"
+      "paintMask_concave": "Cavità (concavo)",
+      "imageAuto": "Automatico (il migliore installato)"
     },
     "help": {
       "guidance": "Quanto il modello segue il riferimento. Più alto: più fedele, meno vario.",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "Salva un PNG in scala di grigi della curvatura della mesh attiva sulle sue UV (bianco = spigoli, nero = cavità), come maschera per altri strumenti. Usa la risoluzione della texture qui sopra.",
       "brushSpacing": "Distanza tra i tocchi, in proporzione al diametro. Bassa = linea continua, alta = timbri separati.",
       "brushFollow": "Ruota la punta nella direzione in cui dipingi (setole, pennelli piatti).",
-      "brushPressureSize": "Con una penna, premendo di più il pennello si ingrandisce (l'opacità segue sempre la pressione)."
+      "brushPressureSize": "Con una penna, premendo di più il pennello si ingrandisce (l'opacità segue sempre la pressione).",
+      "aiImageModel": "Quale modello locale disegna le immagini dello studio immagini e i riferimenti per texturizzare. Automatico usa il migliore installato: ForMax Image Pro, poi Image Lite, infine ForMax Shape Medium."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "Forma 3D",
-      "texture": "Texture"
+      "texture": "Texture",
+      "image": "Immagine"
     },
     "license": {
       "label": "Licenza",

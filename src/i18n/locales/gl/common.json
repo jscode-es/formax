@@ -514,7 +514,11 @@
       "viewSet": "Imaxe posta como vista {{view}} do «Multivista».",
       "split": "Folla dividida en vistas frontal, lateral e traseira.",
       "needPrompt": "Escribe primeiro que queres debuxar.",
-      "failed": "Non se puido debuxar a imaxe: {{error}}"
+      "failed": "Non se puido debuxar a imaxe: {{error}}",
+      "model": "Modelo",
+      "notInstalled": "non instalado",
+      "installHint": "Instala {{name}} para debuxar imaxes.",
+      "manageModels": "Xestionar modelos"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "Remallado en quads",
       "artDirector": "Director de arte (axente)",
       "aiPrep": "Preparar a imaxe",
-      "brushDynamics": "Dinámica do pincel"
+      "brushDynamics": "Dinámica do pincel",
+      "aiImage": "Imaxe IA"
     },
     "fields": {
       "aiProvider": "Provedor",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "Variación de tamaño",
       "brushAngleJitter": "Variación de ángulo",
       "brushOpacityJitter": "Variación de opacidade",
-      "brushPressureSize": "A presión cambia o tamaño"
+      "brushPressureSize": "A presión cambia o tamaño",
+      "aiImageModel": "Modelo de imaxe"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -986,7 +992,8 @@
       "snapFace": "Cara",
       "paintMask_none": "Ningunha",
       "paintMask_convex": "Bordos (convexo)",
-      "paintMask_concave": "Cavidades (cóncavo)"
+      "paintMask_concave": "Cavidades (cóncavo)",
+      "imageAuto": "Automático (o mellor instalado)"
     },
     "help": {
       "guidance": "Ata que punto o modelo segue a referencia. Máis alto: máis fiel, menos variado.",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "Garda un PNG en grises coa curvatura da malla activa sobre as súas UV (branco = bordos, negro = cavidades), para usalo como máscara noutras ferramentas. Usa a resolución de textura de arriba.",
       "brushSpacing": "Distancia entre toques, en proporción ao diámetro. Baixo = liña continua; alto = estampas separadas.",
       "brushFollow": "Xira a punta na dirección na que pintas (cerdas, pinceis planos).",
-      "brushPressureSize": "Cun lapis, ao apertar máis o pincel medra (a opacidade sempre segue a presión)."
+      "brushPressureSize": "Cun lapis, ao apertar máis o pincel medra (a opacidade sempre segue a presión).",
+      "aiImageModel": "Que modelo local debuxa as imaxes do estudo de imaxe e as referencias para texturizar. Automático usa o mellor instalado: ForMax Image Pro, despois Image Lite e por último ForMax Shape Medium."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "Forma 3D",
-      "texture": "Textura"
+      "texture": "Textura",
+      "image": "Imaxe"
     },
     "license": {
       "label": "Licenza",

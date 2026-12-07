@@ -1,4 +1,5 @@
 import type { RemoteAiProviderId, RemoteTextureProviderId } from '../ai/remote-providers'
+import type { ImageModelId } from './ai-models'
 
 /** Shared AI generation types (renderer ⇄ main). */
 export type LocalAiProviderId = 'hunyuan3d' | 'trellis' | 'triposg'
@@ -39,9 +40,11 @@ export interface AiProgress {
   stageKey: string
 }
 
-/** Draws a reference image from a description (text → image with the shape model's HunyuanDiT). */
+/** Draws an image from a description with a local image model (ADR 0034). */
 export interface AiImageRequest {
   jobId: string
+  /** Model that draws it (default: ForMax Shape Medium's HunyuanDiT, the one installed first). */
+  model?: ImageModelId
   prompt: string
   /** Things to avoid (a style's), added to the model's own negative prompt. */
   negative?: string

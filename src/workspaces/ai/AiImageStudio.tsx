@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Download, Image as ImageIcon, Scissors, Sparkles, X } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, Textarea } from '@kivora/nextjs'
 import { AiTaskButton } from '@/components/ai/AiTaskButton'
@@ -8,9 +9,46 @@ import { AppSelect } from '@/components/ui/AppSelect'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { modelFromImage, saveImage, splitTurnaround, sendToSingle, sendToView } from '@/lib/ai/image-studio'
 import { executeCommand } from '@/lib/commands/app-commands'
+import { IMAGE_MODEL_OPTION, installedIds, pickImageModel } from '@/lib/ai/image-model'
 import { useAiStore, type ImageStyle, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
+import { useDialogStore } from '@/stores/dialog-store'
+import { useOptionsStore } from '@/stores/options-store'
+import { MODEL_NAMES } from '@shared/ai/model-names'
+import { IMAGE_MODEL_IDS } from '@shared/types/ai-models'
 
 const STYLES: ImageStyle[] = ['object', 'front', 'turnaround']
+
+/** Model picker: "auto" or one of the local image models, marking those not installed. */
+function ImageModelPicker() {
+  const { t } = useTranslation()
+  const models = useAiStore((s) => s.models)
+  const choice = useOptionsStore((s) => (s.values[IMAGE_MODEL_OPTION] as string | undefined) ?? 'auto')
+  const setValue = useOptionsStore((s) => s.setValue)
+  useEffect(() => {
+    // Fresh install states when the studio opens (installs happen in the models dialog).
+    void window.formax?.ai.models.list().then((list) => useAiStore.setState({ models: list }))
+  }, [])
+  const installed = installedIds(models)
+  const label = (id: string) => (id === 'auto' ? t('options.choices.imageAuto') : `${MODEL_NAMES[id as keyof typeof MODEL_NAMES].alias}${installed.has(id) ? '' : ` · ${t('ai.image.notInstalled')}`}`)
+  const options = ['auto', ...IMAGE_MODEL_IDS].map((id) => ({ value: id, label: label(id) }))
+  const resolved = pickImageModel(choice, installed)
+  return (
+    <>
+      <div className="option-row">
+        <span className="option-label">{t('ai.image.model')}</span>
+        <AppSelect aria-label={t('ai.image.model')} isSearchable={false} options={options} value={{ value: choice, label: label(choice) }} onChange={(o) => o && setValue(IMAGE_MODEL_OPTION, o.value)} />
+      </div>
+      {!installed.has(resolved) && (
+        <p className="option-note">
+          {t('ai.image.installHint', { name: MODEL_NAMES[resolved].alias })}{' '}
+          <Button size="sm" variant="outline" onClick={() => useDialogStore.getState().setModelsOpen(true)}>
+            {t('ai.image.manageModels')}
+          </Button>
+        </p>
+      )}
+    </>
+  )
+}
 const VIEWS: ReferenceView[] = ['front', 'back', 'left', 'right', 'top']
 
 /** One generated image with what can be done with it. */
@@ -61,6 +99,7 @@ export function AiImageStudio() {
   return (
     <div className="ai-image-studio">
       <Textarea value={imagePrompt} onChange={(e) => setImagePrompt(e.currentTarget.value)} placeholder={t('ai.image.promptPlaceholder')} minRows={4} autoResize showCount maxLength={600} />
+      <ImageModelPicker />
       <div className="option-row">
         <span className="option-label">{t('ai.image.style')}</span>
         <AppSelect

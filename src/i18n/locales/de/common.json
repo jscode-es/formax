@@ -514,7 +514,11 @@
       "viewSet": "Bild als Ansicht {{view}} der „Mehrfachansicht“ gesetzt.",
       "split": "Blatt in Vorder-, Seiten- und Rückansicht geteilt.",
       "needPrompt": "Schreibe zuerst, was gezeichnet werden soll.",
-      "failed": "Das Bild konnte nicht gezeichnet werden: {{error}}"
+      "failed": "Das Bild konnte nicht gezeichnet werden: {{error}}",
+      "model": "Modell",
+      "notInstalled": "nicht installiert",
+      "installHint": "Installiere {{name}}, um Bilder zu zeichnen.",
+      "manageModels": "Modelle verwalten"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "Quad-Remesh",
       "artDirector": "Art Director (Agent)",
       "aiPrep": "Bild vorbereiten",
-      "brushDynamics": "Pinseldynamik"
+      "brushDynamics": "Pinseldynamik",
+      "aiImage": "KI-Bild"
     },
     "fields": {
       "aiProvider": "Anbieter",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "Größen-Jitter",
       "brushAngleJitter": "Winkel-Jitter",
       "brushOpacityJitter": "Deckkraft-Jitter",
-      "brushPressureSize": "Druck ändert die Größe"
+      "brushPressureSize": "Druck ändert die Größe",
+      "aiImageModel": "Bildmodell"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -986,7 +992,8 @@
       "snapFace": "Fläche",
       "paintMask_none": "Keine",
       "paintMask_convex": "Kanten (konvex)",
-      "paintMask_concave": "Vertiefungen (konkav)"
+      "paintMask_concave": "Vertiefungen (konkav)",
+      "imageAuto": "Automatisch (bestes installiertes)"
     },
     "help": {
       "guidance": "Wie stark das Modell der Referenz folgt. Höher: treuer, weniger Vielfalt.",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "Speichert ein Graustufen-PNG der Krümmung des aktiven Meshes über seine UVs (weiß = Kanten, schwarz = Vertiefungen) als Maske für andere Werkzeuge. Verwendet die Texturauflösung oben.",
       "brushSpacing": "Abstand zwischen den Tupfern als Anteil des Durchmessers. Niedrig = durchgehende Linie, hoch = einzelne Stempel.",
       "brushFollow": "Dreht die Spitze in Malrichtung (Borsten, Flachpinsel).",
-      "brushPressureSize": "Mit einem Stift wird der Pinsel bei stärkerem Druck größer (die Deckkraft folgt immer dem Druck)."
+      "brushPressureSize": "Mit einem Stift wird der Pinsel bei stärkerem Druck größer (die Deckkraft folgt immer dem Druck).",
+      "aiImageModel": "Welches lokale Modell die Bilder des Bildstudios und die Referenzen zum Texturieren zeichnet. Automatisch nimmt das beste installierte: ForMax Image Pro, dann Image Lite, dann ForMax Shape Medium."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "3D-Form",
-      "texture": "Textur"
+      "texture": "Textur",
+      "image": "Bild"
     },
     "license": {
       "label": "Lizenz",

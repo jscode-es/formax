@@ -2,13 +2,17 @@ import type { Compatibility, ModelRequirements } from '../ai/compatibility'
 import type { TransferProgress } from '../cdn/transfer'
 
 /** Managed local AI models (downloaded and run by the app). */
-export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large' | 'hunyuan3d-2paint' | 'triposg' | 'trellis2-texture'
+export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large' | 'hunyuan3d-2paint' | 'triposg' | 'trellis2-texture' | 'z-image-turbo' | 'sdxl-image'
+
+/** Models that draw images from a description (image studio, references for text → 3D and texturing). */
+export type ImageModelId = 'z-image-turbo' | 'sdxl-image' | 'hunyuan3d-2mini'
+export const IMAGE_MODEL_IDS: readonly ImageModelId[] = ['z-image-turbo', 'sdxl-image', 'hunyuan3d-2mini']
 
 export interface ManagedModelInfo {
   id: ManagedModelId
-  /** Provider it powers; texture models texture existing meshes. */
-  provider: 'hunyuan3d' | 'trellis' | 'hunyuan3d-paint' | 'triposg' | 'trellis2-paint'
-  task: 'shape' | 'texture'
+  /** Provider it powers; texture models texture existing meshes; image models draw pictures. */
+  provider: 'hunyuan3d' | 'trellis' | 'hunyuan3d-paint' | 'triposg' | 'trellis2-paint' | 'image'
+  task: 'shape' | 'texture' | 'image'
   /** ForMax alias, shown everywhere in the app (shared/ai/model-names.ts). */
   name: string
   /** The model it is built on and its publisher (license details and credits). */

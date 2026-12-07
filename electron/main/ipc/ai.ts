@@ -2,7 +2,7 @@ import { ipcMain } from 'electron'
 import { z } from 'zod'
 import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../../shared/types/ai'
-import type { ManagedModelId } from '../../../shared/types/ai-models'
+import { IMAGE_MODEL_IDS, type ImageModelId, type ManagedModelId } from '../../../shared/types/ai-models'
 import { generateWithEngine, imageWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel, requiredModels } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
@@ -53,6 +53,7 @@ const textureSchema = z.object({
 
 const imageSchema = z.object({
   jobId: z.string().min(1).max(100),
+  model: z.enum(IMAGE_MODEL_IDS as unknown as [ImageModelId, ...ImageModelId[]]).optional(),
   prompt: z.string().trim().min(1).max(2000),
   negative: z.string().max(2000).optional(),
   seed: z.number().int().min(0),
@@ -121,7 +122,7 @@ export function registerAiHandlers(): void {
     try {
       send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
       return await imageWithEngine(
-        'hunyuan3d-2mini',
+        req.model ?? 'hunyuan3d-2mini',
         req,
         (event) => {
           send(IpcChannels.aiEvent, event)

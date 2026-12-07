@@ -25,8 +25,12 @@ export interface Recipe {
    */
   revision: number
   python: string
-  /** Source archive, pinned to a commit (githubArchive) so every install gets the same code. */
-  sourceZip: string
+  /**
+   * Source archive, pinned to a commit (githubArchive) so every install gets the same code.
+   * None for models that run on pip packages alone (image models on diffusers): src/<id>/<sourceDir>
+   * is then an empty working folder.
+   */
+  sourceZip?: string
   /**
    * Folder the source is kept in (src/<id>/<sourceDir>). The archive's own top folder is renamed
    * to it, so pinning a new commit does not move an existing install.
@@ -371,6 +375,90 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         '--dino_path', path.join(weightsDir, 'facebook', 'dinov3-vitl16-pretrain-lvd1689m'),
       ],
       env: { ATTN_BACKEND: 'xformers', SPARSE_ATTN_BACKEND: 'xformers', SPARSE_CONV_BACKEND: 'flex_gemm', HF_HUB_OFFLINE: '1', PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True' },
+    }),
+  },
+  // Image models (ADR 0034): draw pictures from a description with diffusers; no source archive.
+  'z-image-turbo': {
+    info: {
+      id: 'z-image-turbo',
+      provider: 'image',
+      task: 'image',
+      name: MODEL_NAMES['z-image-turbo'].alias,
+      upstream: MODEL_NAMES['z-image-turbo'].upstream,
+      // The published transformer is fp32 (~25 GB, cast to bf16 on load) + Qwen3-4B text encoder
+      // (~8 GB) + VAE, plus torch and diffusers.
+      diskGb: 40,
+      // Under ~20 GB of VRAM the transformer is loaded in 4-bit (bitsandbytes) and the rest is
+      // offloaded to system memory: 8 GB is enough, at some quality and speed cost.
+      vramGb: 8,
+      experimental: true,
+      // Code, weights and the Qwen3 text encoder: Apache-2.0.
+      license: { ...MODEL_NAMES['z-image-turbo'].license, restrictions: [] },
+      requirements: {
+        // bitsandbytes and bf16 on CUDA; other backends would need 24 GB+ of unified memory.
+        backends: ['cuda'],
+        platforms: ['win32', 'linux'],
+        minGpuMemoryMb: 8 * 1024,
+        minRamMb: 32 * 1024,
+        diskMb: 42 * 1024,
+      },
+    },
+    python: '3.11',
+    sourceDir: 'z-image',
+    revision: 1,
+    torchExtras: {},
+    // ZImagePipeline arrived in diffusers 0.36; the Qwen3 text encoder needs transformers 4.51+.
+    extraPackages: ['huggingface_hub', 'diffusers>=0.36', 'transformers>=4.51', 'accelerate', 'safetensors', 'sentencepiece', 'bitsandbytes>=0.45', 'pillow'],
+    editable: false,
+    weights: [{ repo: 'Tongyi-MAI/Z-Image-Turbo', subfolders: [], patterns: ['model_index.json', '*/*.json', '*/*.txt', '*/*.safetensors', 'tokenizer/*'] }],
+    start: (weightsDir, backend) => ({
+      script: 'image_engine.py',
+      args: ['--kind', 'zimage', '--model_path', path.join(weightsDir, 'Tongyi-MAI', 'Z-Image-Turbo'), '--device', torchDevice(backend)],
+      env: {},
+    }),
+  },
+  'sdxl-image': {
+    info: {
+      id: 'sdxl-image',
+      provider: 'image',
+      task: 'image',
+      name: MODEL_NAMES['sdxl-image'].alias,
+      upstream: MODEL_NAMES['sdxl-image'].upstream,
+      // fp16 weights (~7 GB, shared with ForMax Shape Pro) + its fp16 VAE fix, plus torch and diffusers.
+      diskGb: 12,
+      vramGb: 6,
+      experimental: false,
+      // CreativeML Open RAIL++-M: commercial use allowed with use-based restrictions; VAE fix MIT.
+      license: { ...MODEL_NAMES['sdxl-image'].license, restrictions: [] },
+      requirements: {
+        backends: ['cuda', 'mps', 'cpu'],
+        experimentalBackends: ['mps'],
+        platforms: ['win32', 'linux', 'darwin'],
+        minGpuMemoryMb: 6 * 1024,
+        minRamMb: 16 * 1024,
+        diskMb: 14 * 1024,
+      },
+    },
+    python: '3.11',
+    sourceDir: 'sdxl',
+    revision: 1,
+    torchExtras: {},
+    extraPackages: ['huggingface_hub', 'diffusers>=0.30', 'transformers>=4.46', 'accelerate', 'safetensors', 'pillow'],
+    editable: false,
+    // The same files ForMax Shape Pro downloads (weights/ is shared: installed once).
+    weights: [
+      { repo: 'stabilityai/stable-diffusion-xl-base-1.0', subfolders: [], patterns: ['model_index.json', '*/config.json', 'scheduler/*', 'tokenizer/*', 'tokenizer_2/*', '*/*.fp16.safetensors'] },
+      { repo: 'madebyollin/sdxl-vae-fp16-fix', subfolders: [], patterns: ['config.json', 'diffusion_pytorch_model.safetensors'] },
+    ],
+    start: (weightsDir, backend) => ({
+      script: 'image_engine.py',
+      args: [
+        '--kind', 'sdxl',
+        '--model_path', path.join(weightsDir, 'stabilityai', 'stable-diffusion-xl-base-1.0'),
+        '--vae_path', path.join(weightsDir, 'madebyollin', 'sdxl-vae-fp16-fix'),
+        '--device', torchDevice(backend),
+      ],
+      env: backend === 'mps' ? { PYTORCH_ENABLE_MPS_FALLBACK: '1' } : ({} as Record<string, string>),
     }),
   },
 }

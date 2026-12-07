@@ -514,7 +514,11 @@
       "viewSet": "画像をマルチビューの{{view}}ビューに設定しました。",
       "split": "シートを正面・側面・背面ビューに分割しました。",
       "needPrompt": "先に描きたいものを入力してください。",
-      "failed": "画像を描けませんでした：{{error}}"
+      "failed": "画像を描けませんでした：{{error}}",
+      "model": "モデル",
+      "notInstalled": "未インストール",
+      "installHint": "画像を描くには {{name}} をインストールしてください。",
+      "manageModels": "モデルを管理"
     }
   },
   "timeline": {
@@ -687,7 +691,8 @@
       "quadRemeshSettings": "クアッドリメッシュ",
       "artDirector": "アートディレクター（エージェント）",
       "aiPrep": "画像を準備",
-      "brushDynamics": "ブラシのダイナミクス"
+      "brushDynamics": "ブラシのダイナミクス",
+      "aiImage": "AI 画像"
     },
     "fields": {
       "aiProvider": "プロバイダー",
@@ -900,7 +905,8 @@
       "brushSizeJitter": "サイズのジッター",
       "brushAngleJitter": "角度のジッター",
       "brushOpacityJitter": "不透明度のジッター",
-      "brushPressureSize": "筆圧でサイズを変える"
+      "brushPressureSize": "筆圧でサイズを変える",
+      "aiImageModel": "画像モデル"
     },
     "choices": {
       "local": "ローカル（このコンピューター）",
@@ -986,7 +992,8 @@
       "snapFace": "面",
       "paintMask_none": "なし",
       "paintMask_convex": "エッジ（凸）",
-      "paintMask_concave": "くぼみ（凹）"
+      "paintMask_concave": "くぼみ（凹）",
+      "imageAuto": "自動（インストール済みの最良）"
     },
     "help": {
       "guidance": "モデルが参照にどれだけ従うか。高いほど忠実で、バリエーションが減ります。",
@@ -1030,7 +1037,8 @@
       "bakeCurvature": "アクティブなメッシュの曲率を UV 上のグレースケール PNG として保存します（白 = エッジ、黒 = くぼみ）。他のツールのマスク用です。上のテクスチャ解像度を使います。",
       "brushSpacing": "スタンプの間隔（ブラシ直径に対する割合）。小さい＝連続した線、大きい＝離れたスタンプ。",
       "brushFollow": "描く方向に先端を回転させます（毛筆・平筆）。",
-      "brushPressureSize": "ペンで強く押すとブラシが大きくなります（不透明度は常に筆圧に従います）。"
+      "brushPressureSize": "ペンで強く押すとブラシが大きくなります（不透明度は常に筆圧に従います）。",
+      "aiImageModel": "画像スタジオの画像とテクスチャ用の参照を描くローカルモデル。自動はインストール済みで最良のものを使います：ForMax Image Pro、次に Image Lite、最後に ForMax Shape Medium。"
     },
     "notes": {
       "activeUvSource": "モデルをインポートまたは生成して UV を編集します。",
@@ -1392,7 +1400,8 @@
     },
     "task": {
       "shape": "3D 形状",
-      "texture": "テクスチャ"
+      "texture": "テクスチャ",
+      "image": "画像"
     },
     "license": {
       "label": "ライセンス",

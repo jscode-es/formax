@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Ban, Box, ChevronRight, CircleCheck, CircleStop, Cloud, Download, ExternalLink, FlaskConical, Info, KeyRound, Paintbrush, Pause, RefreshCw, Scale, Search, Trash2, TriangleAlert, X,
+  Ban, Box, ChevronRight, CircleCheck, CircleStop, Cloud, Download, ExternalLink, FlaskConical, Image as ImageIcon, Info, KeyRound, Paintbrush, Pause, RefreshCw, Scale, Search, Trash2, TriangleAlert, X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -272,7 +272,7 @@ function LocalModelRow({
     <div className="model-row">
       <div className="model-head">
         <span className="model-icon">
-          <Icon icon={info.task === 'texture' ? Paintbrush : Box} size={18} />
+          <Icon icon={info.task === 'texture' ? Paintbrush : info.task === 'image' ? ImageIcon : Box} size={18} />
         </span>
         <div className="model-head-text">
           <span className="model-name">
