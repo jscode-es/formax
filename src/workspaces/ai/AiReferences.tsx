@@ -147,7 +147,16 @@ export function AiReferences() {
 
         <TabsContent value="batch" className="ai-tab">
           <div className="ai-image-batch">
-            <div className="ai-image-batch-grid">
+            {/* Empty: the same large drop area as "One view". With images: thumbnails plus an add tile. */}
+            {images.length === 0 && (
+              <div className="drop-slot-wrap tall">
+                <button type="button" className="drop-slot" onClick={() => void pickReferences().then((imgs) => imgs.length && addImages(imgs))}>
+                  <Icon icon={ImagePlus} size={18} strokeWidth={1.5} />
+                  <span>{t('ai.dropImages')}</span>
+                </button>
+              </div>
+            )}
+            <div className="ai-image-batch-grid" hidden={images.length === 0}>
               {images.map((img, i) => (
                 <div key={img.previewUrl} className="drop-slot-wrap">
                   <div className="drop-slot filled" title={img.name}>

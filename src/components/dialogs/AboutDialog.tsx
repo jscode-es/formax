@@ -1,6 +1,6 @@
 'use client'
 
-import { BookOpen, Check, Copy, ExternalLink, RefreshCw } from 'lucide-react'
+import { BookOpen, Check, Copy, ExternalLink, Scale } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle, Icon } from '@kivora/nextjs'
@@ -8,12 +8,16 @@ import { toast } from '@/lib/notify/toast'
 import { useDialogStore } from '@/stores/dialog-store'
 import type { AppInfo } from '@shared/types/formax-api'
 import type { HardwareProfile } from '@shared/types/system'
-import { MODEL_NAMES, MODEL_NOTICES } from '@shared/ai/model-names'
 
 /** Public source repository (same one the update check reads releases from). */
 const REPOSITORY = 'https://github.com/jscode-es/formax'
 const OS_NAMES: Record<string, string> = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }
 const gb = (mb: number) => `${Math.round((mb / 1024) * 10) / 10} GB`
+/** Without Windows' software adapter, unless it is the only one. */
+const realGpus = (gpus: HardwareProfile['gpus']) => {
+  const real = gpus.filter((g) => !/basic render driver/i.test(g.name))
+  return real.length ? real : gpus
+}
 
 /** Plain-text summary for bug reports: version, runtime and hardware. */
 export function systemReport(info: AppInfo | null, hw: HardwareProfile | null): string {
@@ -83,43 +87,26 @@ function AboutContent() {
         {hw && hw.gpus.length > 0 && (
           <>
             <dt>{t('about.gpu')}</dt>
-            <dd>{hw.gpus.map((g) => `${g.name}${g.vramMb ? ` · ${gb(g.vramMb)}` : ''}`).join(' + ')}</dd>
+            <dd>{realGpus(hw.gpus).map((g) => `${g.name}${g.vramMb ? ` · ${gb(g.vramMb)}` : ''}`).join(' + ')}</dd>
           </>
         )}
-        <dt>{t('about.license')}</dt>
-        <dd>{t('about.licenseValue')}</dd>
       </dl>
 
-      <p className="about-credits">{t('about.credits')}</p>
-
-      {/* The models behind the ForMax aliases, and the notices their licenses require. */}
-      <section className="about-models">
-        <h4>{t('about.modelsTitle')}</h4>
-        <ul>
-          {Object.values(MODEL_NAMES).map((m) => (
-            <li key={m.cdnId}>
-              <strong>{m.alias}</strong> · {m.upstream}
-            </li>
-          ))}
-        </ul>
-        <p>
-          {t('about.modelsNote')} {MODEL_NOTICES.join(' · ')}
-        </p>
-      </section>
-
       <DialogFooter className="about-actions">
-        <Button variant="ghost" size="sm" onClick={() => void window.open(REPOSITORY, '_blank')}>
-          <Icon icon={ExternalLink} size={14} />
-          GitHub
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => openHelp('docs')}>
-          <Icon icon={BookOpen} size={14} />
-          {t('menu.docs')}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => openHelp('updates')}>
-          <Icon icon={RefreshCw} size={14} />
-          {t('menu.checkUpdates')}
-        </Button>
+        <div className="about-links">
+          <Button variant="ghost" size="sm" onClick={() => openHelp('docs')}>
+            <Icon icon={BookOpen} size={14} />
+            {t('menu.docs')}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => openHelp('legal')}>
+            <Icon icon={Scale} size={14} />
+            {t('menu.legal')}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => void window.open(REPOSITORY, '_blank')}>
+            <Icon icon={ExternalLink} size={14} />
+            GitHub
+          </Button>
+        </div>
         <Button size="sm" onClick={() => void copy()}>
           <Icon icon={copied ? Check : Copy} size={14} />
           {copied ? t('about.copied') : t('about.copy')}

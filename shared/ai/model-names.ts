@@ -14,15 +14,27 @@ export interface ModelNaming {
   cdnId: string
   /** The model this is built on and who publishes it (credits and license details). */
   upstream: string
+  /** License of the model's weights and code, as published. */
+  license: { name: string; url: string }
 }
 
+const HUNYUAN_LICENSE = 'Tencent Hunyuan 3D 2.0 Community License'
+
 export const MODEL_NAMES: Record<ManagedModelId, ModelNaming> = {
-  'hunyuan3d-2mini': { alias: 'ForMax Shape Medium', cdnId: 'shape-medium', upstream: 'Hunyuan3D-2 mini (Tencent)' },
-  triposg: { alias: 'ForMax Shape Pro', cdnId: 'shape-pro', upstream: 'TripoSG (VAST-AI Research)' },
-  'trellis-image-large': { alias: 'ForMax Shape Max', cdnId: 'shape-max', upstream: 'TRELLIS (Microsoft)' },
-  'hunyuan3d-2paint': { alias: 'ForMax Paint Pro', cdnId: 'paint-pro', upstream: 'Hunyuan3D-2 Paint (Tencent)' },
-  'trellis2-texture': { alias: 'ForMax Paint Max', cdnId: 'paint-max', upstream: 'TRELLIS.2 (Microsoft) + DINOv3 (Meta)' },
+  'hunyuan3d-2mini': { alias: 'ForMax Shape Medium', cdnId: 'shape-medium', upstream: 'Hunyuan3D-2 mini (Tencent)', license: { name: HUNYUAN_LICENSE, url: 'https://huggingface.co/tencent/Hunyuan3D-2mini/blob/main/LICENSE' } },
+  triposg: { alias: 'ForMax Shape Pro', cdnId: 'shape-pro', upstream: 'TripoSG (VAST-AI Research)', license: { name: 'MIT', url: 'https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE' } },
+  'trellis-image-large': { alias: 'ForMax Shape Max', cdnId: 'shape-max', upstream: 'TRELLIS (Microsoft)', license: { name: 'MIT', url: 'https://github.com/microsoft/TRELLIS/blob/main/LICENSE' } },
+  'hunyuan3d-2paint': { alias: 'ForMax Paint Pro', cdnId: 'paint-pro', upstream: 'Hunyuan3D-2 Paint (Tencent)', license: { name: HUNYUAN_LICENSE, url: 'https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE' } },
+  'trellis2-texture': { alias: 'ForMax Paint Max', cdnId: 'paint-max', upstream: 'TRELLIS.2 (Microsoft) + DINOv3 (Meta)', license: { name: 'MIT (+ DINOv3 License)', url: 'https://github.com/microsoft/TRELLIS.2/blob/main/LICENSE' } },
 }
+
+/** Other models that come with the ones above (encoders and image generators), with their own licenses. */
+export const BUNDLED_COMPONENTS: readonly { name: string; usedBy: ManagedModelId; license: { name: string; url: string } }[] = [
+  { name: 'DINOv3 ViT-L/16 (Meta)', usedBy: 'trellis2-texture', license: { name: 'DINOv3 License', url: 'https://ai.meta.com/resources/models-and-libraries/dinov3-license' } },
+  { name: 'HunyuanDiT (Tencent)', usedBy: 'hunyuan3d-2mini', license: { name: 'Tencent Hunyuan Community License', url: 'https://huggingface.co/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled' } },
+  { name: 'Stable Diffusion XL base 1.0 (Stability AI)', usedBy: 'triposg', license: { name: 'CreativeML Open RAIL++-M', url: 'https://github.com/Stability-AI/generative-models/blob/main/model_licenses/LICENSE-SDXL1.0' } },
+  { name: 'CLIP ViT-L/14 (OpenAI)', usedBy: 'trellis-image-large', license: { name: 'MIT', url: 'https://github.com/openai/CLIP/blob/main/LICENSE' } },
+]
 
 /** Notices some licenses require to be displayed as they are (DINOv3 License). */
 export const MODEL_NOTICES = ['Built with DINOv3'] as const

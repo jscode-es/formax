@@ -6,6 +6,7 @@ import { createMainWindow } from './windows/main-window'
 import { APP_USER_MODEL_ID } from './app/app-id'
 import { registerDevAppUserModelId } from './app/register-app-id'
 import { initAppLog } from './logging/app-log'
+import { stopMonitor } from './system/monitor'
 import { initSentry } from './monitoring/sentry'
 
 const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
@@ -44,6 +45,9 @@ void app.whenReady().then(async () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow(isDev)
   })
 })
+
+// The live monitor's samplers (nvidia-smi, disk counters) never outlive the app.
+app.on('will-quit', () => stopMonitor())
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

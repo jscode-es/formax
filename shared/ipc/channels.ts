@@ -38,6 +38,7 @@ export const IpcChannels = {
   fsDelete: 'fs:delete',
   appGetPaths: 'app:get-paths',
   appGetHardware: 'app:get-hardware',
+  appSystemStats: 'app:system-stats',
   aiModelsList: 'ai-models:list',
   aiModelsInstall: 'ai-models:install',
   aiModelsCancel: 'ai-models:cancel',

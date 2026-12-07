@@ -16,6 +16,7 @@ const api: FormaxApi = {
     getInfo: () => ipcRenderer.invoke('app:get-info'),
     getPaths: () => ipcRenderer.invoke('app:get-paths'),
     getHardware: () => ipcRenderer.invoke('app:get-hardware'),
+    systemStats: () => ipcRenderer.invoke('app:system-stats'),
     checkUpdate: (auto) => ipcRenderer.invoke('app:check-update', auto === true),
     downloadUpdate: () => ipcRenderer.invoke('app:download-update'),
     cancelUpdateDownload: () => ipcRenderer.send('app:cancel-update-download'),

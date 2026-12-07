@@ -100,6 +100,7 @@
     "shortcuts": "Keyboard Shortcuts",
     "checkUpdates": "Check for Updates",
     "about": "About ForMax",
+    "legal": "Legal",
     "versions": "Versions…",
     "toggleXray": "X-ray",
     "logs": "Activity log",
@@ -338,6 +339,7 @@
     "multiview": "Multiview",
     "promptPlaceholder": "Describe the model you want to generate…",
     "dropImage": "Drop an image or click",
+    "dropImages": "Drop images or click",
     "generate": "Generate Model",
     "views": {
       "front": "Front",
@@ -1180,6 +1182,22 @@
     "outdated": "Needs an update (its setup changed). Downloads and weights are reused.",
     "pause": "Pause",
     "basedOn": "Based on",
+    "website": "Official website",
+    "cloudDescriptions": {
+      "tripo": "VAST's cloud service: textured 3D models from text or images in seconds. Paid, with your own key.",
+      "meshy": "Cloud service to create and texture 3D models from text or images, with styles and remeshing. Paid, with your own key.",
+      "rodin": "Hyper3D's cloud service: high-quality 3D models with PBR materials from text or images. Paid, with your own key."
+    },
+    "moreInfo": "More information",
+    "requirements": "Requirements",
+    "experimentalHint": "Installing it may need build tools on some computers, and it is still being tested.",
+    "descriptions": {
+      "hunyuan3d-2mini": "Builds 3D models from an image or a text. The lightest: runs on 6 GB graphics cards.",
+      "triposg": "Builds detailed 3D models from an image or a text, with a good balance of quality and memory.",
+      "trellis-image-large": "Builds 3D models from an image or a text at the highest quality. Needs a powerful graphics card.",
+      "hunyuan3d-2paint": "Paints the texture of an existing model from a reference image.",
+      "trellis2-texture": "Paints an existing model with full PBR materials (colour, roughness and metalness) from a reference image."
+    },
     "paused": "Download of \"{{name}}\" paused. Click Download to continue where it stopped.",
     "downloadDetail": "{{received}} of {{total}} · {{speed}}/s · {{eta}} left",
     "downloadDetailNoEta": "{{received}} of {{total}} · {{speed}}/s",
@@ -1591,7 +1609,8 @@
       "logMaxSessionMbDesc": "At the limit only warnings and errors are kept (then nothing) until the next start.",
       "showOnboarding": "Show the welcome at startup",
       "hfToken": "Hugging Face token",
-      "hfTokenDesc": "Some local models (ForMax Paint Max) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted."
+      "hfTokenDesc": "Some local models (ForMax Paint Max) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted.",
+      "showOnboardingDesc": "Opens the welcome tour when ForMax starts."
     },
     "accents": {
       "violet": "Violet",
@@ -2035,16 +2054,62 @@
     "request": "Review \"{{name}}\" as an art director.",
     "improveRequest": "Improve the description in the text box."
   },
+  "legal": {
+    "title": "Legal",
+    "description": "Licenses of ForMax and of the AI models, credits and what leaves your computer.",
+    "app": {
+      "title": "ForMax license",
+      "body": "ForMax is distributed under the MIT license.",
+      "link": "See the license"
+    },
+    "models": {
+      "title": "AI models",
+      "body": "Each ForMax AI model is built on a model published by a third party, which keeps its own license.",
+      "model": "Model",
+      "basedOn": "Built on",
+      "license": "License",
+      "components": "Some also include other models:",
+      "component": "Component",
+      "usedBy": "Used by",
+      "restrictions": "Some licenses limit use; for example, the license of the Tencent models does not apply in the European Union, the United Kingdom or South Korea. Those restrictions are shown, and must be accepted, before each model is installed."
+    },
+    "openSource": {
+      "title": "Open source"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "local": "Your projects, the library and the local models stay on your computer: generating with a local model sends nothing out.",
+      "errors": "If ForMax fails, it sends a technical error report to Sentry, without your IP address or user identifiers.",
+      "network": "ForMax connects to cdn.formax3d.app to look for updates and download the models, and to the sites its dependencies are installed from.",
+      "cloud": "If you use a cloud AI service (Tripo, Meshy, Rodin), your images and texts are sent to that service with your own key, under its terms."
+    },
+    "manageModels": "Manage models"
+  },
+  "monitor": {
+    "title": "System usage",
+    "starting": "Reading system usage…",
+    "cpu": "Processor",
+    "cpuDetail": "Whole computer",
+    "ram": "RAM",
+    "ramDetail": "of {{total}} · ForMax uses {{app}}",
+    "gpu": "Graphics card",
+    "vram": "Video memory (VRAM)",
+    "ofTotal": "of {{total}}",
+    "unavailable": "Not available",
+    "disk": "Disk",
+    "diskDetail": "read {{read}} · write {{write}}",
+    "diskUnavailable": "Activity not available on this system",
+    "diskFree": "{{free}} free of {{total}}",
+    "note": "Last minute, live. The graphics card is shown with NVIDIA only. Hover a chart to see each moment.",
+    "secondsAgo_one": "{{count}} second ago",
+    "secondsAgo_other": "{{count}} seconds ago"
+  },
   "about": {
-    "modelsTitle": "AI models",
-    "modelsNote": "ForMax AI models are built on these models. Each license is shown in AI › Manage models.",
     "version": "Version {{version}}",
     "tagline": "AI-first 2D and 3D creative studio that runs on your computer.",
     "runtime": "Runtime",
     "system": "System",
     "gpu": "Graphics",
-    "license": "License",
-    "licenseValue": "MIT. AI models have their own licenses, shown before you install them.",
     "credits": "Built with Electron, Next.js, three.js, Manifold, meshoptimizer and Instant Meshes, among other open-source projects.",
     "copy": "Copy information",
     "copied": "Copied",
@@ -2205,5 +2270,19 @@
     "submit": "Continue on GitHub",
     "opened": "GitHub opened in your browser to submit the issue.",
     "failed": "Could not open GitHub."
+  },
+  "shortcutNames": {
+    "sculpt_undo": "Undo stroke",
+    "sculpt_redo": "Redo stroke",
+    "paint_undo": "Undo paint stroke",
+    "paint_redo": "Redo paint stroke",
+    "rigging_weightUndo": "Undo weight stroke",
+    "rigging_weightRedo": "Redo weight stroke",
+    "canvas2d_undo": "Undo on canvas",
+    "canvas2d_redo": "Redo on canvas",
+    "view_commandPalette": "Command palette",
+    "view_back": "Back view",
+    "view_left": "Left view",
+    "view_bottom": "Bottom view"
   }
 }

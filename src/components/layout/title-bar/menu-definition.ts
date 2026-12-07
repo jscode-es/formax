@@ -135,6 +135,7 @@ export const MENUS: MenuDefinition[] = [
       item('menu.requestFeature', 'help.requestFeature'),
       sep,
       item('menu.checkUpdates', 'app.checkUpdates'),
+      item('menu.legal', 'help.legal'),
       item('menu.about', 'app.about'),
     ],
   },

@@ -100,6 +100,7 @@
     "shortcuts": "Atajos de teclado",
     "checkUpdates": "Buscar actualizaciones",
     "about": "Acerca de ForMax",
+    "legal": "Legal",
     "versions": "Versiones…",
     "toggleXray": "Rayos X",
     "logs": "Registro de actividad",
@@ -338,6 +339,7 @@
     "multiview": "Multivista",
     "promptPlaceholder": "Describe el modelo que quieres generar…",
     "dropImage": "Arrastra una imagen o haz clic",
+    "dropImages": "Arrastra imágenes o haz clic",
     "generate": "Generar modelo",
     "views": {
       "front": "Frontal",
@@ -1180,6 +1182,22 @@
     "outdated": "Necesita actualizarse (cambió su instalación). Se reaprovechan las descargas y los pesos.",
     "pause": "Pausar",
     "basedOn": "Basado en",
+    "website": "Web oficial",
+    "cloudDescriptions": {
+      "tripo": "Servicio en la nube de VAST: genera modelos 3D con textura a partir de texto o imágenes en segundos. De pago, con tu propia clave.",
+      "meshy": "Servicio en la nube para crear y texturizar modelos 3D a partir de texto o imágenes, con estilos y remallado. De pago, con tu propia clave.",
+      "rodin": "Servicio en la nube de Hyper3D con modelos 3D de alta calidad y materiales PBR a partir de texto o imágenes. De pago, con tu propia clave."
+    },
+    "moreInfo": "Más información",
+    "requirements": "Requisitos",
+    "experimentalHint": "Su instalación puede necesitar herramientas de compilación en algunos equipos y todavía se está probando.",
+    "descriptions": {
+      "hunyuan3d-2mini": "Crea modelos 3D a partir de una imagen o de un texto. El más ligero: funciona con tarjetas gráficas de 6 GB.",
+      "triposg": "Crea modelos 3D detallados a partir de una imagen o de un texto, con buen equilibrio entre calidad y memoria.",
+      "trellis-image-large": "Crea modelos 3D a partir de una imagen o de un texto con la máxima calidad. Necesita una tarjeta gráfica potente.",
+      "hunyuan3d-2paint": "Pinta la textura de un modelo que ya existe a partir de una imagen de referencia.",
+      "trellis2-texture": "Pinta un modelo que ya existe con materiales PBR completos (color, rugosidad y metalizado) a partir de una imagen de referencia."
+    },
     "paused": "Descarga de «{{name}}» en pausa. Pulsa Descargar para continuarla donde se quedó.",
     "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · quedan {{eta}}",
     "downloadDetailNoEta": "{{received}} de {{total}} · {{speed}}/s",
@@ -1591,7 +1609,8 @@
       "logMaxSessionMbDesc": "Al llegar al límite solo se guardan avisos y errores (y después nada) hasta el siguiente arranque.",
       "showOnboarding": "Mostrar la bienvenida al iniciar",
       "hfToken": "Token de Hugging Face",
-      "hfTokenDesc": "Algunos modelos locales (ForMax Paint Max) usan pesos con acceso restringido: acepta su licencia en Hugging Face y pega aquí un token de lectura. Se guarda cifrado."
+      "hfTokenDesc": "Algunos modelos locales (ForMax Paint Max) usan pesos con acceso restringido: acepta su licencia en Hugging Face y pega aquí un token de lectura. Se guarda cifrado.",
+      "showOnboardingDesc": "Abre la presentación de bienvenida al iniciar ForMax."
     },
     "accents": {
       "violet": "Violeta",
@@ -2035,16 +2054,62 @@
     "request": "Revisa «{{name}}» como director de arte.",
     "improveRequest": "Mejora la descripción del cuadro de texto."
   },
+  "legal": {
+    "title": "Legal",
+    "description": "Licencias de ForMax y de los modelos de IA, créditos y qué datos salen de tu equipo.",
+    "app": {
+      "title": "Licencia de ForMax",
+      "body": "ForMax se distribuye con licencia MIT.",
+      "link": "Ver la licencia"
+    },
+    "models": {
+      "title": "Modelos de IA",
+      "body": "Cada modelo de IA de ForMax está construido sobre un modelo publicado por terceros, que conserva su propia licencia.",
+      "model": "Modelo",
+      "basedOn": "Basado en",
+      "license": "Licencia",
+      "components": "Algunos incluyen además otros modelos:",
+      "component": "Componente",
+      "usedBy": "Lo usa",
+      "restrictions": "Algunas licencias limitan el uso; por ejemplo, la de los modelos de Tencent no se aplica en la Unión Europea, el Reino Unido ni Corea del Sur. Esas restricciones se muestran, y hay que aceptarlas, antes de instalar cada modelo."
+    },
+    "openSource": {
+      "title": "Código abierto"
+    },
+    "privacy": {
+      "title": "Privacidad",
+      "local": "Tus proyectos, la biblioteca y los modelos locales se quedan en tu equipo: generar con un modelo local no envía nada fuera.",
+      "errors": "Si ForMax falla, envía un informe técnico del error a Sentry, sin tu dirección IP ni identificadores de usuario.",
+      "network": "ForMax se conecta a cdn.formax3d.app para buscar actualizaciones y descargar los modelos, y a los sitios desde los que se instalan sus dependencias.",
+      "cloud": "Si usas un servicio de IA en la nube (Tripo, Meshy, Rodin), tus imágenes y textos se envían a ese servicio con tu propia clave, bajo sus condiciones."
+    },
+    "manageModels": "Gestionar modelos"
+  },
+  "monitor": {
+    "title": "Uso del equipo",
+    "starting": "Leyendo el uso del equipo…",
+    "cpu": "Procesador",
+    "cpuDetail": "Todo el equipo",
+    "ram": "Memoria RAM",
+    "ramDetail": "de {{total}} · ForMax usa {{app}}",
+    "gpu": "Tarjeta gráfica",
+    "vram": "Memoria de vídeo (VRAM)",
+    "ofTotal": "de {{total}}",
+    "unavailable": "No disponible",
+    "disk": "Disco",
+    "diskDetail": "lectura {{read}} · escritura {{write}}",
+    "diskUnavailable": "Actividad no disponible en este sistema",
+    "diskFree": "{{free}} libres de {{total}}",
+    "note": "Último minuto, en tiempo real. La tarjeta gráfica solo se muestra con NVIDIA. Pasa el ratón por un gráfico para ver cada momento.",
+    "secondsAgo_one": "hace {{count}} segundo",
+    "secondsAgo_other": "hace {{count}} segundos"
+  },
   "about": {
-    "modelsTitle": "Modelos de IA",
-    "modelsNote": "Los modelos de IA de ForMax están construidos sobre estos modelos. La licencia de cada uno se muestra en IA › Gestionar modelos.",
     "version": "Versión {{version}}",
     "tagline": "Estudio creativo 2D y 3D con IA, que funciona en tu equipo.",
     "runtime": "Entorno",
     "system": "Sistema",
     "gpu": "Gráfica",
-    "license": "Licencia",
-    "licenseValue": "MIT. Los modelos de IA tienen sus propias licencias, que se muestran antes de instalarlos.",
     "credits": "Hecho con Electron, Next.js, three.js, Manifold, meshoptimizer e Instant Meshes, entre otros proyectos de código abierto.",
     "copy": "Copiar información",
     "copied": "Copiado",
@@ -2205,5 +2270,19 @@
     "submit": "Continuar en GitHub",
     "opened": "Se ha abierto GitHub en el navegador para enviar la issue.",
     "failed": "No se ha podido abrir GitHub."
+  },
+  "shortcutNames": {
+    "sculpt_undo": "Deshacer trazo",
+    "sculpt_redo": "Rehacer trazo",
+    "paint_undo": "Deshacer trazo de pintura",
+    "paint_redo": "Rehacer trazo de pintura",
+    "rigging_weightUndo": "Deshacer trazo de pesos",
+    "rigging_weightRedo": "Rehacer trazo de pesos",
+    "canvas2d_undo": "Deshacer en el lienzo",
+    "canvas2d_redo": "Rehacer en el lienzo",
+    "view_commandPalette": "Paleta de comandos",
+    "view_back": "Vista trasera",
+    "view_left": "Vista izquierda",
+    "view_bottom": "Vista inferior"
   }
 }

@@ -60,8 +60,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       experimental: false,
       // NVIDIA CUDA is the reference; Apple Silicon (MPS) works but is not official; CPU works, very slowly.
       license: {
-        name: 'Tencent Hunyuan 3D 2.0 Community License',
-        url: 'https://huggingface.co/tencent/Hunyuan3D-2mini/blob/main/LICENSE',
+        ...MODEL_NAMES['hunyuan3d-2mini'].license,
         restrictions: ['territorial'],
       },
       requirements: {
@@ -114,8 +113,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       // Custom CUDA extensions (spconv, xformers…): NVIDIA only; official on Linux, experimental on Windows.
       // Code and weights MIT; to_glb uses nvdiffrast (NVIDIA Source Code License, non-commercial).
       license: {
-        name: 'MIT',
-        url: 'https://github.com/microsoft/TRELLIS/blob/main/LICENSE',
+        ...MODEL_NAMES['trellis-image-large'].license,
         restrictions: ['nonCommercialDependency'],
       },
       requirements: {
@@ -164,8 +162,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       experimental: true,
       // Its rasterizer / mesh painter are compiled on install: NVIDIA + C++ compiler + CUDA Toolkit.
       license: {
-        name: 'Tencent Hunyuan 3D 2.0 Community License',
-        url: 'https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE',
+        ...MODEL_NAMES['hunyuan3d-2paint'].license,
         restrictions: ['territorial'],
       },
       requirements: {
@@ -222,7 +219,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       // RMBG-1.4 (non-commercial); marching cubes instead of the diso CUDA extension (ADR 0025).
       // Text → image with SDXL 1.0 (CreativeML Open RAIL++-M: commercial use allowed with use-based
       // restrictions, no territorial exclusion) and its fp16 VAE fix (MIT).
-      license: { name: 'MIT', url: 'https://github.com/VAST-AI-Research/TripoSG/blob/main/LICENSE', restrictions: [] },
+      license: { ...MODEL_NAMES.triposg.license, restrictions: [] },
       requirements: {
         // Its image preprocessing calls .cuda(): NVIDIA only.
         backends: ['cuda'],
@@ -282,7 +279,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       // Code and weights MIT. Image encoder DINOv3 (Meta's DINOv3 License: commercial use allowed with
       // conditions; gated on Hugging Face, needs the user's token, ADR 0028). Background removal with
       // rembg/U²-Net instead of the repo's RMBG-2.0 (non-commercial). nvdiffrast: NVIDIA license (see licensing.md).
-      license: { name: 'MIT (+ DINOv3 License)', url: 'https://github.com/microsoft/TRELLIS.2/blob/main/LICENSE', restrictions: [] },
+      license: { ...MODEL_NAMES['trellis2-texture'].license, restrictions: [] },
       hfGated: { repo: 'facebook/dinov3-vitl16-pretrain-lvd1689m' },
       requirements: {
         backends: ['cuda'],

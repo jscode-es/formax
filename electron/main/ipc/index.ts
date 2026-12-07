@@ -6,6 +6,7 @@ import { registerAiHandlers } from './ai'
 import { registerFsHandlers } from './fs'
 import { registerLlmHandlers } from './llm'
 import { detectHardware } from '../system/hardware'
+import { systemStats } from '../system/monitor'
 import { cancelUpdateDownload, checkForUpdate, downloadUpdate, openDownloadedUpdate } from '../services/update-check'
 import { registerPluginHandlers } from '../plugins/plugins'
 import { registerQuadRemeshHandlers } from '../tools/quad-remesh'
@@ -30,6 +31,7 @@ export function registerIpcHandlers(): void {
   }))
 
   ipcMain.handle(IpcChannels.appGetHardware, () => detectHardware())
+  ipcMain.handle(IpcChannels.appSystemStats, () => systemStats())
   ipcMain.handle(IpcChannels.appCheckUpdate, (_e, auto: unknown) => checkForUpdate(auto === true))
   ipcMain.handle(IpcChannels.appDownloadUpdate, (e) => downloadUpdate((p) => !e.sender.isDestroyed() && e.sender.send(IpcChannels.appUpdateProgress, p)))
   ipcMain.on(IpcChannels.appCancelUpdateDownload, () => cancelUpdateDownload())

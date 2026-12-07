@@ -5,6 +5,7 @@ import type { PluginScan } from './plugin'
 import type { CatalogResult } from './plugin-catalog'
 import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
+import type { SystemStats } from '../system/stats'
 import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
 import type { LlmChatRequest, LlmChatResponse, LlmProgress, LlmStatus } from './llm'
 import type { QuadRemeshOptions, QuadRemeshStatus } from './quad-remesh'
@@ -63,6 +64,8 @@ export interface FormaxApi {
     getPaths: () => Promise<AppPaths>
     /** Detected OS, CPU, RAM, free disk and GPUs (any vendor). */
     getHardware: () => Promise<HardwareProfile>
+    /** Live CPU, RAM, GPU and disk use (Settings › Performance); call about once a second. */
+    systemStats: () => Promise<SystemStats>
     /** Latest published version vs this one (reads the CDN; `auto` = startup check, at most once every 24 h). */
     checkUpdate: (auto?: boolean) => Promise<UpdateInfo>
     /** Downloads the installer for this platform to the Downloads folder, verifies it and resolves with its path. */

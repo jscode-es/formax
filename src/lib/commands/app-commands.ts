@@ -384,6 +384,7 @@ registerCommand('help.docs', () => useDialogStore.getState().openHelp('docs'))
 registerCommand('help.shortcuts', () => useDialogStore.getState().openHelp('shortcuts'))
 registerCommand('help.logs', () => useDialogStore.getState().openHelp('logs'))
 registerCommand('app.about', () => useDialogStore.getState().openHelp('about'))
+registerCommand('help.legal', () => useDialogStore.getState().openHelp('legal'))
 registerCommand('help.welcome', () => useDialogStore.getState().openHelp('onboarding'))
 // Help › Report a bug / Suggest a feature: opens a pre-filled GitHub issue (ADR 0028).
 registerCommand('help.reportBug', () => useDialogStore.getState().openHelp('feedback', 'bug'))
