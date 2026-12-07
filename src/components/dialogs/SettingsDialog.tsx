@@ -27,6 +27,8 @@ import { HardwareSummary } from './HardwareSummary'
 import { AI_PROVIDERS } from '@/ai/providers/registry'
 import { PluginsCatalog, PluginsFolderControl, PluginsList } from './PluginsSettings'
 import { AgentModelPicker } from '@/components/assistant/AgentModelPicker'
+import { useCloudKeys } from '@/hooks/use-cloud-keys'
+import { CloudKeyForm } from './CloudKeyForm'
 
 interface Row {
   id: string
@@ -69,7 +71,7 @@ function SelectSetting<K extends SettingKey>({ k, options }: { k: K; options: { 
   )
 }
 
-function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' | 'systemNotifications' | 'checkUpdatesOnStart' | 'pluginsEnabled' }) {
+function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOrthographic' | 'localLlmAuto' | 'systemNotifications' | 'checkUpdatesOnStart' | 'pluginsEnabled' | 'showOnboarding' }) {
   const [value, set] = useSetting(k)
   return <Switch checked={value} onCheckedChange={set} />
 }
@@ -300,6 +302,7 @@ export function SettingsDialog() {
         r('startWorkspace', <SelectSetting k="startWorkspace" options={[{ value: 'last', label: t('settings.lastWorkspace') }, ...WORKSPACE_IDS.map((w) => ({ value: w, label: t(`workspaces.${w}`) }))]} />),
         r('systemNotifications', <SwitchSetting k="systemNotifications" />),
         r('checkUpdatesOnStart', <SwitchSetting k="checkUpdatesOnStart" />),
+        r('showOnboarding', <SwitchSetting k="showOnboarding" />),
       ],
     },
     {
@@ -364,6 +367,7 @@ export function SettingsDialog() {
             {t('settings.ai.manage')}
           </Button>,
         ),
+        { ...r('hfToken', <HfTokenSetting active={open} />), description: t('settings.rows.hfTokenDesc') },
         {
           ...r(
             'agents',
@@ -531,5 +535,19 @@ function AccentPicker() {
         />
       ))}
     </div>
+  )
+}
+
+/** Hugging Face token for gated model weights (TRELLIS.2 needs DINOv3), saved encrypted (ADR 0028). */
+function HfTokenSetting({ active }: { active: boolean }) {
+  const keys = useCloudKeys(active)
+  return (
+    <CloudKeyForm
+      id="huggingface"
+      name="Hugging Face"
+      has={keys.configured('huggingface')}
+      onSave={(id, name, key) => keys.save(id, name, key)}
+      onClear={(id, name) => keys.clear(id, name)}
+    />
   )
 }

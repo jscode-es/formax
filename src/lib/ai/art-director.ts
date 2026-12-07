@@ -54,7 +54,7 @@ function showAssistant(): void {
 /** The chosen texture painter is ready: the local model installed, or the cloud service's key saved. */
 async function canTexture(installed: (modelId: string) => boolean): Promise<boolean> {
   const choice = opt<string>('aiTextureModel', TEXTURE_MODEL)
-  if (!isRemoteTextureProvider(choice)) return installed(TEXTURE_MODEL)
+  if (!isRemoteTextureProvider(choice)) return installed(choice === 'hunyuan3d-2paint' ? choice : TEXTURE_MODEL)
   if (!cloudAiEnabled()) return false
   const keys = await window.formax!.ai.keys.status().catch(() => null)
   return keys?.configured.includes(choice) ?? false

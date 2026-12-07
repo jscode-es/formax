@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PROMPT_CHARS, composeNegative, composePrompt, createStyle, heightScale, planBatch, rowGap } from '@/core/ai/style'
+import { MAX_PROMPT_CHARS, composeNegative, composePrompt, createStyle, heightScale, planBatch, planImageBatch, rowGap } from '@/core/ai/style'
 
 const asian = { ...createStyle('s1', 'Asiático', '2026-12-05'), prompt: 'japanese temple style, red lacquer, stylized', negative: 'modern, plastic' }
 
@@ -38,5 +38,20 @@ describe('AI styles', () => {
     expect(heightScale(0, 2)).toBe(1)
     expect(rowGap(0.4, 0.2)).toBe(0.2)
     expect(rowGap(4, 1)).toBe(1)
+  })
+})
+
+describe('planImageBatch', () => {
+  it('names each piece after its file and gives it its own seed', () => {
+    const items = planImageBatch(['old_chair.png', 'lamp-post.jpeg', '.png'], null, 10)
+    expect(items.map((i) => i.description)).toEqual(['old chair', 'lamp post', '#3'])
+    expect(items.map((i) => i.seed)).toEqual([10, 11, 12])
+    expect(items.every((i) => i.height === null)).toBe(true)
+  })
+  it('uses the style: fixed seed and common height', () => {
+    const style = { ...createStyle('s', 'Style', 'now'), seedMode: 'fixed' as const, seed: 7, height: 1.5 }
+    const items = planImageBatch(['a.png', 'b.png'], style, 0)
+    expect(items.map((i) => i.seed)).toEqual([7, 7])
+    expect(items.map((i) => i.height)).toEqual([1.5, 1.5])
   })
 })

@@ -5,7 +5,7 @@ import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress } from '@s
 /** local = on-device model, remote = external service, off = no provider configured. */
 export type AiMode = 'local' | 'remote' | 'off'
 export type ReferenceView = 'front' | 'back' | 'left' | 'right' | 'top'
-export type AiInputTab = 'text' | 'single' | 'multiview'
+export type AiInputTab = 'text' | 'single' | 'batch' | 'multiview'
 /** AI tasks that use the GPU: only one runs at a time (see lib/ai/busy.ts). */
 export type AiTask = 'generate' | 'texture'
 
@@ -63,6 +63,11 @@ interface AiState {
   tab: AiInputTab
   prompt: string
   single: ReferenceImage | null
+  /** "Batch" tab: one model per image. */
+  images: ReferenceImage[]
+  addImages: (imgs: ReferenceImage[]) => void
+  removeImage: (index: number) => void
+  clearImages: () => void
   views: Partial<Record<ReferenceView, ReferenceImage>>
 
   setTab: (tab: AiInputTab) => void
@@ -70,6 +75,9 @@ interface AiState {
   setSingle: (img: ReferenceImage | null) => void
   setView: (view: ReferenceView, img: ReferenceImage | null) => void
 }
+
+/** Most images in one batch (each takes minutes to generate). */
+export const MAX_BATCH_IMAGES = 30
 
 const revoke = (img?: ReferenceImage | null) => img && URL.revokeObjectURL(img.previewUrl)
 
@@ -101,6 +109,18 @@ export const useAiStore = create<AiState>((set, get) => ({
   tab: 'multiview',
   prompt: '',
   single: null,
+  images: [],
+  addImages: (imgs) => set((s) => ({ images: [...s.images, ...imgs].slice(0, MAX_BATCH_IMAGES) })),
+  removeImage: (index) =>
+    set((s) => {
+      revoke(s.images[index])
+      return { images: s.images.filter((_, i) => i !== index) }
+    }),
+  clearImages: () =>
+    set((s) => {
+      s.images.forEach(revoke)
+      return { images: [] }
+    }),
   views: {},
   setTab: (tab) => set({ tab }),
   setPrompt: (prompt) => set({ prompt }),

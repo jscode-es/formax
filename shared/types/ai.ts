@@ -2,7 +2,7 @@ import type { RemoteAiProviderId, RemoteTextureProviderId } from '../ai/remote-p
 
 /** Shared AI generation types (renderer ⇄ main). */
 export type LocalAiProviderId = 'hunyuan3d' | 'trellis' | 'triposg'
-export type { RemoteAiProviderId } from '../ai/remote-providers'
+export type { RemoteAiProviderId, StoredKeyId } from '../ai/remote-providers'
 
 export interface AiImageInput {
   /** Which view this image shows (multiview); "front" for single-image. */
@@ -59,5 +59,7 @@ export interface AiTextureRequest {
   prompt?: string
   /** A cloud service instead of the local Hunyuan3D-2 Paint (ADR 0023). */
   provider?: RemoteTextureProviderId
-  params: { seed: number; textureSize: number; delight: boolean }
+  /** Local painter (default Hunyuan3D-2 Paint); TRELLIS.2 paints PBR (B6.8). */
+  model?: 'hunyuan3d-2paint' | 'trellis2-texture'
+  params: { seed: number; textureSize: number; delight: boolean; resolution?: number }
 }

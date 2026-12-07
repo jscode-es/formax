@@ -6,8 +6,12 @@ describe('option visibility', () => {
   const fields = aiOptions.sections.flatMap((s) => s.fields)
   const delight = fields.find((f) => f.id === 'delight')!
 
-  it('shows the local painter options only with the local painter', () => {
-    expect(isFieldShown(delight, fields, {}, 'ai')).toBe(true) // default: Hunyuan3D-2 Paint
+  it('shows the options of a painter only with that painter', () => {
+    // Default painter: TRELLIS.2 (its resolution shows, Hunyuan3D-2 Paint's delight does not).
+    const trellisResolution = fields.find((f) => f.id === 'trellisResolution')!
+    expect(isFieldShown(delight, fields, {}, 'ai')).toBe(false)
+    expect(isFieldShown(trellisResolution, fields, {}, 'ai')).toBe(true)
+    expect(isFieldShown(trellisResolution, fields, { 'ai.aiTextureModel': 'hunyuan3d-2paint' }, 'ai')).toBe(false)
     expect(isFieldShown(delight, fields, { 'ai.aiTextureModel': 'tripo' }, 'ai')).toBe(false)
     expect(isFieldShown(delight, fields, { 'ai.aiTextureModel': 'hunyuan3d-2paint' }, 'ai')).toBe(true)
   })

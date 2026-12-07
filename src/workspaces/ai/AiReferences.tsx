@@ -1,6 +1,7 @@
 'use client'
 
-import { ImagePlus, Sparkles, X } from 'lucide-react'
+import { CircleAlert, CircleCheck, ImagePlus, Sparkles, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
 import { executeCommand } from '@/lib/commands/app-commands'
@@ -8,10 +9,12 @@ import { getProvider } from '@/ai/providers/registry'
 import { AiTaskButton } from '@/components/ai/AiTaskButton'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { planBatch } from '@/core/ai/style'
-import { effectiveTab, pickReference, supportedTabs } from '@/lib/ai/generate'
+import { effectiveTab, pickReference, pickReferences, supportedTabs } from '@/lib/ai/generate'
 import { AiStylePicker } from './AiStylePicker'
+import { imageReport } from '@/lib/ai/image-prep'
+import type { PrepIssue } from '@/geometry/raster/image-prep'
 import { useOptionsStore } from '@/stores/options-store'
-import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
+import { MAX_BATCH_IMAGES, useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 
 const VIEWS: ReferenceView[] = ['front', 'back', 'left', 'right', 'top']
 
@@ -28,6 +31,7 @@ function DropSlot({ label, image, onPick, onClear, tall }: { label: string; imag
         )}
         <span>{label}</span>
       </button>
+      {image && !tall && <IssueMark image={image} />}
       {image && (
         <button type="button" className="drop-slot-clear" aria-label={t('ai.removeImage')} onClick={onClear}>
           <Icon icon={X} size={12} />
@@ -37,10 +41,59 @@ function DropSlot({ label, image, onPick, onClear, tall }: { label: string; imag
   )
 }
 
+/** Issues found in a reference image (null while checking or when it cannot be read). */
+function useImageIssues(image?: ReferenceImage | null): PrepIssue[] | null {
+  const [issues, setIssues] = useState<{ url: string; list: PrepIssue[] } | null>(null)
+  useEffect(() => {
+    if (!image) return
+    let alive = true
+    void imageReport(image).then((r) => alive && r && setIssues({ url: image.previewUrl, list: r.issues }))
+    return () => {
+      alive = false
+    }
+  }, [image])
+  return image && issues?.url === image.previewUrl ? issues.list : null
+}
+
+/** List of the checks for the single image. */
+function ImageChecks({ image }: { image: ReferenceImage | null }) {
+  const { t } = useTranslation()
+  const issues = useImageIssues(image)
+  if (!image || !issues) return null
+  if (!issues.length)
+    return (
+      <p className="image-checks ok">
+        <Icon icon={CircleCheck} size={13} /> {t('ai.prepOk')}
+      </p>
+    )
+  return (
+    <ul className="image-checks">
+      {issues.map((i) => (
+        <li key={i}>
+          <Icon icon={CircleAlert} size={13} /> {t(`ai.prepIssues.${i}`)}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Warning mark on a thumbnail, with the issues as its tooltip. */
+function IssueMark({ image }: { image?: ReferenceImage | null }) {
+  const { t } = useTranslation()
+  const issues = useImageIssues(image)
+  if (!issues?.length) return null
+  const text = issues.map((i) => t(`ai.prepIssues.${i}`)).join('\n')
+  return (
+    <span className="image-issue-mark" title={text} aria-label={text}>
+      <Icon icon={CircleAlert} size={12} />
+    </span>
+  )
+}
+
 /** "References" block of the AI workspace: text, single image or multiview input. */
 export function AiReferences() {
   const { t } = useTranslation()
-  const { tab: chosenTab, prompt, single, views, setTab, setPrompt, setSingle, setView, batchMode, setBatchMode, variants, setVariants } = useAiStore()
+  const { tab: chosenTab, prompt, single, views, setTab, setPrompt, setSingle, setView, batchMode, setBatchMode, variants, setVariants, images, addImages, removeImage, clearImages } = useAiStore()
   // The inputs follow the selected model: a tab it can't use is disabled and falls back.
   const provider = getProvider(useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d'))
   const tabs = supportedTabs(provider)
@@ -51,7 +104,7 @@ export function AiReferences() {
     </TabsTrigger>
   )
 
-  const batchCount = tab === 'text' && batchMode ? planBatch(prompt, variants, null, 0).length : 0
+  const batchCount = tab === 'text' && batchMode ? planBatch(prompt, variants, null, 0).length : tab === 'batch' ? images.length : 0
 
   return (
     <div className="ai-references">
@@ -60,6 +113,7 @@ export function AiReferences() {
         <TabsList fullWidth size="sm">
           {trigger('text', t('ai.fromText'))}
           {trigger('single', t('ai.singleView'))}
+          {trigger('batch', t('ai.batchTab'))}
           {trigger('multiview', t('ai.multiview'))}
         </TabsList>
 
@@ -88,6 +142,38 @@ export function AiReferences() {
 
         <TabsContent value="single" className="ai-tab">
           <DropSlot label={t('ai.dropImage')} image={single} tall onPick={() => void pickReference().then((img) => img && setSingle(img))} onClear={() => setSingle(null)} />
+          <ImageChecks image={single} />
+        </TabsContent>
+
+        <TabsContent value="batch" className="ai-tab">
+          <div className="ai-image-batch">
+            <div className="ai-image-batch-grid">
+              {images.map((img, i) => (
+                <div key={img.previewUrl} className="drop-slot-wrap">
+                  <div className="drop-slot filled" title={img.name}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
+                    <img src={img.previewUrl} alt={img.name} draggable={false} />
+                    <span>{img.name}</span>
+                  </div>
+                  <button type="button" className="drop-slot-clear" aria-label={t('ai.removeImage')} onClick={() => removeImage(i)}>
+                    <Icon icon={X} size={12} />
+                  </button>
+                </div>
+              ))}
+              {images.length < MAX_BATCH_IMAGES && (
+                <button type="button" className="drop-slot" onClick={() => void pickReferences().then((imgs) => imgs.length && addImages(imgs))}>
+                  <Icon icon={ImagePlus} size={18} strokeWidth={1.5} />
+                  <span>{t('ai.addImages')}</span>
+                </button>
+              )}
+            </div>
+            {images.length > 0 && (
+              <button type="button" className="link-button" onClick={clearImages}>
+                {t('ai.clearImages', { count: images.length })}
+              </button>
+            )}
+          </div>
+          <p className="option-note">{t('ai.imageBatchNote', { max: MAX_BATCH_IMAGES })}</p>
         </TabsContent>
 
         <TabsContent value="multiview" className="ai-tab">

@@ -264,6 +264,105 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       env: {},
     }),
   },
+  'trellis2-texture': {
+    info: {
+      id: 'trellis2-texture',
+      provider: 'trellis2-paint',
+      task: 'texture',
+      name: 'TRELLIS.2 (PBR texture)',
+      diskGb: 20,
+      vramGb: 12,
+      experimental: true,
+      // Code and weights MIT. Image encoder DINOv3 (Meta's DINOv3 License: commercial use allowed with
+      // conditions; gated on Hugging Face, needs the user's token, ADR 0028). Background removal with
+      // rembg/U²-Net instead of the repo's RMBG-2.0 (non-commercial). nvdiffrast: NVIDIA license (see licensing.md).
+      license: { name: 'MIT (+ DINOv3 License)', url: 'https://github.com/microsoft/TRELLIS.2/blob/main/LICENSE', restrictions: [] },
+      hfGated: { repo: 'facebook/dinov3-vitl16-pretrain-lvd1689m' },
+      requirements: {
+        backends: ['cuda'],
+        platforms: ['win32', 'linux'],
+        experimentalPlatforms: ['win32'],
+        // Upstream recommends 24 GB; low_vram mode at 512/1024 is what the test measures (B6.8).
+        minGpuMemoryMb: 12 * 1024,
+        minRamMb: 16 * 1024,
+        diskMb: 25 * 1024,
+        needsToolchain: { cxx: true, nvcc: true },
+      },
+    },
+    python: '3.10',
+    sourceZip: 'https://github.com/microsoft/TRELLIS.2/archive/refs/heads/main.zip',
+    sourceDir: 'TRELLIS.2-main',
+    // 2: FlexGEMM built from a pinned commit with an nvcc/MSVC fix. 3: o-voxel too.
+    revision: 3,
+    // flash-attn has no Windows wheels: sparse attention runs on xformers (ATTN_BACKEND below).
+    torchExtras: { cuda: ['xformers'] },
+    skipRequirements: true,
+    extraPackages: [
+      'pip', 'setuptools', 'wheel', 'ninja', 'huggingface_hub', 'safetensors', 'transformers>=4.56',
+      'imageio', 'tqdm', 'easydict', 'opencv-python-headless', 'trimesh', 'kornia', 'timm', 'pillow',
+      'zstandard', 'rembg', 'onnxruntime',
+      'utils3d @ git+https://github.com/EasternJournalist/utils3d.git@9a4eb15e4021b67b12c460c7057d642626897ec8',
+    ],
+    editable: false,
+    // Native CUDA extensions (setup.sh flags), built with pip inside the Visual Studio environment.
+    // pip clones them with their submodules (needs git on PATH).
+    buildSteps: [
+      { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/NVlabs/nvdiffrast.git@v0.4.0'] },
+      { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/JeffreyXiang/CuMesh.git'] },
+      // FlexGEMM, pinned and fixed: nvcc + MSVC reject `x.data_ptr<T>()` inside a generic lambda
+      // ("type name is not allowed"); `x.template data_ptr<T>()` is the portable spelling.
+      {
+        cwd: '.',
+        args: [
+          '{scripts}/build_git_extension.py', 'https://github.com/JeffreyXiang/FlexGEMM.git', '6dd94a859c26ee8246888502eada3dd8ad85532e', '_ext/FlexGEMM',
+          '--fix', 'flex_gemm/kernels/cuda/spconv/sparse_neighbor_map.cu::expanded_keys.data_ptr<T>()::expanded_keys.template data_ptr<T>()',
+          '--fix', 'flex_gemm/kernels/cuda/spconv/sparse_neighbor_map.cu::valid_keys.data_ptr<T>()::valid_keys.template data_ptr<T>()',
+        ],
+      },
+      // o-voxel, pinned and fixed for MSVC: narrowing size_t → int64 in brace-initialised tensor
+      // sizes (C2398), the non-standard `1e-6d` literal suffix (C3688), and <torch/extension.h> in
+      // CUDA files, which pulls compiled_autograd.h and fails with C2872 'std' ambiguous (as in Hunyuan Paint).
+      {
+        cwd: '.',
+        args: [
+          '{scripts}/build_git_extension.py', 'https://github.com/microsoft/TRELLIS.2.git', '75fbf0183001ed9876c8dbb35de6b68552ee08bd', '_ext/TRELLIS.2', '--sub', 'o-voxel',
+          '--fix', 'o-voxel/src/io/svo.cpp::{svo.size()}::{(int64_t)svo.size()}',
+          '--fix', 'o-voxel/src/io/svo.cpp::{codes.size()}::{(int64_t)codes.size()}',
+          '--fix', 'o-voxel/src/io/filter_parent.cpp::{N_leaf, C}::{(int64_t)N_leaf, (int64_t)C}',
+          '--fix', 'o-voxel/src/io/filter_neighbor.cpp::{N, C}::{(int64_t)N, (int64_t)C}',
+          '--fix', 'o-voxel/src/convert/flexible_dual_grid.cpp::1e-6d::1e-6',
+          '--fix', 'o-voxel/src/convert/flexible_dual_grid.cpp::0.0d)::0.0)',
+          ...['o-voxel/src/hash/api.h', 'o-voxel/src/rasterize/api.h', 'o-voxel/src/serialize/api.h', 'o-voxel/src/serialize/api.cu', 'o-voxel/src/hash/hash.cu'].flatMap((f) => [
+            '--fix',
+            `${f}::#include <torch/extension.h>::#ifdef __CUDACC__\\n#include <torch/types.h>\\n#else\\n#include <torch/extension.h>\\n#endif`,
+          ]),
+        ],
+      },
+    ],
+    weights: [
+      {
+        repo: 'microsoft/TRELLIS.2-4B',
+        subfolders: [],
+        patterns: [
+          'texturing_pipeline.json',
+          'ckpts/shape_enc_next_dc_f16c32_fp16.*',
+          'ckpts/tex_dec_next_dc_f16c32_fp16.*',
+          'ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.*',
+          'ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.*',
+        ],
+      },
+      // Gated: the user accepts Meta's license on Hugging Face and the install uses their token.
+      { repo: 'facebook/dinov3-vitl16-pretrain-lvd1689m', subfolders: [], patterns: ['*.json', '*.safetensors'] },
+    ],
+    start: (weightsDir) => ({
+      script: 'trellis2_paint_engine.py',
+      args: [
+        '--model_path', path.join(weightsDir, 'microsoft', 'TRELLIS.2-4B'),
+        '--dino_path', path.join(weightsDir, 'facebook', 'dinov3-vitl16-pretrain-lvd1689m'),
+      ],
+      env: { ATTN_BACKEND: 'xformers', SPARSE_ATTN_BACKEND: 'xformers', SPARSE_CONV_BACKEND: 'flex_gemm', HF_HUB_OFFLINE: '1', PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True' },
+    }),
+  },
 }
 
 export const MANAGED_MODELS = Object.values(RECIPES).map((r) => r.info)

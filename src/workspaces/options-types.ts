@@ -14,6 +14,8 @@ export interface SelectChoice {
   disabled?: boolean
   /** Paid cloud service: not selectable while paid models are turned off. */
   paid?: boolean
+  /** Accepts several views of the object (shown as a badge in the list). */
+  multiview?: boolean
 }
 
 interface FieldBase {

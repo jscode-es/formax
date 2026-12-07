@@ -3,17 +3,17 @@
 import { useState } from 'react'
 import { Button, Input } from '@kivora/nextjs'
 import { useTranslation } from 'react-i18next'
-import type { RemoteAiProviderId } from '@shared/types/ai'
+import type { StoredKeyId } from '@shared/types/ai'
 
 /** One cloud service's API key (AI › Manage models, ADR 0023): type a new one to save or replace it, or remove it. Never shows the stored key. */
 export function CloudKeyForm({
   id, name, has, onSave, onClear, autoFocus,
 }: {
-  id: RemoteAiProviderId
+  id: StoredKeyId
   name: string
   has: boolean
-  onSave: (id: RemoteAiProviderId, name: string, key: string) => Promise<boolean>
-  onClear: (id: RemoteAiProviderId, name: string) => Promise<void>
+  onSave: (id: StoredKeyId, name: string, key: string) => Promise<boolean>
+  onClear: (id: StoredKeyId, name: string) => Promise<void>
   autoFocus?: boolean
 }) {
   const { t } = useTranslation()

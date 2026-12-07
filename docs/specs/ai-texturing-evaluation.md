@@ -1,6 +1,6 @@
 # Evaluación: mejorar el pintado con IA (B6.8)
 
-- **Estado:** investigación hecha; pendiente de una prueba técnica en el equipo del usuario
+- **Estado:** prueba técnica de TRELLIS.2 hecha (2026-12-06): ~1 min a 512 y ~2 min a 1024 en la RTX 5070, buena calidad PBR. Ver [ADR 0028](../decisions/0028-trellis2-texturing.md)
 - **Fecha:** 2026-12-05
 - **Motivo:** el pintado con Hunyuan3D-2 Paint turbo tarda unos 8 minutos en una RTX 5070 (12 GB) y el resultado es irregular. El usuario pide mejorar la calidad del pintado (y de modelos y rig), aprovechando también Claude, Codex y Copilot CLI.
 

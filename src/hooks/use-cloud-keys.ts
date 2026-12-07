@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { useFormaxApi } from '@/hooks/use-formax-api'
 import { checkAiHealth } from '@/lib/ai/generate'
 import { toast } from '@/lib/notify/toast'
-import type { RemoteAiProviderId } from '@shared/types/ai'
+import type { StoredKeyId } from '@shared/types/ai'
 
 export interface CloudKeyStatus {
   keychain: boolean
-  configured: RemoteAiProviderId[]
+  configured: StoredKeyId[]
 }
 
 /**
@@ -36,7 +36,7 @@ export function useCloudKeys(active = true) {
 
   /** True when saved. */
   const save = useCallback(
-    async (id: RemoteAiProviderId, name: string, key: string): Promise<boolean> => {
+    async (id: StoredKeyId, name: string, key: string): Promise<boolean> => {
       if (!api || !key.trim()) return false
       try {
         await api.ai.keys.set(id, key.trim())
@@ -53,7 +53,7 @@ export function useCloudKeys(active = true) {
   )
 
   const clear = useCallback(
-    async (id: RemoteAiProviderId, name: string) => {
+    async (id: StoredKeyId, name: string) => {
       if (!api) return
       await api.ai.keys.clear(id)
       toast.info(t('settings.cloud.removed', { name }))
@@ -63,5 +63,5 @@ export function useCloudKeys(active = true) {
     [api, refresh, t],
   )
 
-  return { api, status, configured: (id: RemoteAiProviderId) => status?.configured.includes(id) ?? false, save, clear }
+  return { api, status, refresh, configured: (id: StoredKeyId) => status?.configured.includes(id) ?? false, save, clear }
 }

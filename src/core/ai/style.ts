@@ -73,6 +73,19 @@ export function planBatch(text: string, variants: number, style: AiStyle | null,
   return items
 }
 
+/**
+ * Image batch (one model per image): each image is named after its file (without extension) and
+ * gets a seed like a batch line with one variant; the style's height applies to all.
+ */
+export function planImageBatch(fileNames: readonly string[], style: AiStyle | null, baseSeed: number): BatchItem[] {
+  const seed0 = style ? style.seed : baseSeed
+  return fileNames.map((name, i) => ({
+    description: name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || `#${i + 1}`,
+    seed: style?.seedMode === 'fixed' ? seed0 : seed0 + i,
+    height: style?.height ?? null,
+  }))
+}
+
 /** Uniform scale that brings a model of `currentHeight` to `target` (1 when either is unknown). */
 export function heightScale(currentHeight: number, target: number | null): number {
   if (!target || !(currentHeight > 1e-6)) return 1

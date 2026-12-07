@@ -1,9 +1,11 @@
 'use client'
 
-import { CircleHelp } from 'lucide-react'
+import { CircleAlert, CircleHelp, Layers } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, Input, Slider, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@kivora/nextjs'
 import { AppSelect } from '@/components/ui/AppSelect'
+import { useCloudKeys } from '@/hooks/use-cloud-keys'
+import { isRemoteProvider } from '@shared/ai/remote-providers'
 import { AiTaskButton } from '@/components/ai/AiTaskButton'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { ModifiersField } from './ModifiersField'
@@ -164,32 +166,13 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
       )
     }
 
-    case 'select': {
-      const value = (stored as string | undefined) ?? field.default
-      const options = field.choices.map((c: SelectChoice) => {
-        const off = Boolean(c.paid && paidOff)
-        return {
-          value: c.value,
-          label: `${c.label ?? t(c.labelKey ?? c.value)}${c.disabled ? ` · ${t('options.pending')}` : off ? ` · ${t('options.paidOff')}` : ''}`,
-          isDisabled: c.disabled || off,
-        }
-      })
+    case 'select':
       return (
         <div className="option-stack">
           {labelEl}
-          <AppSelect
-            aria-label={label}
-            isSearchable={false}
-            options={options}
-            value={options.find((o) => o.value === value) ?? null}
-            onChange={(o) => {
-              if (o) set(o.value)
-            }}
-            menuPlacement="auto"
-          />
+          <ChoiceSelect choices={field.choices} value={(stored as string | undefined) ?? field.default} label={label} paidOff={paidOff} onChange={set} />
         </div>
       )
-    }
 
     case 'text': {
       const value = (stored as string | undefined) ?? field.default
@@ -254,4 +237,63 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
       )
     }
   }
+}
+
+interface ChoiceOption {
+  value: string
+  label: string
+  isDisabled: boolean
+  /** Paid service without an API key yet. */
+  noKey: boolean
+  multiview: boolean
+}
+
+/**
+ * Select of a declarative field. Paid cloud services are greyed out while paid models are off
+ * (Settings › AI) and marked with a warning while their API key is missing; models that accept
+ * several views carry a "multiview" badge.
+ */
+function ChoiceSelect({ choices, value, label, paidOff, onChange }: { choices: SelectChoice[]; value: string; label: string; paidOff: boolean; onChange: (v: string) => void }) {
+  const { t } = useTranslation()
+  const hasPaid = choices.some((c) => c.paid)
+  const keys = useCloudKeys(hasPaid)
+  const options: ChoiceOption[] = choices.map((c) => {
+    const off = Boolean(c.paid && paidOff)
+    return {
+      value: c.value,
+      label: `${c.label ?? t(c.labelKey ?? c.value)}${c.disabled ? ` · ${t('options.pending')}` : off ? ` · ${t('options.paidOff')}` : ''}`,
+      isDisabled: Boolean(c.disabled) || off,
+      noKey: Boolean(c.paid && !off && keys.status && isRemoteProvider(c.value) && !keys.configured(c.value)),
+      multiview: Boolean(c.multiview),
+    }
+  })
+  return (
+    <AppSelect<ChoiceOption>
+      aria-label={label}
+      isSearchable={false}
+      options={options}
+      value={options.find((o) => o.value === value) ?? null}
+      onChange={(o) => {
+        if (o) onChange(o.value)
+      }}
+      // A key saved in AI › Manage models shows up the next time the list opens.
+      onMenuOpen={hasPaid ? keys.refresh : undefined}
+      formatOptionLabel={(o) => (
+        <span className="choice-label">
+          <span className="choice-name">{o.label}</span>
+          {o.multiview && (
+            <span className="choice-badge" title={t('options.multiviewHint')}>
+              <Layers size={11} /> {t('options.multiview')}
+            </span>
+          )}
+          {o.noKey && (
+            <span className="choice-warn" title={t('options.noApiKey')} aria-label={t('options.noApiKey')}>
+              <CircleAlert size={14} />
+            </span>
+          )}
+        </span>
+      )}
+      menuPlacement="auto"
+    />
+  )
 }

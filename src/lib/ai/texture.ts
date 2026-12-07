@@ -1,6 +1,7 @@
 import { cloudAiEnabled } from './cloud-switch'
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
+import { refreshLibraryAssetFor } from '@/lib/library/library-service'
 import { aiPromptOf, aiReferenceOf, applyTexturedMesh, setAiReference } from '@/core/commands/scene-commands'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { emptyScene, newId } from '@/core/project/factory'
@@ -29,7 +30,10 @@ import { isRemoteTextureProvider } from '@shared/ai/remote-providers'
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
 
-export const TEXTURE_MODEL: ManagedModelId = 'hunyuan3d-2paint'
+export const TEXTURE_MODEL: ManagedModelId = 'trellis2-texture'
+/** Local painters the texture-model option can name (B6.8). */
+const LOCAL_PAINTERS = { 'hunyuan3d-2paint': 'Hunyuan3D-2 Paint', 'trellis2-texture': 'TRELLIS.2' } as const
+type LocalPainter = keyof typeof LOCAL_PAINTERS
 
 /**
  * Reference for the look:
@@ -139,6 +143,7 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
   // Who paints: the local Hunyuan3D-2 Paint, or a cloud service with the user's key (ADR 0023).
   const choice = opt<string>('aiTextureModel', TEXTURE_MODEL)
   const cloud = isRemoteTextureProvider(choice) ? { id: choice, name: getProvider(choice).name } : null
+  const localPainter: LocalPainter = choice in LOCAL_PAINTERS ? (choice as LocalPainter) : 'trellis2-texture'
   let painterName: string
   if (cloud) {
     if (!cloudAiEnabled()) {
@@ -152,8 +157,8 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
     }
     painterName = cloud.name
   } else {
-    const entry = models.find((x) => x.info.id === TEXTURE_MODEL)
-    const noPaint = missing(TEXTURE_MODEL, 'Hunyuan3D-2 Paint')
+    const entry = models.find((x) => x.info.id === localPainter)
+    const noPaint = missing(localPainter, LOCAL_PAINTERS[localPainter])
     if (noPaint || !entry) return { refused: noPaint ?? { key: 'aiTexture.selectMesh' } }
     painterName = entry.info.name
   }
@@ -228,8 +233,8 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
         mesh,
         ...(reference ? { image: { mime: reference.mime, data: reference.data } } : {}),
         ...(description ? { prompt: description } : {}),
-        ...(cloud ? { provider: cloud.id } : {}),
-        params: { seed: opt('seed', 42), textureSize: Number(opt('atlasResolution', '1024')), delight: opt('delight', true) },
+        ...(cloud ? { provider: cloud.id } : { model: localPainter }),
+        params: { seed: opt('seed', 42), textureSize: Number(opt('atlasResolution', '1024')), delight: opt('delight', true), resolution: Number(opt('trellisResolution', '512')) },
       }
       try {
         if (!cloud) return await whileInferring(() => api.ai.texture(request))
@@ -259,6 +264,7 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
     const used = new Set(Object.values(material.maps))
     const textures = (content.textures ?? []).filter((tx) => used.has(tx.id))
     useDocumentStore.getState().execute(applyTexturedMesh(node.id, fitToBounds(textured, target), material, textures))
+    void refreshLibraryAssetFor(node.id)
     toast.success(t('aiTexture.done', { name: node.name }))
     notifyDesktop(t('aiTexture.done', { name: node.name }))
     return { ok: true, nodeId: node.id }

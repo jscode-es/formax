@@ -32,7 +32,7 @@ describe('paid cloud models switch', () => {
     setCloudAiEnabled(false, false)
     expect(useSettingsStore.getState().values.cloudAiEnabled).toBe(false)
     expect(isPaidModel(String(shape()))).toBe(false)
-    expect(texture()).toBe('hunyuan3d-2paint')
+    expect(texture()).toBe('trellis2-texture')
     setCloudAiEnabled(true, false)
     expect(shape()).toBe('tripo')
     expect(texture()).toBe('meshy')
