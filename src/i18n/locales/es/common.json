@@ -332,7 +332,8 @@
     "polygroupPaint": "Pintar grupos",
     "saveMaterial": "Guardar en la biblioteca",
     "hardSurface": "Superficie dura",
-    "join": "Unir mallas (Ctrl+Mayús+J)"
+    "join": "Unir mallas (Ctrl+Mayús+J)",
+    "renderSpriteSheet": "Renderizar hoja de sprites"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -807,7 +808,10 @@
       "snapTo": "Ajustar a",
       "ikKeepBend": "Mantener la dirección del doblez",
       "ikMaxAngle": "Límite de las articulaciones",
-      "bakeHeight": "Hornear altura"
+      "bakeHeight": "Hornear altura",
+      "spriteSize": "Hoja de sprites: ancho del fotograma",
+      "spriteStep": "Hoja de sprites: cada N fotogramas",
+      "renderSpriteSheetButton": "Renderizar hoja de sprites"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -927,7 +931,8 @@
       "snapTo": "A qué se pega un objeto al moverlo: incrementos de la cuadrícula, o vértices, aristas o caras de otros objetos bajo el puntero. Con Cara, el objeto se apoya sobre la superficie.",
       "ikKeepBend": "El codo o la rodilla siguen doblándose hacia donde estaban al empezar a arrastrar, así la cadena no salta al otro lado.",
       "ikMaxAngle": "Cada articulación de la cadena puede girar como mucho esto desde su pose de reposo en cada eje. 0 = sin límite.",
-      "bakeHeight": "Distancia de la superficie simple a la detallada a lo largo de su normal, como mapa en grises (gris medio = sin cambio). Se ve como relieve si el objeto no tiene mapa de normales."
+      "bakeHeight": "Distancia de la superficie simple a la detallada a lo largo de su normal, como mapa en grises (gris medio = sin cambio). Se ve como relieve si el objeto no tiene mapa de normales.",
+      "spriteSize": "Ancho de cada fotograma. El alto sigue la proporción de la resolución de render. Usa el rango de la línea de tiempo con fondo transparente."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1840,7 +1845,10 @@
     "hdriFiles": "Panoramas (HDR, EXR, imágenes)",
     "hdriLarge": "El mapa ocupa {{mb}} MB y se guarda dentro del proyecto: guardar y abrir será más lento.",
     "hdriLoaded": "Entorno «{{name}}» cargado.",
-    "hdriFailed": "No se pudo leer el mapa de entorno «{{name}}»; se usa el estudio."
+    "hdriFailed": "No se pudo leer el mapa de entorno «{{name}}»; se usa el estudio.",
+    "saveSpriteSheet": "Guardar hoja de sprites",
+    "jobSpriteSheet": "Hoja de sprites ({{n}} fotogramas)",
+    "spriteSheetSaved": "Hoja de sprites guardada en {{name}}: {{n}} fotogramas, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "«{{name}}» llegará en una próxima versión.",

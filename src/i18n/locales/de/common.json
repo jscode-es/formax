@@ -347,7 +347,8 @@
     "polygroupPaint": "Gruppen malen",
     "saveMaterial": "In Bibliothek speichern",
     "hardSurface": "Hard Surface",
-    "join": "Meshes verbinden (Strg+Umschalt+J)"
+    "join": "Meshes verbinden (Strg+Umschalt+J)",
+    "renderSpriteSheet": "Sprite-Sheet rendern"
   },
   "ai": {
     "fromText": "Aus Text",
@@ -831,7 +832,10 @@
       "snapTo": "Einrasten an",
       "ikKeepBend": "Beugerichtung beibehalten",
       "ikMaxAngle": "Gelenkgrenze",
-      "bakeHeight": "Höhe backen"
+      "bakeHeight": "Höhe backen",
+      "spriteSize": "Sprite-Sheet: Bildbreite",
+      "spriteStep": "Sprite-Sheet: jedes N-te Bild",
+      "renderSpriteSheetButton": "Sprite-Sheet rendern"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -951,7 +955,8 @@
       "snapTo": "Woran ein bewegtes Objekt haftet: Rasterschritte oder Vertices, Kanten bzw. Flächen anderer Objekte unter dem Zeiger. Mit Fläche setzt sich das Objekt auf die Oberfläche.",
       "ikKeepBend": "Ellbogen oder Knie beugen sich weiter in die Richtung, die sie zu Beginn des Ziehens hatten, damit die Kette nicht auf die andere Seite springt.",
       "ikMaxAngle": "Jedes Gelenk der Kette darf sich auf jeder Achse höchstens so weit aus seiner Ruhepose drehen. 0 = keine Grenze.",
-      "bakeHeight": "Abstand von der einfachen zur detaillierten Oberfläche entlang ihrer Normale als Graustufen-Map (Mittelgrau = keine Änderung). Wird als Relief angezeigt, wenn das Objekt keine Normal Map hat."
+      "bakeHeight": "Abstand von der einfachen zur detaillierten Oberfläche entlang ihrer Normale als Graustufen-Map (Mittelgrau = keine Änderung). Wird als Relief angezeigt, wenn das Objekt keine Normal Map hat.",
+      "spriteSize": "Breite jedes Bildes. Die Höhe folgt dem Seitenverhältnis der Render-Auflösung. Verwendet den Zeitleistenbereich mit transparentem Hintergrund."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -1921,7 +1926,10 @@
     "hdriFiles": "Panoramen (HDR, EXR, Bilder)",
     "hdriLarge": "Die Map ist {{mb}} MB groß und wird im Projekt gespeichert: Speichern und Öffnen werden langsamer.",
     "hdriLoaded": "Umgebung „{{name}}“ geladen.",
-    "hdriFailed": "Die Umgebungs-Map „{{name}}“ konnte nicht gelesen werden; das Studio wird verwendet."
+    "hdriFailed": "Die Umgebungs-Map „{{name}}“ konnte nicht gelesen werden; das Studio wird verwendet.",
+    "saveSpriteSheet": "Sprite-Sheet speichern",
+    "jobSpriteSheet": "Sprite-Sheet ({{n}} Bilder)",
+    "spriteSheetSaved": "Sprite-Sheet in {{name}} gespeichert: {{n}} Bilder, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "„{{name}}“ kommt in einer späteren Version.",

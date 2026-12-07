@@ -347,7 +347,8 @@
     "polygroupPaint": "Dipingi gruppi",
     "saveMaterial": "Salva nella libreria",
     "hardSurface": "Superficie rigida",
-    "join": "Unisci mesh (Ctrl+Maiusc+J)"
+    "join": "Unisci mesh (Ctrl+Maiusc+J)",
+    "renderSpriteSheet": "Renderizza sprite sheet"
   },
   "ai": {
     "fromText": "Da testo",
@@ -831,7 +832,10 @@
       "snapTo": "Aggancia a",
       "ikKeepBend": "Mantieni la direzione di piegatura",
       "ikMaxAngle": "Limite delle articolazioni",
-      "bakeHeight": "Bake dell'altezza"
+      "bakeHeight": "Bake dell'altezza",
+      "spriteSize": "Sprite sheet: larghezza fotogramma",
+      "spriteStep": "Sprite sheet: ogni N fotogrammi",
+      "renderSpriteSheetButton": "Renderizza sprite sheet"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -951,7 +955,8 @@
       "snapTo": "A cosa si aggancia un oggetto spostato: incrementi della griglia, oppure vertici, spigoli o facce di altri oggetti sotto il puntatore. Con Faccia, l'oggetto si appoggia sulla superficie.",
       "ikKeepBend": "Il gomito o il ginocchio continuano a piegarsi verso dove erano all'inizio del trascinamento, così la catena non salta dall'altra parte.",
       "ikMaxAngle": "Ogni articolazione della catena può ruotare al massimo di questo valore dalla posa di riposo su ogni asse. 0 = nessun limite.",
-      "bakeHeight": "Distanza dalla superficie semplice a quella dettagliata lungo la sua normale, come mappa in scala di grigi (grigio medio = nessun cambiamento). Appare come rilievo se l'oggetto non ha una normal map."
+      "bakeHeight": "Distanza dalla superficie semplice a quella dettagliata lungo la sua normale, come mappa in scala di grigi (grigio medio = nessun cambiamento). Appare come rilievo se l'oggetto non ha una normal map.",
+      "spriteSize": "Larghezza di ogni fotogramma. L'altezza segue le proporzioni della risoluzione di render. Usa l'intervallo della timeline con sfondo trasparente."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -1921,7 +1926,10 @@
     "hdriFiles": "Panorami (HDR, EXR, immagini)",
     "hdriLarge": "La mappa pesa {{mb}} MB e viene salvata nel progetto: salvataggio e apertura saranno più lenti.",
     "hdriLoaded": "Ambiente «{{name}}» caricato.",
-    "hdriFailed": "Impossibile leggere la mappa d'ambiente «{{name}}»; viene usato lo studio."
+    "hdriFailed": "Impossibile leggere la mappa d'ambiente «{{name}}»; viene usato lo studio.",
+    "saveSpriteSheet": "Salva sprite sheet",
+    "jobSpriteSheet": "Sprite sheet ({{n}} fotogrammi)",
+    "spriteSheetSaved": "Sprite sheet salvato in {{name}}: {{n}} fotogrammi, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "«{{name}}» arriverà in una versione successiva.",

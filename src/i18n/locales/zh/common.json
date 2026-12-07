@@ -347,7 +347,8 @@
     "polygroupPaint": "绘制组",
     "saveMaterial": "保存到资源库",
     "hardSurface": "硬表面",
-    "join": "合并网格 (Ctrl+Shift+J)"
+    "join": "合并网格 (Ctrl+Shift+J)",
+    "renderSpriteSheet": "渲染精灵图集"
   },
   "ai": {
     "fromText": "文本",
@@ -831,7 +832,10 @@
       "snapTo": "吸附到",
       "ikKeepBend": "保持弯曲方向",
       "ikMaxAngle": "关节限制",
-      "bakeHeight": "烘焙高度"
+      "bakeHeight": "烘焙高度",
+      "spriteSize": "精灵图集：帧宽度",
+      "spriteStep": "精灵图集：每 N 帧",
+      "renderSpriteSheetButton": "渲染精灵图集"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -951,7 +955,8 @@
       "snapTo": "移动物体时吸附的目标：网格增量，或指针下其他物体的顶点、边或面。选择面时，物体会放置在表面上。",
       "ikKeepBend": "肘部或膝盖保持拖动开始时的弯曲方向，骨链不会翻到另一侧。",
       "ikMaxAngle": "骨链中每个关节在每个轴上相对静置姿势最多可旋转此角度。0 = 不限制。",
-      "bakeHeight": "沿法线方向从简单表面到精细表面的距离，生成灰度贴图（中灰 = 无变化）。物体没有法线贴图时显示为凹凸。"
+      "bakeHeight": "沿法线方向从简单表面到精细表面的距离，生成灰度贴图（中灰 = 无变化）。物体没有法线贴图时显示为凹凸。",
+      "spriteSize": "每帧的宽度。高度按渲染分辨率的宽高比计算。使用时间轴范围并采用透明背景。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1921,7 +1926,10 @@
     "hdriFiles": "全景图（HDR、EXR、图像）",
     "hdriLarge": "该贴图大小为 {{mb}} MB，将保存在项目中：保存和打开会变慢。",
     "hdriLoaded": "已加载环境“{{name}}”。",
-    "hdriFailed": "无法读取环境贴图“{{name}}”；改用工作室。"
+    "hdriFailed": "无法读取环境贴图“{{name}}”；改用工作室。",
+    "saveSpriteSheet": "保存精灵图集",
+    "jobSpriteSheet": "精灵图集（{{n}} 帧）",
+    "spriteSheetSaved": "精灵图集已保存到 {{name}}：{{n}} 帧，{{w}} × {{h}} 像素"
   },
   "design2d": {
     "toolPending": "“{{name}}”将在后续版本推出。",

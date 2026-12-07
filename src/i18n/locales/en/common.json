@@ -332,7 +332,8 @@
     "polygroupPaint": "Paint groups",
     "saveMaterial": "Save to library",
     "hardSurface": "Hard surface",
-    "join": "Join meshes (Ctrl+Shift+J)"
+    "join": "Join meshes (Ctrl+Shift+J)",
+    "renderSpriteSheet": "Render Sprite Sheet"
   },
   "ai": {
     "fromText": "From Text",
@@ -807,7 +808,10 @@
       "snapTo": "Snap to",
       "ikKeepBend": "Keep the bend direction",
       "ikMaxAngle": "Joint limit",
-      "bakeHeight": "Bake height"
+      "bakeHeight": "Bake height",
+      "spriteSize": "Sprite sheet: frame width",
+      "spriteStep": "Sprite sheet: every N frames",
+      "renderSpriteSheetButton": "Render sprite sheet"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -927,7 +931,8 @@
       "snapTo": "What a moved object sticks to: grid increments, or the vertices, edges or faces of other objects under the pointer. Face rests the object on the surface.",
       "ikKeepBend": "The elbow or knee keeps bending the way it was when the drag started, so the chain does not flip to the other side.",
       "ikMaxAngle": "Each joint of the chain can turn at most this much from its rest pose on each axis. 0 = no limit.",
-      "bakeHeight": "Distance from the simple surface to the detailed one along its normal, as a grey map (mid grey = no change). Shown as relief when the object has no normal map."
+      "bakeHeight": "Distance from the simple surface to the detailed one along its normal, as a grey map (mid grey = no change). Shown as relief when the object has no normal map.",
+      "spriteSize": "Width of each frame. The height follows the render resolution's aspect ratio. Frames use the timeline range with a transparent background."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1840,7 +1845,10 @@
     "hdriFiles": "Panoramas (HDR, EXR, images)",
     "hdriLarge": "The map is {{mb}} MB and is stored inside the project: saving and opening will be slower.",
     "hdriLoaded": "Environment \"{{name}}\" loaded.",
-    "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio."
+    "hdriFailed": "Could not read the environment map \"{{name}}\"; using the studio.",
+    "saveSpriteSheet": "Save sprite sheet",
+    "jobSpriteSheet": "Sprite sheet ({{n}} frames)",
+    "spriteSheetSaved": "Sprite sheet saved to {{name}}: {{n}} frames, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "“{{name}}” is coming in a later version.",

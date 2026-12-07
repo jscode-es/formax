@@ -1,4 +1,4 @@
-import { Camera, Image, Lamp, Lightbulb, RotateCw, Sun, SunDim, Flashlight } from 'lucide-react'
+import { Camera, LayoutGrid, Image, Lamp, Lightbulb, RotateCw, Sun, SunDim, Flashlight } from 'lucide-react'
 import { action, type SidebarDefinition } from '../types'
 
 export const renderSidebar: SidebarDefinition = {
@@ -9,6 +9,6 @@ export const renderSidebar: SidebarDefinition = {
       layout: 'list',
       items: [action('hdri', SunDim), action('threePointLight', Lamp), action('addPointLight', Lightbulb), action('addSunLight', Sun), action('addSpotLight', Flashlight)],
     },
-    { id: 'output', layout: 'list', items: [action('renderImage', Image), action('renderTurntable', RotateCw)] },
+    { id: 'output', layout: 'list', items: [action('renderImage', Image), action('renderTurntable', RotateCw), action('renderSpriteSheet', LayoutGrid)] },
   ],
 }

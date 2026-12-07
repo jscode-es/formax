@@ -43,7 +43,7 @@ import { clearSeams, projectSelectionFromView, seamsFromUvIslands, unwrapBySeams
 import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
 import { generateArmatureMotion } from '@/lib/animation/motion'
 import { importMocap } from '@/lib/animation/mocap'
-import { addSceneLight, addThreePoint, addViewCamera, renderToFile, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
+import { addSceneLight, addThreePoint, addViewCamera, renderToFile, renderSpriteSheet, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
 import { canvasRedo, canvasUndo, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
 import { exportCanvasImage, exportSpriteSheet } from '@/lib/canvas2d/canvas-export'
@@ -355,6 +355,7 @@ registerCommand('design-2d.useAsTexture', () => useCanvasAsTexture())
 registerCommand('canvas2d.undo', () => canvasUndo())
 registerCommand('canvas2d.redo', () => canvasRedo())
 registerCommand('render.renderTurntable', () => void renderToFile(true))
+registerCommand('render.renderSpriteSheet', () => void renderSpriteSheet())
 registerCommand('render.loadHdri', () => void loadEnvironmentMap())
 registerCommand('render.clearHdri', () => clearEnvironmentMap())
 registerCommand('paint.undo', () => paintUndo())

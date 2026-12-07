@@ -347,7 +347,8 @@
     "polygroupPaint": "Pinta grups",
     "saveMaterial": "Desa a la biblioteca",
     "hardSurface": "Superfície dura",
-    "join": "Uneix malles (Ctrl+Maj+J)"
+    "join": "Uneix malles (Ctrl+Maj+J)",
+    "renderSpriteSheet": "Renderitzar full de sprites"
   },
   "ai": {
     "fromText": "Des de text",
@@ -831,7 +832,10 @@
       "snapTo": "Ajusta a",
       "ikKeepBend": "Mantén la direcció del plec",
       "ikMaxAngle": "Límit de les articulacions",
-      "bakeHeight": "Cou l'alçada"
+      "bakeHeight": "Cou l'alçada",
+      "spriteSize": "Full de sprites: amplada del fotograma",
+      "spriteStep": "Full de sprites: cada N fotogrames",
+      "renderSpriteSheetButton": "Renderitzar full de sprites"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -951,7 +955,8 @@
       "snapTo": "A què s'enganxa un objecte en moure'l: increments de la quadrícula, o vèrtexs, arestes o cares d'altres objectes sota el punter. Amb Cara, l'objecte es recolza sobre la superfície.",
       "ikKeepBend": "El colze o el genoll continuen doblegant-se cap on eren en començar a arrossegar, així la cadena no salta a l'altre costat.",
       "ikMaxAngle": "Cada articulació de la cadena pot girar com a màxim això des de la seva postura de repòs en cada eix. 0 = sense límit.",
-      "bakeHeight": "Distància de la superfície simple a la detallada al llarg de la seva normal, com a mapa en grisos (gris mitjà = sense canvi). Es veu com a relleu si l'objecte no té mapa de normals."
+      "bakeHeight": "Distància de la superfície simple a la detallada al llarg de la seva normal, com a mapa en grisos (gris mitjà = sense canvi). Es veu com a relleu si l'objecte no té mapa de normals.",
+      "spriteSize": "Amplada de cada fotograma. L'alçada segueix la proporció de la resolució de render. Fa servir el rang de la línia de temps amb fons transparent."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -1921,7 +1926,10 @@
     "hdriFiles": "Panorames (HDR, EXR, imatges)",
     "hdriLarge": "El mapa fa {{mb}} MB i es guarda dins del projecte: desar i obrir seran més lents.",
     "hdriLoaded": "Entorn «{{name}}» carregat.",
-    "hdriFailed": "No s'ha pogut llegir el mapa d'entorn «{{name}}»; es fa servir l'estudi."
+    "hdriFailed": "No s'ha pogut llegir el mapa d'entorn «{{name}}»; es fa servir l'estudi.",
+    "saveSpriteSheet": "Desar full de sprites",
+    "jobSpriteSheet": "Full de sprites ({{n}} fotogrames)",
+    "spriteSheetSaved": "Full de sprites desat a {{name}}: {{n}} fotogrames, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "«{{name}}» arribarà en una versió posterior.",

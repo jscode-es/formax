@@ -33,6 +33,9 @@ export const renderOptions: OptionsDefinition = {
       fields: [
         { id: 'renderImageButton', type: 'button', command: 'render.renderImage', variant: 'primary' },
         { id: 'renderTurntableButton', type: 'button', command: 'render.renderTurntable', variant: 'outline' },
+        { id: 'spriteSize', type: 'number', default: 256, min: 16, max: 2048, unit: 'px', helpKey: 'options.help.spriteSize' },
+        { id: 'spriteStep', type: 'number', default: 1, min: 1, max: 60 },
+        { id: 'renderSpriteSheetButton', type: 'button', command: 'render.renderSpriteSheet', variant: 'outline' },
       ],
     },
   ],

@@ -347,7 +347,8 @@
     "polygroupPaint": "Pintatu taldeak",
     "saveMaterial": "Gorde liburutegian",
     "hardSurface": "Gainazal gogorra",
-    "join": "Batu sareak (Ctrl+Maius+J)"
+    "join": "Batu sareak (Ctrl+Maius+J)",
+    "renderSpriteSheet": "Errendatu sprite orria"
   },
   "ai": {
     "fromText": "Testutik",
@@ -831,7 +832,10 @@
       "snapTo": "Doitu honi",
       "ikKeepBend": "Mantendu tolestearen norabidea",
       "ikMaxAngle": "Artikulazioen muga",
-      "bakeHeight": "Labean altuera"
+      "bakeHeight": "Labean altuera",
+      "spriteSize": "Sprite orria: fotogramaren zabalera",
+      "spriteStep": "Sprite orria: N fotogramatik behin",
+      "renderSpriteSheetButton": "Errendatu sprite orria"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -951,7 +955,8 @@
       "snapTo": "Objektu bat mugitzean zeri itsasten zaion: saretaren gehikuntzei, edo erakuslearen azpiko beste objektuen erpin, ertz edo aurpegiei. Aurpegiarekin, objektua gainazalean jartzen da.",
       "ikKeepBend": "Ukondoak edo belaunak arrastatzen hastean zuten norabidean tolesten jarraitzen dute, kateak beste aldera salto egin ez dezan.",
       "ikMaxAngle": "Kateko artikulazio bakoitzak gehienez hainbeste biratu dezake atseden-posetik ardatz bakoitzean. 0 = mugarik gabe.",
-      "bakeHeight": "Gainazal sinpletik xehatura dagoen distantzia bere normalean zehar, gris-mapa gisa (gris ertaina = aldaketarik ez). Erliebe gisa ikusten da objektuak normal-maparik ez badu."
+      "bakeHeight": "Gainazal sinpletik xehatura dagoen distantzia bere normalean zehar, gris-mapa gisa (gris ertaina = aldaketarik ez). Erliebe gisa ikusten da objektuak normal-maparik ez badu.",
+      "spriteSize": "Fotograma bakoitzaren zabalera. Altuera errendatze-bereizmenaren proportzioari jarraitzen dio. Denbora-lerroaren tartea erabiltzen du atzeko plano gardenarekin."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1921,7 +1926,10 @@
     "hdriFiles": "Panoramak (HDR, EXR, irudiak)",
     "hdriLarge": "Mapak {{mb}} MB ditu eta proiektuaren barruan gordetzen da: gordetzea eta irekitzea motelagoak izango dira.",
     "hdriLoaded": "«{{name}}» ingurunea kargatu da.",
-    "hdriFailed": "Ezin izan da «{{name}}» ingurune-mapa irakurri; estudioa erabiltzen da."
+    "hdriFailed": "Ezin izan da «{{name}}» ingurune-mapa irakurri; estudioa erabiltzen da.",
+    "saveSpriteSheet": "Gorde sprite orria",
+    "jobSpriteSheet": "Sprite orria ({{n}} fotograma)",
+    "spriteSheetSaved": "Sprite orria {{name}} fitxategian gorde da: {{n}} fotograma, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "«{{name}}» geroagoko bertsio batean iritsiko da.",

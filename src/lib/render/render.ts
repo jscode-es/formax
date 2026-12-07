@@ -11,6 +11,10 @@ import { runJob } from '@/lib/jobs/queue'
 import { toast } from '@/lib/notify/toast'
 import { useDocumentStore } from '@/stores/document-store'
 import { useOptionsStore } from '@/stores/options-store'
+import { useTimelineStore } from '@/stores/timeline-store'
+import { frameNames, packSpriteSheet, sheetJson, type SpriteFrame } from '@/geometry/raster/sprite-sheet'
+import { encodePng } from '@/lib/paint/texture-io'
+import { spriteFrameList } from './sprite-frames'
 
 const t = (k: string, o: Record<string, unknown> = {}) => i18n.t(k, o)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`render.${key}`] as T | undefined) ?? fallback
@@ -134,4 +138,74 @@ export async function loadEnvironmentMap(): Promise<void> {
 export function clearEnvironmentMap(): void {
   if (!doc().history.present.scene.environmentMap) return
   doc().execute(setEnvironmentMap(null))
+}
+
+const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
+
+async function blobPixels(blob: Blob): Promise<{ data: Uint8ClampedArray; width: number; height: number }> {
+  const bitmap = await createImageBitmap(blob, { premultiplyAlpha: 'none' })
+  try {
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+    ctx.drawImage(bitmap, 0, 0)
+    return { data: ctx.getImageData(0, 0, bitmap.width, bitmap.height).data, width: bitmap.width, height: bitmap.height }
+  } finally {
+    bitmap.close()
+  }
+}
+
+/**
+ * Render › Sprite sheet (B15.2): renders every frame of the timeline range with a transparent
+ * background at a small size and packs them into a PNG + JSON (same format as Design 2D).
+ */
+export async function renderSpriteSheet(): Promise<void> {
+  const api = window.formax
+  if (!api) return void toast.error(t('project.desktopOnly'))
+  const tl = useTimelineStore.getState()
+  const frames = spriteFrameList(tl.start, tl.end, opt('spriteStep', 1))
+  if (!frames.length) return
+  const base = doc().history.present.name || t('project.untitled')
+  const file = await api.fs.showSaveDialog({ title: t('render.saveSpriteSheet'), defaultPath: `${base} sheet.png`, filters: [{ name: 'PNG', extensions: ['png'] }] })
+  if (!file) return
+  const full = renderRequest(0)
+  const width = Math.max(16, Math.round(opt('spriteSize', 256)))
+  const height = Math.max(16, Math.round((width * full.height) / Math.max(1, full.width)))
+  const request: RenderRequest = { ...full, width, height, background: 'transparent', engine: 'raster' }
+  const restore = tl.current
+  const names = frameNames(frames.map((f) => `frame_${String(f).padStart(4, '0')}`))
+  const sprites = await runJob(
+    {
+      labelKey: 'render.jobSpriteSheet',
+      labelParams: { n: frames.length },
+      run: async ({ signal, setProgress }) => {
+        const out: SpriteFrame[] = []
+        try {
+          for (let i = 0; i < frames.length; i++) {
+            if (signal.aborted) return null
+            useTimelineStore.getState().setCurrent(frames[i]!)
+            await nextFrame() // let the pose reach the viewport scene
+            await nextFrame()
+            const blob = await renderWithViewport(request, { signal })
+            if (!blob) {
+              if (signal.aborted) return null
+              throw new Error('render failed')
+            }
+            out.push({ name: names[i]!, ...(await blobPixels(blob)) })
+            setProgress((i + 1) / frames.length)
+          }
+        } finally {
+          useTimelineStore.getState().setCurrent(restore)
+        }
+        return out
+      },
+    },
+    { desktopOnSuccess: true },
+  )
+  if (!sprites?.length) return
+  const sheet = packSpriteSheet(sprites, { columns: 0, padding: 2, trim: false, powerOfTwo: false })
+  if (sheet.width > 16384 || sheet.height > 16384) return void toast.error(t('design2d.sheetTooBig', { w: sheet.width, h: sheet.height }))
+  const name = file.split(/[\\/]/).pop() ?? file
+  await api.fs.writeFile(file, encodePng(sheet.data, sheet.width, sheet.height))
+  await api.fs.writeFile(file.replace(/\.png$/i, '') + '.json', new TextEncoder().encode(sheetJson(sheet, name, Math.round(tl.fps / Math.max(1, Math.round(opt('spriteStep', 1)))) || undefined)))
+  toast.success(t('render.spriteSheetSaved', { n: sprites.length, name, w: sheet.width, h: sheet.height }))
 }

@@ -347,7 +347,8 @@
     "polygroupPaint": "Pintar grupos",
     "saveMaterial": "Gardar na biblioteca",
     "hardSurface": "Superficie dura",
-    "join": "Unir mallas (Ctrl+Maiús+J)"
+    "join": "Unir mallas (Ctrl+Maiús+J)",
+    "renderSpriteSheet": "Renderizar folla de sprites"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -831,7 +832,10 @@
       "snapTo": "Axustar a",
       "ikKeepBend": "Manter a dirección do dobrez",
       "ikMaxAngle": "Límite das articulacións",
-      "bakeHeight": "Cocer altura"
+      "bakeHeight": "Cocer altura",
+      "spriteSize": "Folla de sprites: ancho do fotograma",
+      "spriteStep": "Folla de sprites: cada N fotogramas",
+      "renderSpriteSheetButton": "Renderizar folla de sprites"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -951,7 +955,8 @@
       "snapTo": "A que se pega un obxecto ao movelo: incrementos da grade, ou vértices, arestas ou caras doutros obxectos baixo o punteiro. Con Cara, o obxecto apóiase sobre a superficie.",
       "ikKeepBend": "O cóbado ou o xeonllo seguen dobrándose cara a onde estaban ao comezar a arrastrar, así a cadea non salta ao outro lado.",
       "ikMaxAngle": "Cada articulación da cadea pode xirar como moito isto desde a súa pose de repouso en cada eixe. 0 = sen límite.",
-      "bakeHeight": "Distancia da superficie simple á detallada ao longo da súa normal, como mapa en grises (gris medio = sen cambio). Vese como relevo se o obxecto non ten mapa de normais."
+      "bakeHeight": "Distancia da superficie simple á detallada ao longo da súa normal, como mapa en grises (gris medio = sen cambio). Vese como relevo se o obxecto non ten mapa de normais.",
+      "spriteSize": "Ancho de cada fotograma. O alto segue a proporción da resolución de render. Usa o rango da liña de tempo con fondo transparente."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",
@@ -1921,7 +1926,10 @@
     "hdriFiles": "Panoramas (HDR, EXR, imaxes)",
     "hdriLarge": "O mapa ocupa {{mb}} MB e gárdase dentro do proxecto: gardar e abrir serán máis lentos.",
     "hdriLoaded": "Contorno «{{name}}» cargado.",
-    "hdriFailed": "Non se puido ler o mapa de contorno «{{name}}»; úsase o estudo."
+    "hdriFailed": "Non se puido ler o mapa de contorno «{{name}}»; úsase o estudo.",
+    "saveSpriteSheet": "Gardar folla de sprites",
+    "jobSpriteSheet": "Folla de sprites ({{n}} fotogramas)",
+    "spriteSheetSaved": "Folla de sprites gardada en {{name}}: {{n}} fotogramas, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "«{{name}}» chegará nunha versión posterior.",

@@ -347,7 +347,8 @@
     "polygroupPaint": "Peindre des groupes",
     "saveMaterial": "Enregistrer dans la bibliothèque",
     "hardSurface": "Surface dure",
-    "join": "Joindre les maillages (Ctrl+Maj+J)"
+    "join": "Joindre les maillages (Ctrl+Maj+J)",
+    "renderSpriteSheet": "Rendre une feuille de sprites"
   },
   "ai": {
     "fromText": "À partir d'un texte",
@@ -831,7 +832,10 @@
       "snapTo": "Aimanter à",
       "ikKeepBend": "Garder le sens de pliage",
       "ikMaxAngle": "Limite des articulations",
-      "bakeHeight": "Cuire la hauteur"
+      "bakeHeight": "Cuire la hauteur",
+      "spriteSize": "Feuille de sprites : largeur d'image",
+      "spriteStep": "Feuille de sprites : toutes les N images",
+      "renderSpriteSheetButton": "Rendre une feuille de sprites"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -951,7 +955,8 @@
       "snapTo": "Ce à quoi s'accroche un objet déplacé : les pas de la grille, ou les sommets, arêtes ou faces d'autres objets sous le pointeur. Avec Face, l'objet se pose sur la surface.",
       "ikKeepBend": "Le coude ou le genou continue de plier du côté où il était au début du glissement, pour que la chaîne ne bascule pas de l'autre côté.",
       "ikMaxAngle": "Chaque articulation de la chaîne peut tourner au plus de cette valeur depuis sa pose de repos sur chaque axe. 0 = sans limite.",
-      "bakeHeight": "Distance de la surface simple à la surface détaillée le long de sa normale, en carte de gris (gris moyen = aucun changement). Affichée en relief si l'objet n'a pas de carte de normales."
+      "bakeHeight": "Distance de la surface simple à la surface détaillée le long de sa normale, en carte de gris (gris moyen = aucun changement). Affichée en relief si l'objet n'a pas de carte de normales.",
+      "spriteSize": "Largeur de chaque image. La hauteur suit le rapport de la résolution de rendu. Utilise la plage de la timeline avec un fond transparent."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",
@@ -1921,7 +1926,10 @@
     "hdriFiles": "Panoramas (HDR, EXR, images)",
     "hdriLarge": "La carte pèse {{mb}} Mo et est stockée dans le projet : l'enregistrement et l'ouverture seront plus lents.",
     "hdriLoaded": "Environnement « {{name}} » chargé.",
-    "hdriFailed": "Impossible de lire la carte d'environnement « {{name}} » ; le studio est utilisé."
+    "hdriFailed": "Impossible de lire la carte d'environnement « {{name}} » ; le studio est utilisé.",
+    "saveSpriteSheet": "Enregistrer la feuille de sprites",
+    "jobSpriteSheet": "Feuille de sprites ({{n}} images)",
+    "spriteSheetSaved": "Feuille de sprites enregistrée dans {{name}} : {{n}} images, {{w}} × {{h}} px"
   },
   "design2d": {
     "toolPending": "« {{name}} » arrive dans une version ultérieure.",
