@@ -8,7 +8,9 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import type { ImportedContent } from '@/core/commands/scene-commands'
 import { createArmatureNode, createBoneNode, createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, createPointsNode, createTexture, newId } from '@/core/project/factory'
 import type { PbrMaterial, SceneNode, SkinData, TextureAsset, TextureSlot, Vec3 } from '@/core/project/types'
+import type { Keyframe } from '@/core/animation/animation'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
+import { unwrapEuler } from '@/geometry/rig/quat'
 import { assertPointCloud, parseTextPoints, type PointCloudData } from '@/geometry/points/point-cloud'
 
 export const IMPORT_EXTENSIONS = ['glb', 'gltf', 'obj', 'stl', 'ply', 'fbx', 'xyz', 'pts', 'csv'] as const
@@ -69,7 +71,7 @@ export function usesDraco(bytes: Uint8Array): boolean {
   return head.includes('KHR_draco_mesh_compression')
 }
 
-async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{ root: THREE.Object3D; textureSource?: TextureSource }> {
+async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{ root: THREE.Object3D; textureSource?: TextureSource; animations?: THREE.AnimationClip[] }> {
   switch (ext) {
     case 'glb':
     case 'gltf': {
@@ -80,7 +82,7 @@ async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{
       if (draco) loader.setDRACOLoader(draco)
       try {
         const gltf = await loader.parseAsync(ext === 'gltf' ? new TextDecoder().decode(bytes) : toArrayBuffer(bytes), '')
-        return { root: gltf.scene, textureSource: gltfTextureSource(gltf.parser as unknown as GltfParserLike) }
+        return { root: gltf.scene, textureSource: gltfTextureSource(gltf.parser as unknown as GltfParserLike), animations: gltf.animations }
       } finally {
         draco?.dispose()
       }
@@ -97,7 +99,7 @@ async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{
         root.scale.multiplyScalar(toMetres)
         root.position.multiplyScalar(toMetres)
       }
-      return { root }
+      return { root, animations: root.animations }
     }
     case 'stl':
       return { root: new THREE.Mesh(new STLLoader().parse(toArrayBuffer(bytes)), new THREE.MeshStandardMaterial()) }
@@ -305,7 +307,13 @@ const vec = (v: THREE.Vector3 | THREE.Euler): Vec3 => [v.x, v.y, v.z]
  * Converts a model file into document content (meshes, point clouds, materials with
  * their textures, hierarchy).
  */
-export async function importModel(bytes: Uint8Array, fileName: string): Promise<ImportedContent> {
+/** Timeline the file's animations are sampled on (keys from `start`, one per frame at `fps`). */
+export interface ImportTimeline {
+  fps: number
+  start: number
+}
+
+export async function importModel(bytes: Uint8Array, fileName: string, timeline: ImportTimeline = { fps: 24, start: 1 }): Promise<ImportedContent> {
   const ext = fileName.split('.').pop()?.toLowerCase() as ImportExtension | undefined
   if (!ext || !IMPORT_EXTENSIONS.includes(ext)) throw new ImportError(`Unsupported format: ${fileName}`)
 
@@ -322,7 +330,8 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
     return { nodes: [node], meshes: {}, pointClouds: { [pointsId]: cloud }, materials: [], rootIds: [node.id] }
   }
 
-  const { root, textureSource } = await parseToObject(bytes, ext)
+  const { root, textureSource, animations = [] } = await parseToObject(bytes, ext)
+  const objectIds = new Map<THREE.Object3D, string>()
   const mapRequests: MapRequest[] = []
   const nodes: SceneNode[] = []
   const meshes: Record<string, MeshData> = {}
@@ -357,6 +366,7 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
         node = createGroupNode(name, transform)
         const groupNode = { ...node, parentId }
         nodes.push(groupNode)
+        objectIds.set(object, groupNode.id)
         geometry.groups.forEach((g, i) => {
           const part = subMesh(data, g.start, g.count)
           const mat = materials[g.materialIndex ?? 0] ?? materials[0]!
@@ -395,6 +405,7 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
       const bone = { ...createBoneNode(name, length > 1e-6 ? length : 0.1, transform), rest: transform, parentId: parent }
       nodes.push(bone)
       boneIds.set(object, bone.id)
+      objectIds.set(object, bone.id)
       boneArmature.set(bone.id, parent && boneArmature.has(parent) ? boneArmature.get(parent)! : parent!)
       for (const child of object.children) visit(child, bone.id, false)
       return
@@ -405,6 +416,7 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
     if (node) {
       node = { ...node, parentId }
       nodes.push(node)
+      objectIds.set(object, node.id)
     }
     for (const child of object.children) visit(child, node?.id ?? parentId, false)
   }
@@ -431,6 +443,9 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
 
   if (Object.keys(meshes).length === 0 && Object.keys(pointClouds).length === 0) throw new ImportError(`No meshes found in ${fileName}`)
 
+  // After the skins (they read the bind pose): sampling moves the objects.
+  const animation = sampleAnimations(root, animations, objectIds, timeline)
+
   // A root group with a single mesh child is just noise: import the mesh directly.
   let rootIds = nodes.filter((n) => n.parentId === null).map((n) => n.id)
   const children = nodes.filter((n) => n.parentId === rootIds[0])
@@ -450,5 +465,65 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
   }
 
   const textures = await resolveMaps(mapRequests, textureSource, baseName)
-  return { nodes, meshes, pointClouds, materials: [...materialCache.values()], textures, rootIds, ...(Object.keys(skins).length ? { skins } : {}) }
+  return { nodes, meshes, pointClouds, materials: [...materialCache.values()], textures, rootIds, ...(Object.keys(skins).length ? { skins } : {}), ...(animation ? { animation } : {}) }
+}
+
+/**
+ * The file's animations as keyframe clips (B12): every node a clip moves gets one linear key per
+ * timeline frame for each property it animates (position, rotation as Euler XYZ, scale).
+ * Nodes are found through the three.js objects they came from.
+ */
+export function sampleAnimations(
+  root: THREE.Object3D,
+  clips: readonly THREE.AnimationClip[],
+  objectIds: ReadonlyMap<THREE.Object3D, string>,
+  timeline: ImportTimeline,
+): NonNullable<ImportedContent['animation']> | null {
+  const fps = Math.max(1, timeline.fps)
+  const out: NonNullable<ImportedContent['animation']>['clips'] = []
+  let lastFrame = timeline.start
+  for (const clip of clips) {
+    if (!(clip.duration > 0) || !clip.tracks.length) continue
+    // Which object each track moves, and which of its properties.
+    const targets = new Map<THREE.Object3D, Set<'position' | 'rotation' | 'scale'>>()
+    for (const track of clip.tracks) {
+      const parsed = THREE.PropertyBinding.parseTrackName(track.name)
+      const object = THREE.PropertyBinding.findNode(root, parsed.nodeName) as THREE.Object3D | null
+      const prop = parsed.propertyName === 'quaternion' ? 'rotation' : parsed.propertyName
+      if (!object || !objectIds.has(object) || (prop !== 'position' && prop !== 'rotation' && prop !== 'scale')) continue
+      if (!targets.has(object)) targets.set(object, new Set())
+      targets.get(object)!.add(prop)
+    }
+    if (!targets.size) continue
+    const mixer = new THREE.AnimationMixer(root)
+    const action = mixer.clipAction(clip)
+    action.setLoop(THREE.LoopOnce, 1)
+    action.clampWhenFinished = true
+    action.play()
+    const total = Math.max(1, Math.round(clip.duration * fps))
+    const keys = new Map<string, Partial<Record<'position' | 'rotation' | 'scale', Keyframe[]>>>()
+    const e = new THREE.Euler()
+    for (let f = 0; f <= total; f++) {
+      mixer.setTime(Math.min(clip.duration, f / fps))
+      for (const [object, props] of targets) {
+        const id = objectIds.get(object)!
+        const tracks = keys.get(id) ?? {}
+        keys.set(id, tracks)
+        for (const prop of props) {
+          let value: Vec3
+          if (prop === 'rotation') {
+            e.setFromQuaternion(object.quaternion, 'XYZ')
+            const prev = tracks.rotation?.[tracks.rotation.length - 1]?.value ?? null
+            value = unwrapEuler([e.x, e.y, e.z], prev)
+          } else value = object[prop].toArray() as Vec3
+          ;(tracks[prop] ??= []).push({ frame: timeline.start + f, value, interp: 'linear', easing: 'auto' })
+        }
+      }
+    }
+    mixer.stopAllAction()
+    mixer.uncacheRoot(root)
+    lastFrame = Math.max(lastFrame, timeline.start + total)
+    out.push({ id: newId('clip'), name: clip.name || `Animation ${out.length + 1}`, tracks: Object.fromEntries(keys) })
+  }
+  return out.length ? { clips: out, lastFrame } : null
 }

@@ -225,6 +225,8 @@ export interface ImportedContent {
   rootIds: string[]
   /** Bone weights of imported skinned meshes (referenced by their skinId). */
   skins?: Record<string, import('../project/types').SkinData>
+  /** Animations of the file, as clips of keys on the imported nodes (the first one joins the active clip). */
+  animation?: { clips: import('../animation/clips').StoredClip[]; lastFrame: number }
 }
 
 /** Adds imported content as a single undo step. Nodes must be ordered parents-first. */
@@ -240,6 +242,7 @@ export function importContent(content: ImportedContent, fileName: string): Comma
       for (const tex of content.textures ?? []) next = putTexture(next, tex)
       for (const m of content.materials) next = putMaterial(next, m)
       if (content.skins && Object.keys(content.skins).length) next = { ...next, skins: { ...(next.skins ?? {}), ...content.skins } }
+      if (content.animation?.clips.length) next = { ...next, animation: mergeImportedClips(next.animation, content.animation.clips) }
       for (const node of content.nodes) {
         next = addNode(next, { ...node, children: [], name: node.parentId ? node.name : uniqueName(next, node.name) }, node.parentId)
       }
@@ -742,5 +745,21 @@ export function joinMeshNodes(activeId: string, ids: readonly string[], weldDist
       for (const id of others) for (const child of [...(next.nodes[id]?.children ?? [])]) next = reparent(next, child, active.parentId)
       return gc(removeNodes(next, others))
     },
+  }
+}
+
+/**
+ * Imported clips: the first one's keys join the active clip (they are on new nodes, so nothing is
+ * overwritten), the others are added as clips of their own. An empty scene takes the first clip's name.
+ */
+function mergeImportedClips(anim: import('../animation/animation').AnimationData | undefined, clips: readonly import('../animation/clips').StoredClip[]): import('../animation/animation').AnimationData {
+  const base = anim ?? { tracks: {} }
+  const [first, ...rest] = clips
+  const fresh = !Object.keys(base.tracks).length && !(base.clips?.length) && !base.clipName
+  return {
+    ...base,
+    tracks: { ...base.tracks, ...first!.tracks },
+    ...(fresh ? { clipName: first!.name } : {}),
+    ...(rest.length ? { clips: [...(base.clips ?? []), ...rest] } : {}),
   }
 }

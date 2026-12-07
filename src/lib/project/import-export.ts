@@ -83,9 +83,12 @@ export async function importModels(): Promise<void> {
     const name = fileName(file)
     const id = toast.loading(t('io.importing', { name }))
     try {
-      const content = await importModel(await api.fs.readFile(file), name)
+      const timeline = useTimelineStore.getState()
+      const content = await importModel(await api.fs.readFile(file), name, { fps: timeline.fps, start: timeline.start })
       const command = importContent(content, name)
       useDocumentStore.getState().execute(command)
+      // The file's animations fit in the timeline.
+      if (content.animation && content.animation.lastFrame > timeline.end) timeline.setRange(timeline.start, content.animation.lastFrame)
       coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
       // Every imported model is also kept in the library.
       void addSceneToLibrary(command.apply(createProject().scene), name.replace(/\.[^.]+$/, ''), 'imported', {

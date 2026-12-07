@@ -194,3 +194,51 @@ describe('glTF skeletons', () => {
     expect(Object.keys(scene.skins ?? {})).toEqual([mesh!.skinId])
   })
 })
+
+describe('glTF animations', () => {
+  it('samples each animation into keys on the imported nodes, one clip per animation', async () => {
+    const bin = new Uint8Array(68)
+    new Float32Array(bin.buffer, 0, 9).set([0, 0, 0, 1, 0, 0, 0, 1, 0])
+    new Float32Array(bin.buffer, 36, 2).set([0, 1])
+    new Float32Array(bin.buffer, 44, 6).set([0, 0, 0, 0, 2, 0])
+    const gltf = {
+      asset: { version: '2.0' },
+      buffers: [{ byteLength: 68 }],
+      bufferViews: [
+        { buffer: 0, byteOffset: 0, byteLength: 36 },
+        { buffer: 0, byteOffset: 36, byteLength: 8 },
+        { buffer: 0, byteOffset: 44, byteLength: 24 },
+      ],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0, 0, 0], max: [1, 1, 0] },
+        { bufferView: 1, componentType: 5126, count: 2, type: 'SCALAR', min: [0], max: [1] },
+        { bufferView: 2, componentType: 5126, count: 2, type: 'VEC3' },
+      ],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
+      nodes: [{ name: 'Jumper', mesh: 0 }, { name: 'Still', mesh: 0, translation: [3, 0, 0] }],
+      animations: [
+        { name: 'Jump', channels: [{ sampler: 0, target: { node: 0, path: 'translation' } }], samplers: [{ input: 1, output: 2, interpolation: 'LINEAR' }] },
+        { name: 'Jump again', channels: [{ sampler: 0, target: { node: 0, path: 'translation' } }], samplers: [{ input: 1, output: 2, interpolation: 'LINEAR' }] },
+      ],
+      scenes: [{ nodes: [0, 1] }],
+      scene: 0,
+    }
+    const content = await importModel(glb(gltf, bin), 'jump.glb', { fps: 10, start: 5 })
+    const jumper = content.nodes.find((n) => n.name === 'Jumper')!
+    const still = content.nodes.find((n) => n.name === 'Still')!
+    expect(content.animation?.clips.map((c) => c.name)).toEqual(['Jump', 'Jump again'])
+    expect(content.animation?.lastFrame).toBe(15)
+    const keys = content.animation!.clips[0]!.tracks[jumper.id]!.position!
+    expect(keys).toHaveLength(11)
+    expect(keys[0]!.frame).toBe(5)
+    expect(keys[5]!.value[1]).toBeCloseTo(1)
+    expect(keys[10]!.value[1]).toBeCloseTo(2)
+    expect(content.animation!.clips[0]!.tracks[still.id]).toBeUndefined()
+    // The rest pose stays the file's, not the last sampled frame.
+    expect(jumper.transform.position[1]).toBeCloseTo(0)
+    const scene = importContent(content, 'jump.glb').apply(createProject().scene)
+    expect(scene.animation?.clipName).toBe('Jump')
+    expect(scene.animation?.tracks[jumper.id]?.position).toHaveLength(11)
+    expect(scene.animation?.clips?.map((c) => c.name)).toEqual(['Jump again'])
+  })
+})
