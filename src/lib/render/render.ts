@@ -165,7 +165,7 @@ export async function renderSpriteSheet(): Promise<void> {
   const frames = spriteFrameList(tl.start, tl.end, opt('spriteStep', 1))
   if (!frames.length) return
   const base = doc().history.present.name || t('project.untitled')
-  const file = await api.fs.showSaveDialog({ title: t('render.saveSpriteSheet'), defaultPath: `${base} sheet.png`, filters: [{ name: 'PNG', extensions: ['png'] }] })
+  const file = await api.fs.showSaveDialog({ title: t('render.saveSpriteSheet'), defaultPath: `${base} sheet.png`, filters: [{ name: 'PNG', extensions: ['png'] }], companions: ['json'] })
   if (!file) return
   const full = renderRequest(0)
   const width = Math.max(16, Math.round(opt('spriteSize', 256)))

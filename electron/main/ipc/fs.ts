@@ -44,7 +44,12 @@ async function writeRecent(list: RecentProject[]): Promise<void> {
 
 const filtersSchema = z.array(z.object({ name: z.string().max(100), extensions: z.array(z.string().max(20)).max(30) })).max(20).optional()
 const openSchema = z.object({ title: z.string().max(200).optional(), filters: filtersSchema, multiple: z.boolean().optional() })
-const saveSchema = z.object({ title: z.string().max(200).optional(), defaultPath: z.string().max(1000).optional(), filters: filtersSchema })
+const saveSchema = z.object({
+  title: z.string().max(200).optional(),
+  defaultPath: z.string().max(1000).optional(),
+  filters: filtersSchema,
+  companions: z.array(z.string().regex(/^[a-z0-9]{1,8}$/i)).max(4).optional(),
+})
 const pathSchema = z.string().min(1).max(4096)
 const dataSchema = z.instanceof(Uint8Array)
 
@@ -66,11 +71,14 @@ export function registerFsHandlers(): void {
   })
 
   ipcMain.handle(IpcChannels.fsSaveDialog, async (e, raw: unknown) => {
-    const opts = saveSchema.parse(raw)
+    const { companions, ...opts } = saveSchema.parse(raw)
     const win = windowOf(e)
     const result = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts)
     if (result.canceled || !result.filePath) return null
     grant(result.filePath)
+    // Files written next to the chosen one with the same name (e.g. a sprite sheet's .json).
+    const parsed = path.parse(result.filePath)
+    for (const ext of companions ?? []) grant(path.join(parsed.dir, `${parsed.name}.${ext}`))
     return result.filePath
   })
 

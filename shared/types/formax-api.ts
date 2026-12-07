@@ -35,6 +35,8 @@ export interface SaveDialogOptions {
   title?: string
   defaultPath?: string
   filters?: FileFilter[]
+  /** Extensions of files the app may also write next to the chosen file, with its name. */
+  companions?: string[]
 }
 
 export interface AppPaths {

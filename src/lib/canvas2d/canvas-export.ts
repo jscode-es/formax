@@ -132,7 +132,7 @@ export async function exportSpriteSheet(): Promise<void> {
     powerOfTwo: opt('spritePowerOfTwo', false),
   })
   if (sheet.width > 16384 || sheet.height > 16384) return void toast.error(t('design2d.sheetTooBig', { w: sheet.width, h: sheet.height }))
-  const file = await api.fs.showSaveDialog({ title: t('design2d.spriteSheetTitle'), defaultPath: `${baseName} sheet.png`, filters: [{ name: 'PNG', extensions: ['png'] }] })
+  const file = await api.fs.showSaveDialog({ title: t('design2d.spriteSheetTitle'), defaultPath: `${baseName} sheet.png`, filters: [{ name: 'PNG', extensions: ['png'] }], companions: ['json'] })
   if (!file) return
   const json = file.replace(/\.png$/i, '') + '.json'
   try {
