@@ -84,8 +84,15 @@ describe('exportModel', () => {
     expect(name).toMatch(/\.usda$/)
   })
 
+  it('exports FBX as ASCII 7.4', async () => {
+    const bytes = await exportModel(sceneWith('cube'), { format: 'fbx', upAxis: 'y', scale: 1 })
+    const text = new TextDecoder().decode(bytes)
+    expect(text.startsWith('; FBX 7.4.0 project file')).toBe(true)
+    expect(text).toContain('Geometry::')
+  })
+
   it('reports unsupported formats', async () => {
-    await expect(exportModel(sceneWith('cube'), { format: 'fbx', upAxis: 'y', scale: 1 })).rejects.toBeInstanceOf(ExportError)
+    await expect(exportModel(sceneWith('cube'), { format: 'dwg' as never, upAxis: 'y', scale: 1 })).rejects.toBeInstanceOf(ExportError)
   })
 })
 

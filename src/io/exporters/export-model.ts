@@ -7,6 +7,7 @@ import { descendants } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
 import { EDITOR_PROXY, SceneSync } from '@/engine/scene/scene-sync'
 import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-profiles'
+import { writeFbx } from './fbx-writer'
 import { writeObj } from './obj-writer'
 import { write3mf, type ThreeMfMesh } from './threemf'
 import { buildAnimationClip, type ClipTiming } from './animation-clip'
@@ -106,6 +107,8 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
       }
       case 'obj':
         return new TextEncoder().encode(writeObj(root)) // keeps quad faces (B10.2)
+      case 'fbx':
+        return new TextEncoder().encode(writeFbx(root)) // FBX 7.4 ASCII (no textures or skeletons yet)
       case 'stl': {
         const view = new STLExporter().parse(root, { binary: true }) as DataView
         return new Uint8Array(view.buffer, view.byteOffset, view.byteLength)
