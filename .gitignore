@@ -24,3 +24,6 @@ __pycache__/
 
 # CDN staging (scripts/cdn/build-latest.mjs)
 cdn-out/
+
+# Translation staging (scripts/i18n/build-locale.py)
+.i18n-tmp/

@@ -3,6 +3,7 @@
  * Unknown or invalid values fall back to the defaults, so old or hand-edited files never break boot.
  */
 import { AGENT_DEFAULTS, AGENT_EFFORTS } from '@shared/types/agent'
+import { LANGUAGE_CODES } from '@shared/i18n/languages'
 import { z } from 'zod'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
 
@@ -10,7 +11,7 @@ export const SHADING_CHOICES = ['points', 'wireframe', 'solid', 'normals', 'uv',
 export const ACCENTS = { violet: '#8b8fff', blue: '#5aa2ff', teal: '#3cc8b4', amber: '#e8a94f', rose: '#f07aa0' } as const
 
 export const settingsSchema = z.object({
-  language: z.enum(['es', 'en']).catch('es'),
+  language: z.enum(LANGUAGE_CODES).catch('es'),
   /** 'last' reopens the workspace used when the app was closed (lib/layout/ui-state). */
   startWorkspace: z.enum(['last', ...WORKSPACE_IDS]).catch('last'),
   theme: z.enum(['dark', 'light', 'system']).catch('dark'),

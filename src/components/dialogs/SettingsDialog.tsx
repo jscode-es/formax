@@ -29,6 +29,8 @@ import { PluginsCatalog, PluginsFolderControl, PluginsList } from './PluginsSett
 import { AgentModelPicker } from '@/components/assistant/AgentModelPicker'
 import { useCloudKeys } from '@/hooks/use-cloud-keys'
 import { CloudKeyForm } from './CloudKeyForm'
+import { SystemMonitor } from '@/components/settings/SystemMonitor'
+import { LANGUAGES } from '@shared/i18n/languages'
 
 interface Row {
   id: string
@@ -40,8 +42,6 @@ interface Row {
   block?: ReactNode
 }
 
-/** Shape model choices: local engines and the optional cloud services (API keys in AI › Manage models). */
-const SHAPE_CHOICES = AI_PROVIDERS.map((p) => ({ value: p.id, label: `${p.name} (${p.kind === 'local' ? 'local' : 'API'})` }))
 
 interface Section {
   id: string
@@ -254,7 +254,8 @@ export function SettingsDialog() {
   const shapeModel = useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d')
   const paidOn = useSettingsStore((s) => s.values.cloudAiEnabled)
   // Paid cloud models cannot be chosen while they are turned off.
-  const shapeChoices = SHAPE_CHOICES.map((o) => (isPaidModel(o.value) && !paidOn ? { ...o, label: `${o.label} · ${t('options.paidOff')}`, isDisabled: true } : o))
+  // Shape model choices: local engines and the optional cloud services (API keys in AI › Manage models).
+  const shapeChoices = AI_PROVIDERS.map((p) => ({ value: p.id, label: `${p.name} (${p.kind === 'local' ? t('aiModels.filters.local') : 'API'})` })).map((o) => (isPaidModel(o.value) && !paidOn ? { ...o, label: `${o.label} · ${t('options.paidOff')}`, isDisabled: true } : o))
 
   useEffect(() => {
     if (!open) return
@@ -298,7 +299,7 @@ export function SettingsDialog() {
       icon: SlidersHorizontal,
       group: 0,
       rows: [
-        r('language', <SelectSetting k="language" options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]} />),
+        r('language', <SelectSetting k="language" options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))} />),
         r('startWorkspace', <SelectSetting k="startWorkspace" options={[{ value: 'last', label: t('settings.lastWorkspace') }, ...WORKSPACE_IDS.map((w) => ({ value: w, label: t(`workspaces.${w}`) }))]} />),
         r('systemNotifications', <SwitchSetting k="systemNotifications" />),
         r('checkUpdatesOnStart', <SwitchSetting k="checkUpdatesOnStart" />),
@@ -387,7 +388,10 @@ export function SettingsDialog() {
       id: 'performance',
       icon: Gauge,
       group: 1,
-      rows: [{ ...r('workers', <NumberSetting k="workers" min={0} max={16} step={1} />), description: t('settings.rows.workersDesc', { cores }) }],
+      rows: [
+        { id: 'systemMonitor', label: t('monitor.title'), block: <SystemMonitor /> },
+        { ...r('workers', <NumberSetting k="workers" min={0} max={16} step={1} />), description: t('settings.rows.workersDesc', { cores }) },
+      ],
     },
     {
       id: 'plugins',

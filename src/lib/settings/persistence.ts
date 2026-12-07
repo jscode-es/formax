@@ -3,6 +3,7 @@
  * userData/settings.json through the file bridge (no new IPC surface).
  */
 import i18n from '@/i18n'
+import { languageDir } from '@shared/i18n/languages'
 import { setKeyOverrides } from '@/lib/keymap/keymap'
 import { applyTheme, THEME_EVENT } from './theme'
 import { useSettingsStore } from '@/stores/settings-store'
@@ -30,7 +31,10 @@ function applyLive(s: Settings, prev?: Settings): void {
   // Canvases read the accent too: let them repaint.
   else if (s.accent !== prev.accent) window.dispatchEvent(new CustomEvent(THEME_EVENT))
   if (!prev || s.reduceMotion !== prev.reduceMotion) root.classList.toggle('reduce-motion', s.reduceMotion)
-  if (!prev || s.language !== prev.language) root.lang = s.language
+  if (!prev || s.language !== prev.language) {
+    root.lang = s.language
+    root.dir = languageDir(s.language)
+  }
   if (!prev || s.keyOverrides !== prev.keyOverrides) setKeyOverrides(s.keyOverrides)
 }
 

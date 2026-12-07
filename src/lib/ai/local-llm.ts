@@ -91,7 +91,8 @@ const INSTRUCTIONS: Record<string, string[]> = {
   ],
 }
 const LANGUAGE_REMINDER: Record<string, string> = { es: '(Responde en español.)', en: '(Reply in English.)' }
-const lang = () => (i18n.language?.startsWith('en') ? 'en' : 'es')
+// The small local model follows Spanish or English rules; other languages get the English ones.
+const lang = () => (i18n.language?.startsWith('es') ? 'es' : 'en')
 
 /** Tools for the local model: every scene tool except the viewport capture (the model is text-only). */
 function llmTools(): LlmTool[] {
