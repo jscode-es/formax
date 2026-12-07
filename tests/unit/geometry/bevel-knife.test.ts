@@ -69,11 +69,18 @@ describe('bevel', () => {
     expect(strip.every((v) => across(v) < 1 + 1e-9)).toBe(true)
   })
 
-  it('rounds every cube edge into a closed mesh', () => {
+  it('rounds every cube edge into a closed mesh, corners included', () => {
     const e = cube()
     const { mesh, faces } = bevelEdges(e, edges(e), 0.1, 3)
     expect(faces).toHaveLength(36)
     expect(isClosedManifold(mesh)).toBe(true)
+    // The flat corner triangle has x + y + z = 1.3; the rounded patch bulges towards the corner (1.5).
+    let most = 0
+    for (let v = 0; v < mesh.positions.length / 3; v++) most = Math.max(most, mesh.positions[v * 3]! + mesh.positions[v * 3 + 1]! + mesh.positions[v * 3 + 2]!)
+    expect(most).toBeGreaterThan(1.4)
+    expect(most).toBeLessThan(1.5)
+    // No n-gon is left: corners are quads and triangles.
+    expect(Math.max(...mesh.faces.map((f) => f.length))).toBeLessThanOrEqual(4)
   })
 
   it('keeps the mesh when nothing valid is selected', () => {

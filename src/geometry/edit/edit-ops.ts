@@ -228,9 +228,13 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
 
   const original = e.positions.length / 3
   const positions = e.positions.slice()
-  const add = (p: Vec3) => {
+  /** Original vertex each new vertex comes from (to round the corner patches around it). */
+  const origin = new Map<number, number>()
+  const add = (p: Vec3, from = -1) => {
     positions.push(p[0], p[1], p[2])
-    return positions.length / 3 - 1
+    const id = positions.length / 3 - 1
+    if (from >= 0) origin.set(id, from)
+    return id
   }
   /** Point at `width` from v towards u (never past 45% of the edge, so slides cannot cross). */
   const towards = (v: number, u: number) => {
@@ -249,7 +253,7 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
       const u = loop[(i - 1 + n) % n]!, w = loop[(i + 1) % n]!
       const sIn = sel.has(edgeKey(u, v)), sOut = sel.has(edgeKey(v, w))
       const along = sOut && !sIn ? u : sIn && !sOut ? w : -1
-      if (along >= 0 && !slides.has(`${v}>${along}`)) slides.set(`${v}>${along}`, add(towards(v, along).p))
+      if (along >= 0 && !slides.has(`${v}>${along}`)) slides.set(`${v}>${along}`, add(towards(v, along).p, v))
     })
   })
 
@@ -280,7 +284,7 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
       if (sIn && sOut) {
         // Corner between two beveled edges: offset into the face.
         const a = towards(v, u), b = towards(v, w), pv = vertex(e, v)
-        const id = add([a.p[0] + b.p[0] - pv[0], a.p[1] + b.p[1] - pv[1], a.p[2] + b.p[2] - pv[2]])
+        const id = add([a.p[0] + b.p[0] - pv[0], a.p[1] + b.p[1] - pv[1], a.p[2] + b.p[2] - pv[2]], v)
         const base = uvAt(i), ua = uvTowards(i, iu, a.t), ub = uvTowards(i, iw, b.t)
         corner.set(`${f}:${v}`, id)
         return push(id, [ua[0]! + ub[0]! - base[0], ua[1]! + ub[1]! - base[1]])
@@ -331,6 +335,7 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
     })
   }
   const done = new Set<number>()
+  const corners = new Map<number, number>()
   for (const start of next.keys()) {
     if (done.has(start)) continue
     const ring: number[] = []
@@ -341,6 +346,9 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
       cur = next.get(cur)
     }
     if (cur === start && ring.length >= 3 && ring.some((v) => v >= original)) {
+      // A corner patch: every vertex comes from the same original vertex (rounded with segments).
+      const from = new Set(ring.map((v) => (v >= original ? origin.get(v) : v)))
+      if (from.size === 1 && !from.has(undefined)) corners.set(faces.length, [...from][0]!)
       faces.push(ring)
       faceUvs.push(new Array(ring.length * 2).fill(0))
     }
@@ -348,7 +356,7 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
 
   const rows = Math.max(1, Math.min(32, Math.round(segments) || 1))
   if (rows === 1) return { mesh: compactVertices({ positions, faces, faceUvs }), faces: strips }
-  return roundStrips(positions, faces, faceUvs, strips, stripEdges, rows)
+  return roundStrips(positions, faces, faceUvs, strips, stripEdges, rows, corners)
 }
 
 /**
@@ -363,6 +371,7 @@ function roundStrips(
   strips: number[],
   stripEdges: Map<number, [number, number]>,
   rows: number,
+  corners: ReadonlyMap<number, number> = new Map(),
 ): { mesh: EditMesh; faces: number[] } {
   const p = (v: number): Vec3 => [positions[v * 3]!, positions[v * 3 + 1]!, positions[v * 3 + 2]!]
   /** Interior points from a to b (a < b in the key, listed from a), shared by every face. */
@@ -430,10 +439,47 @@ function roundStrips(
         outUv.push((uvs[i * 2] ?? 0) + ((uvs[j * 2] ?? 0) - (uvs[i * 2] ?? 0)) * t, (uvs[i * 2 + 1] ?? 0) + ((uvs[j * 2 + 1] ?? 0) - (uvs[i * 2 + 1] ?? 0)) * t)
       })
     })
+    const corner = corners.get(f)
+    if (corner !== undefined) return roundCorner(out, p(corner))
     outFaces.push(out)
     outUvs.push(outUv)
   })
   return { mesh: compactVertices({ positions, faces: outFaces, faceUvs: outUvs }), faces: newStrips }
+
+  /**
+   * A corner patch as rings of quads and a fan, bulging towards the original corner like the
+   * centre of a quadratic triangle patch whose edge controls sit on that corner (2/3 of the way
+   * from the patch centroid to it).
+   */
+  function roundCorner(loop: number[], corner: Vec3): void {
+    const n = loop.length
+    const c: Vec3 = [0, 0, 0]
+    for (const v of loop) for (let k = 0; k < 3; k++) c[k] = c[k]! + positions[v * 3 + k]! / n
+    const pull: Vec3 = [corner[0] - c[0], corner[1] - c[1], corner[2] - c[2]]
+    const tip: Vec3 = [c[0] + (pull[0] * 2) / 3, c[1] + (pull[1] * 2) / 3, c[2] + (pull[2] * 2) / 3]
+    const center = positions.length / 3
+    positions.push(...tip)
+    let prev = loop
+    for (let j = 1; j < rows; j++) {
+      const t = j / rows
+      const ring = loop.map((v) => {
+        const b = p(v)
+        // Quadratic from the border point to the tip, its control pushed towards the corner.
+        const ctl = [0, 1, 2].map((k) => (b[k]! + tip[k]!) / 2 + pull[k]! / 3)
+        positions.push(...[0, 1, 2].map((k) => (1 - t) * (1 - t) * b[k]! + 2 * t * (1 - t) * ctl[k]! + t * t * tip[k]!))
+        return positions.length / 3 - 1
+      })
+      for (let i = 0; i < n; i++) {
+        outFaces.push([prev[i]!, prev[(i + 1) % n]!, ring[(i + 1) % n]!, ring[i]!])
+        outUvs.push(new Array(8).fill(0))
+      }
+      prev = ring
+    }
+    for (let i = 0; i < n; i++) {
+      outFaces.push([prev[i]!, prev[(i + 1) % n]!, center])
+      outUvs.push(new Array(6).fill(0))
+    }
+  }
 }
 
 /**
