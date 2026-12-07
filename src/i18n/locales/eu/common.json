@@ -469,7 +469,44 @@
       "noObject": "Objektua ezin da atzealdetik bereizi",
       "tooSmall": "Objektuak irudiaren zati txiki bat hartzen du"
     },
-    "prepOk": "Irudia prest"
+    "prepOk": "Irudia prest",
+    "busyImage": "Dagoeneko irudi bat marrazten ari da: itxaron amaitu arte.",
+    "studio": {
+      "model": "3D eredua",
+      "image": "Irudia"
+    },
+    "image": {
+      "promptPlaceholder": "Deskribatu modelatu nahi duzuna: burdinazko izkinak dituen egurrezko kutxa bat, low-poly azeri bat…",
+      "style": "Enkoadraketa",
+      "styles": {
+        "object": "Objektua (3/4 ikuspegia)",
+        "front": "Aurreko ikuspegia",
+        "turnaround": "Pertsonaia-orria (aurrea, alboa, atzea)"
+      },
+      "count": "Irudiak",
+      "notes": {
+        "object": "Objektua osorik eta erdian marrazten du, atzeko plano lauarekin eta argi lauarekin: irudi → 3D sarrerarik onena.",
+        "front": "Aurreko ikuspegi zuzena, simetrikoa eta argi lauarekin: ona ikuspegi anitzeko aurrealde gisa.",
+        "turnaround": "Pertsonaia beraren aurrea, alboa eta atzea irudi batean. Erabili «Zatitu ikuspegietan» ikuspegi anitza betetzeko."
+      },
+      "generate": "Sortu irudia",
+      "generateMany": "Sortu {{n}} irudi",
+      "empty": "Hemen agertzen dira sortutako irudiak. Gero bidali «Ikuspegi bat»era, «Ikuspegi anitza»ren ikuspegi batera edo zuzenean eredu batera.",
+      "toModel": "Eredua",
+      "toModelHint": "Erabili ikuspegi bakar gisa eta sortu 3D eredua",
+      "useSingle": "Ikuspegi bat",
+      "useView": "Erabili ikuspegi gisa…",
+      "splitButton": "Zatitu ikuspegietan",
+      "splitHint": "Pertsonaia-orri bat hirutan mozten du: «Ikuspegi anitza»ren aurreko, alboko eta atzeko ikuspegiak.",
+      "save": "Gorde irudia",
+      "saved": "Irudia {{name}} fitxategian gorde da",
+      "remove": "Kendu irudia",
+      "clear": "Hustu galeria ({{n}})",
+      "viewSet": "Irudia «Ikuspegi anitza»ren {{view}} ikuspegi gisa jarri da.",
+      "split": "Orria aurreko, alboko eta atzeko ikuspegietan zatitu da.",
+      "needPrompt": "Idatzi lehenik zer marraztu nahi duzun.",
+      "failed": "Ezin izan da irudia marraztu: {{error}}"
+    }
   },
   "timeline": {
     "view": "Ikuspegia",

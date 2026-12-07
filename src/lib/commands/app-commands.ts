@@ -3,6 +3,7 @@ import { coreEvents } from '@/core/events/emitter'
 import { groundPositions } from '@/core/project/ground'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
+import { generateImages } from '@/lib/ai/image-studio'
 import { addMaterialToLibrary, addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
 import {
   deleteSelection as deleteEditSelection, bevel, extrude, inset, knife, loopCutSelected, selectAllElements, selectElement, setSelectMode,
@@ -172,6 +173,7 @@ for (const [id, format] of [['glb', 'glb'], ['fbx', 'fbx'], ['obj', 'obj'], ['st
 }
 
 registerCommand('ai.generate', () => void generateModel())
+registerCommand('ai.generateImages', () => void generateImages())
 registerCommand('ai.texture', () => void textureSelection())
 registerCommand('ai.review', () => void reviewSelectionWithAgent())
 registerCommand('ai.improvePrompt', () => void improvePromptWithAgent())

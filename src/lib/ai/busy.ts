@@ -12,7 +12,7 @@ export type AiRefusal = { key: string; params?: Record<string, string | number> 
  */
 export async function exclusiveAiTask(task: AiTask, run: () => Promise<void>): Promise<void> {
   const ai = useAiStore.getState()
-  if (ai.busy) return void toast.info(i18n.t(ai.busy === 'texture' ? 'ai.busyTexture' : 'ai.busyGenerate'))
+  if (ai.busy) return void toast.info(i18n.t(ai.busy === 'texture' ? 'ai.busyTexture' : ai.busy === 'image' ? 'ai.busyImage' : 'ai.busyGenerate'))
   await tryExclusiveAiTask(task, run)
 }
 

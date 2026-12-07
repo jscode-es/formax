@@ -469,7 +469,44 @@
       "noObject": "No es distingeix l'objecte del fons",
       "tooSmall": "L'objecte ocupa poc de la imatge"
     },
-    "prepOk": "Imatge a punt"
+    "prepOk": "Imatge a punt",
+    "busyImage": "Ja s'està dibuixant una imatge: espera que acabi.",
+    "studio": {
+      "model": "Model 3D",
+      "image": "Imatge"
+    },
+    "image": {
+      "promptPlaceholder": "Descriu el que vols modelar: un cofre de fusta amb cantonades de ferro, una guineu low-poly…",
+      "style": "Enquadrament",
+      "styles": {
+        "object": "Objecte (vista 3/4)",
+        "front": "Vista frontal",
+        "turnaround": "Full de personatge (frontal, lateral, posterior)"
+      },
+      "count": "Imatges",
+      "notes": {
+        "object": "Dibuixa l'objecte sencer i centrat, amb fons llis i llum plana: la millor entrada per a imatge → 3D.",
+        "front": "Una vista frontal recta, simètrica i amb llum plana: bona com a frontal d'un multivista.",
+        "turnaround": "Frontal, lateral i posterior del mateix personatge en una imatge. Fes servir «Divideix en vistes» per omplir el multivista."
+      },
+      "generate": "Genera imatge",
+      "generateMany": "Genera {{n}} imatges",
+      "empty": "Aquí apareixen les imatges generades. Després envia-les a «Una vista», a una vista del «Multivista» o directament a un model.",
+      "toModel": "Model",
+      "toModelHint": "Fes-la servir com a vista única i genera el model 3D",
+      "useSingle": "Una vista",
+      "useView": "Fes servir com a vista…",
+      "splitButton": "Divideix en vistes",
+      "splitHint": "Talla un full de personatge en tres: vistes frontal, lateral i posterior del «Multivista».",
+      "save": "Desa la imatge",
+      "saved": "Imatge desada a {{name}}",
+      "remove": "Treu la imatge",
+      "clear": "Buida la galeria ({{n}})",
+      "viewSet": "Imatge posada com a vista {{view}} del «Multivista».",
+      "split": "Full dividit en vistes frontal, lateral i posterior.",
+      "needPrompt": "Escriu primer què vols dibuixar.",
+      "failed": "No s'ha pogut dibuixar la imatge: {{error}}"
+    }
   },
   "timeline": {
     "view": "Visualització",

@@ -454,7 +454,44 @@
       "noObject": "No se distingue el objeto del fondo",
       "tooSmall": "El objeto ocupa poco de la imagen"
     },
-    "prepOk": "Imagen lista"
+    "prepOk": "Imagen lista",
+    "busyImage": "Ya se está dibujando una imagen: espera a que termine.",
+    "studio": {
+      "model": "Modelo 3D",
+      "image": "Imagen"
+    },
+    "image": {
+      "promptPlaceholder": "Describe lo que quieres modelar: un cofre de madera con esquinas de hierro, un zorro low-poly…",
+      "style": "Encuadre",
+      "styles": {
+        "object": "Objeto (vista 3/4)",
+        "front": "Vista frontal",
+        "turnaround": "Hoja de personaje (frontal, lateral, trasera)"
+      },
+      "count": "Imágenes",
+      "notes": {
+        "object": "Dibuja el objeto entero y centrado, con fondo liso y luz plana: la mejor entrada para imagen → 3D.",
+        "front": "Vista frontal recta, simétrica y con luz plana: buena como vista frontal de un multivista.",
+        "turnaround": "Frontal, lateral y trasera del mismo personaje en una imagen. Usa «Dividir en vistas» para rellenar el multivista."
+      },
+      "generate": "Generar imagen",
+      "generateMany": "Generar {{n}} imágenes",
+      "empty": "Aquí aparecen las imágenes generadas. Después envíalas a «Una vista», a una vista del «Multivista» o directamente a un modelo.",
+      "toModel": "Modelo",
+      "toModelHint": "Usar como vista única y generar el modelo 3D",
+      "useSingle": "Una vista",
+      "useView": "Usar como vista…",
+      "splitButton": "Dividir en vistas",
+      "splitHint": "Corta una hoja de personaje en tres: vistas frontal, lateral y trasera del «Multivista».",
+      "save": "Guardar imagen",
+      "saved": "Imagen guardada en {{name}}",
+      "remove": "Quitar imagen",
+      "clear": "Vaciar galería ({{n}})",
+      "viewSet": "Imagen puesta como vista {{view}} del «Multivista».",
+      "split": "Hoja dividida en vistas frontal, lateral y trasera.",
+      "needPrompt": "Escribe primero qué quieres dibujar.",
+      "failed": "No se pudo dibujar la imagen: {{error}}"
+    }
   },
   "timeline": {
     "view": "Vista",

@@ -66,7 +66,7 @@ async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
 const DRAW_MODEL: ManagedModelId = 'hunyuan3d-2mini'
 
 /** Draws a reference image from a description with the local engine, as a background job. */
-async function drawReference(prompt: string, name: string, negative?: string): Promise<{ mime: string; data: Uint8Array } | null> {
+export async function drawReference(prompt: string, name: string, negative?: string, seed?: number): Promise<{ mime: string; data: Uint8Array } | null> {
   const api = window.formax
   if (!api) return null
   const jobId = `img_${Date.now().toString(36)}`
@@ -88,7 +88,7 @@ async function drawReference(prompt: string, name: string, negative?: string): P
         const onAbort = () => api.ai.cancel(jobId)
         signal.addEventListener('abort', onAbort, { once: true })
         try {
-          return await whileInferring(() => api.ai.image({ jobId, prompt, ...(negative ? { negative } : {}), seed: activeStyle()?.seed ?? opt('seed', 42) }))
+          return await whileInferring(() => api.ai.image({ jobId, prompt, ...(negative ? { negative } : {}), seed: seed ?? activeStyle()?.seed ?? opt('seed', 42) }))
         } finally {
           off()
           signal.removeEventListener('abort', onAbort)

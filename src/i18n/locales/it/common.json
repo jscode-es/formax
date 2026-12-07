@@ -469,7 +469,44 @@
       "noObject": "Non si distingue l'oggetto dallo sfondo",
       "tooSmall": "L'oggetto occupa una piccola parte dell'immagine"
     },
-    "prepOk": "Immagine pronta"
+    "prepOk": "Immagine pronta",
+    "busyImage": "È già in corso un'immagine: attendi che finisca.",
+    "studio": {
+      "model": "Modello 3D",
+      "image": "Immagine"
+    },
+    "image": {
+      "promptPlaceholder": "Descrivi cosa vuoi modellare: un baule di legno con angoli in ferro, una volpe low-poly…",
+      "style": "Inquadratura",
+      "styles": {
+        "object": "Oggetto (vista 3/4)",
+        "front": "Vista frontale",
+        "turnaround": "Scheda personaggio (fronte, lato, retro)"
+      },
+      "count": "Immagini",
+      "notes": {
+        "object": "Disegna l'oggetto intero e centrato, con sfondo uniforme e luce piatta: il miglior input per immagine → 3D.",
+        "front": "Una vista frontale dritta, simmetrica e con luce uniforme: buona come fronte di un multivista.",
+        "turnaround": "Fronte, lato e retro dello stesso personaggio in un'immagine. Usa «Dividi in viste» per riempire il multivista."
+      },
+      "generate": "Genera immagine",
+      "generateMany": "Genera {{n}} immagini",
+      "empty": "Qui compaiono le immagini generate. Poi inviale a «Una vista», a una vista del «Multivista» o direttamente a un modello.",
+      "toModel": "Modello",
+      "toModelHint": "Usa come vista unica e genera il modello 3D",
+      "useSingle": "Una vista",
+      "useView": "Usa come vista…",
+      "splitButton": "Dividi in viste",
+      "splitHint": "Taglia una scheda personaggio in tre: viste frontale, laterale e posteriore del «Multivista».",
+      "save": "Salva immagine",
+      "saved": "Immagine salvata in {{name}}",
+      "remove": "Rimuovi immagine",
+      "clear": "Svuota galleria ({{n}})",
+      "viewSet": "Immagine impostata come vista {{view}} del «Multivista».",
+      "split": "Scheda divisa in viste frontale, laterale e posteriore.",
+      "needPrompt": "Scrivi prima cosa vuoi disegnare.",
+      "failed": "Impossibile disegnare l'immagine: {{error}}"
+    }
   },
   "timeline": {
     "view": "Vista",

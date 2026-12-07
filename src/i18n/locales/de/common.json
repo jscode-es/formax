@@ -469,7 +469,44 @@
       "noObject": "Objekt und Hintergrund sind nicht unterscheidbar",
       "tooSmall": "Das Objekt nimmt nur einen kleinen Teil des Bildes ein"
     },
-    "prepOk": "Bild bereit"
+    "prepOk": "Bild bereit",
+    "busyImage": "Es wird bereits ein Bild gezeichnet: warte, bis es fertig ist.",
+    "studio": {
+      "model": "3D-Modell",
+      "image": "Bild"
+    },
+    "image": {
+      "promptPlaceholder": "Beschreibe, was du modellieren willst: eine Holztruhe mit Eisenecken, ein Low-Poly-Fuchs…",
+      "style": "Bildausschnitt",
+      "styles": {
+        "object": "Objekt (3/4-Ansicht)",
+        "front": "Vorderansicht",
+        "turnaround": "Charakterblatt (vorne, seitlich, hinten)"
+      },
+      "count": "Bilder",
+      "notes": {
+        "object": "Zeichnet das Objekt vollständig und zentriert, mit schlichtem Hintergrund und flachem Licht: die beste Eingabe für Bild → 3D.",
+        "front": "Eine gerade, symmetrische und gleichmäßig beleuchtete Vorderansicht: gut als Vorderseite einer Mehrfachansicht.",
+        "turnaround": "Vorder-, Seiten- und Rückansicht derselben Figur in einem Bild. Mit „In Ansichten teilen“ füllst du die Mehrfachansicht."
+      },
+      "generate": "Bild erzeugen",
+      "generateMany": "{{n}} Bilder erzeugen",
+      "empty": "Hier erscheinen die erzeugten Bilder. Schicke sie dann an „Eine Ansicht“, an eine Ansicht der „Mehrfachansicht“ oder direkt an ein Modell.",
+      "toModel": "Modell",
+      "toModelHint": "Als einzige Ansicht verwenden und das 3D-Modell erzeugen",
+      "useSingle": "Eine Ansicht",
+      "useView": "Als Ansicht verwenden…",
+      "splitButton": "In Ansichten teilen",
+      "splitHint": "Teilt ein Charakterblatt in drei: Vorder-, Seiten- und Rückansicht der „Mehrfachansicht“.",
+      "save": "Bild speichern",
+      "saved": "Bild in {{name}} gespeichert",
+      "remove": "Bild entfernen",
+      "clear": "Galerie leeren ({{n}})",
+      "viewSet": "Bild als Ansicht {{view}} der „Mehrfachansicht“ gesetzt.",
+      "split": "Blatt in Vorder-, Seiten- und Rückansicht geteilt.",
+      "needPrompt": "Schreibe zuerst, was gezeichnet werden soll.",
+      "failed": "Das Bild konnte nicht gezeichnet werden: {{error}}"
+    }
   },
   "timeline": {
     "view": "Ansicht",

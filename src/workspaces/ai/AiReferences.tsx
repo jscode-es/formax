@@ -11,10 +11,11 @@ import { NumberInput } from '@/components/ui/NumberInput'
 import { planBatch } from '@/core/ai/style'
 import { effectiveTab, pickReference, pickReferences, supportedTabs } from '@/lib/ai/generate'
 import { AiStylePicker } from './AiStylePicker'
+import { AiImageStudio } from './AiImageStudio'
 import { imageReport } from '@/lib/ai/image-prep'
 import type { PrepIssue } from '@/geometry/raster/image-prep'
 import { useOptionsStore } from '@/stores/options-store'
-import { MAX_BATCH_IMAGES, useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
+import { MAX_BATCH_IMAGES, useAiStore, type AiInputTab, type AiStudio, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 
 const VIEWS: ReferenceView[] = ['front', 'back', 'left', 'right', 'top']
 
@@ -93,7 +94,7 @@ function IssueMark({ image }: { image?: ReferenceImage | null }) {
 /** "References" block of the AI workspace: text, single image or multiview input. */
 export function AiReferences() {
   const { t } = useTranslation()
-  const { tab: chosenTab, prompt, single, views, setTab, setPrompt, setSingle, setView, batchMode, setBatchMode, variants, setVariants, images, addImages, removeImage, clearImages } = useAiStore()
+  const { tab: chosenTab, prompt, single, views, setTab, setPrompt, setSingle, setView, batchMode, setBatchMode, variants, setVariants, images, addImages, removeImage, clearImages, studio, setStudio } = useAiStore()
   // The inputs follow the selected model: a tab it can't use is disabled and falls back.
   const provider = getProvider(useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d'))
   const tabs = supportedTabs(provider)
@@ -108,7 +109,21 @@ export function AiReferences() {
 
   return (
     <div className="ai-references">
+      <Tabs value={studio} onValueChange={(v) => setStudio(v as AiStudio)}>
+        <TabsList fullWidth size="sm" className="ai-studio-tabs">
+          <TabsTrigger value="model" size="sm">
+            {t('ai.studio.model')}
+          </TabsTrigger>
+          <TabsTrigger value="image" size="sm">
+            {t('ai.studio.image')}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
       <AiStylePicker />
+      {studio === 'image' ? (
+        <AiImageStudio />
+      ) : (
+        <>
       <Tabs value={tab} onValueChange={(v) => setTab(v as AiInputTab)}>
         <TabsList fullWidth size="sm">
           {trigger('text', t('ai.fromText'))}
@@ -204,6 +219,8 @@ export function AiReferences() {
         <Icon icon={Sparkles} size={14} />
         {batchCount > 1 ? t('ai.generateBatch', { count: batchCount }) : t('ai.generate')}
       </AiTaskButton>
+        </>
+      )}
     </div>
   )
 }

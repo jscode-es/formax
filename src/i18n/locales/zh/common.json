@@ -469,7 +469,44 @@
       "noObject": "无法区分物体与背景",
       "tooSmall": "物体只占图像的一小部分"
     },
-    "prepOk": "图像就绪"
+    "prepOk": "图像就绪",
+    "busyImage": "正在绘制图像：请等待完成。",
+    "studio": {
+      "model": "3D 模型",
+      "image": "图像"
+    },
+    "image": {
+      "promptPlaceholder": "描述你想建模的东西：带铁角的木箱、低多边形狐狸……",
+      "style": "构图",
+      "styles": {
+        "object": "物体（3/4 视角）",
+        "front": "正视图",
+        "turnaround": "角色设定图（正面、侧面、背面）"
+      },
+      "count": "图像数",
+      "notes": {
+        "object": "完整居中地绘制物体，纯色背景、均匀光照：图像转 3D 的最佳输入。",
+        "front": "笔直对称、光照均匀的正视图：适合作为多视图的正面。",
+        "turnaround": "同一角色的正面、侧面和背面在一张图中。用“拆分为视图”填充多视图。"
+      },
+      "generate": "生成图像",
+      "generateMany": "生成 {{n}} 张图像",
+      "empty": "生成的图像显示在这里。然后发送到“单视图”、“多视图”的某个视图，或直接生成模型。",
+      "toModel": "模型",
+      "toModelHint": "用作单视图并生成 3D 模型",
+      "useSingle": "单视图",
+      "useView": "用作视图……",
+      "splitButton": "拆分为视图",
+      "splitHint": "将角色设定图切成三份：“多视图”的正面、侧面和背面。",
+      "save": "保存图像",
+      "saved": "图像已保存到 {{name}}",
+      "remove": "移除图像",
+      "clear": "清空图库（{{n}}）",
+      "viewSet": "已将图像设为“多视图”的{{view}}视图。",
+      "split": "设定图已拆分为正面、侧面和背面视图。",
+      "needPrompt": "请先写下要绘制的内容。",
+      "failed": "无法绘制图像：{{error}}"
+    }
   },
   "timeline": {
     "view": "视图",

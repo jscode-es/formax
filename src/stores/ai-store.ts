@@ -7,7 +7,11 @@ export type AiMode = 'local' | 'remote' | 'off'
 export type ReferenceView = 'front' | 'back' | 'left' | 'right' | 'top'
 export type AiInputTab = 'text' | 'single' | 'batch' | 'multiview'
 /** AI tasks that use the GPU: only one runs at a time (see lib/ai/busy.ts). */
-export type AiTask = 'generate' | 'texture'
+export type AiTask = 'generate' | 'texture' | 'image'
+/** What the AI panel makes: 3D models, or reference images for them (image studio). */
+export type AiStudio = 'model' | 'image'
+/** Image studio framing: an object in 3/4, a front view, or a character turnaround sheet. */
+export type ImageStyle = 'object' | 'front' | 'turnaround'
 
 /** Live generation state shown over the viewport. Only what the provider really reports. */
 export interface GenerationStatus {
@@ -74,6 +78,22 @@ interface AiState {
   setPrompt: (prompt: string) => void
   setSingle: (img: ReferenceImage | null) => void
   setView: (view: ReferenceView, img: ReferenceImage | null) => void
+
+  /** Image studio (AI › Image). */
+  studio: AiStudio
+  setStudio: (studio: AiStudio) => void
+  imagePrompt: string
+  setImagePrompt: (prompt: string) => void
+  imageStyle: ImageStyle
+  setImageStyle: (style: ImageStyle) => void
+  /** Images per click (1–4). */
+  imageCount: number
+  setImageCount: (n: number) => void
+  /** Generated images, newest first. */
+  gallery: ReferenceImage[]
+  addToGallery: (imgs: ReferenceImage[]) => void
+  removeFromGallery: (index: number) => void
+  clearGallery: () => void
 }
 
 /** Most images in one batch (each takes minutes to generate). */
@@ -132,4 +152,27 @@ export const useAiStore = create<AiState>((set, get) => ({
     revoke(get().views[view])
     set((s) => ({ views: { ...s.views, [view]: img ?? undefined } }))
   },
+  studio: 'model',
+  setStudio: (studio) => set({ studio }),
+  imagePrompt: '',
+  setImagePrompt: (imagePrompt) => set({ imagePrompt }),
+  imageStyle: 'object',
+  setImageStyle: (imageStyle) => set({ imageStyle }),
+  imageCount: 2,
+  setImageCount: (n) => set({ imageCount: Math.max(1, Math.min(4, Math.round(n) || 1)) }),
+  gallery: [],
+  addToGallery: (imgs) => set((s) => ({ gallery: [...imgs, ...s.gallery].slice(0, MAX_GALLERY) })),
+  removeFromGallery: (index) =>
+    set((s) => {
+      revoke(s.gallery[index])
+      return { gallery: s.gallery.filter((_, i) => i !== index) }
+    }),
+  clearGallery: () =>
+    set((s) => {
+      s.gallery.forEach(revoke)
+      return { gallery: [] }
+    }),
 }))
+
+/** Images kept in the studio gallery (the oldest go first). */
+export const MAX_GALLERY = 24

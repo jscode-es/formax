@@ -454,7 +454,44 @@
       "noObject": "The object cannot be told apart from the background",
       "tooSmall": "The object takes up little of the image"
     },
-    "prepOk": "Image ready"
+    "prepOk": "Image ready",
+    "busyImage": "An image is already being drawn: wait for it to finish.",
+    "studio": {
+      "model": "3D model",
+      "image": "Image"
+    },
+    "image": {
+      "promptPlaceholder": "Describe what you want to model: a wooden chest with iron corners, a low-poly fox…",
+      "style": "Framing",
+      "styles": {
+        "object": "Object (3/4 view)",
+        "front": "Front view",
+        "turnaround": "Character sheet (front, side, back)"
+      },
+      "count": "Images",
+      "notes": {
+        "object": "Draws the object whole and centred, on a plain background with flat light: the best input for image → 3D.",
+        "front": "A straight front view, symmetrical and flat-lit: good as the front of a multiview set.",
+        "turnaround": "Front, side and back of the same character in one image. Use “Split into views” to fill the multiview set."
+      },
+      "generate": "Generate image",
+      "generateMany": "Generate {{n}} images",
+      "empty": "Generated images appear here. Then send them to “One view” or to a view of “Multiview”, or straight to a model.",
+      "toModel": "Model",
+      "toModelHint": "Use as the one view and generate the 3D model",
+      "useSingle": "One view",
+      "useView": "Use as view…",
+      "splitButton": "Split into views",
+      "splitHint": "Cuts a character sheet in three: front, side and back views of “Multiview”.",
+      "save": "Save image",
+      "saved": "Image saved to {{name}}",
+      "remove": "Remove image",
+      "clear": "Clear gallery ({{n}})",
+      "viewSet": "Image set as the {{view}} view of “Multiview”.",
+      "split": "Sheet split into front, side and back views.",
+      "needPrompt": "Write what you want to draw first.",
+      "failed": "Could not draw the image: {{error}}"
+    }
   },
   "timeline": {
     "view": "View",

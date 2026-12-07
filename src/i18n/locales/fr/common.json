@@ -469,7 +469,44 @@
       "noObject": "Impossible de distinguer l'objet de l'arrière-plan",
       "tooSmall": "L'objet occupe peu de place dans l'image"
     },
-    "prepOk": "Image prête"
+    "prepOk": "Image prête",
+    "busyImage": "Une image est déjà en cours : attendez qu'elle se termine.",
+    "studio": {
+      "model": "Modèle 3D",
+      "image": "Image"
+    },
+    "image": {
+      "promptPlaceholder": "Décrivez ce que vous voulez modéliser : un coffre en bois aux coins en fer, un renard low-poly…",
+      "style": "Cadrage",
+      "styles": {
+        "object": "Objet (vue 3/4)",
+        "front": "Vue de face",
+        "turnaround": "Planche de personnage (face, profil, dos)"
+      },
+      "count": "Images",
+      "notes": {
+        "object": "Dessine l'objet entier et centré, sur fond uni avec une lumière plate : la meilleure entrée pour image → 3D.",
+        "front": "Une vue de face droite, symétrique et uniformément éclairée : idéale comme face d'un multivue.",
+        "turnaround": "Face, profil et dos du même personnage dans une image. Utilisez « Découper en vues » pour remplir le multivue."
+      },
+      "generate": "Générer l'image",
+      "generateMany": "Générer {{n}} images",
+      "empty": "Les images générées apparaissent ici. Envoyez-les ensuite à « Une vue », à une vue du « Multivue » ou directement à un modèle.",
+      "toModel": "Modèle",
+      "toModelHint": "Utiliser comme vue unique et générer le modèle 3D",
+      "useSingle": "Une vue",
+      "useView": "Utiliser comme vue…",
+      "splitButton": "Découper en vues",
+      "splitHint": "Coupe une planche de personnage en trois : vues de face, de profil et de dos du « Multivue ».",
+      "save": "Enregistrer l'image",
+      "saved": "Image enregistrée dans {{name}}",
+      "remove": "Retirer l'image",
+      "clear": "Vider la galerie ({{n}})",
+      "viewSet": "Image placée comme vue {{view}} du « Multivue ».",
+      "split": "Planche découpée en vues de face, de profil et de dos.",
+      "needPrompt": "Écrivez d'abord ce que vous voulez dessiner.",
+      "failed": "Impossible de dessiner l'image : {{error}}"
+    }
   },
   "timeline": {
     "view": "Affichage",

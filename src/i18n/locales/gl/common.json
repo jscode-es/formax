@@ -469,7 +469,44 @@
       "noObject": "Non se distingue o obxecto do fondo",
       "tooSmall": "O obxecto ocupa pouco da imaxe"
     },
-    "prepOk": "Imaxe lista"
+    "prepOk": "Imaxe lista",
+    "busyImage": "Xa se está debuxando unha imaxe: agarda a que remate.",
+    "studio": {
+      "model": "Modelo 3D",
+      "image": "Imaxe"
+    },
+    "image": {
+      "promptPlaceholder": "Describe o que queres modelar: un cofre de madeira con esquinas de ferro, un raposo low-poly…",
+      "style": "Encadre",
+      "styles": {
+        "object": "Obxecto (vista 3/4)",
+        "front": "Vista frontal",
+        "turnaround": "Folla de personaxe (frontal, lateral, traseira)"
+      },
+      "count": "Imaxes",
+      "notes": {
+        "object": "Debuxa o obxecto enteiro e centrado, con fondo liso e luz plana: a mellor entrada para imaxe → 3D.",
+        "front": "Unha vista frontal recta, simétrica e con luz plana: boa como frontal dun multivista.",
+        "turnaround": "Frontal, lateral e traseira do mesmo personaxe nunha imaxe. Usa «Dividir en vistas» para encher o multivista."
+      },
+      "generate": "Xerar imaxe",
+      "generateMany": "Xerar {{n}} imaxes",
+      "empty": "Aquí aparecen as imaxes xeradas. Despois envíaas a «Unha vista», a unha vista do «Multivista» ou directamente a un modelo.",
+      "toModel": "Modelo",
+      "toModelHint": "Usar como vista única e xerar o modelo 3D",
+      "useSingle": "Unha vista",
+      "useView": "Usar como vista…",
+      "splitButton": "Dividir en vistas",
+      "splitHint": "Corta unha folla de personaxe en tres: vistas frontal, lateral e traseira do «Multivista».",
+      "save": "Gardar imaxe",
+      "saved": "Imaxe gardada en {{name}}",
+      "remove": "Quitar imaxe",
+      "clear": "Baleirar galería ({{n}})",
+      "viewSet": "Imaxe posta como vista {{view}} do «Multivista».",
+      "split": "Folla dividida en vistas frontal, lateral e traseira.",
+      "needPrompt": "Escribe primeiro que queres debuxar.",
+      "failed": "Non se puido debuxar a imaxe: {{error}}"
+    }
   },
   "timeline": {
     "view": "Vista",

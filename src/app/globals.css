@@ -861,6 +861,14 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 /* Paint layers (Paint & materials, B8.2) */
 .paint-layers-head { display: flex; align-items: center; justify-content: space-between; }
+.ai-studio-tabs { margin-bottom: 8px; }
+.ai-image-studio { display: flex; flex-direction: column; gap: 8px; }
+.ai-gallery { display: flex; flex-direction: column; gap: 10px; }
+.ai-gallery-item { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: start; }
+.ai-gallery-thumb { position: relative; width: 96px; height: 96px; border: 1px solid var(--panel-border); border-radius: 6px; overflow: hidden; background: #fff; }
+.ai-gallery-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.ai-gallery-actions { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ai-gallery-row { display: flex; gap: 4px; }
 .brush-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; max-height: 210px; overflow-y: auto; padding: 2px; }
 .brush-cell { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 0; border: 1px solid var(--panel-border); border-radius: 6px; background: var(--input-bg); cursor: pointer; }
 .brush-cell:hover { border-color: var(--border-strong); }
