@@ -6,9 +6,12 @@ import { createMainWindow } from './windows/main-window'
 import { APP_USER_MODEL_ID } from './app/app-id'
 import { registerDevAppUserModelId } from './app/register-app-id'
 import { initAppLog } from './logging/app-log'
+import { initSentry } from './monitoring/sentry'
 
 const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
 
+// Before registerSchemePrivileges: Sentry needs its own privileged scheme (ADR 0029).
+initSentry(isDev)
 registerSchemePrivileges()
 // First of all, so every later message (and crash) of this run ends up in the activity log.
 initAppLog()
