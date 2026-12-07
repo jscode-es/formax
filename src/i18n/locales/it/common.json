@@ -405,7 +405,16 @@
       "height": "Altezza",
       "note": "Il testo dello stile viene aggiunto a ogni descrizione di «Da testo». Seed e altezza si applicano anche alla generazione da immagini. Viene conservato nella libreria e funziona in qualsiasi progetto.",
       "save": "Salva stile",
-      "untitled": "Stile senza titolo"
+      "untitled": "Stile senza titolo",
+      "guide": "Guida di stile (facoltativa)",
+      "loadGuide": "Carica file",
+      "textFiles": "File di testo",
+      "guideLoaded": "Guida di stile caricata da {{name}}",
+      "guideFailed": "Impossibile leggere il file.",
+      "fromGuide": "Riassumi",
+      "fromGuideHint": "Riempie il testo di stile con il primo paragrafo della guida",
+      "guidePlaceholder": "Scrivi o incolla la tua guida di stile (va bene Markdown): direzione artistica, palette, proporzioni, materiali, cosa evitare…",
+      "guideNote": "Il modello di immagini legge solo il breve testo di stile qui sopra (circa 60 parole). L'art director e «Migliora descrizione» seguono tutta questa guida."
     },
     "processing": "Elaborazione…",
     "busyGenerate": "È già in corso la generazione di un modello: attendi che finisca.",

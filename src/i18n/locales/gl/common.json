@@ -405,7 +405,16 @@
       "height": "Altura",
       "note": "O texto do estilo engádese a cada descrición de «Desde texto». A semente e a altura tamén se aplican ao xerar desde imaxes. Gárdase na biblioteca e funciona en calquera proxecto.",
       "save": "Gardar o estilo",
-      "untitled": "Estilo sen título"
+      "untitled": "Estilo sen título",
+      "guide": "Guía de estilo (opcional)",
+      "loadGuide": "Cargar ficheiro",
+      "textFiles": "Ficheiros de texto",
+      "guideLoaded": "Guía de estilo cargada de {{name}}",
+      "guideFailed": "Non se puido ler ese ficheiro.",
+      "fromGuide": "Resumir",
+      "fromGuideHint": "Enche o texto de estilo co primeiro parágrafo da guía",
+      "guidePlaceholder": "Escribe ou pega a túa guía de estilo (vale Markdown): dirección de arte, paleta, proporcións, materiais, que evitar…",
+      "guideNote": "O modelo de imaxe só le o texto de estilo curto de arriba (unhas 60 palabras). O director de arte e «Mellorar descrición» seguen esta guía completa."
     },
     "processing": "Procesando…",
     "busyGenerate": "Xa se está a xerar un modelo: agarda a que remate.",

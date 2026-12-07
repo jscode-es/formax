@@ -650,7 +650,7 @@ export const SCENE_TOOLS: SceneTool[] = [
       const prompt = aiPromptOf(scene, a.id) ?? (mesh ? aiPromptOf(scene, mesh) : null)
       const ref = aiReferenceOf(scene, a.id) ?? (mesh ? aiReferenceOf(scene, mesh) : null)
       const style = activeStyle()
-      const info = { id: a.id, main_mesh: mesh, prompt, style: style ? { name: style.name, prompt: style.prompt, negative: style.negative } : null, has_reference: !!ref }
+      const info = { id: a.id, main_mesh: mesh, prompt, style: style ? { name: style.name, prompt: style.prompt, negative: style.negative, ...(style.guide?.trim() ? { guide: style.guide.slice(0, 8000) } : {}) } : null, has_reference: !!ref }
       const content: ToolResult['content'] = [{ type: 'text', text: JSON.stringify(info) }]
       if (ref) content.push({ type: 'image', data: base64(ref.data), mimeType: ref.mime })
       return { content }

@@ -405,7 +405,16 @@
       "height": "Höhe",
       "note": "Der Stiltext wird an jede „Aus Text“-Beschreibung angehängt. Seed und Höhe gelten auch für die Generierung aus Bildern. Er wird in der Bibliothek gespeichert und funktioniert in jedem Projekt.",
       "save": "Stil speichern",
-      "untitled": "Unbenannter Stil"
+      "untitled": "Unbenannter Stil",
+      "guide": "Stilleitfaden (optional)",
+      "loadGuide": "Datei laden",
+      "textFiles": "Textdateien",
+      "guideLoaded": "Stilleitfaden aus {{name}} geladen",
+      "guideFailed": "Diese Datei konnte nicht gelesen werden.",
+      "fromGuide": "Zusammenfassen",
+      "fromGuideHint": "Füllt den Stiltext mit dem ersten Absatz des Leitfadens",
+      "guidePlaceholder": "Schreibe oder füge deinen Stilleitfaden ein (Markdown geht): Art Direction, Palette, Proportionen, Materialien, was zu vermeiden ist…",
+      "guideNote": "Das Bildmodell liest nur den kurzen Stiltext oben (etwa 60 Wörter). Der Art Director und „Beschreibung verbessern“ folgen dem ganzen Leitfaden."
     },
     "processing": "Wird verarbeitet…",
     "busyGenerate": "Es wird bereits ein Modell generiert: Warte, bis es fertig ist.",

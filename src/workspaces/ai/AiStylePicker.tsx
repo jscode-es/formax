@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { FileText, Pencil, Plus, Trash2, Wand2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Switch, Textarea } from '@kivora/nextjs'
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icon, Input, Switch, Textarea } from '@kivora/nextjs'
 import { AppSelect } from '@/components/ui/AppSelect'
 import { IconButton } from '@/components/ui/IconButton'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { setAiStyle } from '@/core/commands/scene-commands'
-import { createStyle, type AiStyle } from '@/core/ai/style'
+import { createStyle, guideToPrompt, MAX_GUIDE_CHARS, type AiStyle } from '@/core/ai/style'
+import { toast } from '@/lib/notify/toast'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
 import { useLibraryStore } from '@/stores/library-store'
@@ -26,6 +27,21 @@ function StyleDialog({ draft, onClose }: { draft: AiStyle | null; onClose: () =>
     setStyle(draft)
   }
   const patch = (p: Partial<AiStyle>) => setStyle((s) => (s ? { ...s, ...p } : s))
+  /** Style guide from a .md / .txt file; fills the short style text too when it is empty. */
+  const loadGuide = async () => {
+    const api = window.formax
+    if (!api || !style) return
+    const [file] = await api.fs.showOpenDialog({ title: t('ai.style.loadGuide'), multiple: false, filters: [{ name: t('ai.style.textFiles'), extensions: ['md', 'markdown', 'txt'] }] })
+    if (!file) return
+    try {
+      const text = new TextDecoder().decode(await api.fs.readFile(file)).slice(0, MAX_GUIDE_CHARS)
+      patch({ guide: text, ...(style.prompt.trim() ? {} : { prompt: guideToPrompt(text) }) })
+      toast.success(t('ai.style.guideLoaded', { name: file.split(/[\\/]/).pop() ?? file }))
+    } catch (err) {
+      console.error(err)
+      toast.error(t('ai.style.guideFailed'))
+    }
+  }
   const save = () => {
     if (!style) return
     const named = { ...style, name: style.name.trim() || t('ai.style.untitled') }
@@ -57,6 +73,21 @@ function StyleDialog({ draft, onClose }: { draft: AiStyle | null; onClose: () =>
                 <span className="option-label">{t('ai.style.prompt')}</span>
                 <Textarea value={style.prompt} minRows={3} autoResize maxLength={300} placeholder={t('ai.style.promptPlaceholder')} onChange={(e) => patch({ prompt: e.currentTarget.value })} />
               </label>
+              <div className="option-stack">
+                <div className="style-guide-head">
+                  <span className="option-label">{t('ai.style.guide')}</span>
+                  <Button type="button" size="sm" variant="outline" onClick={() => void loadGuide()}>
+                    <Icon icon={FileText} size={12} /> {t('ai.style.loadGuide')}
+                  </Button>
+                  {style.guide?.trim() && (
+                    <Button type="button" size="sm" variant="outline" title={t('ai.style.fromGuideHint')} onClick={() => patch({ prompt: guideToPrompt(style.guide ?? '') })}>
+                      <Icon icon={Wand2} size={12} /> {t('ai.style.fromGuide')}
+                    </Button>
+                  )}
+                </div>
+                <Textarea value={style.guide ?? ''} minRows={6} maxRows={16} autoResize showCount maxLength={MAX_GUIDE_CHARS} placeholder={t('ai.style.guidePlaceholder')} aria-label={t('ai.style.guide')} onChange={(e) => patch({ guide: e.currentTarget.value })} />
+                <p className="option-note">{t('ai.style.guideNote')}</p>
+              </div>
               <label className="option-stack">
                 <span className="option-label">{t('ai.style.negative')}</span>
                 <Textarea value={style.negative} minRows={2} autoResize maxLength={300} placeholder={t('ai.style.negativePlaceholder')} onChange={(e) => patch({ negative: e.currentTarget.value })} />

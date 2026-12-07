@@ -65,6 +65,14 @@ export interface ReviewRequest {
   /** The local text → 3D and texture engines are installed (corrections can regenerate). */
   canGenerate: boolean
   canTexture: boolean
+  /** The project style's guide, when it has one (judged too). */
+  styleGuide?: string
+}
+
+/** The style guide as a quoted block for agent instructions (trimmed to a sane length). */
+function guideBlock(guide: string | undefined | null): string {
+  const text = guide?.trim()
+  return text ? `The project's style guide (follow it):\n"""\n${text.slice(0, 8000)}\n"""` : ''
 }
 
 export const MAX_REVIEW_ATTEMPTS = 3
@@ -81,9 +89,11 @@ export function reviewPrompt(req: ReviewRequest): string {
     req.prompt ? `It should match this description: "${req.prompt.replace(/"/g, "'").slice(0, 400)}".` : 'It has no stored description: judge it as a clean, production-ready asset of what it appears to be.',
     `1. Call get_ai_info with id ${req.nodeId}${req.hasReference ? ' (it returns the reference image the model was made from)' : ''}.`,
     `2. Call render_views with ids ["${req.nodeId}"]${req.focus === 'shape' ? ' and mode "clay"' : req.focus === 'texture' ? ' and mode "textured"' : ' and mode "both"'}.`,
-    `3. Compare the views with the description${req.hasReference ? ' and the reference' : ''}. Check ${checks.join('; and ')}.`,
+    `3. Compare the views with the description${req.hasReference ? ' and the reference' : ''}${req.styleGuide?.trim() ? ' and the style guide below' : ''}. Check ${checks.join('; and ')}.`,
     'Write a short diagnosis: the concrete defects you see, most important first, or say it is fine.',
   ]
+  const block = guideBlock(req.styleGuide)
+  if (block) lines.push(block)
   if (attempts === 0) {
     lines.push('Do NOT change the scene: this is a review only. End with the diagnosis and what you would fix.')
   } else {
@@ -113,13 +123,14 @@ export function reviewPrompt(req: ReviewRequest): string {
 }
 
 /** Instructions to turn a brief idea into a description for the text → 3D generator. */
-export function improvePromptRequest(idea: string, stylePrompt: string | null): string {
+export function improvePromptRequest(idea: string, stylePrompt: string | null, styleGuide?: string | null): string {
   const clean = idea.trim().replace(/"/g, "'").slice(0, 600)
   return [
     `Rewrite this brief idea into a description for a text → 3D model generator: "${clean}".`,
     'One object only, as a single English sentence of at most 60 words: what it is, its main parts and shapes, materials and colours, and its style.',
     'No camera, lighting, background or scene words. Do not use negations.',
     stylePrompt ? `The project style is added automatically: "${stylePrompt.replace(/"/g, "'").slice(0, 200)}". Do not repeat it.` : '',
+    guideBlock(styleGuide),
     'Call set_generation_prompt with the result (do not edit the scene), then reply with it and one line on what you added.',
   ]
     .filter(Boolean)

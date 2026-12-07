@@ -15,7 +15,39 @@ export interface AiStyle {
   seed: number
   /** Height in metres every piece is scaled to (null = keep the generated size). */
   height: number | null
+  /**
+   * Style guide (long text or a .md/.txt file): too long for the image model, which reads only
+   * `prompt`; agents (art director, improve description) follow it in full.
+   */
+  guide?: string
   createdAt: string
+}
+
+/** Longest style guide kept (characters). */
+export const MAX_GUIDE_CHARS = 20000
+
+/**
+ * A short style text from a guide: its first paragraph without Markdown marks, cut at a word
+ * within `max` characters (the image model only reads a short text).
+ */
+export function guideToPrompt(guide: string, max = 300): string {
+  const paragraphs = guide
+    .replace(/\r\n/g, '\n')
+    .split(/\n\s*\n/)
+    .map((p) =>
+      p
+        .split('\n')
+        .filter((l) => !/^\s*#/.test(l) && !/^\s*(---|\*\*\*|```)/.test(l))
+        .map((l) => l.replace(/^\s*([-*+>]|\d+[.)])\s+/, '').replace(/[*_`~]+/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim())
+        .filter(Boolean)
+        .join(' '),
+    )
+    .filter(Boolean)
+  const text = (paragraphs[0] ?? '').replace(/\s+/g, ' ').trim()
+  if (text.length <= max) return text
+  const cut = text.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,;:\s]+$/, '')
 }
 
 /** Longest description sent to the image model (its text encoder reads ~256 tokens). */

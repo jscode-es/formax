@@ -405,7 +405,16 @@
       "height": "Altuera",
       "note": "Estiloaren testua «Testutik» ataleko deskribapen bakoitzari gehitzen zaio. Hazia eta altuera irudietatik sortzean ere aplikatzen dira. Liburutegian gordetzen da eta edozein proiektutan dabil.",
       "save": "Gorde estiloa",
-      "untitled": "Izenik gabeko estiloa"
+      "untitled": "Izenik gabeko estiloa",
+      "guide": "Estilo-gida (aukerakoa)",
+      "loadGuide": "Kargatu fitxategia",
+      "textFiles": "Testu-fitxategiak",
+      "guideLoaded": "Estilo-gida {{name}} fitxategitik kargatu da",
+      "guideFailed": "Ezin izan da fitxategia irakurri.",
+      "fromGuide": "Laburtu",
+      "fromGuideHint": "Estilo-testua gidaren lehen paragrafoarekin betetzen du",
+      "guidePlaceholder": "Idatzi edo itsatsi zure estilo-gida (Markdown balio du): arte-zuzendaritza, paleta, proportzioak, materialak, saihestu beharrekoak…",
+      "guideNote": "Irudi-ereduak goiko estilo-testu laburra bakarrik irakurtzen du (60 hitz inguru). Arte-zuzendariak eta «Hobetu deskribapena»k gida osoa jarraitzen dute."
     },
     "processing": "Prozesatzen…",
     "busyGenerate": "Eredu bat sortzen ari da dagoeneko: itxaron amaitu arte.",

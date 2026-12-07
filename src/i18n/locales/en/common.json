@@ -390,7 +390,16 @@
       "height": "Height",
       "note": "The style text is added to every description in “From text”. Seed and height also apply when generating from images. It is kept in the library and works in any project.",
       "save": "Save style",
-      "untitled": "Untitled style"
+      "untitled": "Untitled style",
+      "guide": "Style guide (optional)",
+      "loadGuide": "Load file",
+      "textFiles": "Text files",
+      "guideLoaded": "Style guide loaded from {{name}}",
+      "guideFailed": "Could not read that file.",
+      "fromGuide": "Summarise",
+      "fromGuideHint": "Fill the style text with the guide's first paragraph",
+      "guidePlaceholder": "Write or paste your style guide (Markdown is fine): art direction, palette, proportions, materials, what to avoid…",
+      "guideNote": "The image model only reads the short style text above (about 60 words). The art director and “Improve description” follow this whole guide."
     },
     "processing": "Processing…",
     "busyGenerate": "A model is already being generated: wait for it to finish.",

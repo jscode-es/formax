@@ -405,7 +405,16 @@
       "height": "Alçada",
       "note": "El text de l'estil s'afegeix a cada descripció de «Des de text». La llavor i l'alçada també s'apliquen en generar des d'imatges. Es guarda a la biblioteca i funciona en qualsevol projecte.",
       "save": "Desa l'estil",
-      "untitled": "Estil sense títol"
+      "untitled": "Estil sense títol",
+      "guide": "Guia d'estil (opcional)",
+      "loadGuide": "Carrega un fitxer",
+      "textFiles": "Fitxers de text",
+      "guideLoaded": "Guia d'estil carregada de {{name}}",
+      "guideFailed": "No s'ha pogut llegir el fitxer.",
+      "fromGuide": "Resumeix",
+      "fromGuideHint": "Omple el text d'estil amb el primer paràgraf de la guia",
+      "guidePlaceholder": "Escriu o enganxa la teva guia d'estil (val Markdown): direcció d'art, paleta, proporcions, materials, què evitar…",
+      "guideNote": "El model d'imatge només llegeix el text d'estil curt de dalt (unes 60 paraules). El director d'art i «Millora la descripció» segueixen tota aquesta guia."
     },
     "processing": "Processant…",
     "busyGenerate": "Ja s'està generant un model: espera que acabi.",

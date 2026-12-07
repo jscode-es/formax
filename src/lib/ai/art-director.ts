@@ -91,6 +91,7 @@ export async function reviewSelectionWithAgent(): Promise<void> {
       focus: opt<ReviewFocus>('reviewFocus', 'all'),
       canGenerate,
       canTexture: await canTexture(installed),
+      ...(activeStyle()?.guide?.trim() ? { styleGuide: activeStyle()!.guide! } : {}),
     }),
   )
 }
@@ -104,5 +105,5 @@ export async function improvePromptWithAgent(): Promise<void> {
   if (!agent) return void toast.info(t('artDirector.noAgent'))
   showAssistant()
   useAssistantStore.getState().push({ from: 'user', text: t('artDirector.improveRequest') })
-  await runAgentSession(agent, improvePromptRequest(idea, activeStyle()?.prompt.trim() || null))
+  await runAgentSession(agent, improvePromptRequest(idea, activeStyle()?.prompt.trim() || null, activeStyle()?.guide ?? null))
 }

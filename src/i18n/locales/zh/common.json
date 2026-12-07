@@ -405,7 +405,16 @@
       "height": "高度",
       "note": "风格文本会附加到每条“文本”描述中。种子和高度也适用于从图像生成。它保存在资源库中，可用于任何项目。",
       "save": "保存风格",
-      "untitled": "未命名风格"
+      "untitled": "未命名风格",
+      "guide": "风格指南（可选）",
+      "loadGuide": "加载文件",
+      "textFiles": "文本文件",
+      "guideLoaded": "已从 {{name}} 加载风格指南",
+      "guideFailed": "无法读取该文件。",
+      "fromGuide": "概括",
+      "fromGuideHint": "用指南的第一段填写风格文本",
+      "guidePlaceholder": "撰写或粘贴你的风格指南（可用 Markdown）：美术方向、配色、比例、材质、需避免的内容……",
+      "guideNote": "图像模型只读取上方的简短风格文本（约 60 个词）。美术总监和“改进描述”会遵循整份指南。"
     },
     "processing": "处理中…",
     "busyGenerate": "已有模型正在生成：请等待其完成。",

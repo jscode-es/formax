@@ -861,6 +861,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 /* Paint layers (Paint & materials, B8.2) */
 .paint-layers-head { display: flex; align-items: center; justify-content: space-between; }
+.style-guide-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.style-guide-head .option-label { flex: 1; }
 .ai-studio-tabs { margin-bottom: 8px; }
 .ai-image-studio { display: flex; flex-direction: column; gap: 8px; }
 .ai-gallery { display: flex; flex-direction: column; gap: 10px; }

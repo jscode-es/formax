@@ -405,7 +405,16 @@
       "height": "Hauteur",
       "note": "Le texte du style est ajouté à chaque description de « À partir d'un texte ». La graine et la hauteur s'appliquent aussi lors de la génération à partir d'images. Il est conservé dans la bibliothèque et fonctionne dans tous les projets.",
       "save": "Enregistrer le style",
-      "untitled": "Style sans titre"
+      "untitled": "Style sans titre",
+      "guide": "Guide de style (facultatif)",
+      "loadGuide": "Charger un fichier",
+      "textFiles": "Fichiers texte",
+      "guideLoaded": "Guide de style chargé depuis {{name}}",
+      "guideFailed": "Impossible de lire ce fichier.",
+      "fromGuide": "Résumer",
+      "fromGuideHint": "Remplit le texte de style avec le premier paragraphe du guide",
+      "guidePlaceholder": "Écrivez ou collez votre guide de style (le Markdown convient) : direction artistique, palette, proportions, matériaux, à éviter…",
+      "guideNote": "Le modèle d'image ne lit que le court texte de style ci-dessus (environ 60 mots). Le directeur artistique et « Améliorer la description » suivent tout ce guide."
     },
     "processing": "Traitement…",
     "busyGenerate": "Un modèle est déjà en cours de génération : attendez qu'il se termine.",

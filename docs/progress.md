@@ -388,3 +388,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-07 | Apoyar en la cuadrícula: botón en la barra del visor y en Modelado › Transformar (`src/core/project/ground.ts`) | ver `git log` |
 | 2026-12-07 | B8.4 pinceles: preajustes con puntas, dinámica y puntas propias desde imagen | ver `git log` |
 | 2026-12-07 | B6.10 estudio de imagen en el panel de IA (imágenes para modelar → vistas) | ver `git log` |
+| 2026-12-07 | B6.7 guía de estilo larga (texto o archivo .md/.txt) en el estilo de proyecto: la siguen los agentes; «Resumir» saca el texto corto que lee el modelo de imagen | ver `git log` |

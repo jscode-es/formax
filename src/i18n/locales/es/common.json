@@ -390,7 +390,16 @@
       "height": "Altura",
       "note": "El texto de estilo se añade a cada descripción en «Desde texto». La semilla y la altura se aplican también al generar desde imágenes. Se guarda en la biblioteca y sirve para cualquier proyecto.",
       "save": "Guardar estilo",
-      "untitled": "Estilo sin nombre"
+      "untitled": "Estilo sin nombre",
+      "guide": "Guía de estilo (opcional)",
+      "loadGuide": "Cargar archivo",
+      "textFiles": "Archivos de texto",
+      "guideLoaded": "Guía de estilo cargada de {{name}}",
+      "guideFailed": "No se pudo leer ese archivo.",
+      "fromGuide": "Resumir",
+      "fromGuideHint": "Rellena el texto de estilo con el primer párrafo de la guía",
+      "guidePlaceholder": "Escribe o pega tu guía de estilo (vale Markdown): dirección de arte, paleta, proporciones, materiales, qué evitar…",
+      "guideNote": "El modelo de imagen solo lee el texto de estilo corto de arriba (unas 60 palabras). El director de arte y «Mejorar descripción» siguen esta guía completa."
     },
     "processing": "Procesando…",
     "busyGenerate": "Ya se está generando un modelo: espera a que termine.",
