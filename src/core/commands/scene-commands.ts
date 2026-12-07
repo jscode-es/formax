@@ -223,6 +223,8 @@ export interface ImportedContent {
   textures?: import('../project/types').TextureAsset[]
   /** Top-level imported node ids (selected after import). */
   rootIds: string[]
+  /** Bone weights of imported skinned meshes (referenced by their skinId). */
+  skins?: Record<string, import('../project/types').SkinData>
 }
 
 /** Adds imported content as a single undo step. Nodes must be ordered parents-first. */
@@ -237,6 +239,7 @@ export function importContent(content: ImportedContent, fileName: string): Comma
       for (const [id, cloud] of Object.entries(content.pointClouds ?? {})) next = putPointCloud(next, id, cloud)
       for (const tex of content.textures ?? []) next = putTexture(next, tex)
       for (const m of content.materials) next = putMaterial(next, m)
+      if (content.skins && Object.keys(content.skins).length) next = { ...next, skins: { ...(next.skins ?? {}), ...content.skins } }
       for (const node of content.nodes) {
         next = addNode(next, { ...node, children: [], name: node.parentId ? node.name : uniqueName(next, node.name) }, node.parentId)
       }

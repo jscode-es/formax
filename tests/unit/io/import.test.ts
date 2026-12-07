@@ -120,3 +120,77 @@ describe('glTF lights and cameras', () => {
     expect(camera?.fov).toBeCloseTo(45)
   })
 })
+
+/** GLB with a JSON chunk and one binary chunk. */
+function glb(gltf: object, bin: Uint8Array): Uint8Array {
+  const json = enc(JSON.stringify(gltf))
+  const jsonLen = Math.ceil(json.length / 4) * 4
+  const binLen = Math.ceil(bin.length / 4) * 4
+  const out = new Uint8Array(12 + 8 + jsonLen + 8 + binLen)
+  const dv = new DataView(out.buffer)
+  dv.setUint32(0, 0x46546c67, true)
+  dv.setUint32(4, 2, true)
+  dv.setUint32(8, out.length, true)
+  dv.setUint32(12, jsonLen, true)
+  dv.setUint32(16, 0x4e4f534a, true)
+  out.fill(0x20, 20, 20 + jsonLen)
+  out.set(json, 20)
+  dv.setUint32(20 + jsonLen, binLen, true)
+  dv.setUint32(24 + jsonLen, 0x004e4942, true)
+  out.set(bin, 28 + jsonLen)
+  return out
+}
+
+describe('glTF skeletons', () => {
+  it('imports bones under an armature and binds the skinned mesh with its weights', async () => {
+    const bin = new Uint8Array(224)
+    new Float32Array(bin.buffer, 0, 9).set([0, 0, 0, 1, 0, 0, 0, 1, 0])
+    bin.set([0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0], 36)
+    new Float32Array(bin.buffer, 48, 12).set([1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0.5, 0, 0])
+    // Inverse bind: root at the origin, child bone at y = 1.
+    new Float32Array(bin.buffer, 96, 32).set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1, 0, 1])
+    const gltf = {
+      asset: { version: '2.0' },
+      buffers: [{ byteLength: 224 }],
+      bufferViews: [
+        { buffer: 0, byteOffset: 0, byteLength: 36 },
+        { buffer: 0, byteOffset: 36, byteLength: 12 },
+        { buffer: 0, byteOffset: 48, byteLength: 48 },
+        { buffer: 0, byteOffset: 96, byteLength: 128 },
+      ],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0, 0, 0], max: [1, 1, 0] },
+        { bufferView: 1, componentType: 5121, count: 3, type: 'VEC4' },
+        { bufferView: 2, componentType: 5126, count: 3, type: 'VEC4' },
+        { bufferView: 3, componentType: 5126, count: 2, type: 'MAT4' },
+      ],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0, JOINTS_0: 1, WEIGHTS_0: 2 } }] }],
+      skins: [{ joints: [1, 2], inverseBindMatrices: 3 }],
+      nodes: [
+        { name: 'Body', mesh: 0, skin: 0 },
+        { name: 'Root', children: [2] },
+        { name: 'Arm', translation: [0, 1, 0] },
+      ],
+      scenes: [{ nodes: [0, 1] }],
+      scene: 0,
+    }
+    const content = await importModel(glb(gltf, bin), 'rig.glb')
+    const armature = content.nodes.find((n) => n.kind === 'armature')
+    const bones = content.nodes.filter((n) => n.kind === 'bone')
+    expect(armature).toBeDefined()
+    expect(bones.map((b) => b.name)).toEqual(['Root', 'Arm'])
+    expect(bones[0]!.parentId).toBe(armature!.id)
+    expect(bones[1]!.parentId).toBe(bones[0]!.id)
+    expect((bones[0] as { length: number }).length).toBeCloseTo(1)
+    const mesh = content.nodes.find((n) => n.kind === 'mesh') as { skinId?: string } | undefined
+    const skin = mesh?.skinId ? content.skins?.[mesh.skinId] : undefined
+    expect(skin?.armatureId).toBe(armature!.id)
+    expect(skin?.bones).toEqual(bones.map((b) => b.id))
+    expect(Array.from(skin!.joints.slice(8, 12))).toEqual([0, 1, 0, 0])
+    expect(Array.from(skin!.weights.slice(8, 10))).toEqual([0.5, 0.5])
+    expect(skin!.inverseBind[29]).toBeCloseTo(-1)
+    // One command adds the skins with the nodes.
+    const scene = importContent(content, "rig.glb").apply(createProject().scene)
+    expect(Object.keys(scene.skins ?? {})).toEqual([mesh!.skinId])
+  })
+})

@@ -5,8 +5,8 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import type { ImportedContent } from '@/core/commands/scene-commands'
-import { createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, createPointsNode, createTexture, newId } from '@/core/project/factory'
-import type { PbrMaterial, SceneNode, TextureAsset, TextureSlot, Vec3 } from '@/core/project/types'
+import { createArmatureNode, createBoneNode, createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, createPointsNode, createTexture, newId } from '@/core/project/factory'
+import type { PbrMaterial, SceneNode, SkinData, TextureAsset, TextureSlot, Vec3 } from '@/core/project/types'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { assertPointCloud, parseTextPoints, type PointCloudData } from '@/geometry/points/point-cloud'
 
@@ -170,17 +170,11 @@ type MapRequest = { material: PbrMaterial; slot: TextureSlot; texture: THREE.Tex
 export function subMesh(data: MeshData, start: number, count: number): MeshData | null {
   const end = Math.min(data.indices.length, start + count)
   if (end - start < 3) return null
+  const order = usedVertices(data.indices, start, count)
   const remap = new Map<number, number>()
+  order.forEach((v, i) => remap.set(v, i))
   const indices = new Uint32Array(end - start)
-  for (let i = start; i < end; i++) {
-    const v = data.indices[i]!
-    let n = remap.get(v)
-    if (n === undefined) {
-      n = remap.size
-      remap.set(v, n)
-    }
-    indices[i - start] = n
-  }
+  for (let i = start; i < end; i++) indices[i - start] = remap.get(data.indices[i]!)!
   const pick = (src: Float32Array | undefined, size: number) => {
     if (!src) return undefined
     const out = new Float32Array(remap.size * size)
@@ -191,6 +185,46 @@ export function subMesh(data: MeshData, start: number, count: number): MeshData 
   const uvs = pick(data.uvs, 2)
   const colors = pick(data.colors, 3)
   return { positions: pick(data.positions, 3)!, indices, ...(normals ? { normals } : {}), ...(uvs ? { uvs } : {}), ...(colors ? { colors } : {}) }
+}
+
+/** Vertices used by an index range, in order of first use (the vertex order of `subMesh`). */
+export function usedVertices(indices: ArrayLike<number>, start: number, count: number): number[] {
+  const end = Math.min(indices.length, start + count)
+  const seen = new Set<number>()
+  const out: number[] = []
+  for (let i = start; i < end; i++) {
+    const v = indices[i]!
+    if (!seen.has(v)) {
+      seen.add(v)
+      out.push(v)
+    }
+  }
+  return out
+}
+
+/**
+ * Joints and weights of a skinned geometry (4 per vertex), optionally only for `vertices` (a
+ * subMesh vertex order). Weights are normalised; a vertex without weights follows joint 0.
+ */
+export function skinAttributes(geometry: THREE.BufferGeometry, vertices?: readonly number[]): { joints: Uint32Array; weights: Float32Array } | null {
+  const index = geometry.getAttribute('skinIndex')
+  const weight = geometry.getAttribute('skinWeight')
+  if (!index || !weight) return null
+  const list = vertices ?? Array.from({ length: index.count }, (_, i) => i)
+  const joints = new Uint32Array(list.length * 4)
+  const weights = new Float32Array(list.length * 4)
+  list.forEach((v, i) => {
+    let sum = 0
+    for (let k = 0; k < 4; k++) {
+      joints[i * 4 + k] = index.getComponent(v, k)
+      const w = Math.max(0, weight.getComponent(v, k))
+      weights[i * 4 + k] = w
+      sum += w
+    }
+    if (sum > 0) for (let k = 0; k < 4; k++) weights[i * 4 + k] = weights[i * 4 + k]! / sum
+    else weights[i * 4] = 1
+  })
+  return { joints, weights }
 }
 
 function toPbr(material: THREE.Material | THREE.Material[], cache: Map<THREE.Material, PbrMaterial>, maps: MapRequest[]): PbrMaterial {
@@ -278,6 +312,12 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
   const meshes: Record<string, MeshData> = {}
   const pointClouds: Record<string, PointCloudData> = {}
   const materialCache = new Map<THREE.Material, PbrMaterial>()
+  // Skeletons (B11): bone objects → bone node ids, the armature of each bone, and the skinned
+  // meshes to bind once every bone has a node.
+  const boneIds = new Map<THREE.Object3D, string>()
+  const boneArmature = new Map<string, string>()
+  const pendingSkins: { mesh: THREE.SkinnedMesh; nodeId: string; vertices?: number[] }[] = []
+  const skins: Record<string, SkinData> = {}
 
   const visit = (object: THREE.Object3D, parentId: string | null, isRoot: boolean) => {
     const transform = { position: vec(object.position), rotation: vec(object.rotation), scale: vec(object.scale) }
@@ -307,7 +347,9 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
           if (!part) return
           const meshId = newId('mesh')
           meshes[meshId] = part
-          nodes.push({ ...createMeshNode(mat.name || `${name} ${i + 1}`, meshId, toPbr(mat, materialCache, mapRequests).id), parentId: groupNode.id })
+          const partNode = { ...createMeshNode(mat.name || `${name} ${i + 1}`, meshId, toPbr(mat, materialCache, mapRequests).id), parentId: groupNode.id }
+          nodes.push(partNode)
+          if (object instanceof THREE.SkinnedMesh) pendingSkins.push({ mesh: object, nodeId: partNode.id, vertices: usedVertices(data.indices, g.start, g.count) })
         })
         for (const child of object.children) visit(child, groupNode.id, false)
         return
@@ -316,14 +358,31 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
         const meshId = newId('mesh')
         meshes[meshId] = data
         node = createMeshNode(name, meshId, toPbr(object.material, materialCache, mapRequests).id, transform)
+        if (object instanceof THREE.SkinnedMesh) pendingSkins.push({ mesh: object, nodeId: node.id })
       }
     } else if (object instanceof THREE.DirectionalLight || object instanceof THREE.PointLight || object instanceof THREE.SpotLight) {
       const type = object instanceof THREE.DirectionalLight ? 'directional' : object instanceof THREE.SpotLight ? 'spot' : 'point'
       node = { ...createLightNode(object.name || name, type, transform), color: `#${object.color.getHexString()}`, intensity: object.intensity }
     } else if (object instanceof THREE.PerspectiveCamera) {
       node = { ...createCameraNode(object.name || name, transform), fov: object.fov }
+    } else if (object instanceof THREE.Bone) {
+      // The first bone of a chain hangs from a new armature node, so the rig tools find it.
+      let parent = parentId
+      if (!(object.parent instanceof THREE.Bone)) {
+        const armature = { ...createArmatureNode(`${name} rig`), parentId }
+        nodes.push(armature)
+        parent = armature.id
+      }
+      const firstChild = object.children.find((c) => c instanceof THREE.Bone)
+      const parentLength = parentId ? (nodes.find((n) => n.id === parentId && n.kind === 'bone') as { length?: number } | undefined)?.length : undefined
+      const length = firstChild ? firstChild.position.length() : (parentLength ?? 0.1) * 0.6
+      const bone = { ...createBoneNode(name, length > 1e-6 ? length : 0.1, transform), rest: transform, parentId: parent }
+      nodes.push(bone)
+      boneIds.set(object, bone.id)
+      boneArmature.set(bone.id, parent && boneArmature.has(parent) ? boneArmature.get(parent)! : parent!)
+      for (const child of object.children) visit(child, bone.id, false)
+      return
     } else if (object.children.length > 0 || isRoot) {
-      // Bones are skipped for now; groups keep the hierarchy.
       node = createGroupNode(name, transform)
     }
 
@@ -334,6 +393,25 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
     for (const child of object.children) visit(child, node?.id ?? parentId, false)
   }
   visit(root, null, true)
+
+  for (const { mesh, nodeId, vertices } of pendingSkins) {
+    const bones = mesh.skeleton?.bones ?? []
+    const ids = bones.map((b) => boneIds.get(b))
+    const attrs = skinAttributes(mesh.geometry as THREE.BufferGeometry, vertices)
+    if (!attrs || !bones.length || ids.some((id) => !id)) continue
+    const inverseBind = new Float32Array(bones.length * 16)
+    mesh.skeleton.boneInverses.forEach((m, i) => inverseBind.set(m.elements, i * 16))
+    const skinId = newId('skin')
+    skins[skinId] = {
+      armatureId: boneArmature.get(ids[0]!)!,
+      bones: ids as string[],
+      inverseBind,
+      bindMatrix: Float32Array.from(mesh.bindMatrix.elements),
+      ...attrs,
+    }
+    const at = nodes.findIndex((n) => n.id === nodeId)
+    if (at >= 0) nodes[at] = { ...nodes[at]!, skinId } as SceneNode
+  }
 
   if (Object.keys(meshes).length === 0 && Object.keys(pointClouds).length === 0) throw new ImportError(`No meshes found in ${fileName}`)
 
@@ -356,5 +434,5 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
   }
 
   const textures = await resolveMaps(mapRequests, textureSource, baseName)
-  return { nodes, meshes, pointClouds, materials: [...materialCache.values()], textures, rootIds }
+  return { nodes, meshes, pointClouds, materials: [...materialCache.values()], textures, rootIds, ...(Object.keys(skins).length ? { skins } : {}) }
 }
