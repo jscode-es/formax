@@ -169,7 +169,7 @@ function writeGeometry(mesh: THREE.Mesh, name: string, out: Out): number | null 
 function writeModel(o: THREE.Object3D, parent: number, out: Out, materials: Map<THREE.Material, number>): void {
   if (!o.visible || o.userData.formaxHelper) return
   const isMesh = o instanceof THREE.Mesh && !(o instanceof THREE.Points)
-  const name = (o.name || (isMesh ? 'Mesh' : 'Null')).replace(/"/g, "'")
+  const name = (o.name || (isMesh ? 'Mesh' : 'Group')).replace(/"/g, "'")
   const mid = id()
   out.objects.push(
     [
