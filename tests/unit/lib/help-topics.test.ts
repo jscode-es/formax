@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HELP_TOPICS } from '@/help'
+import { docsLanguage, topicScreenshot } from '@/help/screenshots'
 import { normalizeText, searchTopics, topicForWorkspace, type HelpTopic } from '@/help/topics'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
 
@@ -30,5 +31,12 @@ describe('help topics', () => {
     expect(new Set(es.map((t) => t.id)).size).toBe(es.length)
     for (const w of WORKSPACE_IDS) expect(es.filter((t) => t.workspace === w)).toHaveLength(1)
     for (const t of [...es, ...en]) expect(t.body.trim().length).toBeGreaterThan(80)
+  })
+
+  it('points each topic to its screenshot in the interface language', () => {
+    expect(docsLanguage('es-ES')).toBe('es')
+    expect(docsLanguage('fr')).toBe('en')
+    expect(topicScreenshot('ws-sculpt', 'es')).toBe('/images/docs/es/ws-sculpt.png')
+    expect(topicScreenshot('ws-sculpt', 'en-GB')).toBe('/images/docs/en/ws-sculpt.png')
   })
 })

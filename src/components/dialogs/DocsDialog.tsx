@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea } from '@kivora/nextjs'
 import { Markdown } from '@/components/ui/Markdown'
 import { helpTopics } from '@/help'
+import { topicScreenshot } from '@/help/screenshots'
 import { searchTopics, topicForWorkspace, type HelpSection } from '@/help/topics'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
@@ -106,6 +107,7 @@ function DocsContent() {
                   </Button>
                 )}
               </header>
+              <TopicFigure key={`${i18n.language}:${active.id}`} src={topicScreenshot(active.id, i18n.language)} title={active.title} />
               <Markdown text={active.body} className="docs-body" />
             </article>
           ) : (
@@ -113,6 +115,34 @@ function DocsContent() {
           )}
         </ScrollArea>
       </div>
+    </>
+  )
+}
+
+/**
+ * Screenshot of what the topic explains, above its text; a click enlarges it. Hidden until the
+ * image loads, so a topic without a screenshot (not captured yet) shows the text alone.
+ */
+function TopicFigure({ src, title }: { src: string; title: string }) {
+  const { t } = useTranslation()
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
+  const [zoomed, setZoomed] = useState(false)
+  if (state === 'missing') return null
+  const alt = t('docs.screenshot', { title })
+  return (
+    <>
+      <button type="button" className="docs-figure" hidden={state !== 'ready'} onClick={() => setZoomed(true)} title={t('docs.enlarge')}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimisation */}
+        <img src={src} alt={alt} onLoad={() => setState('ready')} onError={() => setState('missing')} />
+      </button>
+      {/* Nested dialog: Escape closes the enlarged image, not the documentation. */}
+      <Dialog open={zoomed} onOpenChange={setZoomed}>
+        <DialogContent className="docs-zoom" onClick={() => setZoomed(false)}>
+          <DialogTitle className="visually-hidden">{alt}</DialogTitle>
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimisation */}
+          <img src={src} alt={alt} />
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

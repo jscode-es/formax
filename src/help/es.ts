@@ -396,7 +396,7 @@ Idioma, tema claro u oscuro, color de acento, valores del visor, memoria de escu
 - Las tareas largas se cancelan desde la barra de estado.
 - **Ayuda › Registro de actividad** muestra lo que hace la app en cada momento (comandos, tareas, IA, agentes, errores), en directo y de sesiones anteriores. Se guarda en tu equipo, sin claves ni tokens.
 - Si un modelo de IA falla, **IA › Gestionar modelos** permite repararlo o reinstalarlo. Los registros están en la carpeta de datos, dentro de \`ai/logs\`.
-- Para reportar un fallo, **Ayuda › Acerca de › Copiar información** copia la versión de la app y los datos de tu equipo.
+- Para reportar un fallo o sugerir una mejora, **Ayuda › Reportar un fallo…** o **Ayuda › Sugerir una mejora…**: rellenas un formulario y se abre GitHub con la issue ya escrita (puede incluir la versión de la app y los datos de tu equipo). Necesitas una cuenta de GitHub y la issue es pública.
 
 ### Actualizaciones
 **Ayuda › Buscar actualizaciones** consulta si hay una versión nueva. ForMax nunca se conecta por su cuenta salvo que actives «Buscar al iniciar».`,

@@ -396,7 +396,7 @@ Language, light or dark theme, accent color, viewport defaults, sculpt memory, A
 - Long tasks can be cancelled from the status bar.
 - **Help › Activity log** shows what the app does at every moment (commands, tasks, AI, agents, errors), live and from previous sessions. It stays on your computer, without keys or tokens.
 - If an AI model fails, **AI › Manage models** lets you repair or reinstall it. Logs are in the data folder, under \`ai/logs\`.
-- To report a bug, **Help › About › Copy information** copies the app version and your computer's details.
+- To report a bug or suggest a feature, **Help › Report a Bug…** or **Help › Suggest a Feature…**: fill in a form and GitHub opens with the issue already written (it can include the app version and your computer's details). You need a GitHub account and the issue is public.
 
 ### Updates
 **Help › Check for updates** looks for a new version. ForMax never connects on its own unless you turn on "Check at startup".`,

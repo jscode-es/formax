@@ -19,7 +19,7 @@ import { useOptionsStore } from '@/stores/options-store'
 import { useViewportStore, type ShadingMode } from '@/stores/viewport-store'
 import { WORKSPACE_IDS, type WorkspaceId } from '@/workspaces/registry'
 import { runBoolean } from '@/lib/jobs/boolean-jobs'
-import { analyzeSelection, decimateSelection, lodsForSelection, mergeSelectedByDistance, repairSelection, runMeshTask, subdivideSelection, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
+import { analyzeSelection, decimateSelection, lodsForSelection, hardSurfaceSelection, mergeSelectedByDistance, repairSelection, runMeshTask, subdivideSelection, voxelRemeshSelection } from '@/lib/jobs/mesh-jobs'
 import { useEditStore } from '@/stores/edit-store'
 import { useTimelineStore } from '@/stores/timeline-store'
 import { exportModels, importModels } from '@/lib/project/import-export'
@@ -218,7 +218,14 @@ registerCommand('modeling.smoothNormals', () =>
 registerCommand('modeling.flatNormals', () =>
   hasCommand('plugin.formax.shading.flat') ? executeCommand('plugin.formax.shading.flat') : void runMeshTask('mesh.flatNormals', 'jobs.tasks.flatNormals'),
 )
+/** Value of an options-panel field (e.g. 'ai.hardSurfaceAngle'). */
+function optValue<T>(key: string, fallback: T): T {
+  return (useOptionsStore.getState().values[key] as T | undefined) ?? fallback
+}
+
 registerCommand('modeling.mergeByDistance', () => void mergeSelectedByDistance())
+registerCommand('modeling.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
+registerCommand('ai.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
 for (const op of ['union', 'difference', 'intersect'] as const) registerCommand(`modeling.${op}`, () => void runBoolean(op))
 registerCommand('library.addSelection', () => void addSelectionToLibrary())
 // ── UV ─────────────────────────────────────────────────────────────────────
@@ -377,6 +384,10 @@ registerCommand('help.docs', () => useDialogStore.getState().openHelp('docs'))
 registerCommand('help.shortcuts', () => useDialogStore.getState().openHelp('shortcuts'))
 registerCommand('help.logs', () => useDialogStore.getState().openHelp('logs'))
 registerCommand('app.about', () => useDialogStore.getState().openHelp('about'))
+registerCommand('help.welcome', () => useDialogStore.getState().openHelp('onboarding'))
+// Help › Report a bug / Suggest a feature: opens a pre-filled GitHub issue (ADR 0028).
+registerCommand('help.reportBug', () => useDialogStore.getState().openHelp('feedback', 'bug'))
+registerCommand('help.requestFeature', () => useDialogStore.getState().openHelp('feedback', 'feature'))
 registerCommand('layout.reset', () => resetLayout())
 registerCommand('notifications.open', () => {
   const n = useNotificationStore.getState()

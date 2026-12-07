@@ -9,6 +9,8 @@ import { ModelsDialog } from './ModelsDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { VersionsDialog } from './VersionsDialog'
 import { AboutDialog } from './AboutDialog'
+import { FeedbackDialog } from './FeedbackDialog'
+import { OnboardingDialog } from './OnboardingDialog'
 import { DocsDialog } from './DocsDialog'
 import { ShortcutsDialog } from './ShortcutsDialog'
 import { LogsDialog } from './LogsDialog'
@@ -93,6 +95,8 @@ export function AppDialogs() {
       <ShortcutsDialog />
       <LogsDialog />
       <AboutDialog />
+      <FeedbackDialog />
+      <OnboardingDialog />
       <UpdatesDialog />
       <CommandPalette />
     </>

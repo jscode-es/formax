@@ -3,11 +3,14 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-/** Launches the app (dev build) with an empty user-data folder; returns it and its window. */
-export async function launchApp(): Promise<{ app: ElectronApplication; page: Page }> {
+/**
+ * Launches the app (dev build) with an empty user-data folder; returns it and its window.
+ * `settings` are written to that folder's settings.json before the app starts (language…).
+ */
+export async function launchApp(settings: Record<string, unknown> = {}): Promise<{ app: ElectronApplication; page: Page }> {
   const userData = mkdtempSync(path.join(tmpdir(), 'formax-e2e-'))
   // Otherwise every run downloads the assistant's local model (~1 GB) at boot.
-  writeFileSync(path.join(userData, 'settings.json'), JSON.stringify({ localLlmAuto: false }))
+  writeFileSync(path.join(userData, 'settings.json'), JSON.stringify({ localLlmAuto: false, ...settings }))
   const app = await electron.launch({
     // Keep painting when the window is hidden behind the terminal: Chromium stops animation frames
     // in occluded windows, and Playwright waits for them before typing or clicking (it hangs).
