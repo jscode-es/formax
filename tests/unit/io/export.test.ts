@@ -76,6 +76,14 @@ describe('exportModel', () => {
     expect(text.match(/^v /gm)!.length).toBeGreaterThan(24)
   })
 
+  it('exports USDZ (a zip whose first file is the USD scene)', async () => {
+    const bytes = await exportModel(sceneWith('cube'), { format: 'usd', upAxis: 'y', scale: 1 })
+    // Local file header "PK\x03\x04", then the name of the first entry.
+    expect(Array.from(bytes.slice(0, 4))).toEqual([0x50, 0x4b, 0x03, 0x04])
+    const name = new TextDecoder().decode(bytes.slice(30, 30 + bytes[26]!))
+    expect(name).toMatch(/\.usda$/)
+  })
+
   it('reports unsupported formats', async () => {
     await expect(exportModel(sceneWith('cube'), { format: 'fbx', upAxis: 'y', scale: 1 })).rejects.toBeInstanceOf(ExportError)
   })

@@ -17,4 +17,7 @@ export const EXPORT_PROFILES: Record<ExportProfileId, ExportProfile> = {
 }
 
 /** Formats with a working exporter today. */
-export const SUPPORTED_EXPORT_FORMATS: ExportFormat[] = ['glb', 'gltf', 'obj', 'stl', 'ply', '3mf']
+export const SUPPORTED_EXPORT_FORMATS: ExportFormat[] = ['glb', 'gltf', 'obj', 'stl', 'ply', '3mf', 'usd']
+
+/** File extension written for a format (USD is exported as a USDZ package). */
+export const exportExtension = (format: ExportFormat): string => (format === 'usd' ? 'usdz' : format)

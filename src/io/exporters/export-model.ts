@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
 import { PLYExporter } from 'three/addons/exporters/PLYExporter.js'
 import { STLExporter } from 'three/addons/exporters/STLExporter.js'
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js'
 import { descendants } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
 import { EDITOR_PROXY, SceneSync } from '@/engine/scene/scene-sync'
@@ -119,6 +120,11 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
         })
       case '3mf':
         return write3mf(worldMeshes(root))
+      case 'usd': {
+        // USDZ (zipped USD with its textures): Apple Quick Look, Reality Composer, Blender, Omniverse.
+        const bytes = await new USDZExporter().parseAsync(root, { maxTextureSize: 2048 })
+        return new Uint8Array(bytes)
+      }
       default:
         throw new ExportError(`Format not supported yet: ${settings.format}`)
     }

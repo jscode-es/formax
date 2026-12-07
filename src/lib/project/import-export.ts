@@ -6,7 +6,7 @@ import { coreEvents } from '@/core/events/emitter'
 import i18n from '@/i18n'
 import { IMPORT_EXTENSIONS, importModel } from '@/io/importers/import-model'
 import { ExportError, exportModel } from '@/io/exporters/export-model'
-import { EXPORT_PROFILES, SUPPORTED_EXPORT_FORMATS, type ExportFormat, type ExportProfileId } from '@/io/profiles/export-profiles'
+import { EXPORT_PROFILES, SUPPORTED_EXPORT_FORMATS, type ExportFormat, type ExportProfileId, exportExtension } from '@/io/profiles/export-profiles'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { useTimelineStore } from '@/stores/timeline-store'
 import { setTransforms } from '@/core/commands/scene-commands'
@@ -139,8 +139,8 @@ export async function exportModels(source?: { name: string; scene: Scene }): Pro
   const base = source?.name ?? (history.present.name || t('project.untitled'))
   const file = await api.fs.showSaveDialog({
     title: t('menu.export'),
-    defaultPath: `${base}.${settings.format}`,
-    filters: [{ name: settings.format.toUpperCase(), extensions: [settings.format] }],
+    defaultPath: `${base}.${exportExtension(settings.format)}`,
+    filters: [{ name: settings.format.toUpperCase(), extensions: [exportExtension(settings.format)] }],
   })
   if (!file) return
   const id = toast.loading(t('io.exporting', { name: fileName(file) }))
