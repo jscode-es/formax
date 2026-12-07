@@ -29,6 +29,8 @@ export class UvCanvas {
   private hovered: number | null = null
   /** View: UV (0,0) at pixel (ox, oy), `scale` px per UV unit, v up. */
   private view = { ox: 0, oy: 0, scale: 300 }
+  /** The view follows the panel (stays framed) until the user pans or zooms; `fit()` restores it. */
+  private autoFit = true
   private drag: { mode: 'pan' | 'move'; x: number; y: number; du: number; dv: number; moved: boolean } | null = null
   private readonly observer: ResizeObserver
   private layerDirty = true
@@ -89,8 +91,11 @@ export class UvCanvas {
 
   /** Frames the 0..1 tile. */
   fit(): void {
-    const w = this.canvas.clientWidth || 1
-    const h = this.canvas.clientHeight || 1
+    this.autoFit = true
+    const w = this.container.clientWidth
+    const h = this.container.clientHeight
+    // Hidden or not laid out yet: the first real size frames it (see `resize`).
+    if (!w || !h) return
     const scale = Math.min(w, h) * 0.86
     this.view = { scale, ox: (w - scale) / 2, oy: (h + scale) / 2 }
     this.layerDirty = true
@@ -195,6 +200,7 @@ export class UvCanvas {
     if (d.mode === 'pan') {
       this.view.ox += x - d.x
       this.view.oy += y - d.y
+      this.autoFit = false
       d.x = x
       d.y = y
       this.layerDirty = true
@@ -231,6 +237,7 @@ export class UvCanvas {
     const [x, y] = this.local(e)
     const [u, v] = this.toUv(x, y)
     const factor = Math.exp(-e.deltaY * 0.0015)
+    this.autoFit = false
     this.view.scale = Math.min(20000, Math.max(40, this.view.scale * factor))
     // Zoom about the cursor.
     this.view.ox = x - u * this.view.scale
@@ -251,6 +258,7 @@ export class UvCanvas {
     }
     this.canvas.style.width = `${w}px`
     this.canvas.style.height = `${h}px`
+    if (this.autoFit) return this.fit()
     this.layerDirty = true
     this.request()
   }
