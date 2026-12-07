@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js'
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js'
@@ -62,12 +63,27 @@ async function encodeTexture(texture: THREE.Texture): Promise<{ data: Uint8Array
 }
 
 /** Parses a model file into a Three.js object (geometry-only formats become a single mesh). */
+/** True when a glTF/GLB names the Draco extension (searched in its JSON, at the start of the file). */
+export function usesDraco(bytes: Uint8Array): boolean {
+  const head = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 1 << 20)))
+  return head.includes('KHR_draco_mesh_compression')
+}
+
 async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{ root: THREE.Object3D; textureSource?: TextureSource }> {
   switch (ext) {
     case 'glb':
     case 'gltf': {
-      const gltf = await new GLTFLoader().parseAsync(ext === 'gltf' ? new TextDecoder().decode(bytes) : toArrayBuffer(bytes), '')
-      return { root: gltf.scene, textureSource: gltfTextureSource(gltf.parser as unknown as GltfParserLike) }
+      const loader = new GLTFLoader()
+      // Draco-compressed files (ours with Export › Draco, or from other tools): the decoder (wasm)
+      // is served from /draco/ (copied from three's libs). Only in the app: it needs a Worker.
+      const draco = usesDraco(bytes) && typeof Worker !== 'undefined' ? new DRACOLoader().setDecoderPath('/draco/') : null
+      if (draco) loader.setDRACOLoader(draco)
+      try {
+        const gltf = await loader.parseAsync(ext === 'gltf' ? new TextDecoder().decode(bytes) : toArrayBuffer(bytes), '')
+        return { root: gltf.scene, textureSource: gltfTextureSource(gltf.parser as unknown as GltfParserLike) }
+      } finally {
+        draco?.dispose()
+      }
     }
     case 'obj':
       return { root: new OBJLoader().parse(new TextDecoder().decode(bytes)) }

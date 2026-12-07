@@ -34,3 +34,12 @@ describe('Draco export', () => {
     expect(prim.getIndices()!.getCount()).toBe(createPrimitive('sphere').indices.length)
   }, 60000)
 })
+
+describe('Draco import detection', () => {
+  it('finds the extension in a compressed GLB and not in a plain one', async () => {
+    const { usesDraco } = await import('@/io/importers/import-model')
+    const glb = await sphereGlb()
+    expect(usesDraco(glb)).toBe(false)
+    expect(usesDraco(await compressGlbDraco(glb))).toBe(true)
+  }, 60000)
+})

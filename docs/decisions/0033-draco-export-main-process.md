@@ -12,6 +12,9 @@ Exportación › «Compresión Draco» existía como interruptor pero no hacía 
 - **Sin `@gltf-transform/functions`**: su `draco()` es una línea, y el paquete importa `sharp` (binario nativo) al cargarse.
 - Las tres dependencias pasan a ser directas en `package.json` (glTF-Transform ya venía instalado a través de `manifold-3d`).
 
+## Importar
+Importar un GLB con Draco (nuestro o de otras herramientas) usa el `DRACOLoader` de three.js con el decodificador copiado en `public/draco/` (de `three/examples/jsm/libs/draco/gltf`); solo se activa si el archivo nombra la extensión.
+
 ## Limitaciones conocidas
 - Solo GLB (no GLTF con `.bin` aparte). Los motores necesitan un decodificador Draco para leerlo (Unity y Godot lo traen con plugin; three.js con `DRACOLoader`).
 - `package-lock.json` se editó a mano desde Linux (sin `npm install`, para no tocar binarios de Windows): conviene ejecutar `npm install` en Windows una vez para que lo normalice.
