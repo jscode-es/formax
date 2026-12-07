@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { DEMO_ASSETS, DEMO_COLLECTIONS } from '@/library/demo-assets'
 import { hasLibraryStorage, loadIndex, saveIndex } from '@/library/storage'
+import { withDefaultCollections } from '@/library/default-collections'
+import i18n from '@/i18n'
 import type { AiStyle } from '@/core/ai/style'
 import { COLLECTION_COLORS, type LibraryAsset, type LibraryCollection, type LibraryOriginFilter, type LibrarySort } from '@/library/types'
 const newId = () => `col-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
@@ -94,7 +96,10 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       return
     }
     const index = await loadIndex()
-    set({ assets: index.assets, collections: index.collections, styles: index.styles ?? [], loaded: true })
+    // Starter folders, once (B3.5): a new library is easier to organise from the first asset.
+    const collections = withDefaultCollections(index.collections, index.defaultsSeeded === true, (key) => i18n.t(`library.defaults.${key}`), newId, new Date().toISOString())
+    set({ assets: index.assets, collections, styles: index.styles ?? [], loaded: true })
+    if (!index.defaultsSeeded) void saveIndex({ version: 1, assets: index.assets, collections, styles: index.styles ?? [], defaultsSeeded: true }).catch((err) => console.error('[library] save failed', err))
   },
   addAsset: (asset) => set((s) => ({ assets: [asset, ...s.assets], selectedId: asset.id })),
   updateAsset: (id, patch) => set((s) => ({ assets: s.assets.map((a) => (a.id === id ? { ...a, ...patch } : a)) })),
@@ -160,6 +165,6 @@ useLibraryStore.subscribe((s, prev) => {
   clearTimeout(saveTimer)
   saveTimer = setTimeout(() => {
     const { assets, collections, styles } = useLibraryStore.getState()
-    void saveIndex({ version: 1, assets, collections, styles }).catch((err) => console.error('[library] save failed', err))
+    void saveIndex({ version: 1, assets, collections, styles, defaultsSeeded: true }).catch((err) => console.error('[library] save failed', err))
   }, 300)
 })

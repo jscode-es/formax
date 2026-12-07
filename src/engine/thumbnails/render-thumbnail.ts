@@ -7,6 +7,15 @@ import { SceneSync } from '../scene/scene-sync'
  * and returns it as a WebP data URL. Uses a short-lived offscreen renderer.
  */
 export function renderThumbnail(scene: Scene, size = 256): string {
+  return render(scene, size, null) as string
+}
+
+/** Like renderThumbnail, but waits for the scene's textures to decode, so textured models show their textures. */
+export function renderThumbnailAsync(scene: Scene, size = 256): Promise<string> {
+  return render(scene, size, 'wait') as Promise<string>
+}
+
+function render(scene: Scene, size: number, wait: 'wait' | null): string | Promise<string> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
   renderer.setSize(size, size, false)
   renderer.setClearColor(0x000000, 0)
@@ -33,11 +42,13 @@ export function renderThumbnail(scene: Scene, size = 256): string {
   camera.lookAt(sphere.center)
   camera.updateProjectionMatrix()
 
-  renderer.render(stage, camera)
-  const url = renderer.domElement.toDataURL('image/webp', 0.85)
-
-  sync.dispose()
-  renderer.dispose()
-  renderer.forceContextLoss()
-  return url
+  const finish = () => {
+    renderer.render(stage, camera)
+    const url = renderer.domElement.toDataURL('image/webp', 0.85)
+    sync.dispose()
+    renderer.dispose()
+    renderer.forceContextLoss()
+    return url
+  }
+  return wait ? sync.texturesReady().then(finish, finish) : finish()
 }

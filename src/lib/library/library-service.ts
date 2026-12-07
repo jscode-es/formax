@@ -5,7 +5,7 @@ import { createMeshNode, createProject, newId } from '@/core/project/factory'
 import { addNode, extractSubscene, putMaterial, putMesh, putTexture, sceneStats } from '@/core/project/scene-ops'
 import { createPrimitive } from '@/geometry/primitives'
 import type { Scene } from '@/core/project/types'
-import { renderThumbnail } from '@/engine/thumbnails/render-thumbnail'
+import { renderThumbnailAsync } from '@/engine/thumbnails/render-thumbnail'
 import i18n from '@/i18n'
 import { deleteAssetFile, hasLibraryStorage, readAsset, writeAsset } from '@/library/storage'
 import type { AssetOrigin, LibraryAsset } from '@/library/types'
@@ -25,7 +25,7 @@ function ensureStorage(): boolean {
 /** Stores a scene as a library asset (file + thumbnail + metadata) in the current collection. */
 export async function addSceneToLibrary(scene: Scene, name: string, origin: AssetOrigin, extra: Partial<LibraryAsset> = {}): Promise<LibraryAsset | null> {
   if (!ensureStorage()) return null
-  const id = newId('asset')
+  const id = extra.id ?? newId('asset')
   const stats = sceneStats(scene)
   const asset: LibraryAsset = {
     id,
@@ -38,7 +38,7 @@ export async function addSceneToLibrary(scene: Scene, name: string, origin: Asse
     rigged: false,
     animated: false,
     createdAt: new Date().toISOString(),
-    thumbnail: renderThumbnail(scene),
+    thumbnail: await renderThumbnailAsync(scene),
     collectionId: useLibraryStore.getState().currentId,
     ...extra,
   }
@@ -121,9 +121,10 @@ export async function openAsset(id: string): Promise<void> {
     }
   }
   let content = sceneToContent(loaded.scene)
-  // Models generated before the description was kept in the scene: take it from the asset.
+  // Models generated before the description was kept in the scene: take it from the asset. The
+  // roots remember the asset, so AI texturing them later updates it.
   const prompt = loaded.asset.prompt
-  if (prompt) content = { ...content, nodes: content.nodes.map((n) => (content.rootIds.includes(n.id) && !n.aiPrompt ? { ...n, aiPrompt: prompt } : n)) }
+  content = { ...content, nodes: content.nodes.map((n) => (content.rootIds.includes(n.id) ? { ...n, libraryAssetId: id, ...(prompt && !n.aiPrompt ? { aiPrompt: prompt } : {}) } : n)) }
   useDocumentStore.getState().execute(importContent(content, loaded.asset.name))
   coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
 }
@@ -169,4 +170,34 @@ export async function deleteAsset(id: string): Promise<void> {
 export async function assetScene(id: string): Promise<{ name: string; scene: Scene } | null> {
   const loaded = await loadAssetScene(id)
   return loaded ? { name: loaded.asset.name, scene: loaded.scene } : null
+}
+
+/** Root of the node's tree that remembers a library asset (the node itself, or an ancestor). */
+function libraryRoot(scene: Scene, nodeId: string): { rootId: string; assetId: string } | null {
+  let node = scene.nodes[nodeId]
+  while (node) {
+    if (node.libraryAssetId) return { rootId: node.id, assetId: node.libraryAssetId }
+    node = node.parentId ? scene.nodes[node.parentId] : undefined
+  }
+  return null
+}
+
+/**
+ * After AI texturing: the library asset the object came from gets the textured version (file,
+ * thumbnail, counts), so the library shows it as it is now. Silent when there is none.
+ */
+export async function refreshLibraryAssetFor(nodeId: string): Promise<void> {
+  if (!hasLibraryStorage()) return
+  const scene = useDocumentStore.getState().history.present.scene
+  const link = libraryRoot(scene, nodeId)
+  const asset = link && useLibraryStore.getState().assets.find((a) => a.id === link.assetId)
+  if (!link || !asset) return
+  try {
+    const sub = extractSubscene(scene, [link.rootId])
+    const stats = sceneStats(sub)
+    await writeAsset(asset.id, { ...createProject(asset.name), scene: sub })
+    useLibraryStore.getState().updateAsset(asset.id, { vertices: stats.vertices, triangles: stats.triangles, textures: Object.keys(sub.textures).length, thumbnail: await renderThumbnailAsync(sub) })
+  } catch (err) {
+    console.error('[library] could not update the asset after texturing', err)
+  }
 }

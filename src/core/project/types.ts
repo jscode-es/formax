@@ -69,6 +69,8 @@ interface NodeBase {
   aiReference?: string
   /** Description an AI model was generated from (or last textured with). */
   aiPrompt?: string
+  /** Library asset this object came from (AI generation, import, library): AI texturing updates it. */
+  libraryAssetId?: string
 }
 
 export interface MeshNode extends NodeBase {

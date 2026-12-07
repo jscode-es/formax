@@ -14,6 +14,8 @@ export interface LibraryIndex {
   collections: LibraryCollection[]
   /** AI styles (B6.7), reusable across projects. Absent in indexes written before them. */
   styles?: AiStyle[]
+  /** The default folders were added once (absent in older indexes: they get them on next load). */
+  defaultsSeeded?: boolean
 }
 
 let rootPromise: Promise<string> | null = null
@@ -33,7 +35,7 @@ export async function loadIndex(): Promise<LibraryIndex> {
     const bytes = await window.formax!.fs.readFileIfExists(`${await root()}/index.json`)
     if (!bytes) return { version: 1, assets: [], collections: [], styles: [] } // first run
     const index = JSON.parse(new TextDecoder().decode(bytes)) as LibraryIndex
-    return { version: 1, assets: index.assets ?? [], collections: index.collections ?? [], styles: index.styles ?? [] }
+    return { version: 1, assets: index.assets ?? [], collections: index.collections ?? [], styles: index.styles ?? [], defaultsSeeded: index.defaultsSeeded === true }
   } catch {
     return { version: 1, assets: [], collections: [], styles: [] } // first run
   }
