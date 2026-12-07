@@ -219,7 +219,8 @@
     "cleanup": "Aufräumen",
     "mask": "Maske",
     "skinning": "Skin",
-    "seamActions": "Nähte verwalten"
+    "seamActions": "Nähte verwalten",
+    "ikTargets": "IK-Ziele"
   },
   "tools": {
     "generationHistory": "Verlauf",
@@ -348,7 +349,10 @@
     "saveMaterial": "In Bibliothek speichern",
     "hardSurface": "Hard Surface",
     "join": "Meshes verbinden (Strg+Umschalt+J)",
-    "renderSpriteSheet": "Sprite-Sheet rendern"
+    "renderSpriteSheet": "Sprite-Sheet rendern",
+    "addIkTarget": "IK-Ziel hinzufügen",
+    "removeIkTarget": "IK-Ziel entfernen",
+    "applyIk": "IK anwenden"
   },
   "ai": {
     "fromText": "Aus Text",
@@ -1074,7 +1078,9 @@
     "renameClip": "Clip in {{name}} umbenennen",
     "deleteClip": "Clip {{name}} löschen",
     "hardSurface": "Hard Surface",
-    "join": "Objekte verbinden ({{n}})"
+    "join": "Objekte verbinden ({{n}})",
+    "addIkTarget": "IK-Ziel hinzufügen",
+    "removeIkTarget": "IK-Ziel entfernen"
   },
   "outliner": {
     "title": "Szene",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "Wähle das Werkzeug „Gewichte malen“ mit einem gebundenen Mesh (oder einem seiner Knochen) ausgewählt.",
     "weightPaintBone": "Malen: {{name}}",
     "weightPaintHint": "Wähle einen anderen Knochen aus oder Umschalt+Klick auf das Mesh, um den Knochen an dieser Stelle zu wählen. Strg entfernt Gewicht. Blau = 0, Rot = 1.",
-    "autoRigDoneQuadruped": "Vierbeiner-Skelett erstellt (Kopf Richtung +Z). Prüfe die Knochen, bevor du das Mesh bindest."
+    "autoRigDoneQuadruped": "Vierbeiner-Skelett erstellt (Kopf Richtung +Z). Prüfe die Knochen, bevor du das Mesh bindest.",
+    "ikSelectBone": "Wähle einen Knochen mit Elternknochen, um ein IK-Ziel hinzuzufügen.",
+    "ikTargetName": "IK-Ziel von {{name}}",
+    "ikTargetAdded": "IK-Ziel hinzugefügt: Verschiebe es, und die Kette folgt. „IK anwenden“ schreibt die Pose in die Knochen.",
+    "ikNoTarget": "Kein IK-Ziel in der Auswahl."
   },
   "updates": {
     "available": "Eine neue Version von ForMax ist verfügbar: {{version}} (du hast {{current}}).",

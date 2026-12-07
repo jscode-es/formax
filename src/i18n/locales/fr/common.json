@@ -219,7 +219,8 @@
     "cleanup": "Nettoyage",
     "mask": "Masque",
     "skinning": "Skin",
-    "seamActions": "Gérer les coutures"
+    "seamActions": "Gérer les coutures",
+    "ikTargets": "Cibles IK"
   },
   "tools": {
     "generationHistory": "Historique",
@@ -348,7 +349,10 @@
     "saveMaterial": "Enregistrer dans la bibliothèque",
     "hardSurface": "Surface dure",
     "join": "Joindre les maillages (Ctrl+Maj+J)",
-    "renderSpriteSheet": "Rendre une feuille de sprites"
+    "renderSpriteSheet": "Rendre une feuille de sprites",
+    "addIkTarget": "Ajouter une cible IK",
+    "removeIkTarget": "Retirer la cible IK",
+    "applyIk": "Appliquer l'IK"
   },
   "ai": {
     "fromText": "À partir d'un texte",
@@ -1074,7 +1078,9 @@
     "renameClip": "Renommer le clip en {{name}}",
     "deleteClip": "Supprimer le clip {{name}}",
     "hardSurface": "Surface dure",
-    "join": "Joindre des objets ({{n}})"
+    "join": "Joindre des objets ({{n}})",
+    "addIkTarget": "Ajouter une cible IK",
+    "removeIkTarget": "Retirer la cible IK"
   },
   "outliner": {
     "title": "Scène",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "Choisissez l'outil « Peindre les poids » avec un maillage lié (ou l'un de ses os) sélectionné.",
     "weightPaintBone": "Peinture : {{name}}",
     "weightPaintHint": "Sélectionnez un autre os, ou Maj+clic sur le maillage pour choisir l'os à cet endroit. Ctrl retire du poids. Bleu = 0, rouge = 1.",
-    "autoRigDoneQuadruped": "Squelette quadrupède créé (tête vers +Z). Vérifiez les os avant de lier le maillage."
+    "autoRigDoneQuadruped": "Squelette quadrupède créé (tête vers +Z). Vérifiez les os avant de lier le maillage.",
+    "ikSelectBone": "Sélectionnez un os qui a un os parent pour ajouter une cible IK.",
+    "ikTargetName": "Cible IK de {{name}}",
+    "ikTargetAdded": "Cible IK ajoutée : déplacez-la et la chaîne suit. « Appliquer l'IK » écrit la pose dans les os.",
+    "ikNoTarget": "Aucune cible IK dans la sélection."
   },
   "updates": {
     "available": "Une nouvelle version de ForMax est disponible : {{version}} (vous avez la {{current}}).",

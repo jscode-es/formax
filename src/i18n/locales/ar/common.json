@@ -219,7 +219,8 @@
     "cleanup": "التنظيف",
     "mask": "القناع",
     "skinning": "الكسوة",
-    "seamActions": "إدارة الدرزات"
+    "seamActions": "إدارة الدرزات",
+    "ikTargets": "أهداف IK"
   },
   "tools": {
     "generationHistory": "السجل",
@@ -348,7 +349,10 @@
     "saveMaterial": "حفظ في المكتبة",
     "hardSurface": "سطح صلب",
     "join": "دمج الشبكات (Ctrl+Shift+J)",
-    "renderSpriteSheet": "تصيير ورقة رسومات متحركة"
+    "renderSpriteSheet": "تصيير ورقة رسومات متحركة",
+    "addIkTarget": "إضافة هدف IK",
+    "removeIkTarget": "إزالة هدف IK",
+    "applyIk": "تطبيق IK"
   },
   "ai": {
     "fromText": "من نص",
@@ -1074,7 +1078,9 @@
     "renameClip": "إعادة تسمية المقطع إلى {{name}}",
     "deleteClip": "حذف المقطع {{name}}",
     "hardSurface": "سطح صلب",
-    "join": "دمج الكائنات ({{n}})"
+    "join": "دمج الكائنات ({{n}})",
+    "addIkTarget": "إضافة هدف IK",
+    "removeIkTarget": "إزالة هدف IK"
   },
   "outliner": {
     "title": "المشهد",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "اختر أداة «طلاء الأوزان» مع تحديد شبكة مربوطة (أو إحدى عظامها).",
     "weightPaintBone": "الطلاء: {{name}}",
     "weightPaintHint": "اختر عظمة أخرى، أو Shift+نقر على الشبكة لاختيار العظمة في تلك النقطة. ‏Ctrl يزيل الوزن. أزرق = 0، أحمر = 1.",
-    "autoRigDoneQuadruped": "أُنشئ هيكل رباعي الأرجل (الرأس نحو ‎+Z). تحقق من العظام قبل ربط الشبكة."
+    "autoRigDoneQuadruped": "أُنشئ هيكل رباعي الأرجل (الرأس نحو ‎+Z). تحقق من العظام قبل ربط الشبكة.",
+    "ikSelectBone": "اختر عظمة لها عظمة أم لإضافة هدف IK.",
+    "ikTargetName": "هدف IK لـ {{name}}",
+    "ikTargetAdded": "تمت إضافة هدف IK: حرّكه وستتبعه السلسلة. «تطبيق IK» يكتب الوضعية في العظام.",
+    "ikNoTarget": "لا يوجد هدف IK في التحديد."
   },
   "updates": {
     "available": "يتوفر إصدار جديد من ForMax: {{version}} (لديك {{current}}).",

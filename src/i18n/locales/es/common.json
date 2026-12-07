@@ -204,7 +204,8 @@
     "cleanup": "Limpieza",
     "mask": "Máscara",
     "skinning": "Piel",
-    "seamActions": "Gestionar costuras"
+    "seamActions": "Gestionar costuras",
+    "ikTargets": "Objetivos IK"
   },
   "tools": {
     "generationHistory": "Historial",
@@ -333,7 +334,10 @@
     "saveMaterial": "Guardar en la biblioteca",
     "hardSurface": "Superficie dura",
     "join": "Unir mallas (Ctrl+Mayús+J)",
-    "renderSpriteSheet": "Renderizar hoja de sprites"
+    "renderSpriteSheet": "Renderizar hoja de sprites",
+    "addIkTarget": "Añadir objetivo IK",
+    "removeIkTarget": "Quitar objetivo IK",
+    "applyIk": "Aplicar IK"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -1044,7 +1048,9 @@
     "renameClip": "Renombrar clip a {{name}}",
     "deleteClip": "Eliminar clip {{name}}",
     "hardSurface": "Superficie dura",
-    "join": "Unir objetos ({{n}})"
+    "join": "Unir objetos ({{n}})",
+    "addIkTarget": "Añadir objetivo IK",
+    "removeIkTarget": "Quitar objetivo IK"
   },
   "outliner": {
     "title": "Escena",
@@ -1922,7 +1928,11 @@
     "weightPaintIdle": "Elige la herramienta «Pintar pesos» con una malla vinculada (o uno de sus huesos) seleccionada.",
     "weightPaintBone": "Pintando: {{name}}",
     "weightPaintHint": "Selecciona otro hueso o Mayús+clic sobre la malla para tomar el hueso de ese punto. Ctrl quita peso. Azul = 0, rojo = 1.",
-    "autoRigDoneQuadruped": "Esqueleto de cuadrúpedo creado (cabeza hacia +Z). Revisa la posición de los huesos antes de vincular la malla."
+    "autoRigDoneQuadruped": "Esqueleto de cuadrúpedo creado (cabeza hacia +Z). Revisa la posición de los huesos antes de vincular la malla.",
+    "ikSelectBone": "Selecciona un hueso con hueso padre para añadir un objetivo IK.",
+    "ikTargetName": "Objetivo IK de {{name}}",
+    "ikTargetAdded": "Objetivo IK añadido: muévelo y la cadena lo sigue. «Aplicar IK» escribe la pose en los huesos.",
+    "ikNoTarget": "No hay ningún objetivo IK en la selección."
   },
   "updates": {
     "available": "Hay una versión nueva de ForMax: {{version}} (tienes la {{current}}).",

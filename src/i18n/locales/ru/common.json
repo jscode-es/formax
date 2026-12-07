@@ -219,7 +219,8 @@
     "cleanup": "Очистка",
     "mask": "Маска",
     "skinning": "Скиннинг",
-    "seamActions": "Управление швами"
+    "seamActions": "Управление швами",
+    "ikTargets": "Цели IK"
   },
   "tools": {
     "generationHistory": "История",
@@ -348,7 +349,10 @@
     "saveMaterial": "Сохранить в библиотеку",
     "hardSurface": "Hard surface",
     "join": "Объединить меши (Ctrl+Shift+J)",
-    "renderSpriteSheet": "Рендер спрайт-листа"
+    "renderSpriteSheet": "Рендер спрайт-листа",
+    "addIkTarget": "Добавить цель IK",
+    "removeIkTarget": "Удалить цель IK",
+    "applyIk": "Применить IK"
   },
   "ai": {
     "fromText": "Из текста",
@@ -1074,7 +1078,9 @@
     "renameClip": "Переименовать клип в {{name}}",
     "deleteClip": "Удалить клип {{name}}",
     "hardSurface": "Hard surface",
-    "join": "Объединить объекты ({{n}})"
+    "join": "Объединить объекты ({{n}})",
+    "addIkTarget": "Добавить цель IK",
+    "removeIkTarget": "Удалить цель IK"
   },
   "outliner": {
     "title": "Сцена",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "Выберите инструмент «Рисование весов», выделив привязанный меш (или одну из его костей).",
     "weightPaintBone": "Рисование: {{name}}",
     "weightPaintHint": "Выберите другую кость или Shift+щелчок по мешу, чтобы выбрать кость в этой точке. Ctrl убирает вес. Синий = 0, красный = 1.",
-    "autoRigDoneQuadruped": "Скелет четвероногого создан (голова к +Z). Проверьте кости перед привязкой меша."
+    "autoRigDoneQuadruped": "Скелет четвероногого создан (голова к +Z). Проверьте кости перед привязкой меша.",
+    "ikSelectBone": "Выберите кость с родительской костью, чтобы добавить цель IK.",
+    "ikTargetName": "Цель IK для {{name}}",
+    "ikTargetAdded": "Цель IK добавлена: двигайте её, и цепочка последует. «Применить IK» записывает позу в кости.",
+    "ikNoTarget": "В выделении нет целей IK."
   },
   "updates": {
     "available": "Доступна новая версия ForMax: {{version}} (у вас {{current}}).",

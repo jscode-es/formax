@@ -219,7 +219,8 @@
     "cleanup": "Limpeza",
     "mask": "Máscara",
     "skinning": "Pel",
-    "seamActions": "Xestionar as costuras"
+    "seamActions": "Xestionar as costuras",
+    "ikTargets": "Obxectivos IK"
   },
   "tools": {
     "generationHistory": "Historial",
@@ -348,7 +349,10 @@
     "saveMaterial": "Gardar na biblioteca",
     "hardSurface": "Superficie dura",
     "join": "Unir mallas (Ctrl+Maiús+J)",
-    "renderSpriteSheet": "Renderizar folla de sprites"
+    "renderSpriteSheet": "Renderizar folla de sprites",
+    "addIkTarget": "Engadir obxectivo IK",
+    "removeIkTarget": "Quitar obxectivo IK",
+    "applyIk": "Aplicar IK"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -1074,7 +1078,9 @@
     "renameClip": "Renomear o clip como {{name}}",
     "deleteClip": "Eliminar o clip {{name}}",
     "hardSurface": "Superficie dura",
-    "join": "Unir obxectos ({{n}})"
+    "join": "Unir obxectos ({{n}})",
+    "addIkTarget": "Engadir obxectivo IK",
+    "removeIkTarget": "Quitar obxectivo IK"
   },
   "outliner": {
     "title": "Escena",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "Escolle a ferramenta «Pintar pesos» cunha malla vinculada (ou un dos seus ósos) seleccionada.",
     "weightPaintBone": "Pintando: {{name}}",
     "weightPaintHint": "Selecciona outro óso, ou fai Maiús+clic na malla para escoller o óso dese punto. Ctrl quita peso. Azul = 0, vermello = 1.",
-    "autoRigDoneQuadruped": "Esqueleto cuadrúpede creado (cabeza cara a +Z). Revisa os ósos antes de vincular a malla."
+    "autoRigDoneQuadruped": "Esqueleto cuadrúpede creado (cabeza cara a +Z). Revisa os ósos antes de vincular a malla.",
+    "ikSelectBone": "Selecciona un óso con óso pai para engadir un obxectivo IK.",
+    "ikTargetName": "Obxectivo IK de {{name}}",
+    "ikTargetAdded": "Obxectivo IK engadido: móveo e a cadea ségueo. «Aplicar IK» escribe a pose nos ósos.",
+    "ikNoTarget": "Non hai ningún obxectivo IK na selección."
   },
   "updates": {
     "available": "Hai unha versión nova de ForMax: {{version}} (tes a {{current}}).",

@@ -219,7 +219,8 @@
     "cleanup": "Neteja",
     "mask": "Màscara",
     "skinning": "Pell",
-    "seamActions": "Gestiona les costures"
+    "seamActions": "Gestiona les costures",
+    "ikTargets": "Objectius IK"
   },
   "tools": {
     "generationHistory": "Historial",
@@ -348,7 +349,10 @@
     "saveMaterial": "Desa a la biblioteca",
     "hardSurface": "Superfície dura",
     "join": "Uneix malles (Ctrl+Maj+J)",
-    "renderSpriteSheet": "Renderitzar full de sprites"
+    "renderSpriteSheet": "Renderitzar full de sprites",
+    "addIkTarget": "Afegeix objectiu IK",
+    "removeIkTarget": "Treu l'objectiu IK",
+    "applyIk": "Aplica la IK"
   },
   "ai": {
     "fromText": "Des de text",
@@ -1074,7 +1078,9 @@
     "renameClip": "Canvia el nom del clip a {{name}}",
     "deleteClip": "Elimina el clip {{name}}",
     "hardSurface": "Superfície dura",
-    "join": "Uneix objectes ({{n}})"
+    "join": "Uneix objectes ({{n}})",
+    "addIkTarget": "Afegeix objectiu IK",
+    "removeIkTarget": "Treu l'objectiu IK"
   },
   "outliner": {
     "title": "Escena",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "Tria l'eina «Pinta pesos» amb una malla vinculada (o un dels seus ossos) seleccionada.",
     "weightPaintBone": "Pintant: {{name}}",
     "weightPaintHint": "Selecciona un altre os, o fes Maj+clic a la malla per triar l'os d'aquell punt. Ctrl treu pes. Blau = 0, vermell = 1.",
-    "autoRigDoneQuadruped": "Esquelet quadrúpede creat (cap cap a +Z). Revisa els ossos abans de vincular la malla."
+    "autoRigDoneQuadruped": "Esquelet quadrúpede creat (cap cap a +Z). Revisa els ossos abans de vincular la malla.",
+    "ikSelectBone": "Selecciona un os amb os pare per afegir un objectiu IK.",
+    "ikTargetName": "Objectiu IK de {{name}}",
+    "ikTargetAdded": "Objectiu IK afegit: mou-lo i la cadena el segueix. «Aplica la IK» escriu la pose als ossos.",
+    "ikNoTarget": "No hi ha cap objectiu IK a la selecció."
   },
   "updates": {
     "available": "Hi ha una versió nova de ForMax: {{version}} (tens la {{current}}).",

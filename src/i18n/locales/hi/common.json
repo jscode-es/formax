@@ -219,7 +219,8 @@
     "cleanup": "सफ़ाई",
     "mask": "मास्क",
     "skinning": "स्किन",
-    "seamActions": "सीम प्रबंधित करें"
+    "seamActions": "सीम प्रबंधित करें",
+    "ikTargets": "IK लक्ष्य"
   },
   "tools": {
     "generationHistory": "इतिहास",
@@ -348,7 +349,10 @@
     "saveMaterial": "लाइब्रेरी में सहेजें",
     "hardSurface": "हार्ड सरफ़ेस",
     "join": "मेश जोड़ें (Ctrl+Shift+J)",
-    "renderSpriteSheet": "स्प्राइट शीट रेंडर करें"
+    "renderSpriteSheet": "स्प्राइट शीट रेंडर करें",
+    "addIkTarget": "IK लक्ष्य जोड़ें",
+    "removeIkTarget": "IK लक्ष्य हटाएँ",
+    "applyIk": "IK लागू करें"
   },
   "ai": {
     "fromText": "टेक्स्ट से",
@@ -1074,7 +1078,9 @@
     "renameClip": "क्लिप का नाम बदलकर {{name}} करें",
     "deleteClip": "क्लिप {{name}} हटाएँ",
     "hardSurface": "हार्ड सरफ़ेस",
-    "join": "ऑब्जेक्ट जोड़ें ({{n}})"
+    "join": "ऑब्जेक्ट जोड़ें ({{n}})",
+    "addIkTarget": "IK लक्ष्य जोड़ें",
+    "removeIkTarget": "IK लक्ष्य हटाएँ"
   },
   "outliner": {
     "title": "दृश्य",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "बाइंड मेश (या उसकी कोई हड्डी) चुनकर “वेट पेंट करें” टूल चुनें।",
     "weightPaintBone": "पेंटिंग: {{name}}",
     "weightPaintHint": "दूसरी हड्डी चुनें, या उस बिंदु की हड्डी चुनने के लिए मेश पर Shift-क्लिक करें। Ctrl वेट हटाता है। नीला = 0, लाल = 1।",
-    "autoRigDoneQuadruped": "चौपाया कंकाल बना (सिर +Z की ओर)। मेश बाइंड करने से पहले हड्डियाँ जाँचें।"
+    "autoRigDoneQuadruped": "चौपाया कंकाल बना (सिर +Z की ओर)। मेश बाइंड करने से पहले हड्डियाँ जाँचें।",
+    "ikSelectBone": "IK लक्ष्य जोड़ने के लिए ऐसी हड्डी चुनें जिसकी पैरेंट हड्डी हो।",
+    "ikTargetName": "{{name}} का IK लक्ष्य",
+    "ikTargetAdded": "IK लक्ष्य जोड़ा गया: इसे हिलाएँ और चेन पीछे आएगी। «IK लागू करें» पोज़ को हड्डियों में लिखता है।",
+    "ikNoTarget": "चयन में कोई IK लक्ष्य नहीं है।"
   },
   "updates": {
     "available": "ForMax का नया संस्करण उपलब्ध है: {{version}} (आपके पास {{current}} है)।",

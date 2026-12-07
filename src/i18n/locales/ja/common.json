@@ -219,7 +219,8 @@
     "cleanup": "クリーンアップ",
     "mask": "マスク",
     "skinning": "スキン",
-    "seamActions": "シームを管理"
+    "seamActions": "シームを管理",
+    "ikTargets": "IK ターゲット"
   },
   "tools": {
     "generationHistory": "履歴",
@@ -348,7 +349,10 @@
     "saveMaterial": "ライブラリに保存",
     "hardSurface": "ハードサーフェス",
     "join": "メッシュを結合 (Ctrl+Shift+J)",
-    "renderSpriteSheet": "スプライトシートをレンダリング"
+    "renderSpriteSheet": "スプライトシートをレンダリング",
+    "addIkTarget": "IK ターゲットを追加",
+    "removeIkTarget": "IK ターゲットを削除",
+    "applyIk": "IK を適用"
   },
   "ai": {
     "fromText": "テキストから",
@@ -1074,7 +1078,9 @@
     "renameClip": "クリップ名を {{name}} に変更",
     "deleteClip": "クリップ {{name}} を削除",
     "hardSurface": "ハードサーフェス",
-    "join": "オブジェクトを結合（{{n}}）"
+    "join": "オブジェクトを結合（{{n}}）",
+    "addIkTarget": "IK ターゲットを追加",
+    "removeIkTarget": "IK ターゲットを削除"
   },
   "outliner": {
     "title": "シーン",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "バインド済みのメッシュ（またはそのボーン）を選択した状態で「ウェイトをペイント」ツールを選んでください。",
     "weightPaintBone": "ペイント: {{name}}",
     "weightPaintHint": "別のボーンを選択するか、メッシュを Shift+クリックしてその位置のボーンを選択します。Ctrl でウェイトを減らします。青 = 0、赤 = 1。",
-    "autoRigDoneQuadruped": "四足スケルトンを作成しました（頭は +Z 方向）。メッシュをバインドする前にボーンを確認してください。"
+    "autoRigDoneQuadruped": "四足スケルトンを作成しました（頭は +Z 方向）。メッシュをバインドする前にボーンを確認してください。",
+    "ikSelectBone": "IK ターゲットを追加するには、親ボーンを持つボーンを選択してください。",
+    "ikTargetName": "{{name}} の IK ターゲット",
+    "ikTargetAdded": "IK ターゲットを追加しました。動かすとチェーンが追従します。「IK を適用」でポーズをボーンに書き込みます。",
+    "ikNoTarget": "選択範囲に IK ターゲットがありません。"
   },
   "updates": {
     "available": "ForMax の新しいバージョンがあります: {{version}}（現在 {{current}}）。",

@@ -45,6 +45,7 @@ import { generateArmatureMotion } from '@/lib/animation/motion'
 import { importMocap } from '@/lib/animation/mocap'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile, renderSpriteSheet, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
+import { addIkTargetToSelection, applyIk, removeIkTargetFromSelection } from '@/lib/rig/ik'
 import { canvasRedo, canvasUndo, importImage, newCanvas, useCanvasAsTexture } from '@/lib/canvas2d/canvas-mode'
 import { exportCanvasImage, exportSpriteSheet } from '@/lib/canvas2d/canvas-export'
 import { resetLayout } from '@/lib/layout/ui-state'
@@ -343,6 +344,9 @@ registerCommand('rigging.mirrorBones', () => mirrorSelectedArmature())
 registerCommand('rigging.bindSkin', () => bindSelection())
 registerCommand('rigging.unbindSkin', () => unbindSelection())
 registerCommand('rigging.resetPose', () => resetSelectedPose())
+registerCommand('rigging.addIkTarget', () => addIkTargetToSelection())
+registerCommand('rigging.removeIkTarget', () => removeIkTargetFromSelection())
+registerCommand('rigging.applyIk', () => applyIk())
 registerCommand('rigging.weightUndo', () => weightUndo())
 registerCommand('rigging.weightRedo', () => weightRedo())
 registerCommand('add.armature', in3d(() => addBone()))

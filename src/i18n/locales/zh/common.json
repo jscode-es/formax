@@ -219,7 +219,8 @@
     "cleanup": "清理",
     "mask": "遮罩",
     "skinning": "蒙皮",
-    "seamActions": "管理接缝"
+    "seamActions": "管理接缝",
+    "ikTargets": "IK 目标"
   },
   "tools": {
     "generationHistory": "历史记录",
@@ -348,7 +349,10 @@
     "saveMaterial": "保存到资源库",
     "hardSurface": "硬表面",
     "join": "合并网格 (Ctrl+Shift+J)",
-    "renderSpriteSheet": "渲染精灵图集"
+    "renderSpriteSheet": "渲染精灵图集",
+    "addIkTarget": "添加 IK 目标",
+    "removeIkTarget": "移除 IK 目标",
+    "applyIk": "应用 IK"
   },
   "ai": {
     "fromText": "文本",
@@ -1074,7 +1078,9 @@
     "renameClip": "将片段重命名为 {{name}}",
     "deleteClip": "删除片段 {{name}}",
     "hardSurface": "硬表面",
-    "join": "合并物体（{{n}}）"
+    "join": "合并物体（{{n}}）",
+    "addIkTarget": "添加 IK 目标",
+    "removeIkTarget": "移除 IK 目标"
   },
   "outliner": {
     "title": "场景",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "选择已绑定的网格（或其骨骼）后，再选择“绘制权重”工具。",
     "weightPaintBone": "绘制：{{name}}",
     "weightPaintHint": "选择另一根骨骼，或按住 Shift 点击网格以选择该处的骨骼。Ctrl 去除权重。蓝 = 0，红 = 1。",
-    "autoRigDoneQuadruped": "已创建四足骨骼（头部朝向 +Z）。绑定网格前请检查骨骼。"
+    "autoRigDoneQuadruped": "已创建四足骨骼（头部朝向 +Z）。绑定网格前请检查骨骼。",
+    "ikSelectBone": "请选择一个有父骨骼的骨骼来添加 IK 目标。",
+    "ikTargetName": "{{name}} 的 IK 目标",
+    "ikTargetAdded": "已添加 IK 目标：移动它，骨骼链会跟随。“应用 IK”会把姿势写入骨骼。",
+    "ikNoTarget": "所选内容中没有 IK 目标。"
   },
   "updates": {
     "available": "ForMax 有新版本：{{version}}（您的版本为 {{current}}）。",

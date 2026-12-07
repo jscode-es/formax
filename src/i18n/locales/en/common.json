@@ -204,7 +204,8 @@
     "cleanup": "Clean up",
     "mask": "Mask",
     "skinning": "Skin",
-    "seamActions": "Manage seams"
+    "seamActions": "Manage seams",
+    "ikTargets": "IK targets"
   },
   "tools": {
     "generationHistory": "History",
@@ -333,7 +334,10 @@
     "saveMaterial": "Save to library",
     "hardSurface": "Hard surface",
     "join": "Join meshes (Ctrl+Shift+J)",
-    "renderSpriteSheet": "Render Sprite Sheet"
+    "renderSpriteSheet": "Render Sprite Sheet",
+    "addIkTarget": "Add IK target",
+    "removeIkTarget": "Remove IK target",
+    "applyIk": "Apply IK"
   },
   "ai": {
     "fromText": "From Text",
@@ -1044,7 +1048,9 @@
     "renameClip": "Rename clip to {{name}}",
     "deleteClip": "Delete clip {{name}}",
     "hardSurface": "Hard surface",
-    "join": "Join objects ({{n}})"
+    "join": "Join objects ({{n}})",
+    "addIkTarget": "IK target",
+    "removeIkTarget": "Remove IK target"
   },
   "outliner": {
     "title": "Scene",
@@ -1922,7 +1928,11 @@
     "weightPaintIdle": "Pick the \"Paint weights\" tool with a bound mesh (or one of its bones) selected.",
     "weightPaintBone": "Painting: {{name}}",
     "weightPaintHint": "Select another bone, or Shift+click the mesh to pick the bone at that spot. Ctrl removes weight. Blue = 0, red = 1.",
-    "autoRigDoneQuadruped": "Quadruped skeleton created (head towards +Z). Check the bones before binding the mesh."
+    "autoRigDoneQuadruped": "Quadruped skeleton created (head towards +Z). Check the bones before binding the mesh.",
+    "ikSelectBone": "Select a bone with a parent bone to add an IK target.",
+    "ikTargetName": "{{name}} IK target",
+    "ikTargetAdded": "IK target added: move it and the chain follows. Apply IK writes the pose into the bones.",
+    "ikNoTarget": "No IK target in the selection."
   },
   "updates": {
     "available": "A new ForMax version is out: {{version}} (you have {{current}}).",

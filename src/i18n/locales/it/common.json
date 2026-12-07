@@ -219,7 +219,8 @@
     "cleanup": "Pulizia",
     "mask": "Maschera",
     "skinning": "Skin",
-    "seamActions": "Gestisci cuciture"
+    "seamActions": "Gestisci cuciture",
+    "ikTargets": "Obiettivi IK"
   },
   "tools": {
     "generationHistory": "Cronologia",
@@ -348,7 +349,10 @@
     "saveMaterial": "Salva nella libreria",
     "hardSurface": "Superficie rigida",
     "join": "Unisci mesh (Ctrl+Maiusc+J)",
-    "renderSpriteSheet": "Renderizza sprite sheet"
+    "renderSpriteSheet": "Renderizza sprite sheet",
+    "addIkTarget": "Aggiungi obiettivo IK",
+    "removeIkTarget": "Rimuovi obiettivo IK",
+    "applyIk": "Applica IK"
   },
   "ai": {
     "fromText": "Da testo",
@@ -1074,7 +1078,9 @@
     "renameClip": "Rinomina la clip in {{name}}",
     "deleteClip": "Elimina la clip {{name}}",
     "hardSurface": "Superficie rigida",
-    "join": "Unisci oggetti ({{n}})"
+    "join": "Unisci oggetti ({{n}})",
+    "addIkTarget": "Aggiungi obiettivo IK",
+    "removeIkTarget": "Rimuovi obiettivo IK"
   },
   "outliner": {
     "title": "Scena",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "Scegli lo strumento «Dipingi i pesi» con una mesh collegata (o una delle sue ossa) selezionata.",
     "weightPaintBone": "Pittura: {{name}}",
     "weightPaintHint": "Seleziona un altro osso, oppure Maiusc+clic sulla mesh per scegliere l'osso in quel punto. Ctrl rimuove peso. Blu = 0, rosso = 1.",
-    "autoRigDoneQuadruped": "Scheletro quadrupede creato (testa verso +Z). Controlla le ossa prima di collegare la mesh."
+    "autoRigDoneQuadruped": "Scheletro quadrupede creato (testa verso +Z). Controlla le ossa prima di collegare la mesh.",
+    "ikSelectBone": "Seleziona un osso con un osso padre per aggiungere un obiettivo IK.",
+    "ikTargetName": "Obiettivo IK di {{name}}",
+    "ikTargetAdded": "Obiettivo IK aggiunto: spostalo e la catena lo segue. «Applica IK» scrive la posa nelle ossa.",
+    "ikNoTarget": "Nessun obiettivo IK nella selezione."
   },
   "updates": {
     "available": "È disponibile una nuova versione di ForMax: {{version}} (hai la {{current}}).",

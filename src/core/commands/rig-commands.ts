@@ -1,7 +1,7 @@
 import { buildBones, mirrorName, boneWorlds, eulerXYZ, type BoneSpec, type V3 } from '@/geometry/rig/rig'
 import { composeTRS, invert, multiply } from '@/geometry/mesh/transform'
-import { createArmatureNode, createBoneNode } from '../project/factory'
-import { addNode, updateNode } from '../project/scene-ops'
+import { createArmatureNode, createBoneNode, createGroupNode } from '../project/factory'
+import { addNode, removeNodes, updateNode } from '../project/scene-ops'
 import type { BoneNode, Scene } from '../project/types'
 import type { Command } from './command'
 
@@ -206,4 +206,44 @@ function gcSkins(scene: Scene): Scene {
   if (!scene.skins) return scene
   const used = new Set(Object.values(scene.nodes).flatMap((n) => (n.kind === 'mesh' && n.skinId ? [n.skinId] : [])))
   return { ...scene, skins: Object.fromEntries(Object.entries(scene.skins).filter(([id]) => used.has(id))) }
+}
+
+/**
+ * IK target (B11.3): a new empty at `position` (world) that bone `boneId`'s joint follows from now
+ * on, turning `chain` parent bones. The solve happens when the pose is evaluated, not here.
+ */
+export function addIkTarget(boneId: string, name: string, position: [number, number, number], chain: number): Command {
+  const target = createGroupNode(name, { position })
+  return {
+    labelKey: 'history.addIkTarget',
+    selectAfter: [target.id],
+    apply: (scene) => {
+      const bone = scene.nodes[boneId]
+      if (bone?.kind !== 'bone') return scene
+      let s = addNode(scene, { ...target, name: uniqueName(scene, name) }, null)
+      s = updateNode<BoneNode>(s, boneId, { ik: { targetId: target.id, chain: Math.max(1, Math.round(chain)) } })
+      return s
+    },
+  }
+}
+
+/** Removes the IK target of these bones (and its empty, when nothing else uses it). */
+export function removeIkTargets(boneIds: readonly string[]): Command {
+  return {
+    labelKey: 'history.removeIkTarget',
+    apply: (scene) => {
+      let s = scene
+      const targets = new Set<string>()
+      for (const id of boneIds) {
+        const n = s.nodes[id]
+        if (n?.kind !== 'bone' || !n.ik) continue
+        targets.add(n.ik.targetId)
+        const { ik: _, ...rest } = n
+        s = { ...s, nodes: { ...s.nodes, [id]: rest } }
+      }
+      const used = new Set(Object.values(s.nodes).flatMap((n) => (n.kind === 'bone' && n.ik ? [n.ik.targetId] : [])))
+      const drop = [...targets].filter((t) => !used.has(t) && s.nodes[t]?.kind === 'group' && !(s.nodes[t]!.children.length))
+      return drop.length ? removeNodes(s, drop) : s
+    },
+  }
 }

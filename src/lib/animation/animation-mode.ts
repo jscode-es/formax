@@ -3,6 +3,7 @@
  * the timeline shows the selection's key frames, the viewport the pose at the current
  * frame, and transform edits key themselves on animated nodes or with auto-key.
  */
+import { applyIkTargets, hasIkTargets } from '@/lib/rig/ik-constraints'
 import { deleteKeys, insertKeys, moveKeysCommand, transformWithKeys, type KeyOptions } from '@/core/commands/animation-commands'
 import { setTransform, setTransforms } from '@/core/commands/scene-commands'
 import type { Command } from '@/core/commands/command'
@@ -81,7 +82,8 @@ function refresh(): void {
   const { history } = doc()
   const scene = history.present.scene
   const frame = useTimelineStore.getState().current
-  useAnimationStore.setState({ pose: evaluateAnimation(scene.animation, frame) })
+  const animated = evaluateAnimation(scene.animation, frame)
+  useAnimationStore.setState({ pose: hasIkTargets(scene) ? applyIkTargets(scene, animated) : animated })
   const keys = keyFrames(scene.animation, topSelection(scene))
   const prev = useTimelineStore.getState().keyframes
   if (keys.length !== prev.length || keys.some((k, i) => k !== prev[i])) useTimelineStore.setState({ keyframes: keys })
@@ -103,7 +105,10 @@ export function installAnimation(): () => void {
       if (s.history.present.id !== prev.history.present.id) applyProjectTimeline()
     }),
     useDocumentStore.subscribe((s, prev) => {
-      if (s.history.present.scene.animation !== prev.history.present.scene.animation || s.selection !== prev.selection) refresh()
+      const scene = s.history.present.scene
+      const before = prev.history.present.scene
+      // IK targets follow any scene change (a moved target, a moved bone).
+      if (scene.animation !== before.animation || s.selection !== prev.selection || (scene !== before && (hasIkTargets(scene) || hasIkTargets(before)))) refresh()
     }),
     useTimelineStore.subscribe((s, prev) => {
       if (s.current !== prev.current) refresh()

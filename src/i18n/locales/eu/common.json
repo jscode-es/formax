@@ -219,7 +219,8 @@
     "cleanup": "Garbiketa",
     "mask": "Maskara",
     "skinning": "Azala",
-    "seamActions": "Kudeatu joskurak"
+    "seamActions": "Kudeatu joskurak",
+    "ikTargets": "IK helburuak"
   },
   "tools": {
     "generationHistory": "Historia",
@@ -348,7 +349,10 @@
     "saveMaterial": "Gorde liburutegian",
     "hardSurface": "Gainazal gogorra",
     "join": "Batu sareak (Ctrl+Maius+J)",
-    "renderSpriteSheet": "Errendatu sprite orria"
+    "renderSpriteSheet": "Errendatu sprite orria",
+    "addIkTarget": "Gehitu IK helburua",
+    "removeIkTarget": "Kendu IK helburua",
+    "applyIk": "Aplikatu IK"
   },
   "ai": {
     "fromText": "Testutik",
@@ -1074,7 +1078,9 @@
     "renameClip": "Aldatu klipari izena: {{name}}",
     "deleteClip": "Ezabatu {{name}} klipa",
     "hardSurface": "Gainazal gogorra",
-    "join": "Batu objektuak ({{n}})"
+    "join": "Batu objektuak ({{n}})",
+    "addIkTarget": "Gehitu IK helburua",
+    "removeIkTarget": "Kendu IK helburua"
   },
   "outliner": {
     "title": "Eszena",
@@ -2009,7 +2015,11 @@
     "weightPaintIdle": "Aukeratu «Pintatu pisuak» tresna sare lotu bat (edo haren hezurretako bat) hautatuta dagoela.",
     "weightPaintBone": "Pintatzen: {{name}}",
     "weightPaintHint": "Hautatu beste hezur bat, edo egin Maius+klik sarean puntu horretako hezurra aukeratzeko. Ctrl-ek pisua kentzen du. Urdina = 0, gorria = 1.",
-    "autoRigDoneQuadruped": "Lauoin-hezurdura sortu da (burua +Z aldera). Berrikusi hezurrak sarea lotu aurretik."
+    "autoRigDoneQuadruped": "Lauoin-hezurdura sortu da (burua +Z aldera). Berrikusi hezurrak sarea lotu aurretik.",
+    "ikSelectBone": "Hautatu hezur guraso bat duen hezur bat IK helburu bat gehitzeko.",
+    "ikTargetName": "{{name}} hezurraren IK helburua",
+    "ikTargetAdded": "IK helburua gehitu da: mugitu, eta kateak jarraituko dio. «Aplikatu IK» aukerak jarrera hezurretan idazten du.",
+    "ikNoTarget": "Hautapenean ez dago IK helbururik."
   },
   "updates": {
     "available": "ForMax-en bertsio berri bat dago: {{version}} ({{current}} duzu).",

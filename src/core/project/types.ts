@@ -119,6 +119,8 @@ export interface BoneNode extends NodeBase {
   length: number
   /** Local transform at bind time ("Reset pose" goes back to it). */
   rest?: Transform
+  /** IK target (B11.3): the bone's joint follows node `targetId`, turning `chain` parent bones. */
+  ik?: { targetId: string; chain: number }
 }
 
 export type SceneNode = MeshNode | PointsNode | GroupNode | LightNode | CameraNode | ArmatureNode | BoneNode

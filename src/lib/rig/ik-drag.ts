@@ -28,13 +28,13 @@ export interface IkDragOptions {
   maxAngle?: number
 }
 
-function localOf(scene: Scene, pose: PoseMap, id: string): TRS {
+export function localOf(scene: Scene, pose: PoseMap, id: string): TRS {
   const t = scene.nodes[id]!.transform
   const p = pose.get(id)
   return { position: [...(p?.position ?? t.position)] as V3, rotation: [...(p?.rotation ?? t.rotation)] as V3, scale: [...(p?.scale ?? t.scale)] as V3 }
 }
 
-function worldOf(scene: Scene, pose: PoseMap, id: string | null): Mat4 {
+export function worldOf(scene: Scene, pose: PoseMap, id: string | null): Mat4 {
   const ids: string[] = []
   for (let cur = id; cur; cur = scene.nodes[cur]?.parentId ?? null) ids.unshift(cur)
   let m = composeTRS({ position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] })
@@ -96,7 +96,7 @@ export function ikDragRotations(
 }
 
 /** The pole that keeps the chain bent the way it is now: past the middle joint, away from the root→end line. */
-function poleAtStart(scene: Scene, pose: PoseMap, chain: readonly string[], end: V3, options: IkDragOptions): { pole?: V3 } {
+export function poleAtStart(scene: Scene, pose: PoseMap, chain: readonly string[], end: V3, options: IkDragOptions): { pole?: V3 } {
   if (!options.keepBend || chain.length < 2) return {}
   const head = (id: string): V3 => {
     const m = worldOf(scene, pose, id)
