@@ -414,7 +414,10 @@
       "fromGuide": "概括",
       "fromGuideHint": "用指南的第一段填写风格文本",
       "guidePlaceholder": "撰写或粘贴你的风格指南（可用 Markdown）：美术方向、配色、比例、材质、需避免的内容……",
-      "guideNote": "图像模型只读取上方的简短风格文本（约 60 个词）。美术总监和“改进描述”会遵循整份指南。"
+      "guideNote": "图像模型只读取上方的简短风格文本（约 60 个词）。美术总监和“改进描述”会遵循整份指南。",
+      "guidePreview": "预览",
+      "guideEdit": "编辑",
+      "guideEditHint": "双击编辑"
     },
     "processing": "处理中…",
     "busyGenerate": "已有模型正在生成：请等待其完成。",
@@ -906,7 +909,8 @@
       "brushAngleJitter": "角度抖动",
       "brushOpacityJitter": "不透明度抖动",
       "brushPressureSize": "压力改变大小",
-      "aiImageModel": "图像模型"
+      "aiImageModel": "图像模型",
+      "imageSize": "图像尺寸"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -1038,7 +1042,8 @@
       "brushSpacing": "笔迹之间的距离（占画笔直径的比例）。低 = 连续线条，高 = 分开的印章。",
       "brushFollow": "让笔尖沿绘制方向旋转（鬃毛、平头刷）。",
       "brushPressureSize": "使用数位笔时，按得越重画笔越大（不透明度始终跟随压力）。",
-      "aiImageModel": "由哪个本地模型绘制图像工作室的图片和贴图参考。自动会使用已安装的最佳模型：ForMax Image Pro，其次 Image Lite，最后 ForMax Shape Medium。"
+      "aiImageModel": "由哪个本地模型绘制图像工作室的图片和贴图参考。自动会使用已安装的最佳模型：ForMax Image Pro，其次 Image Lite，最后 ForMax Shape Medium。",
+      "imageSize": "正方形图像的边长。模型按 1024 px 训练；更大会更慢并占用更多显存。ForMax Shape Medium 会忽略它。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",

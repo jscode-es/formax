@@ -56,6 +56,8 @@ export interface OptionSection {
   fields: OptionField[]
   /** Collapsed by default. */
   collapsed?: boolean
+  /** AI workspace: shown only in that tab of the AI panel ("3D model" or "Image"). */
+  studio?: 'model' | 'image'
 }
 
 export interface OptionsDefinition {

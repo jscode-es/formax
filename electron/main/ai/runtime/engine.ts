@@ -225,7 +225,7 @@ export function generateWithEngine(id: ManagedModelId, request: AiGenerateReques
 
 /** Draws a reference image (PNG) from a description (task "image", Hunyuan3D-2 engine). */
 export function imageWithEngine(id: ManagedModelId, request: AiImageRequest, onEvent: (event: GenerationEvent) => void, signal: AbortSignal) {
-  return runEngineJob(id, request.jobId, { task: 'image', prompt: request.prompt, negative: request.negative, params: { seed: request.seed } }, onEvent, signal)
+  return runEngineJob(id, request.jobId, { task: 'image', prompt: request.prompt, negative: request.negative, params: { seed: request.seed, ...(request.size ? { size: request.size } : {}) } }, onEvent, signal)
 }
 
 /** Textures an existing mesh (GLB) from a reference image (task "texture"). */

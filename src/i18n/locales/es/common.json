@@ -399,7 +399,10 @@
       "fromGuide": "Resumir",
       "fromGuideHint": "Rellena el texto de estilo con el primer párrafo de la guía",
       "guidePlaceholder": "Escribe o pega tu guía de estilo (vale Markdown): dirección de arte, paleta, proporciones, materiales, qué evitar…",
-      "guideNote": "El modelo de imagen solo lee el texto de estilo corto de arriba (unas 60 palabras). El director de arte y «Mejorar descripción» siguen esta guía completa."
+      "guideNote": "El modelo de imagen solo lee el texto de estilo corto de arriba (unas 60 palabras). El director de arte y «Mejorar descripción» siguen esta guía completa.",
+      "guidePreview": "Vista previa",
+      "guideEdit": "Editar",
+      "guideEditHint": "Doble clic para editar"
     },
     "processing": "Procesando…",
     "busyGenerate": "Ya se está generando un modelo: espera a que termine.",
@@ -882,7 +885,8 @@
       "brushAngleJitter": "Variación de ángulo",
       "brushOpacityJitter": "Variación de opacidad",
       "brushPressureSize": "La presión cambia el tamaño",
-      "aiImageModel": "Modelo de imagen"
+      "aiImageModel": "Modelo de imagen",
+      "imageSize": "Tamaño de imagen"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -1014,7 +1018,8 @@
       "brushSpacing": "Distancia entre toques, en proporción al diámetro del pincel. Bajo = línea continua; alto = estampas separadas.",
       "brushFollow": "Gira la punta en la dirección en que pintas (cerdas, pinceles planos).",
       "brushPressureSize": "Con un lápiz, al apretar más el pincel crece (la opacidad siempre sigue a la presión).",
-      "aiImageModel": "Qué modelo local dibuja las imágenes del estudio de imagen y las referencias para texturizar. Automático usa el mejor instalado: ForMax Image Pro, después Image Lite y por último ForMax Shape Medium."
+      "aiImageModel": "Qué modelo local dibuja las imágenes del estudio de imagen y las referencias para texturizar. Automático usa el mejor instalado: ForMax Image Pro, después Image Lite y por último ForMax Shape Medium.",
+      "imageSize": "Lado de la imagen cuadrada. 1024 px es el tamaño para el que se entrenaron los modelos; más grande tarda más y usa más memoria de vídeo. ForMax Shape Medium lo ignora."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",

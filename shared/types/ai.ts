@@ -49,6 +49,8 @@ export interface AiImageRequest {
   /** Things to avoid (a style's), added to the model's own negative prompt. */
   negative?: string
   seed: number
+  /** Side of the square image in pixels (multiple of 64; models that cannot change it ignore it). */
+  size?: number
 }
 
 /** Texture an existing mesh with AI (B6.3): the mesh travels as GLB, the result comes back textured. */

@@ -57,6 +57,7 @@ const imageSchema = z.object({
   prompt: z.string().trim().min(1).max(2000),
   negative: z.string().max(2000).optional(),
   seed: z.number().int().min(0),
+  size: z.number().int().min(512).max(1536).multipleOf(64).optional(),
 })
 
 const running = new Map<string, AbortController>()

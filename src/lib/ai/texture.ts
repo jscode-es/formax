@@ -97,7 +97,7 @@ export async function drawReference(prompt: string, name: string, negative?: str
         const onAbort = () => api.ai.cancel(jobId)
         signal.addEventListener('abort', onAbort, { once: true })
         try {
-          return await whileInferring(() => api.ai.image({ jobId, model, prompt, ...(negative ? { negative } : {}), seed: seed ?? activeStyle()?.seed ?? opt('seed', 42) }))
+          return await whileInferring(() => api.ai.image({ jobId, model, size: Number(opt('imageSize', '1024')) || 1024, prompt, ...(negative ? { negative } : {}), seed: seed ?? activeStyle()?.seed ?? opt('seed', 42) }))
         } finally {
           off()
           signal.removeEventListener('abort', onAbort)

@@ -414,7 +414,10 @@
       "fromGuide": "Resumeix",
       "fromGuideHint": "Omple el text d'estil amb el primer paràgraf de la guia",
       "guidePlaceholder": "Escriu o enganxa la teva guia d'estil (val Markdown): direcció d'art, paleta, proporcions, materials, què evitar…",
-      "guideNote": "El model d'imatge només llegeix el text d'estil curt de dalt (unes 60 paraules). El director d'art i «Millora la descripció» segueixen tota aquesta guia."
+      "guideNote": "El model d'imatge només llegeix el text d'estil curt de dalt (unes 60 paraules). El director d'art i «Millora la descripció» segueixen tota aquesta guia.",
+      "guidePreview": "Previsualització",
+      "guideEdit": "Edita",
+      "guideEditHint": "Doble clic per editar"
     },
     "processing": "Processant…",
     "busyGenerate": "Ja s'està generant un model: espera que acabi.",
@@ -906,7 +909,8 @@
       "brushAngleJitter": "Variació d'angle",
       "brushOpacityJitter": "Variació d'opacitat",
       "brushPressureSize": "La pressió canvia la mida",
-      "aiImageModel": "Model d'imatge"
+      "aiImageModel": "Model d'imatge",
+      "imageSize": "Mida de la imatge"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -1038,7 +1042,8 @@
       "brushSpacing": "Distància entre tocs, en proporció al diàmetre. Baix = línia contínua; alt = estampes separades.",
       "brushFollow": "Gira la punta en la direcció en què pintes (truges, pinzells plans).",
       "brushPressureSize": "Amb un llapis, en prémer més el pinzell creix (l'opacitat sempre segueix la pressió).",
-      "aiImageModel": "Quin model local dibuixa les imatges de l'estudi d'imatge i les referències per texturitzar. Automàtic fa servir el millor instal·lat: ForMax Image Pro, després Image Lite i finalment ForMax Shape Medium."
+      "aiImageModel": "Quin model local dibuixa les imatges de l'estudi d'imatge i les referències per texturitzar. Automàtic fa servir el millor instal·lat: ForMax Image Pro, després Image Lite i finalment ForMax Shape Medium.",
+      "imageSize": "Costat de la imatge quadrada. 1024 px és la mida amb què es van entrenar els models; més gran triga més i fa servir més memòria de vídeo. ForMax Shape Medium l'ignora."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",

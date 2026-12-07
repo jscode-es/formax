@@ -6,6 +6,7 @@ export const aiOptions: OptionsDefinition = {
   sections: [
     {
       id: 'aiModel',
+      studio: 'model',
       fields: [
         {
           id: 'aiShapeModel',
@@ -24,6 +25,7 @@ export const aiOptions: OptionsDefinition = {
     {
       // Who draws images (image studio, references for texturing): ADR 0034.
       id: 'aiImage',
+      studio: 'image',
       fields: [
         {
           id: 'aiImageModel',
@@ -37,10 +39,13 @@ export const aiOptions: OptionsDefinition = {
           ],
           helpKey: 'options.help.aiImageModel',
         },
+        { id: 'imageSize', type: 'select', default: '1024', choices: [lit('768', '768 px'), lit('1024', '1024 px'), lit('1280', '1280 px')], helpKey: 'options.help.imageSize' },
+        { id: 'manageModels', type: 'button', command: 'ai.models', variant: 'outline' },
       ],
     },
     {
       id: 'aiPrep',
+      studio: 'model',
       fields: [
         { id: 'prepFrame', type: 'switch', default: true, helpKey: 'options.help.prepFrame' },
         { id: 'prepBackground', type: 'select', default: 'keep', choices: [key('keep', 'options.choices.prepKeep'), key('white', 'options.choices.prepWhite'), key('gray', 'options.choices.prepGray')], helpKey: 'options.help.prepBackground' },
@@ -48,6 +53,7 @@ export const aiOptions: OptionsDefinition = {
     },
     {
       id: 'aiTexture',
+      studio: 'model',
       fields: [
         { id: 'generateTexture', type: 'switch', default: false, helpKey: 'options.help.generateTexture' },
         { id: 'aiTextureModel', type: 'select', default: 'trellis2-texture', choices: [lit('hunyuan3d-2paint', `${MODEL_NAMES['hunyuan3d-2paint'].alias} (local)`), lit('trellis2-texture', `${MODEL_NAMES['trellis2-texture'].alias} (local)`), { ...lit('meshy', 'Meshy (API)'), paid: true }, { ...lit('tripo', 'Tripo (API)'), paid: true }], helpKey: 'options.help.aiTextureModel' },
@@ -61,6 +67,7 @@ export const aiOptions: OptionsDefinition = {
     },
     {
       id: 'artDirector',
+      studio: 'model',
       fields: [
         { id: 'reviewAgent', type: 'select', default: 'claude', choices: [lit('claude', 'Claude Code'), lit('copilot', 'GitHub Copilot CLI'), lit('codex', 'Codex CLI')], helpKey: 'options.help.reviewAgent' },
         { id: 'reviewFocus', type: 'select', default: 'all', choices: [key('all', 'options.choices.reviewAll'), key('shape', 'options.choices.reviewShape'), key('texture', 'options.choices.reviewTexture')] },
@@ -71,6 +78,7 @@ export const aiOptions: OptionsDefinition = {
     },
     {
       id: 'postprocess',
+      studio: 'model',
       collapsed: true,
       fields: [
         { id: 'removeBackground', type: 'switch', default: true },

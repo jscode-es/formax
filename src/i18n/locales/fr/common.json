@@ -414,7 +414,10 @@
       "fromGuide": "Résumer",
       "fromGuideHint": "Remplit le texte de style avec le premier paragraphe du guide",
       "guidePlaceholder": "Écrivez ou collez votre guide de style (le Markdown convient) : direction artistique, palette, proportions, matériaux, à éviter…",
-      "guideNote": "Le modèle d'image ne lit que le court texte de style ci-dessus (environ 60 mots). Le directeur artistique et « Améliorer la description » suivent tout ce guide."
+      "guideNote": "Le modèle d'image ne lit que le court texte de style ci-dessus (environ 60 mots). Le directeur artistique et « Améliorer la description » suivent tout ce guide.",
+      "guidePreview": "Aperçu",
+      "guideEdit": "Modifier",
+      "guideEditHint": "Double-cliquez pour modifier"
     },
     "processing": "Traitement…",
     "busyGenerate": "Un modèle est déjà en cours de génération : attendez qu'il se termine.",
@@ -906,7 +909,8 @@
       "brushAngleJitter": "Variation d'angle",
       "brushOpacityJitter": "Variation d'opacité",
       "brushPressureSize": "La pression change la taille",
-      "aiImageModel": "Modèle d'image"
+      "aiImageModel": "Modèle d'image",
+      "imageSize": "Taille de l'image"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -1038,7 +1042,8 @@
       "brushSpacing": "Distance entre les touches, en proportion du diamètre. Bas = ligne continue, haut = empreintes séparées.",
       "brushFollow": "Oriente la forme dans la direction du tracé (poils, pinceaux plats).",
       "brushPressureSize": "Avec un stylet, appuyer plus fort agrandit le pinceau (l'opacité suit toujours la pression).",
-      "aiImageModel": "Le modèle local qui dessine les images du studio d'image et les références pour texturer. Automatique utilise le meilleur installé : ForMax Image Pro, puis Image Lite, puis ForMax Shape Medium."
+      "aiImageModel": "Le modèle local qui dessine les images du studio d'image et les références pour texturer. Automatique utilise le meilleur installé : ForMax Image Pro, puis Image Lite, puis ForMax Shape Medium.",
+      "imageSize": "Côté de l'image carrée. 1024 px est la taille d'entraînement des modèles ; plus grand prend plus de temps et de mémoire vidéo. ForMax Shape Medium l'ignore."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",

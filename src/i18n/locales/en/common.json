@@ -399,7 +399,10 @@
       "fromGuide": "Summarise",
       "fromGuideHint": "Fill the style text with the guide's first paragraph",
       "guidePlaceholder": "Write or paste your style guide (Markdown is fine): art direction, palette, proportions, materials, what to avoid…",
-      "guideNote": "The image model only reads the short style text above (about 60 words). The art director and “Improve description” follow this whole guide."
+      "guideNote": "The image model only reads the short style text above (about 60 words). The art director and “Improve description” follow this whole guide.",
+      "guidePreview": "Preview",
+      "guideEdit": "Edit",
+      "guideEditHint": "Double-click to edit"
     },
     "processing": "Processing…",
     "busyGenerate": "A model is already being generated: wait for it to finish.",
@@ -882,7 +885,8 @@
       "brushAngleJitter": "Angle jitter",
       "brushOpacityJitter": "Opacity jitter",
       "brushPressureSize": "Pressure changes size",
-      "aiImageModel": "Image model"
+      "aiImageModel": "Image model",
+      "imageSize": "Image size"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1014,7 +1018,8 @@
       "brushSpacing": "Distance between dabs, as a share of the brush diameter. Low = continuous line, high = separate stamps.",
       "brushFollow": "Turns the tip along the direction you paint (bristles, flat brushes).",
       "brushPressureSize": "With a pen, pressing harder makes the brush bigger (opacity always follows pressure).",
-      "aiImageModel": "Which local model draws the image studio's pictures and the references for texturing. Automatic uses the best one installed: ForMax Image Pro, then Image Lite, then ForMax Shape Medium."
+      "aiImageModel": "Which local model draws the image studio's pictures and the references for texturing. Automatic uses the best one installed: ForMax Image Pro, then Image Lite, then ForMax Shape Medium.",
+      "imageSize": "Side of the square image. 1024 px is what the models were trained for; larger takes longer and uses more video memory. ForMax Shape Medium ignores it."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",

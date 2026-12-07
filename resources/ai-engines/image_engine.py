@@ -109,7 +109,10 @@ def generate(job):
     prompt = (req.get("prompt") or "").strip()
     if not prompt:
         raise ValueError("Empty description")
-    seed = int((req.get("params") or {}).get("seed", 42))
+    params = req.get("params") or {}
+    seed = int(params.get("seed", 42))
+    # Square side in pixels, a multiple of 64 (the app offers 768, 1024 and 1280).
+    size = max(512, min(1536, int(params.get("size") or SIZE) // 64 * 64))
     settings = SETTINGS[args.kind]
     steps = settings["steps"]
     job.stage("preprocess", 0)
@@ -125,8 +128,8 @@ def generate(job):
         "prompt": prompt,
         "num_inference_steps": steps,
         "guidance_scale": settings["guidance"],
-        "width": SIZE,
-        "height": SIZE,
+        "width": size,
+        "height": size,
         "generator": torch.Generator(device="cpu").manual_seed(seed),
         "callback_on_step_end": on_step,
     }

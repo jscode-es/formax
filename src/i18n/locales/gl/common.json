@@ -414,7 +414,10 @@
       "fromGuide": "Resumir",
       "fromGuideHint": "Enche o texto de estilo co primeiro parágrafo da guía",
       "guidePlaceholder": "Escribe ou pega a túa guía de estilo (vale Markdown): dirección de arte, paleta, proporcións, materiais, que evitar…",
-      "guideNote": "O modelo de imaxe só le o texto de estilo curto de arriba (unhas 60 palabras). O director de arte e «Mellorar descrición» seguen esta guía completa."
+      "guideNote": "O modelo de imaxe só le o texto de estilo curto de arriba (unhas 60 palabras). O director de arte e «Mellorar descrición» seguen esta guía completa.",
+      "guidePreview": "Vista previa",
+      "guideEdit": "Editar",
+      "guideEditHint": "Dobre clic para editar"
     },
     "processing": "Procesando…",
     "busyGenerate": "Xa se está a xerar un modelo: agarda a que remate.",
@@ -906,7 +909,8 @@
       "brushAngleJitter": "Variación de ángulo",
       "brushOpacityJitter": "Variación de opacidade",
       "brushPressureSize": "A presión cambia o tamaño",
-      "aiImageModel": "Modelo de imaxe"
+      "aiImageModel": "Modelo de imaxe",
+      "imageSize": "Tamaño da imaxe"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -1038,7 +1042,8 @@
       "brushSpacing": "Distancia entre toques, en proporción ao diámetro. Baixo = liña continua; alto = estampas separadas.",
       "brushFollow": "Xira a punta na dirección na que pintas (cerdas, pinceis planos).",
       "brushPressureSize": "Cun lapis, ao apertar máis o pincel medra (a opacidade sempre segue a presión).",
-      "aiImageModel": "Que modelo local debuxa as imaxes do estudo de imaxe e as referencias para texturizar. Automático usa o mellor instalado: ForMax Image Pro, despois Image Lite e por último ForMax Shape Medium."
+      "aiImageModel": "Que modelo local debuxa as imaxes do estudo de imaxe e as referencias para texturizar. Automático usa o mellor instalado: ForMax Image Pro, despois Image Lite e por último ForMax Shape Medium.",
+      "imageSize": "Lado da imaxe cadrada. 1024 px é o tamaño co que se adestraron os modelos; máis grande tarda máis e usa máis memoria de vídeo. ForMax Shape Medium ignórao."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",

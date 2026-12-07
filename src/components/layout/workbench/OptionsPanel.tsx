@@ -11,6 +11,7 @@ import { AssetPreview } from '@/components/library/AssetCard'
 import { OptionControl } from '@/components/options/OptionControl'
 import { IconButton } from '@/components/ui/IconButton'
 import { executeCommand } from '@/lib/commands/app-commands'
+import { useAiStore } from '@/stores/ai-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
@@ -47,7 +48,9 @@ function LibraryDetails() {
 function WorkspaceOptions({ query }: { query: string }) {
   const { t } = useTranslation()
   const active = useWorkspaceStore((s) => s.active)
-  const { sections } = OPTIONS[active]
+  const studio = useAiStore((s) => s.studio)
+  // AI: the "3D model" and "Image" tabs each have their own settings.
+  const sections = useMemo(() => OPTIONS[active].sections.filter((s) => !s.studio || (active === 'ai' && s.studio === studio)), [active, studio])
   const values = useOptionsStore((s) => s.values)
   const q = query.trim().toLowerCase()
 
@@ -79,7 +82,7 @@ function WorkspaceOptions({ query }: { query: string }) {
   const open = q ? visible.map((s) => s.id) : sections.filter((s) => !s.collapsed).map((s) => s.id)
 
   return (
-    <Accordion key={`${active}-${q ? 'search' : 'all'}`} type="multiple" defaultValue={open} className="options-sections">
+    <Accordion key={`${active}-${active === 'ai' ? studio : ''}-${q ? 'search' : 'all'}`} type="multiple" defaultValue={open} className="options-sections">
       {visible.map((section) => (
         <AccordionItem key={section.id} value={section.id} className="sidebar-section">
           <AccordionTrigger className="sidebar-section-title">{t(`options.sections.${section.id}`)}</AccordionTrigger>

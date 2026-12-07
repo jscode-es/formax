@@ -414,7 +414,10 @@
       "fromGuide": "要約",
       "fromGuideHint": "ガイドの最初の段落でスタイルテキストを埋めます",
       "guidePlaceholder": "スタイルガイドを書くか貼り付けてください（Markdown可）：アートディレクション、配色、プロポーション、素材、避けること…",
-      "guideNote": "画像モデルが読むのは上の短いスタイルテキスト（約60語）だけです。アートディレクターと「説明を改善」はこのガイド全体に従います。"
+      "guideNote": "画像モデルが読むのは上の短いスタイルテキスト（約60語）だけです。アートディレクターと「説明を改善」はこのガイド全体に従います。",
+      "guidePreview": "プレビュー",
+      "guideEdit": "編集",
+      "guideEditHint": "ダブルクリックで編集"
     },
     "processing": "処理中…",
     "busyGenerate": "すでにモデルを生成中です。完了までお待ちください。",
@@ -906,7 +909,8 @@
       "brushAngleJitter": "角度のジッター",
       "brushOpacityJitter": "不透明度のジッター",
       "brushPressureSize": "筆圧でサイズを変える",
-      "aiImageModel": "画像モデル"
+      "aiImageModel": "画像モデル",
+      "imageSize": "画像サイズ"
     },
     "choices": {
       "local": "ローカル（このコンピューター）",
@@ -1038,7 +1042,8 @@
       "brushSpacing": "スタンプの間隔（ブラシ直径に対する割合）。小さい＝連続した線、大きい＝離れたスタンプ。",
       "brushFollow": "描く方向に先端を回転させます（毛筆・平筆）。",
       "brushPressureSize": "ペンで強く押すとブラシが大きくなります（不透明度は常に筆圧に従います）。",
-      "aiImageModel": "画像スタジオの画像とテクスチャ用の参照を描くローカルモデル。自動はインストール済みで最良のものを使います：ForMax Image Pro、次に Image Lite、最後に ForMax Shape Medium。"
+      "aiImageModel": "画像スタジオの画像とテクスチャ用の参照を描くローカルモデル。自動はインストール済みで最良のものを使います：ForMax Image Pro、次に Image Lite、最後に ForMax Shape Medium。",
+      "imageSize": "正方形の画像の一辺。モデルは 1024 px で学習されています。大きくすると時間とビデオメモリが増えます。ForMax Shape Medium は無視します。"
     },
     "notes": {
       "activeUvSource": "モデルをインポートまたは生成して UV を編集します。",

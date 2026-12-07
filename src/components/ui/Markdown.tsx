@@ -9,7 +9,15 @@ function inline(nodes: Inline[], key = ''): ReactNode[] {
     if (typeof n === 'string') return <Fragment key={k}>{n}</Fragment>
     switch (n.t) {
       case 'code':
-        return <code key={k}>{n.v}</code>
+        // A colour written alone (`#304A37`) shows its swatch.
+        return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(n.v.trim()) ? (
+          <code key={k} className="md-color">
+            <span className="md-swatch" style={{ background: n.v.trim() }} aria-hidden />
+            {n.v}
+          </code>
+        ) : (
+          <code key={k}>{n.v}</code>
+        )
       case 'b':
         return <strong key={k}>{inline(n.c, k)}</strong>
       case 'i':
