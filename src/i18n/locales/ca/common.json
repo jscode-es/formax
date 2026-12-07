@@ -938,7 +938,7 @@
       "delight": "Treu ombres i reflexos de la imatge de referència per obtenir un color base net.",
       "dyntopo": "Després de cada traç, subdivideix la zona tocada fins que les seves arestes siguin més curtes que Mida del detall (en píxels, relativa al radi del pinzell). Pausa mesurada: ~0,5 s amb 100k triangles, ~1,4 s amb 1M. Només afegeix detall; fes servir Remallat per igualar tota la malla.",
       "adaptive": "0 = densitat uniforme; 1 = més polígons on hi ha més curvatura.",
-      "draco": "Redueix molt la mida del GLB/GLTF. Alguns motors necessiten un connector per llegir-lo.",
+      "draco": "Redueix molt la mida del GLB. Alguns motors necessiten un connector per llegir-lo.",
       "aiProvider": "Local: es baixa i s'executa al teu equip (GPU NVIDIA). API: serveis al núvol opcionals amb la teva clau (Configuració › IA › Serveis al núvol).",
       "generateTexture": "Hunyuan3D-2 ha d'iniciar el seu servidor amb --enable_tex per texturitzar.",
       "angleLimit": "Els triangles amb normals que difereixen més d'aquest angle van a illes diferents. Més baix = més illes, menys estirament.",

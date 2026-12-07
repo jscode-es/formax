@@ -938,7 +938,7 @@
       "delight": "Entfernt Schatten und Glanzlichter aus dem Referenzbild für eine saubere Grundfarbe.",
       "dyntopo": "Nach jedem Strich wird der berührte Bereich unterteilt, bis seine Kanten kürzer als die Detailgröße sind (in Pixeln, relativ zum Pinselradius). Gemessene Pause: ~0,5 s bei 100k Dreiecken, ~1,4 s bei 1M. Fügt nur Detail hinzu; nutze Remesh, um das ganze Mesh zu vereinheitlichen.",
       "adaptive": "0 = gleichmäßige Dichte; 1 = mehr Polygone, wo die Krümmung größer ist.",
-      "draco": "Verkleinert GLB/GLTF stark. Manche Engines brauchen ein Plugin zum Lesen.",
+      "draco": "Verkleinert GLB stark. Manche Engines brauchen ein Plugin zum Lesen.",
       "aiProvider": "Lokal: wird auf deinem Computer heruntergeladen und ausgeführt (NVIDIA-GPU). API: optionale Cloud-Dienste mit deinem Schlüssel (Einstellungen › KI › Cloud-Dienste).",
       "generateTexture": "Hunyuan3D-2 muss seinen Server mit --enable_tex starten, um zu texturieren.",
       "angleLimit": "Dreiecke, deren Normalen um mehr als diesen Winkel abweichen, kommen in getrennte Inseln. Niedriger = mehr Inseln, weniger Verzerrung.",

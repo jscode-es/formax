@@ -938,7 +938,7 @@
       "delight": "Quita sombras e brillos da imaxe de referencia para obter unha cor base limpa.",
       "dyntopo": "Despois de cada trazo, subdivide a zona tocada ata que as súas arestas sexan máis curtas que o Tamaño do detalle (en píxeles, relativo ao radio do pincel). Pausa medida: ~0,5 s con 100k triángulos, ~1,4 s con 1M. Só engade detalle; usa Remallado para igualar toda a malla.",
       "adaptive": "0 = densidade uniforme; 1 = máis polígonos onde hai máis curvatura.",
-      "draco": "Reduce moito o tamaño do GLB/GLTF. Algúns motores precisan un complemento para lelo.",
+      "draco": "Reduce moito o tamaño do GLB. Algúns motores precisan un complemento para lelo.",
       "aiProvider": "Local: descárgase e execútase no teu equipo (GPU NVIDIA). API: servizos na nube opcionais coa túa clave (Configuración › IA › Servizos na nube).",
       "generateTexture": "Hunyuan3D-2 debe iniciar o seu servidor con --enable_tex para texturizar.",
       "angleLimit": "Os triángulos con normais que difiren máis deste ángulo van a illas distintas. Máis baixo = máis illas, menos estiramento.",

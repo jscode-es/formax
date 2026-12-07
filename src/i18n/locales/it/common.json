@@ -938,7 +938,7 @@
       "delight": "Rimuove ombre e riflessi dall'immagine di riferimento per ottenere un colore base pulito.",
       "dyntopo": "Dopo ogni tratto, suddivide l'area toccata finché i suoi spigoli non sono più corti della Dimensione del dettaglio (in pixel, rispetto al raggio del pennello). Pausa misurata: ~0,5 s con 100k triangoli, ~1,4 s con 1M. Aggiunge solo dettaglio; usa Remesh per uniformare tutta la mesh.",
       "adaptive": "0 = densità uniforme; 1 = più poligoni dove la curvatura è maggiore.",
-      "draco": "Riduce molto la dimensione di GLB/GLTF. Alcuni motori hanno bisogno di un plugin per leggerlo.",
+      "draco": "Riduce molto la dimensione di GLB. Alcuni motori hanno bisogno di un plugin per leggerlo.",
       "aiProvider": "Locale: scaricato ed eseguito sul tuo computer (GPU NVIDIA). API: servizi cloud facoltativi con la tua chiave (Impostazioni › IA › Servizi cloud).",
       "generateTexture": "Hunyuan3D-2 deve avviare il suo server con --enable_tex per texturizzare.",
       "angleLimit": "I triangoli con normali che differiscono più di questo angolo finiscono in isole separate. Più basso = più isole, meno stiramento.",

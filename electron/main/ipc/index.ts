@@ -10,6 +10,7 @@ import { systemStats } from '../system/monitor'
 import { cancelUpdateDownload, checkForUpdate, downloadUpdate, openDownloadedUpdate } from '../services/update-check'
 import { registerPluginHandlers } from '../plugins/plugins'
 import { registerQuadRemeshHandlers } from '../tools/quad-remesh'
+import { compressGlbDraco } from '../services/draco'
 
 export function registerIpcHandlers(): void {
   registerFsHandlers()
@@ -30,6 +31,10 @@ export function registerIpcHandlers(): void {
     },
   }))
 
+  ipcMain.handle(IpcChannels.exportDraco, (_e, raw: unknown) => {
+    if (!(raw instanceof Uint8Array) || raw.byteLength > 2 * 1024 * 1024 * 1024) throw new Error('Invalid GLB')
+    return compressGlbDraco(raw)
+  })
   ipcMain.handle(IpcChannels.appGetHardware, () => detectHardware())
   ipcMain.handle(IpcChannels.appSystemStats, () => systemStats())
   ipcMain.handle(IpcChannels.appCheckUpdate, (_e, auto: unknown) => checkForUpdate(auto === true))

@@ -146,7 +146,9 @@ export async function exportModels(source?: { name: string; scene: Scene }): Pro
   const id = toast.loading(t('io.exporting', { name: fileName(file) }))
   try {
     const { fps, start } = useTimelineStore.getState()
-    const bytes = await exportModel(source?.scene ?? history.present.scene, { ...settings, nodeIds: selection.ids, animation: { fps, start } })
+    let bytes = await exportModel(source?.scene ?? history.present.scene, { ...settings, nodeIds: selection.ids, animation: { fps, start } })
+    // Export › Draco: geometry compressed in the main process (GLB only).
+    if (settings.format === 'glb' && useOptionsStore.getState().values['export.compressDraco'] === true) bytes = await api.exporter.compressDraco(bytes)
     await api.fs.writeFile(file, bytes)
     toast.success(t(selection.ids.length ? 'io.exportedSelection' : 'io.exported', { name: fileName(file) }), { id })
   } catch (err) {

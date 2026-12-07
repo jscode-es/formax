@@ -78,6 +78,9 @@ const api: FormaxApi = {
     chat: (request) => ipcRenderer.invoke('llm:chat', request),
     remove: () => ipcRenderer.invoke('llm:remove'),
   },
+  exporter: {
+    compressDraco: (glb) => ipcRenderer.invoke('export:draco', glb),
+  },
   quadRemesh: {
     status: () => ipcRenderer.invoke('quad-remesh:status'),
     install: () => ipcRenderer.invoke('quad-remesh:install'),

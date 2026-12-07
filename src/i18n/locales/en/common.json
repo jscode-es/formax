@@ -914,7 +914,7 @@
       "delight": "Removes shadows and highlights from the reference image for a clean base color.",
       "dyntopo": "After each stroke, subdivides the touched area until its edges are shorter than Detail size (in pixels, relative to the brush radius). Measured pause: ~0.5 s at 100k triangles, ~1.4 s at 1M. It only adds detail; use Remesh to even out the whole mesh.",
       "adaptive": "0 = uniform density; 1 = more polygons where curvature is higher.",
-      "draco": "Greatly reduces GLB/GLTF size. Some engines need a plugin to read it.",
+      "draco": "Greatly reduces GLB size. Some engines need a plugin to read it.",
       "aiProvider": "Local: downloaded and run on your computer (NVIDIA GPU). API: optional cloud services with your key (Settings › AI › Cloud services).",
       "generateTexture": "Hunyuan3D-2 must start its server with --enable_tex to texture.",
       "angleLimit": "Triangles whose normals differ more than this angle go to separate islands. Lower = more islands, less stretching.",

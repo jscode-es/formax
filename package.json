@@ -28,9 +28,12 @@
     "sentry:sourcemaps": "sentry-cli sourcemaps inject --org jscode-mu --project formax ./out && sentry-cli sourcemaps upload --org jscode-mu --project formax ./out"
   },
   "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
     "@kivora/nextjs": "^0.3.0",
     "@sentry/cli": "^2.58.6",
     "@sentry/electron": "^8.5.0",
+    "draco3dgltf": "^1.5.9",
     "i18next": "^27.1.1",
     "lucide-react": "^1.73.0",
     "manifold-3d": "^3.5.5",

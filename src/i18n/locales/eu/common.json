@@ -938,7 +938,7 @@
       "delight": "Erreferentzia-iruditik itzalak eta distirak kentzen ditu oinarrizko kolore garbia lortzeko.",
       "dyntopo": "Trazu bakoitzaren ondoren, ukitutako eremua azpizatitzen du haren ertzak Xehetasunaren tamaina baino laburragoak izan arte (pixeletan, pintzelaren erradioarekiko). Neurtutako etena: ~0,5 s 100k triangeluekin, ~1,4 s 1Mrekin. Xehetasuna bakarrik gehitzen du; erabili Birsaretzea sare osoa berdintzeko.",
       "adaptive": "0 = dentsitate uniformea; 1 = poligono gehiago kurbadura handiagoa dagoen lekuan.",
-      "draco": "GLB/GLTF fitxategien tamaina asko murrizten du. Motor batzuek plugin bat behar dute irakurtzeko.",
+      "draco": "GLB fitxategien tamaina asko murrizten du. Motor batzuek plugin bat behar dute irakurtzeko.",
       "aiProvider": "Lokala: zure ekipoan deskargatu eta exekutatzen da (NVIDIA GPU). API: aukerako hodei-zerbitzuak zure gakoarekin (Ezarpenak › AA › Hodei-zerbitzuak).",
       "generateTexture": "Hunyuan3D-2-k bere zerbitzaria --enable_tex aukerarekin abiarazi behar du testura emateko.",
       "angleLimit": "Angelu hau baino gehiago desberdintzen diren normalak dituzten triangeluak uharte desberdinetara doaz. Txikiagoa = uharte gehiago, luzapen gutxiago.",

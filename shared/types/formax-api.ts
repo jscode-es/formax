@@ -102,6 +102,11 @@ export interface FormaxApi {
     /** Removes a plugin the user installed. */
     uninstall: (id: string) => Promise<void>
   }
+  /** Export helpers that need Node (Draco encoder). */
+  exporter: {
+    /** GLB in, Draco-compressed GLB out (KHR_draco_mesh_compression). */
+    compressDraco: (glb: Uint8Array) => Promise<Uint8Array>
+  }
   /** Managed quad remesher (Instant Meshes, downloaded on demand). */
   quadRemesh: {
     status: () => Promise<QuadRemeshStatus>

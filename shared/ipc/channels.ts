@@ -72,6 +72,8 @@ export const IpcChannels = {
   quadRemeshCancel: 'quad-remesh:cancel',
   quadRemeshProgress: 'quad-remesh:progress',
   quadRemeshRun: 'quad-remesh:run',
+  /** Draco compression of an exported GLB (main process). */
+  exportDraco: 'export:draco',
 } as const
 
 export type IpcChannel = (typeof IpcChannels)[keyof typeof IpcChannels]
