@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import {
   aiPromptOf, aiReferenceOf, addGroup, addLight, addPrimitive, replaceNodeMesh, applyModifiers, deleteNodes, duplicateNodes, importContent, renameNode, setModifiers, setTransform,
-  setVisibility, updateMaterial,
+  setTransforms, setVisibility, updateMaterial,
 } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { createMaterial, createMeshNode, newId } from '@/core/project/factory'
-import type { Scene, SceneNode, Vec3 } from '@/core/project/types'
+import type { BoneNode, Scene, SceneNode, Transform, Vec3 } from '@/core/project/types'
+import { worldMatrix } from '@/core/project/world'
+import { resetPose } from '@/core/commands/rig-commands'
 import { computeBounds, computeNormals, type MeshData } from '@/geometry/mesh/mesh-data'
 import type { Modifier } from '@/geometry/modifiers'
 import { edgeFaces, faceNormal, fromMeshData, toMeshData, type EditMesh } from '@/geometry/edit/edit-mesh'
@@ -109,6 +111,48 @@ function describe(scene: Scene, n: SceneNode) {
   }
   if (n.kind === 'points') return { ...base, points: (scene.pointClouds[n.pointsId]?.positions.length ?? 0) / 3 }
   return { ...base, children: n.children }
+}
+
+/** The armature node of `id`, or of the armature a bone id belongs to. */
+function armatureOf(scene: Scene, id: string): SceneNode {
+  let n: SceneNode | undefined = node(scene, id)
+  while (n && n.kind === 'bone') n = n.parentId ? scene.nodes[n.parentId] : undefined
+  if (!n || n.kind !== 'armature') throw new ToolError(`"${scene.nodes[id]!.name}" is not an armature or a bone. Call get_scene to find armature ids.`)
+  return n
+}
+
+/** Bones of an armature, parents before children. */
+function bonesOf(scene: Scene, armatureId: string): BoneNode[] {
+  const out: BoneNode[] = []
+  const walk = (id: string) => {
+    for (const c of scene.nodes[id]?.children ?? []) {
+      const n = scene.nodes[c]
+      if (n?.kind !== 'bone') continue
+      out.push(n)
+      walk(c)
+    }
+  }
+  walk(armatureId)
+  return out
+}
+
+/** One bone for the agent: local pose, rest pose and where it sits in the world (head → tail along local +Y). */
+function describeBone(scene: Scene, b: BoneNode) {
+  const m = worldMatrix(scene, b.id)
+  const head = [m[12]!, m[13]!, m[14]!]
+  const tail = [m[4]! * b.length + m[12]!, m[5]! * b.length + m[13]!, m[6]! * b.length + m[14]!]
+  const parent = b.parentId ? scene.nodes[b.parentId] : undefined
+  return {
+    id: b.id,
+    name: b.name,
+    parentBoneId: parent?.kind === 'bone' ? parent.id : null,
+    length: round(b.length),
+    position: b.transform.position.map(round),
+    rotation_deg: b.transform.rotation.map(toDeg),
+    ...(b.rest ? { rest_position: b.rest.position.map(round), rest_rotation_deg: b.rest.rotation.map(toDeg) } : {}),
+    world_head: head.map(round),
+    world_tail: tail.map(round),
+  }
 }
 
 function selectIds(ids: readonly string[]) {
@@ -523,6 +567,67 @@ export const SCENE_TOOLS: SceneTool[] = [
     (a) => {
       const r = applyMotion(a.id, { kind: a.motion, seconds: a.seconds, ...(a.speed !== undefined ? { speed: a.speed } : {}), ...(a.amount !== undefined ? { amount: a.amount } : {}) })
       return 'error' in r ? fail(i18n.t(r.error, { lng: 'en' })) : text(JSON.stringify({ frames: r.frames }))
+    },
+  ),
+
+  tool(
+    'get_armature',
+    'Reads a skeleton: every bone (parents first) with its id, name, parent bone, length, local position (m) and rotation (degrees, XYZ Euler, relative to its parent), rest pose when the skeleton is bound, and world head/tail positions (a bone points along its local +Y). Also lists the meshes skinned to it. Accepts an armature id or the id of one of its bones.',
+    z.object({ id: z.string() }),
+    { properties: { id: { type: 'string', description: 'armature id (or one of its bones)' } }, required: ['id'] },
+    (a) => {
+      const scene = getScene()
+      const armature = armatureOf(scene, a.id)
+      const skinned = Object.values(scene.nodes).filter((n) => n.kind === 'mesh' && n.skinId && scene.skins?.[n.skinId]?.armatureId === armature.id)
+      return text({ id: armature.id, name: armature.name, bones: bonesOf(scene, armature.id).map((b) => describeBone(scene, b)), skinnedMeshes: skinned.map((n) => ({ id: n.id, name: n.name })) })
+    },
+  ),
+
+  tool(
+    'pose_bones',
+    'Poses bones of one skeleton in a single undo step. Each entry sets the local rotation (degrees, XYZ Euler) and/or local position (m) of a bone; with relative: true the values are added to the current pose instead of replacing it. Omitted fields keep their value. Skinned meshes follow. Returns the posed bones with their new world head/tail. To key the pose, the user sets keyframes from the Animation workspace.',
+    z.object({
+      bones: z.array(z.object({ id: z.string(), rotation_deg: vec3.optional(), position: vec3.optional() })).min(1).max(500),
+      relative: z.boolean().optional(),
+    }),
+    {
+      properties: {
+        bones: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, properties: { id: { type: 'string', description: 'bone id' }, rotation_deg: vec3Schema, position: vec3Schema }, required: ['id'] } },
+        relative: { type: 'boolean' },
+      },
+      required: ['bones'],
+    },
+    (a) => {
+      const scene = getScene()
+      let armatureId: string | null = null
+      const items = a.bones.map((b) => {
+        const n = node(scene, b.id)
+        if (n.kind !== 'bone') throw new ToolError(`"${n.name}" is not a bone. Call get_armature to list bone ids.`)
+        if (!b.rotation_deg && !b.position) throw new ToolError(`Bone "${n.name}": give rotation_deg and/or position`)
+        const owner = armatureOf(scene, n.id).id
+        if (armatureId && owner !== armatureId) throw new ToolError('All bones must belong to the same armature')
+        armatureId = owner
+        const t = n.transform
+        const transform: Partial<Transform> = {}
+        if (b.rotation_deg) transform.rotation = b.rotation_deg.map((v, i) => deg(v) + (a.relative ? t.rotation[i]! : 0)) as Vec3
+        if (b.position) transform.position = b.position.map((v, i) => v + (a.relative ? t.position[i]! : 0)) as Vec3
+        return { id: n.id, transform }
+      })
+      doc().execute(setTransforms(items))
+      const after = getScene()
+      return text(items.map(({ id }) => describeBone(after, after.nodes[id] as BoneNode)))
+    },
+  ),
+
+  tool(
+    'reset_pose',
+    'Puts every bone of a skeleton back on its rest (bind) pose. Only bones of a skeleton bound to a mesh have a rest pose; others stay as they are.',
+    z.object({ id: z.string() }),
+    { properties: { id: { type: 'string', description: 'armature id (or one of its bones)' } }, required: ['id'] },
+    (a) => {
+      const armature = armatureOf(getScene(), a.id)
+      doc().execute(resetPose(armature.id))
+      return text('ok')
     },
   ),
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@kivora/nextjs', () => ({ toast: { info: () => {}, error: () => {}, success: () => {} } }))
 import { createProject } from '@/core/project/factory'
 import { createHistory } from '@/core/history/history'
+import { addSkeleton } from '@/core/commands/rig-commands'
 import { SCENE_TOOLS, toolByName } from '@/lib/agent/scene-tools'
 import { useDocumentStore } from '@/stores/document-store'
 
@@ -83,5 +84,59 @@ describe('scene tools for agents', () => {
     expect(history.past).toHaveLength(1)
     useDocumentStore.getState().undo()
     expect(Object.keys(useDocumentStore.getState().history.present.scene.nodes)).toHaveLength(0)
+  })
+})
+
+describe('rig tools for agents', () => {
+  const skeleton = () => {
+    useDocumentStore.getState().execute(
+      addSkeleton('Rig', [
+        { name: 'hips', parent: null, head: [0, 1, 0], tail: [0, 1.2, 0] },
+        { name: 'spine', parent: 'hips', head: [0, 1.2, 0], tail: [0, 1.5, 0] },
+      ]),
+    )
+    const scene = useDocumentStore.getState().history.present.scene
+    const armature = Object.values(scene.nodes).find((n) => n.kind === 'armature')!
+    return armature.id
+  }
+
+  it('reads the skeleton with parents first and world positions', async () => {
+    const id = skeleton()
+    const res = await run('get_armature', { id })
+    expect(res.isError).toBeFalsy()
+    const [hips, spine] = res.json.bones
+    expect(hips.name).toBe('hips')
+    expect(hips.parentBoneId).toBeNull()
+    expect(spine.parentBoneId).toBe(hips.id)
+    expect(hips.world_head[1]).toBeCloseTo(1)
+    expect(spine.world_head[1]).toBeCloseTo(1.2)
+    expect(spine.world_tail[1]).toBeCloseTo(1.5)
+    // A bone id resolves to its armature too.
+    expect((await run('get_armature', { id: spine.id })).json.id).toBe(id)
+  })
+
+  it('poses several bones in one undo step, absolute and relative', async () => {
+    const id = skeleton()
+    const [hips, spine] = (await run('get_armature', { id })).json.bones
+    const pastBefore = useDocumentStore.getState().history.past.length
+    const posed = await run('pose_bones', { bones: [{ id: hips.id, rotation_deg: [0, 0, 90] }, { id: spine.id, rotation_deg: [10, 0, 0] }] })
+    expect(posed.isError).toBeFalsy()
+    expect(useDocumentStore.getState().history.past.length).toBe(pastBefore + 1)
+    const node = (bone: string) => useDocumentStore.getState().history.present.scene.nodes[bone]!
+    expect(node(hips.id).transform.rotation[2]).toBeCloseTo(Math.PI / 2)
+    // The child follows its parent: the spine now starts to the side of the hips, not above.
+    expect(posed.json[1].world_head[0]).toBeCloseTo(-0.2)
+    expect(posed.json[1].world_head[1]).toBeCloseTo(1)
+    await run('pose_bones', { bones: [{ id: spine.id, rotation_deg: [5, 0, 0] }], relative: true })
+    expect(node(spine.id).transform.rotation[0]).toBeCloseTo((15 * Math.PI) / 180)
+  })
+
+  it('rejects objects that are not bones and bones of different skeletons', async () => {
+    const id = skeleton()
+    const cube = await run('add_primitive', { kind: 'cube' })
+    expect((await run('pose_bones', { bones: [{ id: cube.json.id, rotation_deg: [0, 0, 0] }] })).isError).toBe(true)
+    expect((await run('get_armature', { id: cube.json.id })).isError).toBe(true)
+    expect((await run('pose_bones', { bones: [{ id }] })).isError).toBe(true)
+    expect((await run('reset_pose', { id })).isError).toBeFalsy()
   })
 })
