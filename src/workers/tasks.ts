@@ -4,6 +4,7 @@ import type { PointCloudData } from '@/geometry/points/point-cloud'
 import { reconstructSurface, type ReconstructOptions } from '@/geometry/points/reconstruct'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops'
+import { hardSurface, type StraightenOptions } from '@/geometry/mesh/hard-surface'
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
 import { bakeMaps, type BakeOptions } from '@/geometry/bake/bake'
 import { printChecks, type PrintCheckOptions } from '@/geometry/print/print-checks'
@@ -38,6 +39,11 @@ export const TASKS = {
   },
   'mesh.mergeByDistance': (payload: { mesh: MeshData; distance: number }, ctx: TaskContext) => {
     const out = mergeByDistance(payload.mesh, payload.distance, ctx.progress)
+    return { result: out, transfer: meshTransfer(out.mesh) }
+  },
+  /** Hard surface (straighten flat faces, sharp edges, hard normals): returns counts too. */
+  'mesh.hardSurface': (payload: { mesh: MeshData; options: Partial<StraightenOptions> & { smoothAngle?: number } }) => {
+    const out = hardSurface(payload.mesh, payload.options)
     return { result: out, transfer: meshTransfer(out.mesh) }
   },
   'uv.smartUnwrap': (payload: { mesh: MeshData; options: UnwrapOptions }, ctx: TaskContext) => {

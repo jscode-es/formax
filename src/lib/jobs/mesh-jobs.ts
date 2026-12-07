@@ -266,3 +266,31 @@ export async function voxelRemeshSelection(voxelSize: number, options: { shellTh
     }),
   )
 }
+
+/**
+ * Hard surface (AI › Postprocess, Modeling › Clean-up): flat faces straightened and their edges
+ * sharpened, normals hard across sharp edges. For box-like objects; one undo step per mesh.
+ */
+export async function hardSurfaceSelection(options: { planeAngle?: number; smoothAngle?: number } = {}, nodeIds?: string[]): Promise<void> {
+  const targets = nodeIds ? meshesOf(nodeIds) : selectedMeshes()
+  if (!targets.length) {
+    toast.info(i18n.t('jobs.selectMesh'))
+    return
+  }
+  await Promise.all(
+    targets.map(async ({ node, mesh }) => {
+      const out = await runJob({
+        labelKey: 'jobs.tasks.hardSurface',
+        labelParams: { name: node.name },
+        run: ({ signal, setProgress }) => {
+          const copy = cloneMesh(mesh)
+          return runInWorker('mesh.hardSurface', { mesh: copy, options }, { signal, onProgress: setProgress, transfer: buffers(copy) })
+        },
+      })
+      if (!out) return
+      if (!out.planes) return void toast.info(i18n.t('jobs.hardSurfaceNothing', { name: node.name }))
+      useDocumentStore.getState().execute(replaceNodeMesh(node.id, out.mesh, 'history.hardSurface'))
+      toast.success(i18n.t('jobs.hardSurfaceDone', { name: node.name, planes: out.planes, moved: out.moved.toLocaleString() }))
+    }),
+  )
+}
