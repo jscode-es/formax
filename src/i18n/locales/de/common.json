@@ -828,7 +828,9 @@
       "hardSurfaceAngle": "Winkel für ebene Flächen (°)",
       "hardSurfaceNow": "Hard Surface auf Auswahl anwenden",
       "joinWeld": "Verschweißabstand beim Verbinden",
-      "snapTo": "Einrasten an"
+      "snapTo": "Einrasten an",
+      "ikKeepBend": "Beugerichtung beibehalten",
+      "ikMaxAngle": "Gelenkgrenze"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -945,7 +947,9 @@
       "autoHardSurface": "Für kantige Objekte (Möbel, Gebäude, Requisiten): begradigt ebene Flächen, schärft Kanten und schattiert scharfe Kanten hart. Für organische Objekte ausgeschaltet lassen.",
       "hardSurfaceAngle": "Wie stark die Flächen einer Region abweichen dürfen, damit sie als eben gilt. Höher = mehr ebene Regionen.",
       "joinWeld": "Beim Verbinden verschmelzen Vertices verschiedener Objekte, die näher als dieser Abstand liegen, sodass die Teile zusammenhängen. Mit 0 bleiben sie im selben Mesh getrennt.",
-      "snapTo": "Woran ein bewegtes Objekt haftet: Rasterschritte oder Vertices, Kanten bzw. Flächen anderer Objekte unter dem Zeiger. Mit Fläche setzt sich das Objekt auf die Oberfläche."
+      "snapTo": "Woran ein bewegtes Objekt haftet: Rasterschritte oder Vertices, Kanten bzw. Flächen anderer Objekte unter dem Zeiger. Mit Fläche setzt sich das Objekt auf die Oberfläche.",
+      "ikKeepBend": "Ellbogen oder Knie beugen sich weiter in die Richtung, die sie zu Beginn des Ziehens hatten, damit die Kette nicht auf die andere Seite springt.",
+      "ikMaxAngle": "Jedes Gelenk der Kette darf sich auf jeder Achse höchstens so weit aus seiner Ruhepose drehen. 0 = keine Grenze."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",

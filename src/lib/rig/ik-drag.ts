@@ -16,6 +16,16 @@ export interface IkDragState {
   dragId: string
   start: V3
   local: V3
+  /** Pole kept from the drag start (the way the chain was bent), when the chain has a joint. */
+  pole?: V3
+}
+
+/** Options of an IK drag (Rigging › IK). */
+export interface IkDragOptions {
+  /** Keep the bend direction the chain had when the drag started (a pole from the start pose). */
+  keepBend?: boolean
+  /** Each joint may turn at most this many radians from its rest pose on each axis (0 = free). */
+  maxAngle?: number
 }
 
 function localOf(scene: Scene, pose: PoseMap, id: string): TRS {
@@ -43,7 +53,16 @@ export function ikChain(scene: Scene, id: string, length: number): string[] {
  * Rotations for the chain of bone `id` so its joint follows the gizmo (`transform.position`, in
  * the bone's parent frame). `state` carries the drag start between events (pass the returned one).
  */
-export function ikDragRotations(scene: Scene, pose: PoseMap, id: string, transform: Transform, dragId: string, length: number, state: IkDragState | null): { chain: string[]; rotations: V3[]; state: IkDragState } | null {
+export function ikDragRotations(
+  scene: Scene,
+  pose: PoseMap,
+  id: string,
+  transform: Transform,
+  dragId: string,
+  length: number,
+  state: IkDragState | null,
+  options: IkDragOptions = {},
+): { chain: string[]; rotations: V3[]; state: IkDragState } | null {
   const chain = ikChain(scene, id, length)
   if (!chain.length) return null
   const last = chain[chain.length - 1]!
@@ -54,7 +73,7 @@ export function ikDragRotations(scene: Scene, pose: PoseMap, id: string, transfo
     parent[2]! * p[0]! + parent[6]! * p[1]! + parent[10]! * p[2]! + parent[14]!,
   ]
   const local = localOf(scene, pose, id).position as V3
-  const s = state && state.dragId === dragId && state.id === id ? state : { id, dragId, start: apply(local), local }
+  const s: IkDragState = state && state.dragId === dragId && state.id === id ? state : { id, dragId, start: apply(local), local, ...poleAtStart(scene, pose, chain, apply(local), options) }
   // The gizmo moves the bone in its parent's frame; that frame turns as the chain solves, so the
   // drag offset is taken in the current frame and added to where the joint started.
   const o = [transform.position[0] - s.local[0], transform.position[1] - s.local[1], transform.position[2] - s.local[2]]
@@ -64,6 +83,34 @@ export function ikDragRotations(scene: Scene, pose: PoseMap, id: string, transfo
     s.start[2] + parent[2]! * o[0]! + parent[6]! * o[1]! + parent[10]! * o[2]!,
   ]
   const root = scene.nodes[chain[0]!]!.parentId
-  const { rotations } = solveIk(worldOf(scene, pose, root), chain.map((c) => localOf(scene, pose, c)), s.local, target)
+  const max = options.maxAngle ?? 0
+  const limits = max > 0
+    ? chain.map((c) => {
+        const node = scene.nodes[c]!
+        const rest = (node.kind === 'bone' && node.rest?.rotation) || node.transform.rotation
+        return { min: rest.map((v) => v - max) as V3, max: rest.map((v) => v + max) as V3 }
+      })
+    : undefined
+  const { rotations } = solveIk(worldOf(scene, pose, root), chain.map((c) => localOf(scene, pose, c)), s.local, target, { ...(s.pole ? { pole: s.pole } : {}), ...(limits ? { limits } : {}) })
   return { chain, rotations, state: s }
+}
+
+/** The pole that keeps the chain bent the way it is now: past the middle joint, away from the root→end line. */
+function poleAtStart(scene: Scene, pose: PoseMap, chain: readonly string[], end: V3, options: IkDragOptions): { pole?: V3 } {
+  if (!options.keepBend || chain.length < 2) return {}
+  const head = (id: string): V3 => {
+    const m = worldOf(scene, pose, id)
+    return [m[12]!, m[13]!, m[14]!]
+  }
+  const root = head(chain[0]!)
+  const mid = head(chain[1]!)
+  const re: V3 = [end[0] - root[0], end[1] - root[1], end[2] - root[2]]
+  const reLen = Math.hypot(...re)
+  if (reLen < 1e-9) return {}
+  const t = ((mid[0] - root[0]) * re[0] + (mid[1] - root[1]) * re[1] + (mid[2] - root[2]) * re[2]) / (reLen * reLen)
+  const bend: V3 = [mid[0] - (root[0] + re[0] * t), mid[1] - (root[1] + re[1] * t), mid[2] - (root[2] + re[2] * t)]
+  const bl = Math.hypot(...bend)
+  // A straight chain has no bend to keep yet.
+  if (bl < reLen * 1e-3) return {}
+  return { pole: [mid[0] + (bend[0] / bl) * reLen, mid[1] + (bend[1] / bl) * reLen, mid[2] + (bend[2] / bl) * reLen] }
 }

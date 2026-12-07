@@ -40,6 +40,8 @@ export const riggingOptions: OptionsDefinition = {
       id: 'ikSettings',
       fields: [
         { id: 'ikChain', type: 'number', default: 2, min: 1, max: 10 },
+        { id: 'ikKeepBend', type: 'switch', default: true, helpKey: 'options.help.ikKeepBend' },
+        { id: 'ikMaxAngle', type: 'number', default: 0, min: 0, max: 180, step: 5, unit: '°', helpKey: 'options.help.ikMaxAngle' },
         { id: 'ikHint', type: 'note' },
       ],
     },

@@ -828,7 +828,9 @@
       "hardSurfaceAngle": "Angle de cara plana (°)",
       "hardSurfaceNow": "Aplica superfície dura a la selecció",
       "joinWeld": "Distància de soldadura en unir",
-      "snapTo": "Ajusta a"
+      "snapTo": "Ajusta a",
+      "ikKeepBend": "Mantén la direcció del plec",
+      "ikMaxAngle": "Límit de les articulacions"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -945,7 +947,9 @@
       "autoHardSurface": "Per a objectes en forma de caixa (mobles, edificis, atrezzo): endreça les cares planes, n'aguditza les arestes i ombreja dur les arestes vives. Deixa-ho desactivat per a objectes orgànics.",
       "hardSurfaceAngle": "Quant poden diferir les cares d'una regió per comptar com a plana. Més alt = més regions planes.",
       "joinWeld": "En unir, els vèrtexs d'objectes diferents més propers que això es fusionen i les peces queden connectades. Amb 0 continuen separades dins de la mateixa malla.",
-      "snapTo": "A què s'enganxa un objecte en moure'l: increments de la quadrícula, o vèrtexs, arestes o cares d'altres objectes sota el punter. Amb Cara, l'objecte es recolza sobre la superfície."
+      "snapTo": "A què s'enganxa un objecte en moure'l: increments de la quadrícula, o vèrtexs, arestes o cares d'altres objectes sota el punter. Amb Cara, l'objecte es recolza sobre la superfície.",
+      "ikKeepBend": "El colze o el genoll continuen doblegant-se cap on eren en començar a arrossegar, així la cadena no salta a l'altre costat.",
+      "ikMaxAngle": "Cada articulació de la cadena pot girar com a màxim això des de la seva postura de repòs en cada eix. 0 = sense límit."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",

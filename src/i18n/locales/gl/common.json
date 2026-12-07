@@ -828,7 +828,9 @@
       "hardSurfaceAngle": "Ángulo de cara plana (°)",
       "hardSurfaceNow": "Aplicar superficie dura á selección",
       "joinWeld": "Distancia de soldadura ao unir",
-      "snapTo": "Axustar a"
+      "snapTo": "Axustar a",
+      "ikKeepBend": "Manter a dirección do dobrez",
+      "ikMaxAngle": "Límite das articulacións"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -945,7 +947,9 @@
       "autoHardSurface": "Para obxectos en forma de caixa (mobles, edificios, atrezo): endereita as caras planas, afía as súas arestas e sombrea duro as arestas vivas. Déixao desactivado para obxectos orgánicos.",
       "hardSurfaceAngle": "Canto poden diferir as caras dunha rexión para contar como plana. Máis alto = máis rexións planas.",
       "joinWeld": "Ao unir, os vértices de obxectos distintos máis próximos ca isto fusiónanse e as pezas quedan conectadas. Con 0 seguen separadas dentro da mesma malla.",
-      "snapTo": "A que se pega un obxecto ao movelo: incrementos da grade, ou vértices, arestas ou caras doutros obxectos baixo o punteiro. Con Cara, o obxecto apóiase sobre a superficie."
+      "snapTo": "A que se pega un obxecto ao movelo: incrementos da grade, ou vértices, arestas ou caras doutros obxectos baixo o punteiro. Con Cara, o obxecto apóiase sobre a superficie.",
+      "ikKeepBend": "O cóbado ou o xeonllo seguen dobrándose cara a onde estaban ao comezar a arrastrar, así a cadea non salta ao outro lado.",
+      "ikMaxAngle": "Cada articulación da cadea pode xirar como moito isto desde a súa pose de repouso en cada eixe. 0 = sen límite."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",

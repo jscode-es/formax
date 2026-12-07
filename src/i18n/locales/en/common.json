@@ -804,7 +804,9 @@
       "hardSurfaceAngle": "Flat face angle (°)",
       "hardSurfaceNow": "Apply hard surface to the selection",
       "joinWeld": "Weld distance when joining",
-      "snapTo": "Snap to"
+      "snapTo": "Snap to",
+      "ikKeepBend": "Keep the bend direction",
+      "ikMaxAngle": "Joint limit"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -921,7 +923,9 @@
       "autoHardSurface": "For box-like objects (furniture, buildings, props): straightens flat faces, sharpens their edges and shades sharp edges hard. Leave it off for organic objects.",
       "hardSurfaceAngle": "How much the faces of a region may differ to count as flat. Higher = more flat regions.",
       "joinWeld": "Joining merges vertices of different objects closer than this, so the pieces become connected. 0 keeps them separate inside one mesh.",
-      "snapTo": "What a moved object sticks to: grid increments, or the vertices, edges or faces of other objects under the pointer. Face rests the object on the surface."
+      "snapTo": "What a moved object sticks to: grid increments, or the vertices, edges or faces of other objects under the pointer. Face rests the object on the surface.",
+      "ikKeepBend": "The elbow or knee keeps bending the way it was when the drag started, so the chain does not flip to the other side.",
+      "ikMaxAngle": "Each joint of the chain can turn at most this much from its rest pose on each axis. 0 = no limit."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",

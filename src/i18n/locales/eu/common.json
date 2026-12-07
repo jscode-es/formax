@@ -828,7 +828,9 @@
       "hardSurfaceAngle": "Aurpegi lauaren angelua (°)",
       "hardSurfaceNow": "Aplikatu gainazal gogorra hautapenari",
       "joinWeld": "Soldadura-distantzia batzean",
-      "snapTo": "Doitu honi"
+      "snapTo": "Doitu honi",
+      "ikKeepBend": "Mantendu tolestearen norabidea",
+      "ikMaxAngle": "Artikulazioen muga"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -945,7 +947,9 @@
       "autoHardSurface": "Kutxa formako objektuetarako (altzariak, eraikinak, atrezzoa): aurpegi lauak zuzentzen ditu, ertzak zorrozten ditu eta ertz biziak itzaldura gogorrarekin erakusten ditu. Utzi desaktibatuta objektu organikoetarako.",
       "hardSurfaceAngle": "Eskualde bateko aurpegiak zenbat desberdindu daitezkeen lautzat jotzeko. Handiagoa = eskualde lau gehiago.",
       "joinWeld": "Batzean, objektu desberdinetako erpinak hau baino hurbilago badaude bat egiten dute eta piezak lotuta geratzen dira. 0 eginda sare berean bereizita jarraitzen dute.",
-      "snapTo": "Objektu bat mugitzean zeri itsasten zaion: saretaren gehikuntzei, edo erakuslearen azpiko beste objektuen erpin, ertz edo aurpegiei. Aurpegiarekin, objektua gainazalean jartzen da."
+      "snapTo": "Objektu bat mugitzean zeri itsasten zaion: saretaren gehikuntzei, edo erakuslearen azpiko beste objektuen erpin, ertz edo aurpegiei. Aurpegiarekin, objektua gainazalean jartzen da.",
+      "ikKeepBend": "Ukondoak edo belaunak arrastatzen hastean zuten norabidean tolesten jarraitzen dute, kateak beste aldera salto egin ez dezan.",
+      "ikMaxAngle": "Kateko artikulazio bakoitzak gehienez hainbeste biratu dezake atseden-posetik ardatz bakoitzean. 0 = mugarik gabe."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",

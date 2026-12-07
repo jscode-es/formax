@@ -47,4 +47,24 @@ describe('inverse kinematics', () => {
     expect(p[1]).toBeGreaterThan(0.54)
     expect(r.error).toBeCloseTo(2 - 0.55, 2)
   })
+
+  it('points the elbow at the pole without moving the hand', () => {
+    const { chain, hand } = arm()
+    const target: V3 = [0.4, 0, 0]
+    for (const pole of [[0.2, 1, 0], [0.2, -1, 0], [0.2, 0, 1]] as V3[]) {
+      const r = solveIk(identity, chain, hand, target, { pole })
+      expect(r.error).toBeLessThan(1e-3)
+      // The elbow is the forearm's head: the upper arm's tip.
+      const elbow = effectorAt(chain.slice(0, 1), r.rotations.slice(0, 1), chain[1]!.position as V3)
+      const side = elbow[0] * 0 + elbow[1] * pole[1] + elbow[2] * pole[2]
+      expect(side).toBeGreaterThan(0.05)
+    }
+  })
+
+  it('keeps every joint inside its limits', () => {
+    const { chain, hand } = arm()
+    const limit = { min: [-0.2, -0.2, -0.2] as V3, max: [0.2, 0.2, 0.2] as V3 }
+    const r = solveIk(identity, chain, hand, [0, 0.5, 0], { limits: [limit, limit] })
+    for (const rot of r.rotations) for (let k = 0; k < 3; k++) expect(Math.abs(rot[k]!)).toBeLessThanOrEqual(0.2 + 1e-9)
+  })
 })

@@ -31,7 +31,12 @@ export function ikApplies(id: string): boolean {
  */
 export function ikDrag(id: string, transform: Transform, dragId: string): boolean {
   if (!ikApplies(id)) return false
-  const r = ikDragRotations(doc().history.present.scene, useAnimationStore.getState().pose, id, transform, dragId, chainLength(), drag)
+  const values = useOptionsStore.getState().values
+  const options = {
+    keepBend: (values['rigging.ikKeepBend'] as boolean | undefined) ?? true,
+    maxAngle: (Math.max(0, Number(values['rigging.ikMaxAngle'] ?? 0)) * Math.PI) / 180,
+  }
+  const r = ikDragRotations(doc().history.present.scene, useAnimationStore.getState().pose, id, transform, dragId, chainLength(), drag, options)
   if (!r) return false
   drag = r.state
   doc().execute(transformCommand(r.chain.map((c, i) => ({ id: c, transform: { rotation: r.rotations[i]! } })), `gizmo:${dragId}`))

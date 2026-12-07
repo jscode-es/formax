@@ -804,7 +804,9 @@
       "hardSurfaceAngle": "Ángulo de cara plana (°)",
       "hardSurfaceNow": "Aplicar superficie dura a la selección",
       "joinWeld": "Distancia de soldadura al unir",
-      "snapTo": "Ajustar a"
+      "snapTo": "Ajustar a",
+      "ikKeepBend": "Mantener la dirección del doblez",
+      "ikMaxAngle": "Límite de las articulaciones"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -921,7 +923,9 @@
       "autoHardSurface": "Para objetos de caja (muebles, edificios, props): endereza las caras planas, vuelve vivas sus aristas y sombrea duro las aristas marcadas. En objetos orgánicos, mejor dejarlo apagado.",
       "hardSurfaceAngle": "Cuánto pueden diferir las caras de una zona para tratarla como plana. Más alto = más zonas planas.",
       "joinWeld": "Al unir, los vértices de objetos distintos más cercanos que esto se fusionan y las piezas quedan conectadas. Con 0 siguen separadas dentro de la misma malla.",
-      "snapTo": "A qué se pega un objeto al moverlo: incrementos de la cuadrícula, o vértices, aristas o caras de otros objetos bajo el puntero. Con Cara, el objeto se apoya sobre la superficie."
+      "snapTo": "A qué se pega un objeto al moverlo: incrementos de la cuadrícula, o vértices, aristas o caras de otros objetos bajo el puntero. Con Cara, el objeto se apoya sobre la superficie.",
+      "ikKeepBend": "El codo o la rodilla siguen doblándose hacia donde estaban al empezar a arrastrar, así la cadena no salta al otro lado.",
+      "ikMaxAngle": "Cada articulación de la cadena puede girar como mucho esto desde su pose de reposo en cada eje. 0 = sin límite."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",

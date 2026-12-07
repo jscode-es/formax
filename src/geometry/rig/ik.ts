@@ -12,6 +12,13 @@ export interface IkOptions {
   iterations?: number
   /** Stop when the effector is this close to the target (world units). */
   tolerance?: number
+  /**
+   * Pole (world point): after solving, the chain turns around the root→effector line so the
+   * second bone's joint (elbow, knee) points towards it. Keeps the bend from flipping.
+   */
+  pole?: V3
+  /** Per bone (root first): allowed local Euler XYZ range in radians; null = free. */
+  limits?: readonly ({ min: V3; max: V3 } | null | undefined)[]
 }
 
 export interface IkResult {
@@ -100,10 +107,45 @@ export function solveIk(parentWorld: Mat4, chain: readonly TRS[], effector: V3, 
       // Keep the scale out of the rotation (bones are rarely scaled; normalise the columns).
       const s = locals[i]!.scale
       for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) local[c * 4 + r]! /= s[c] || 1
-      locals[i]!.rotation = eulerXYZ(local)
+      locals[i]!.rotation = clampRotation(eulerXYZ(local), opts.limits?.[i])
       w = worlds()
     }
     error = len(sub(effectorWorld(), target))
   }
+  if (opts.pole && locals.length >= 2) {
+    // Swing the whole chain around the root→effector line: the effector stays where it is.
+    const root: V3 = [w[0]![12]!, w[0]![13]!, w[0]![14]!]
+    const end = effectorWorld()
+    const mid: V3 = [w[1]![12]!, w[1]![13]!, w[1]![14]!]
+    const axisRaw = sub(end, root)
+    const al = len(axisRaw)
+    if (al > 1e-9) {
+      const axis: V3 = [axisRaw[0] / al, axisRaw[1] / al, axisRaw[2] / al]
+      const flat = (p: V3): V3 => {
+        const d = sub(p, root)
+        const k = dot(d, axis)
+        return [d[0] - axis[0] * k, d[1] - axis[1] * k, d[2] - axis[2] * k]
+      }
+      const m = flat(mid)
+      const q = flat(opts.pole)
+      if (len(m) > 1e-9 && len(q) > 1e-9) {
+        const angle = Math.atan2(dot(cross(m, q), axis), dot(m, q))
+        if (Math.abs(angle) > 1e-6) {
+          const rotated = multiply(rotationAbout(root, axis, angle), w[0]!)
+          const local = multiply(invert(parentWorld)!, rotated)
+          const s = locals[0]!.scale
+          for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) local[c * 4 + r]! /= s[c] || 1
+          locals[0]!.rotation = clampRotation(eulerXYZ(local), opts.limits?.[0])
+          w = worlds()
+          error = len(sub(effectorWorld(), target))
+        }
+      }
+    }
+  }
   return { rotations: locals.map((l) => l.rotation), error }
+}
+
+function clampRotation(r: V3, limit: { min: V3; max: V3 } | null | undefined): V3 {
+  if (!limit) return r
+  return [0, 1, 2].map((k) => Math.min(limit.max[k]!, Math.max(limit.min[k]!, r[k]!))) as V3
 }
