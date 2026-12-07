@@ -18,3 +18,9 @@ next-env.d.ts
 # Python
 __pycache__/
 *.pyc
+
+# Sentry Config File
+.sentryclirc
+
+# CDN staging (scripts/cdn/build-latest.mjs)
+cdn-out/

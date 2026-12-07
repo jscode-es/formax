@@ -67,6 +67,21 @@ Dependencias futuras ya evaluadas: meshoptimizer (MIT), Manifold (Apache 2.0), Q
 | L6 | Pantalla de créditos con avisos de licencia | Pendiente (B18) |
 | L7 | Revisión legal antes de distribuir | Pendiente |
 
+## 6. Qué pesos se pueden alojar en el CDN de ForMax (ADR 0030)
+
+Servir pesos desde `cdn.formax3d.app` es **distribuirlos a terceros**, aunque solo los descargue nuestra app: cuenta lo que diga cada licencia sobre distribución. Revisado el 2026-12-07 (no es asesoramiento jurídico; confirmar con un abogado antes de distribuir comercialmente):
+
+| Pesos | Licencia | ¿Se alojan? | Condiciones |
+|---|---|---|---|
+| **Hunyuan3D-2 / 2mini / Paint, HunyuanDiT** (Tencent) | Tencent Hunyuan (3D 2.0) Community License | **No** | La licencia no se aplica en la UE, el Reino Unido ni Corea del Sur y solo permite distribuir dentro de su «Territorio». Un CDN público los entregaría también fuera de él. Siguen bajándose de Hugging Face, con el aviso y la aceptación que ya tiene la app |
+| **TRELLIS-image-large, TRELLIS-text-large, TRELLIS.2-4B** (Microsoft) | MIT | Sí | Conservar el aviso de copyright y la licencia MIT junto a los archivos |
+| **TripoSG** (VAST) y **sdxl-vae-fp16-fix** | MIT | Sí | Igual |
+| **DINOv3 ViT-L/16** (Meta; lo usa TRELLIS.2) | DINOv3 License | No por ahora | La licencia permite redistribuir, pero exige entregar una copia del acuerdo con los pesos y mostrar «Built with DINOv3» en la web, la interfaz o la documentación; además en Hugging Face está tras una aceptación explícita. Mientras no se cumpla todo eso, sigue viniendo de Hugging Face con el token del usuario |
+| **Stable Diffusion XL base 1.0** (lo usa TripoSG con texto) | CreativeML Open RAIL++-M | No por ahora | Permite redistribuir con la licencia y sus restricciones de uso; pendiente de decidir |
+| **CLIP ViT-L/14** (lo usa TRELLIS-text) | Ver la fila de TRELLIS text en la sección 2 | No por ahora | Pendiente de aclarar la licencia de los pesos |
+
+Lo que se aloja está en `cdn/models.config.json`. Añadir una carpeta ahí exige añadir antes su fila a esta tabla.
+
 ## Fuentes
 
 - Hunyuan3D-2 (licencia): https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE
@@ -78,3 +93,6 @@ Dependencias futuras ya evaluadas: meshoptimizer (MIT), Manifold (Apache 2.0), Q
 - Step1X-3D: https://huggingface.co/stepfun-ai/Step1X-3D
 - TripoSG: https://github.com/VAST-AI-Research/TripoSG
 - Pixal3D (ficha): https://huggingface.co/TencentARC/Pixal3D/blob/main/README.md
+- Tencent Hunyuan 3D 2.0 Community License (territorio y distribución): https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE
+- DINOv3 License (redistribución y «Built with DINOv3»): https://ai.meta.com/resources/models-and-libraries/dinov3-license
+- TRELLIS.2-4B (MIT): https://huggingface.co/microsoft/TRELLIS.2-4B

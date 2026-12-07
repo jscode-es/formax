@@ -1,26 +1,34 @@
 /**
  * Update check helpers (B18.2), shared by the main process and tests: semantic version
- * comparison and reading the latest GitHub release. Pure TS.
+ * comparison and reading `app/latest.json` from the ForMax CDN. Pure TS.
  */
+import { DOWNLOAD_PAGE, isCdnUrl, SHA256, type CdnPlatform } from '../cdn/config'
 
-/** Public releases of ForMax (installers are attached there by the release workflow). */
-export const RELEASES_API = 'https://api.github.com/repos/jscode-es/formax/releases/latest'
-export const RELEASES_PAGE = 'https://github.com/jscode-es/formax/releases'
+/** Installer of one platform, as published in `latest.json`. */
+export interface UpdateDownload {
+  url: string
+  size: number
+  sha256: string
+}
 
 export interface UpdateInfo {
   current: string
   latest: string | null
   available: boolean
-  /** Release page to download from (always under RELEASES_PAGE). */
+  /** The installed version is older than the minimum supported one: updating is not optional. */
+  mandatory?: boolean
+  /** Page to get ForMax by hand (used when there is no installer for this platform). */
   url: string
-  /** Release notes of the latest release (Markdown, as published on GitHub; trimmed). */
+  /** Installer for this platform, verified with its SHA-256 after downloading. */
+  download?: UpdateDownload
+  /** Release notes (Markdown; trimmed). */
   notes?: string
-  /** When the latest release was published (ISO 8601). */
+  /** When the latest version was published (ISO 8601). */
   publishedAt?: string
   error?: string
 }
 
-/** Longest release notes kept (the dialog links to the page for the rest). */
+/** Longest release notes kept. */
 export const MAX_NOTES = 8000
 
 /** Numeric parts and pre-release tag of "v1.2.3-beta.1". */
@@ -42,18 +50,36 @@ export function compareVersions(a: string, b: string): number {
   return pa.pre < pb.pre ? -1 : 1
 }
 
-/** UpdateInfo from the GitHub "latest release" JSON (drafts and pre-releases never count). */
-export function readRelease(current: string, json: unknown): UpdateInfo {
-  const r = json as { tag_name?: unknown; html_url?: unknown; draft?: unknown; prerelease?: unknown; body?: unknown; published_at?: unknown } | null
-  const tag = typeof r?.tag_name === 'string' ? r.tag_name : null
-  if (!tag || r?.draft === true || r?.prerelease === true) return { current, latest: null, available: false, url: RELEASES_PAGE }
-  const page = typeof r?.html_url === 'string' && r.html_url.startsWith(`${RELEASES_PAGE}/`) ? r.html_url : RELEASES_PAGE
-  const latest = tag.replace(/^v/, '')
-  const info: UpdateInfo = { current, latest, available: compareVersions(latest, current) > 0, url: page }
-  if (typeof r?.body === 'string' && r.body.trim()) {
-    const body = r.body.replace(/\r\n/g, '\n').trim()
+/** A version this file can compare ("1.2.3", "v1.2", "1.0.0-beta.1"). */
+export const isVersion = (v: unknown): v is string => typeof v === 'string' && parse(v) !== null
+
+function readDownload(raw: unknown): UpdateDownload | undefined {
+  const d = raw as { url?: unknown; size?: unknown; sha256?: unknown } | null
+  if (!d || !isCdnUrl(d.url) || typeof d.sha256 !== 'string' || !SHA256.test(d.sha256)) return undefined
+  if (typeof d.size !== 'number' || !Number.isSafeInteger(d.size) || d.size <= 0) return undefined
+  return { url: d.url, size: d.size, sha256: d.sha256.toLowerCase() }
+}
+
+/**
+ * UpdateInfo from the CDN's `latest.json`:
+ * { version, minSupportedVersion?, notes?, publishedAt?, platforms: { "windows-x64": { url, size, sha256 }, … } }.
+ * Anything malformed is ignored rather than trusted (no version = "no update").
+ */
+export function readLatest(current: string, json: unknown, platform: CdnPlatform | null): UpdateInfo {
+  const r = json as { version?: unknown; minSupportedVersion?: unknown; notes?: unknown; publishedAt?: unknown; platforms?: unknown } | null
+  if (!r || !isVersion(r.version)) return { current, latest: null, available: false, url: DOWNLOAD_PAGE }
+  const latest = r.version.trim().replace(/^v/, '')
+  const available = compareVersions(latest, current) > 0
+  const info: UpdateInfo = { current, latest, available, url: DOWNLOAD_PAGE }
+  // Mandatory only makes sense when there is something newer to move to.
+  if (available && isVersion(r.minSupportedVersion) && compareVersions(current, r.minSupportedVersion) < 0) info.mandatory = true
+  const platforms = r.platforms as Record<string, unknown> | null | undefined
+  const download = platform && platforms && typeof platforms === 'object' ? readDownload(platforms[platform]) : undefined
+  if (available && download) info.download = download
+  if (typeof r.notes === 'string' && r.notes.trim()) {
+    const body = r.notes.replace(/\r\n/g, '\n').trim()
     info.notes = body.length > MAX_NOTES ? `${body.slice(0, MAX_NOTES).trimEnd()}…` : body
   }
-  if (typeof r?.published_at === 'string' && !Number.isNaN(Date.parse(r.published_at))) info.publishedAt = r.published_at
+  if (typeof r.publishedAt === 'string' && !Number.isNaN(Date.parse(r.publishedAt))) info.publishedAt = r.publishedAt
   return info
 }

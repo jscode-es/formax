@@ -37,8 +37,10 @@ export const settingsSchema = z.object({
   cloudAiEnabled: z.boolean().catch(true),
   /** OS notification when a long task ends while the app is in the background. */
   systemNotifications: z.boolean().catch(true),
-  /** Ask GitHub for a newer release at startup (off: ForMax never needs the network). */
-  checkUpdatesOnStart: z.boolean().catch(false),
+  /** Look for a newer version at startup (CDN, at most once every 24 h; quiet when offline). */
+  checkUpdatesOnStart: z.boolean().catch(true),
+  /** Welcome steps at startup; the dialog's "do not show again" turns it off. */
+  showOnboarding: z.boolean().catch(true),
   /** Run plugins (B17.1); off = none is loaded. */
   pluginsEnabled: z.boolean().catch(true),
   /** Plugin ids turned off one by one. */

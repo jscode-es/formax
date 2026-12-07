@@ -1,6 +1,7 @@
 import i18n from '@/i18n'
 import { checkAiHealth } from '@/lib/ai/generate'
 import { checkLocalLlm } from '@/lib/ai/local-llm'
+import { checkRequiredModels } from '@/lib/ai/required-models'
 import { loadConversation } from '@/lib/assistant/conversation-persistence'
 import { loadSettings } from '@/lib/settings/persistence'
 import { installUiLogging } from '@/lib/logging/logger'
@@ -69,6 +70,8 @@ export const BOOT_STEPS: BootStep[] = [
       void checkAiHealth()
       // The assistant's local model: downloaded in the background when missing (job queue).
       void checkLocalLlm()
+      // Models the CDN marks as required: downloaded on their own when missing or behind.
+      void checkRequiredModels()
       let timer: ReturnType<typeof setTimeout> | undefined
       useOptionsStore.subscribe((s, prev) => {
         const keys = ['ai.aiShapeModel']

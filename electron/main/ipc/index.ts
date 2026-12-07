@@ -6,7 +6,7 @@ import { registerAiHandlers } from './ai'
 import { registerFsHandlers } from './fs'
 import { registerLlmHandlers } from './llm'
 import { detectHardware } from '../system/hardware'
-import { checkForUpdate } from '../services/update-check'
+import { cancelUpdateDownload, checkForUpdate, downloadUpdate, openDownloadedUpdate } from '../services/update-check'
 import { registerPluginHandlers } from '../plugins/plugins'
 import { registerQuadRemeshHandlers } from '../tools/quad-remesh'
 
@@ -30,7 +30,10 @@ export function registerIpcHandlers(): void {
   }))
 
   ipcMain.handle(IpcChannels.appGetHardware, () => detectHardware())
-  ipcMain.handle(IpcChannels.appCheckUpdate, () => checkForUpdate())
+  ipcMain.handle(IpcChannels.appCheckUpdate, (_e, auto: unknown) => checkForUpdate(auto === true))
+  ipcMain.handle(IpcChannels.appDownloadUpdate, (e) => downloadUpdate((p) => !e.sender.isDestroyed() && e.sender.send(IpcChannels.appUpdateProgress, p)))
+  ipcMain.on(IpcChannels.appCancelUpdateDownload, () => cancelUpdateDownload())
+  ipcMain.handle(IpcChannels.appShowUpdateFile, () => openDownloadedUpdate())
 
   ipcMain.on(IpcChannels.windowMinimize, (event) => {
     BrowserWindow.fromWebContents(event.sender)?.minimize()

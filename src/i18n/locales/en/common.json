@@ -102,7 +102,10 @@
     "about": "About ForMax",
     "versions": "Versions…",
     "toggleXray": "X-ray",
-    "logs": "Activity log"
+    "logs": "Activity log",
+    "welcome": "Welcome",
+    "reportBug": "Report a Bug…",
+    "requestFeature": "Suggest a Feature…"
   },
   "project": {
     "untitled": "Untitled",
@@ -326,7 +329,8 @@
     "tweak": "Move vertex",
     "strip": "Quad strip",
     "polygroupPaint": "Paint groups",
-    "saveMaterial": "Save to library"
+    "saveMaterial": "Save to library",
+    "hardSurface": "Hard surface"
   },
   "ai": {
     "fromText": "From Text",
@@ -424,7 +428,24 @@
     },
     "textNoteCloud": "{{name}} builds the model on its servers from the description, with your account.",
     "textNoteDirect": "{{name}} builds the model directly from the description.",
-    "textNoteSdxl": "TripoSG first draws the description as an image (SDXL) and then builds the model from it."
+    "textNoteSdxl": "TripoSG first draws the description as an image (SDXL) and then builds the model from it.",
+    "imageBatchNote": "Each image becomes its own model, one after another, in a row, with the project style and in a library collection. Use images of different objects; for several angles of the same object, use Multiview. Up to {{max}} images.",
+    "addImages": "Add images",
+    "clearImages": "Remove the {{count}} images",
+    "pickImages": "Choose images",
+    "needImages": "Add at least one image.",
+    "imageNotSupported": "{{name}} does not generate from images.",
+    "batchTab": "Batch",
+    "prepIssues": {
+      "lowResolution": "Low resolution (under 768 px)",
+      "blurry": "Blurry image",
+      "touchesEdge": "The object touches the edge: it may be cut off",
+      "busyBackground": "Busy background",
+      "severalObjects": "There seem to be several objects",
+      "noObject": "The object cannot be told apart from the background",
+      "tooSmall": "The object takes up little of the image"
+    },
+    "prepOk": "Image ready"
   },
   "timeline": {
     "view": "View",
@@ -525,7 +546,14 @@
     "deleteDescription": "The model file will be deleted. This can't be undone.",
     "materialAdded": "Material “{{name}}” saved to the library.",
     "materialApplied_one": "Material “{{name}}” applied to {{count}} object.",
-    "materialApplied_other": "Material “{{name}}” applied to {{count}} objects."
+    "materialApplied_other": "Material “{{name}}” applied to {{count}} objects.",
+    "defaults": {
+      "characters": "Characters",
+      "props": "Props",
+      "environments": "Environments",
+      "vehicles": "Vehicles",
+      "print": "3D printing"
+    }
   },
   "options": {
     "activeObject": "Active object",
@@ -578,7 +606,8 @@
       "polygroups": "Polygroups",
       "mocap": "Motion capture",
       "quadRemeshSettings": "Quad remesh",
-      "artDirector": "Art director (agent)"
+      "artDirector": "Art director (agent)",
+      "aiPrep": "Prepare image"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -588,6 +617,7 @@
       "octree": "Octree resolution",
       "seed": "Seed",
       "aiTextureModel": "Texture model",
+      "paintResolution": "New resolution",
       "atlasResolution": "Atlas resolution",
       "faceLimit": "Face limit before painting",
       "delight": "Neutralize reference lighting",
@@ -711,7 +741,6 @@
       "material": "Material",
       "paintValue": "Value (roughness / metallic)",
       "brushHardness": "Hardness",
-      "paintResolution": "New resolution",
       "paintLayers": "Layers",
       "environmentLight": "Studio environment light",
       "environmentIntensity": "Environment strength",
@@ -764,7 +793,13 @@
       "reviewFocus": "What to review",
       "reviewAttempts": "Correction rounds",
       "reviewModel": "Review the selection with the agent",
-      "improvePrompt": "Improve the description with the agent"
+      "improvePrompt": "Improve the description with the agent",
+      "trellisResolution": "Voxel resolution",
+      "prepFrame": "Frame the object",
+      "prepBackground": "Background of transparent areas",
+      "autoHardSurface": "Hard surface after generating",
+      "hardSurfaceAngle": "Flat face angle (°)",
+      "hardSurfaceNow": "Apply hard surface to the selection"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -840,11 +875,15 @@
       "shake": "Shake head",
       "reviewAll": "Shape and texture",
       "reviewShape": "Shape only",
-      "reviewTexture": "Texture only"
+      "reviewTexture": "Texture only",
+      "prepKeep": "Leave as is",
+      "prepWhite": "White",
+      "prepGray": "Grey"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
       "faceLimit": "The model is simplified to this face count before texturing. 0 keeps all.",
+      "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size.",
       "delight": "Removes shadows and highlights from the reference image for a clean base color.",
       "dyntopo": "After each stroke, subdivides the touched area until its edges are shorter than Detail size (in pixels, relative to the brush radius). Measured pause: ~0.5 s at 100k triangles, ~1.4 s at 1M. It only adds detail; use Remesh to even out the whole mesh.",
       "adaptive": "0 = uniform density; 1 = more polygons where curvature is higher.",
@@ -856,7 +895,6 @@
       "lodStep": "Share of triangles each level keeps from the previous one. Creates hidden \"_LOD1\", \"_LOD2\"… objects, the naming engines such as Unity group on import.",
       "voxelSize": "Detail size: smaller is finer and slower. Merges overlapping pieces and leaves even triangles; UVs are lost.",
       "hollow": "\"Hollow\" makes the part hollow with walls this thick (saves material and time). Remember drain holes for resin.",
-      "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size.",
       "environmentLight": "Lights with a procedural studio (no files), also in the viewport's Lit mode.",
       "renderSamples": "More than 4 renders at twice the size and downsamples (finer anti-aliasing).",
       "reconstructVoxel": "Cell size when rebuilding a point cloud; 0 works it out from the point spacing.",
@@ -867,7 +905,12 @@
       "quadSymmetryX": "Remeshes the x ≥ 0 half and mirrors it: both halves match and the seam lies on x = 0 (object coordinates). The mesh must be closed.",
       "reviewAgent": "Uses the agent you already have installed and signed in (Claude Code, Copilot CLI or Codex CLI). It renders the model from six views, compares it with its description and reference and fixes it. Everything it changes is a proposal you can keep or discard.",
       "reviewAttempts": "0 = review only: it explains what it would fix without changing anything. Each round may regenerate or retexture, which takes minutes and uses the GPU.",
-      "aiTextureModel": "Local: runs on your computer and needs a reference image (one is drawn if missing). API: Meshy or Tripo paint on their servers with your key, from the reference image or a description, with PBR maps."
+      "aiTextureModel": "Local: runs on your computer and needs a reference image (one is drawn if missing). API: Meshy or Tripo paint on their servers with your key, from the reference image or a description, with PBR maps.",
+      "trellisResolution": "TRELLIS.2: 512 is faster and uses less VRAM; 1024 gives finer detail.",
+      "prepFrame": "Crops the image to the object and centres it in a square with a margin before sending it to the model.",
+      "prepBackground": "For images with transparency, fills the background. In opaque photos the model removes the background itself.",
+      "autoHardSurface": "For box-like objects (furniture, buildings, props): straightens flat faces, sharpens their edges and shades sharp edges hard. Leave it off for organic objects.",
+      "hardSurfaceAngle": "How much the faces of a region may differ to count as flat. Higher = more flat regions."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -887,7 +930,10 @@
     "placeholders": {
       "motionPrompt": "e.g. \"walk fast for 4 seconds\""
     },
-    "paidOff": "turned off"
+    "paidOff": "turned off",
+    "multiview": "Multiview",
+    "multiviewHint": "Accepts several views of the object (front, side, back…)",
+    "noApiKey": "API key missing: set it in AI › Manage models"
   },
   "common": {
     "cancel": "Cancel",
@@ -972,7 +1018,8 @@
     "newClip": "New clip {{name}}",
     "selectClip": "Switch to clip {{name}}",
     "renameClip": "Rename clip to {{name}}",
-    "deleteClip": "Delete clip {{name}}"
+    "deleteClip": "Delete clip {{name}}",
+    "hardSurface": "Hard surface"
   },
   "outliner": {
     "title": "Scene",
@@ -1046,7 +1093,8 @@
       "seamUnwrap": "Unwrap by seams \"{{name}}\"",
       "compare": "Compare \"{{name}}\" with the original",
       "reconstruct": "Surface from \"{{name}}\"",
-      "quadRemesh": "Quad remesh {{name}}"
+      "quadRemesh": "Quad remesh {{name}}",
+      "hardSurface": "Hard surface · {{name}}"
     },
     "selectMesh": "Select at least one mesh.",
     "merged_one": "{{count}} vertex merged in “{{name}}”",
@@ -1058,7 +1106,9 @@
     "subdivideLimit": "“{{name}}” was not subdivided: it would have {{tris}} triangles and the limit is {{limit}}",
     "remeshed": "\"{{name}}\" remeshed: {{tris}} triangles",
     "remeshCoarser": "\"{{name}}\": voxel size raised to {{size}} to stay within memory ({{tris}} triangles)",
-    "remeshEmpty": "\"{{name}}\" produced no surface: is it closed? Repair it first"
+    "remeshEmpty": "\"{{name}}\" produced no surface: is it closed? Repair it first",
+    "hardSurfaceNothing": "{{name}}: no flat faces to straighten.",
+    "hardSurfaceDone": "{{name}}: {{planes}} flat faces straightened, {{moved}} vertices adjusted."
   },
   "edit": {
     "toggle": "Edit mode",
@@ -1128,6 +1178,12 @@
       "build": "Compiling native extensions"
     },
     "outdated": "Needs an update (its setup changed). Downloads and weights are reused.",
+    "pause": "Pause",
+    "paused": "Download of \"{{name}}\" paused. Click Download to continue where it stopped.",
+    "downloadDetail": "{{received}} of {{total}} · {{speed}}/s · {{eta}} left",
+    "downloadDetailNoEta": "{{received}} of {{total}} · {{speed}}/s",
+    "filesUpdate": "There are new files for this model (version {{version}}, {{size}}). It keeps working with the ones it has.",
+    "requiredDownloading": "ForMax is downloading what it needs: {{names}}. You can keep working; it shows in the job queue.",
     "update": "Update",
     "needsUpdate": "{{name}} needs an update: open it in the model manager.",
     "hw": {
@@ -1217,7 +1273,15 @@
     "paidSwitch": "Paid models (Tripo, Meshy, Rodin)",
     "paidOnDesc": "On: they can be chosen and use your credits on each service.",
     "paidOffDesc": "Off: the app does not use them or spend credits. Your keys are kept.",
-    "paidOffBadge": "Turned off"
+    "paidOffBadge": "Turned off",
+    "hf": {
+      "needs": "Needs a Hugging Face token:",
+      "accept": "accept the license here",
+      "saved": "token saved",
+      "missing": "no token",
+      "add": "Add token in Settings",
+      "edit": "Change token"
+    }
   },
   "pointCloud": {
     "selectCloud": "Select a point cloud to see its settings.",
@@ -1513,7 +1577,7 @@
       "copilotAgent": "Copilot CLI: model and effort",
       "agentModelDesc": "Used by the next request to {{name}}. They can also be changed from the assistant.",
       "checkUpdatesOnStart": "Check for updates at startup",
-      "checkUpdatesOnStartDesc": "Asks GitHub for a newer version when ForMax opens. Off: the app never connects on its own.",
+      "checkUpdatesOnStartDesc": "Looks for a newer version when ForMax opens, at most once a day. With no connection nothing happens: the app works the same.",
       "pluginsEnabled": "Enable plugins",
       "pluginsEnabledDesc": "Runs installed plugins. Each runs isolated, without network, and only touches the scene through the permissions it declares.",
       "pluginsFolder": "Plugins folder",
@@ -1523,7 +1587,10 @@
       "logKeepSessions": "Log sessions",
       "logKeepSessionsDesc": "How many app starts the activity log keeps; the oldest are deleted.",
       "logMaxSessionMb": "Maximum size per session",
-      "logMaxSessionMbDesc": "At the limit only warnings and errors are kept (then nothing) until the next start."
+      "logMaxSessionMbDesc": "At the limit only warnings and errors are kept (then nothing) until the next start.",
+      "showOnboarding": "Show the welcome at startup",
+      "hfToken": "Hugging Face token",
+      "hfTokenDesc": "Some local models (TRELLIS.2) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted."
     },
     "accents": {
       "violet": "Violet",
@@ -1801,12 +1868,12 @@
   },
   "updates": {
     "available": "A new ForMax version is out: {{version}} (you have {{current}}).",
-    "download": "See download",
+    "download": "Go to download",
     "upToDate": "You have the latest version ({{version}}).",
     "failed": "Could not check for updates.",
     "desktopOnly": "Updates are checked in the desktop app.",
     "title": "Check for updates",
-    "description": "ForMax looks at the versions published on GitHub. It never downloads or installs anything on its own.",
+    "description": "ForMax looks at the latest published version. It downloads and installs nothing until you ask.",
     "checking": "Looking for a new version…",
     "failedHint": "Check your connection and try again. Details: {{error}}",
     "noReleases": "No versions have been published yet.",
@@ -1815,9 +1882,19 @@
     "publishedOn": "published on {{date}}",
     "notes": "What's new",
     "noNotes": "This version has no release notes.",
-    "manualInstall": "Download the installer from the release page and run it: your projects, library and settings are kept.",
+    "manualInstall": "Download the installer and run it: your projects, library and settings are kept.",
     "checkAgain": "Check again",
-    "seeWhatsNew": "See what's new"
+    "seeWhatsNew": "See what's new",
+    "mandatoryTitle": "ForMax needs to be updated",
+    "mandatory": "Version {{current}} is no longer supported. Install {{version}} to keep using ForMax.",
+    "downloadInstaller": "Download the installer",
+    "downloading": "Downloading the installer…",
+    "downloaded": "Installer downloaded and checked. Your projects, library and settings are kept.",
+    "installNow": "Install now",
+    "showInFolder": "Show in folder",
+    "downloadFailed": "The installer could not be downloaded. You can try again or download it from the browser.",
+    "openInBrowser": "Open in browser",
+    "cancelDownload": "Cancel download"
   },
   "uv": {
     "noSeams": "The mesh has no seams: it will be unwrapped by angles. Mark seams with the \"Mark seam\" tool.",
@@ -2008,6 +2085,8 @@
     "search": "Search the documentation…",
     "noResults": "No topics match.",
     "goToWorkspace": "Go to this workspace",
+    "screenshot": "Screenshot of “{{title}}”",
+    "enlarge": "Enlarge the screenshot",
     "sections": {
       "start": "Get started",
       "workspaces": "Workspaces",
@@ -2052,5 +2131,76 @@
       "agent": "Agent",
       "plugin": "Plugin"
     }
+  },
+  "onboarding": {
+    "previous": "Previous",
+    "next": "Next",
+    "start": "Get started",
+    "close": "Close",
+    "dontShowAgain": "Don't show again",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to ForMax",
+        "lead": "Your AI-first 2D and 3D creative studio.",
+        "body": "Model, sculpt, texture, animate and prepare your models for games or 3D printing in a single app. AI runs on your own computer, with no need for the cloud."
+      },
+      "ai": {
+        "title": "Create with AI",
+        "lead": "From an idea to a 3D model.",
+        "body": "Generate models from text, an image or several views and texture them with PBR materials. Use local models or cloud services, and project styles to keep everything consistent."
+      },
+      "workspaces": {
+        "title": "Workspaces",
+        "lead": "Every task with its own tools.",
+        "body": "Modeling, sculpting, UV and textures, painting, retopology, rigging, animation, rendering, 3D printing and 2D design. Switch workspaces from the bar on the left."
+      },
+      "agents": {
+        "title": "Assistant and agents",
+        "lead": "Ask for what you need in your own words.",
+        "body": "The local assistant suggests the next step. Claude Code, Codex or Copilot can edit the scene and the art director reviews your models. Always as a proposal: you decide whether to keep the changes."
+      },
+      "help": {
+        "title": "Shortcuts and help",
+        "lead": "Everything at your fingertips.",
+        "body": "F1 opens the documentation, Ctrl+Shift+P the command palette and Ctrl+, the settings, where you can change any shortcut. You can see this welcome again from Help › Welcome."
+      }
+    }
+  },
+  "feedback": {
+    "title": "Report a bug or suggest a feature",
+    "description": "Fill in the form and GitHub will open with the issue already written. You only need to review it and click \"Submit new issue\".",
+    "kinds": {
+      "bug": "Bug",
+      "feature": "Feature"
+    },
+    "fields": {
+      "title": "Title",
+      "bug": {
+        "description": "What happened?",
+        "details": "Steps to reproduce (optional)"
+      },
+      "feature": {
+        "description": "What would you like?",
+        "details": "Why is it useful? (optional)"
+      }
+    },
+    "placeholders": {
+      "bug": {
+        "title": "The app closes when exporting to GLB",
+        "description": "What happens and what you expected to happen.",
+        "details": "1. Open…\n2. Click…\n3. See the error"
+      },
+      "feature": {
+        "title": "Export to USDZ",
+        "description": "Describe the feature or improvement.",
+        "details": "Your use case, the problem it solves or how you work around it today."
+      }
+    },
+    "includeSystem": "Include the app version and my system details",
+    "note": "You need a GitHub account. The issue will be public: do not include keys, tokens or personal data.",
+    "cancel": "Cancel",
+    "submit": "Continue on GitHub",
+    "opened": "GitHub opened in your browser to submit the issue.",
+    "failed": "Could not open GitHub."
   }
 }

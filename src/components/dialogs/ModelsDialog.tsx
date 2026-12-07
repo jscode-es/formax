@@ -1,24 +1,25 @@
 'use client'
 
 import {
-  Ban, ChevronRight, CircleCheck, CircleStop, Cloud, Cpu, Download, ExternalLink, FlaskConical, HardDrive, Info, KeyRound, Scale, Search, Trash2, TriangleAlert, X,
+  Ban, ChevronRight, CircleCheck, CircleStop, Cloud, Cpu, Download, ExternalLink, FlaskConical, HardDrive, Info, KeyRound, Pause, RefreshCw, Scale, Search, Trash2, TriangleAlert, X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Icon, Input, InputGroup, InputGroupAddon, InputGroupButton,
-  Pagination, PaginationButton, PaginationContent, PaginationEllipsis, PaginationItem, Progress, ScrollArea, Switch, ToggleGroup, ToggleGroupItem,
+  Pagination, PaginationButton, PaginationContent, PaginationEllipsis, PaginationItem, Progress, ScrollArea, ToggleGroup, ToggleGroupItem,
 } from '@kivora/nextjs'
 import { AI_PROVIDERS, type AiProviderInfo } from '@/ai/providers/registry'
 import { CATALOG_FILTERS, filterCatalog, pageButtons, pageOf, type CatalogEntry, type CatalogFilter } from '@/core/ai/model-catalog'
 import { useCloudKeys } from '@/hooks/use-cloud-keys'
 import { useFormaxApi } from '@/hooks/use-formax-api'
-import { setCloudAiEnabled } from '@/lib/ai/cloud-switch'
 import { checkAiHealth, installAiModel } from '@/lib/ai/generate'
+import { toast } from '@/lib/notify/toast'
 import { useAiStore } from '@/stores/ai-store'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useSettingsStore } from '@/stores/settings-store'
-import type { RemoteAiProviderId } from '@shared/types/ai'
+import type { RemoteAiProviderId, StoredKeyId } from '@shared/types/ai'
+import { formatBytes, formatDuration } from '@shared/cdn/transfer'
 import type { ManagedModelEntry, ModelInstallProgress } from '@shared/types/ai-models'
 import { CloudKeyForm } from './CloudKeyForm'
 
@@ -107,20 +108,6 @@ export function ModelsDialog() {
           <DialogDescription>{t('aiModels.description')}</DialogDescription>
         </DialogHeader>
 
-        <label className="models-paid-switch">
-          <Switch
-            checked={paidOn}
-            onCheckedChange={(v: boolean) => {
-              setCloudAiEnabled(v)
-              void checkAiHealth()
-            }}
-          />
-          <span className="models-paid-text">
-            <strong>{t('aiModels.paidSwitch')}</strong>
-            <span>{paidOn ? t('aiModels.paidOnDesc') : t('aiModels.paidOffDesc')}</span>
-          </span>
-        </label>
-
         <div className="models-toolbar">
           <InputGroup size="sm" className="library-search models-search">
             <InputGroupAddon side="left">
@@ -155,7 +142,13 @@ export function ModelsDialog() {
           {!api && <p className="option-note">{t('project.desktopOnly')}</p>}
           {shown.items.map((row) =>
             row.local ? (
-              <LocalModelRow key={row.id} entry={row.local} progress={progress[row.local.info.id]} onRemove={remove} />
+              <LocalModelRow
+                key={row.id}
+                entry={row.local}
+                progress={progress[row.local.info.id]}
+                onRemove={remove}
+                hf={{ has: keys.configured('huggingface') }}
+              />
             ) : (
               <CloudServiceRow
                 key={row.id}
@@ -223,11 +216,13 @@ function capabilities(p: AiProviderInfo, t: (k: string) => string): string {
 }
 
 function LocalModelRow({
-  entry: { info, status, compat }, progress: p, onRemove,
+  entry: { info, status, compat }, progress: p, onRemove, hf,
 }: {
   entry: ManagedModelEntry
   progress: ModelInstallProgress | undefined
   onRemove: (id: ManagedModelEntry['info']['id'], name: string) => Promise<void>
+  /** Hugging Face token (models with gated weights). */
+  hf: { has: boolean }
 }) {
   const { t } = useTranslation()
   const unsupported = compat.level === 'unsupported'
@@ -300,11 +295,48 @@ function LocalModelRow({
             </ul>
           )}
         </details>
+        {info.hfGated && status.state !== 'installed' && (
+          <div className="model-hf">
+            <span className="model-meta">
+              <Icon icon={KeyRound} size={11} />
+              <span>
+                {t('aiModels.hf.needs')}{' '}
+                <a href={`https://huggingface.co/${info.hfGated.repo}`} target="_blank" rel="noreferrer">
+                  {t('aiModels.hf.accept')}
+                </a>
+                {' · '}
+                {hf.has ? <span className="model-state ok">{t('aiModels.hf.saved')}</span> : t('aiModels.hf.missing')}
+              </span>
+              <button type="button" className="link-button" onClick={() => {
+                  useDialogStore.getState().setModelsOpen(false)
+                  useDialogStore.getState().setSettingsOpen(true, 'ai')
+                }}>
+                {hf.has ? t('aiModels.hf.edit') : t('aiModels.hf.add')}
+              </button>
+            </span>
+          </div>
+        )}
         {installing && (
           <div className="model-progress">
             <span>{p ? `${t('aiModels.step', { step: p.step, steps: p.steps })} · ${t(p.stepKey)}` : t('aiModels.preparing')}</span>
             <Progress size="sm" value={p ? ((p.step - 1 + (p.progress ?? 0)) / p.steps) * 100 : undefined} />
+            {p?.download && p.download.total > 0 && (
+              <span className="model-download">
+                {t(p.download.etaSeconds != null && p.download.etaSeconds > 0 ? 'aiModels.downloadDetail' : 'aiModels.downloadDetailNoEta', {
+                  received: formatBytes(p.download.received),
+                  total: formatBytes(p.download.total),
+                  speed: formatBytes(Math.round(p.download.bytesPerSecond)),
+                  eta: formatDuration(p.download.etaSeconds ?? 0),
+                })}
+              </span>
+            )}
           </div>
+        )}
+        {!installing && status.update && (
+          <p className="model-update">
+            <Icon icon={RefreshCw} size={12} />
+            {t('aiModels.filesUpdate', { version: status.update.version, size: formatBytes(status.update.bytes) })}
+          </p>
         )}
         {status.state === 'outdated' && (
           <p className="model-error">
@@ -323,11 +355,31 @@ function LocalModelRow({
       </div>
       <div className="model-actions">
         {installing ? (
-          <Button size="sm" variant="ghost" onClick={() => window.formax?.ai.models.cancel(info.id)}>
-            <Icon icon={X} size={13} /> {t('common.cancel')}
-          </Button>
+          <>
+            {/* Pause keeps what is downloaded (installing again continues); cancel throws it away. */}
+            {p?.download && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  window.formax?.ai.models.cancel(info.id)
+                  toast.info(t('aiModels.paused', { name: info.name }))
+                }}
+              >
+                <Icon icon={Pause} size={13} /> {t('aiModels.pause')}
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => window.formax?.ai.models.cancel(info.id, true)}>
+              <Icon icon={X} size={13} /> {t('common.cancel')}
+            </Button>
+          </>
         ) : status.state === 'installed' ? (
           <>
+            {status.update && (
+              <Button size="sm" onClick={() => void installAiModel(info.id, info.name, { licenseAccepted: true })}>
+                <Icon icon={Download} size={13} /> {t('aiModels.update')}
+              </Button>
+            )}
             {status.running && (
               <Button
                 size="sm"
@@ -368,8 +420,8 @@ function CloudServiceRow({
   keychain: boolean
   editing: boolean
   onToggle: () => void
-  onSave: (id: RemoteAiProviderId, name: string, key: string) => Promise<boolean>
-  onClear: (id: RemoteAiProviderId, name: string) => Promise<void>
+  onSave: (id: StoredKeyId, name: string, key: string) => Promise<boolean>
+  onClear: (id: StoredKeyId, name: string) => Promise<void>
 }) {
   const { t } = useTranslation()
   const id = provider.id as RemoteAiProviderId

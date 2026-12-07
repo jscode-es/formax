@@ -4,11 +4,11 @@ import { IpcChannels } from '../../../shared/ipc/channels'
 import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../../shared/types/ai'
 import type { ManagedModelId } from '../../../shared/types/ai-models'
 import { generateWithEngine, imageWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
-import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel } from '../ai/runtime/installer'
+import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel, requiredModels } from '../ai/runtime/installer'
 import { MANAGED_MODELS } from '../ai/runtime/models'
 import { isRemoteProvider, REMOTE_PROVIDERS, REMOTE_TEXTURE_PROVIDERS, type RemoteAiProviderId } from '../../../shared/ai/remote-providers'
 import { generateRemote, textureRemote } from '../ai/remote/remote'
-import { clearKey, keyStatus, setKey } from '../ai/remote/keys'
+import { clearKey, KEY_IDS, keyStatus, setKey } from '../ai/remote/keys'
 
 /**
  * Local AI: models are downloaded and run by the app (see ai/runtime). The renderer never
@@ -20,7 +20,7 @@ const PROVIDER_MODEL: Record<Exclude<AiGenerateRequest['provider'], RemoteAiProv
   triposg: 'triposg',
 }
 
-const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large', 'hunyuan3d-2paint', 'triposg'])
+const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large', 'hunyuan3d-2paint', 'triposg', 'trellis2-texture'])
 const requestSchema = z.object({
   jobId: z.string().min(1).max(100),
   provider: z.enum(['hunyuan3d', 'trellis', 'triposg', ...REMOTE_PROVIDERS]),
@@ -47,7 +47,8 @@ const textureSchema = z.object({
   image: z.object({ mime: z.string().max(50), data: z.instanceof(Uint8Array) }).optional(),
   prompt: z.string().trim().min(1).max(1000).optional(),
   provider: z.enum(REMOTE_TEXTURE_PROVIDERS).optional(),
-  params: z.object({ seed: z.number().int().min(0), textureSize: z.number().int().min(256).max(8192), delight: z.boolean() }),
+  model: z.enum(['hunyuan3d-2paint', 'trellis2-texture']).optional(),
+  params: z.object({ seed: z.number().int().min(0), textureSize: z.number().int().min(256).max(8192), delight: z.boolean(), resolution: z.union([z.literal(512), z.literal(1024)]).optional() }),
 })
 
 const imageSchema = z.object({
@@ -74,7 +75,9 @@ export function registerAiHandlers(): void {
     await installModel(id, (p) => !e.sender.isDestroyed() && e.sender.send(IpcChannels.aiModelsProgress, p))
   })
 
-  ipcMain.on(IpcChannels.aiModelsCancel, (_e, rawId: unknown) => cancelInstall(modelIdSchema.parse(rawId)))
+  ipcMain.on(IpcChannels.aiModelsCancel, (_e, rawId: unknown, discard: unknown) => cancelInstall(modelIdSchema.parse(rawId), discard === true))
+
+  ipcMain.handle(IpcChannels.aiModelsRequired, () => requiredModels())
 
   ipcMain.handle(IpcChannels.aiModelsRemove, async (_e, rawId: unknown) => {
     const id = modelIdSchema.parse(rawId)
@@ -144,7 +147,7 @@ export function registerAiHandlers(): void {
       }
       if (!req.image) throw new Error('A reference image is needed to texture locally')
       return await textureWithEngine(
-        'hunyuan3d-2paint',
+        req.model ?? 'trellis2-texture',
         req,
         (event) => {
           send(IpcChannels.aiEvent, event)
@@ -158,7 +161,7 @@ export function registerAiHandlers(): void {
   })
 
   // Cloud API keys: the renderer can set or clear them and learn which exist, never read them.
-  const providerSchema = z.enum(REMOTE_PROVIDERS)
+  const providerSchema = z.enum(KEY_IDS)
   ipcMain.handle(IpcChannels.aiKeysStatus, () => keyStatus())
   ipcMain.handle(IpcChannels.aiKeySet, (_e, rawId: unknown, rawKey: unknown) => setKey(providerSchema.parse(rawId), z.string().trim().min(8).max(500).regex(/^[\x21-\x7e]+$/).parse(rawKey)))
   ipcMain.handle(IpcChannels.aiKeyClear, (_e, rawId: unknown) => clearKey(providerSchema.parse(rawId)))

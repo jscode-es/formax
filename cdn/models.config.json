@@ -1,0 +1,29 @@
+{
+  "$comment": "What the ForMax CDN serves for each AI model (ADR 0030). 'id' is the model id of the app's recipe; 'folders' are weight folders relative to <userData>/ai/weights. Only weights whose license allows us to host them go here (docs/legal/licensing.md, section 6): the rest keep coming from Hugging Face. 'required: true' makes the app download the model on its own at startup. Raise 'version' whenever the files change: published files are never replaced.",
+  "models": [
+    {
+      "id": "triposg",
+      "name": "TripoSG",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "folders": ["VAST-AI/TripoSG", "madebyollin/sdxl-vae-fp16-fix"]
+    },
+    {
+      "id": "trellis-image-large",
+      "name": "TRELLIS",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "folders": ["microsoft/TRELLIS-image-large", "microsoft/TRELLIS-text-large"]
+    },
+    {
+      "id": "trellis2-texture",
+      "name": "TRELLIS.2",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "folders": ["microsoft/TRELLIS.2-4B"]
+    }
+  ]
+}

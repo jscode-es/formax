@@ -1,5 +1,6 @@
 import type { LogEntry } from '../logging/log-entry'
 import type { UpdateInfo } from '../update/version'
+import type { TransferProgress } from '../cdn/transfer'
 import type { PluginScan } from './plugin'
 import type { CatalogResult } from './plugin-catalog'
 import type { GenerationEvent } from '../ai/engine-protocol'
@@ -16,7 +17,7 @@ export interface AppInfo {
 }
 
 import type { AiGenerateRequest, AiImageRequest, AiProgress, AiTextureRequest, RemoteAiProviderId } from './ai'
-import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress } from './ai-models'
+import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress, RequiredModelInfo } from './ai-models'
 
 export interface FileFilter {
   name: string
@@ -62,8 +63,14 @@ export interface FormaxApi {
     getPaths: () => Promise<AppPaths>
     /** Detected OS, CPU, RAM, free disk and GPUs (any vendor). */
     getHardware: () => Promise<HardwareProfile>
-    /** Latest published release vs this version (asks GitHub; nothing is downloaded). */
-    checkUpdate: () => Promise<UpdateInfo>
+    /** Latest published version vs this one (reads the CDN; `auto` = startup check, at most once every 24 h). */
+    checkUpdate: (auto?: boolean) => Promise<UpdateInfo>
+    /** Downloads the installer for this platform to the Downloads folder, verifies it and resolves with its path. */
+    downloadUpdate: () => Promise<string>
+    cancelUpdateDownload: () => void
+    /** Opens the verified installer (or shows it in its folder on Linux). false: nothing downloaded. */
+    openDownloadedUpdate: () => Promise<boolean>
+    onUpdateProgress: (callback: (progress: TransferProgress) => void) => () => void
   }
   /** Activity log (Help › Activity log, ADR 0027). */
   log: {
@@ -141,7 +148,10 @@ export interface FormaxApi {
     models: {
       list: () => Promise<ManagedModelEntry[]>
       install: (id: ManagedModelId) => Promise<void>
-      cancel: (id: ManagedModelId) => void
+      /** Stops an install; partial downloads are kept to continue later unless `discard` is true. */
+      cancel: (id: ManagedModelId, discard?: boolean) => void
+      /** Required models (CDN manifest) that are missing or outdated on this machine. */
+      required: () => Promise<RequiredModelInfo[]>
       remove: (id: ManagedModelId) => Promise<void>
       stop: (id: ManagedModelId) => void
       onProgress: (callback: (progress: ModelInstallProgress) => void) => () => void
@@ -155,9 +165,9 @@ export interface FormaxApi {
     cancel: (jobId: string) => void
     /** API keys of the optional cloud services: encrypted in the main process, never readable here. */
     keys: {
-      status: () => Promise<{ keychain: boolean; configured: RemoteAiProviderId[] }>
-      set: (provider: RemoteAiProviderId, key: string) => Promise<void>
-      clear: (provider: RemoteAiProviderId) => Promise<void>
+      status: () => Promise<{ keychain: boolean; configured: (RemoteAiProviderId | 'huggingface')[] }>
+      set: (provider: RemoteAiProviderId | 'huggingface', key: string) => Promise<void>
+      clear: (provider: RemoteAiProviderId | 'huggingface') => Promise<void>
     }
     onProgress: (callback: (progress: AiProgress) => void) => () => void
     /** Stages and intermediate geometry while generating (only what the model really reports). */

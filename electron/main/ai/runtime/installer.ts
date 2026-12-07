@@ -4,11 +4,16 @@ import { createWriteStream, promises as fsp } from 'node:fs'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import type { ManagedModelId, ModelInstallProgress, ModelStatus } from '../../../../shared/types/ai-models'
+import type { ManagedModelId, ModelInstallProgress, ModelStatus, RequiredModelInfo } from '../../../../shared/types/ai-models'
 import { evaluateModel, type Compatibility, type TorchVariant } from '../../../../shared/ai/compatibility'
 import { detectHardware, msvcInstallPath, nvccInfo } from '../../system/hardware'
 import { appLog } from '../../logging/app-log'
 import { RECIPES } from './models'
+import { gatedMessage, hfEnv, isGatedError, resolveHfToken } from './hf-token'
+import { coversFolder, isModelCompatible, type ManifestModel } from '../../../../shared/cdn/manifest'
+import { formatBytes } from '../../../../shared/cdn/transfer'
+import { DiskSpaceError } from '../../services/download'
+import { discardPartials, forgetModel, manifestModel, planFor, syncModelFiles } from './model-store'
 
 /** Paths of the managed AI runtime. */
 export const aiRoot = () => path.join(app.getPath('userData'), 'ai')
@@ -38,7 +43,7 @@ class Cancelled extends Error {
 }
 
 /** One install at a time per model; cancel kills the running tool / download. */
-const installs = new Map<ManagedModelId, { abort: AbortController; child: ChildProcess | null }>()
+const installs = new Map<ManagedModelId, { abort: AbortController; child: ChildProcess | null; discard?: boolean }>()
 const errors = new Map<ManagedModelId, string>()
 
 async function exists(p: string) {
@@ -191,7 +196,12 @@ export async function modelStatus(id: ManagedModelId, running: boolean, compat?:
   if (error) return { id, state: 'error', running, error }
   const marker = await readMarker(id)
   if (!marker) return { id, state: 'not-installed', running }
-  return { id, state: isCurrent(marker, compat ?? (await modelCompatibility(id)), id) ? 'installed' : 'outdated', running }
+  if (!isCurrent(marker, compat ?? (await modelCompatibility(id)), id)) return { id, state: 'outdated', running }
+  // Newer files on the CDN do not stop the model from running: the update is offered, not forced.
+  // Read from the cached manifest only: listing models never waits for the network.
+  const cdn = await planFor(id, { network: false }).catch(() => null)
+  const pending = cdn && (cdn.plan.state === 'missing' || cdn.plan.state === 'outdated')
+  return { id, state: 'installed', running, ...(pending ? { update: { version: cdn.model.version, bytes: cdn.plan.bytes, required: cdn.model.required } } : {}) }
 }
 
 /** Installed with the current recipe for this hardware (an outdated install must be updated before running). */
@@ -204,6 +214,9 @@ export async function isInstalled(id: ManagedModelId): Promise<boolean> {
 export async function installedVariant(id: ManagedModelId): Promise<TorchVariant | null> {
   return (await readMarker(id))?.variant ?? null
 }
+
+/** Helper scripts shipped with the app (same folder as the engine scripts). */
+const helperScriptsDir = () => (app.isPackaged ? path.join(process.resourcesPath, 'resources', 'ai-engines') : path.join(app.getAppPath(), 'resources', 'ai-engines'))
 
 const STEPS = ['uv', 'python', 'venv', 'source', 'torch', 'requirements', 'packages', 'build', 'weights'] as const
 
@@ -237,6 +250,32 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     if (!variant) {
       const reasons = compat.issues.filter((i) => i.severity === 'block').map((i) => i.key).join(', ')
       throw new Error(`MODEL_UNSUPPORTED: ${reasons}`)
+    }
+
+    /** Files the CDN serves for this model: downloaded, verified and recorded. null = the CDN has none. */
+    const cdnFiles = async (): Promise<ManifestModel | null> => {
+      const entry = await manifestModel(id)
+      if (!entry || !isModelCompatible(entry, app.getVersion())) return null
+      try {
+        await syncModelFiles(entry, {
+          signal: abort.signal,
+          onProgress: (d) => progress({ stepKey: 'aiModels.steps.weights', step, progress: d.total ? d.received / d.total : null, download: d }),
+        })
+      } catch (err) {
+        if (abort.signal.aborted) throw new Cancelled()
+        if (err instanceof DiskSpaceError) throw new Error(`Not enough free disk space: ${formatBytes(err.needed)} needed, ${formatBytes(err.free)} free`)
+        throw err
+      }
+      return entry
+    }
+
+    // Already installed with the current recipe: only the model files can be behind (CDN update).
+    const marker = await readMarker(id)
+    if (marker && isCurrent(marker, compat, id)) {
+      begin('weights')
+      await cdnFiles()
+      appLog('info', 'ai', `${id}: model files updated`)
+      return
     }
 
     begin('uv')
@@ -290,7 +329,9 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
       const cuda = await nvccInfo()
       const buildEnv: Record<string, string> = { ...(cuda?.home ? { CUDA_HOME: cuda.home } : {}), DISTUTILS_USE_SDK: '1' }
       const vs = await msvcInstallPath()
-      for (const b of recipe.buildSteps) {
+      for (const step of recipe.buildSteps) {
+        // "{scripts}" = ForMax's helper scripts (resources/ai-engines), e.g. build_git_extension.py.
+        const b = { ...step, args: step.args.map((a) => a.replaceAll('{scripts}', helperScriptsDir())) }
         const cwd = path.join(srcDir(id), b.cwd)
         if (process.platform === 'win32' && vs) {
           const vcvars = path.join(vs, 'VC', 'Auxiliary', 'Build', 'vcvars64.bat')
@@ -303,14 +344,22 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     }
 
     begin('weights')
+    const served = await cdnFiles()
     for (const w of recipe.weights) {
+      // Folders the CDN serves are done; the rest still come from Hugging Face.
+      if (served && coversFolder(served, w.repo)) continue
       const script = [
         'from huggingface_hub import snapshot_download',
         `snapshot_download(repo_id=${JSON.stringify(w.repo)}, local_dir=${JSON.stringify(path.join(weightsDir(), w.repo))}` +
           ((w.patterns?.length ?? 0) || w.subfolders.length ? `, allow_patterns=${JSON.stringify([...(w.patterns ?? []), ...w.subfolders.map((s) => `${s}/*`)])}` : '') +
           ')',
       ].join('\n')
-      await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1' } }, log)
+      try {
+        await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1', ...(await hfEnv()) } }, log)
+      } catch (err) {
+        if (err instanceof Error && isGatedError(err.message)) throw new Error(gatedMessage(w.repo, (await resolveHfToken()) !== null))
+        throw err
+      }
     }
 
     await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id, revision: recipe.revision, variant }), 'utf8')
@@ -321,15 +370,44 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     logFile.write(`\n[failed] ${err instanceof Error ? err.message : String(err)}\n`)
     throw err
   } finally {
+    // Cancelled for good (not paused): the partial downloads go once nothing is writing them.
+    if (installs.get(id)?.discard) {
+      const entry = await manifestModel(id, { network: false }).catch(() => null)
+      if (entry) await discardPartials(entry).catch(() => {})
+    }
     installs.delete(id)
     installLogs.delete(id)
     logFile.end()
   }
 }
 
-export function cancelInstall(id: ManagedModelId): void {
+/**
+ * Required models (manifest `required: true`) that are missing or outdated. Asks the CDN; with no
+ * connection and no cached manifest the answer is "none", so the app starts quietly offline.
+ */
+export async function requiredModels(): Promise<RequiredModelInfo[]> {
+  const out: RequiredModelInfo[] = []
+  for (const id of Object.keys(RECIPES) as ManagedModelId[]) {
+    const cdn = await planFor(id, { network: true }).catch(() => null)
+    if (!cdn?.model.required || cdn.plan.state === 'incompatible' || installs.has(id)) continue
+    const compat = await modelCompatibility(id)
+    // A model this machine cannot run is never downloaded on its own.
+    if (!compat.variant) continue
+    const marker = await readMarker(id)
+    if (!marker || !isCurrent(marker, compat, id)) out.push({ id, action: 'install', bytes: cdn.plan.bytes })
+    else if (cdn.plan.state !== 'current') out.push({ id, action: 'update', bytes: cdn.plan.bytes })
+  }
+  return out
+}
+
+/**
+ * Stops a running install. Partial downloads stay on disk so installing again continues where it
+ * stopped (pause); `discard` deletes them (cancel for good).
+ */
+export function cancelInstall(id: ManagedModelId, discard = false): void {
   const state = installs.get(id)
   if (!state) return
+  if (discard) state.discard = true
   state.abort.abort()
   state.child?.kill()
 }
@@ -341,4 +419,10 @@ export async function removeModel(id: ManagedModelId): Promise<void> {
   await fsp.rm(envDir(id), { recursive: true, force: true })
   await fsp.rm(path.join(aiRoot(), 'src', id), { recursive: true, force: true })
   for (const w of RECIPES[id].weights) await fsp.rm(path.join(weightsDir(), w.repo), { recursive: true, force: true })
+  const entry = await manifestModel(id, { network: false }).catch(() => null)
+  if (entry) {
+    await discardPartials(entry)
+    for (const f of entry.files) await fsp.rm(path.join(weightsDir(), ...f.path.split('/')), { force: true })
+  }
+  await forgetModel(id)
 }

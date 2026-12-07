@@ -1,0 +1,73 @@
+# Publishes to the ForMax CDN (Cloudflare R2, ADR 0030) the two JSON files the app reads. They
+# are the only files that ever change; everything they point to is immutable.
+#
+#   app/latest.json        "Run workflow" with a version: copies app/<version>/latest.json (built
+#                          and uploaded by release.yml) to app/latest.json. From that moment the
+#                          installed apps announce the update.
+#   models/manifest.json   on every change of cdn/models/manifest.json in main (or "Run workflow"
+#                          with no version): checks that each file is on the CDN, then publishes.
+#
+# Variables: R2_BUCKET, R2_ENDPOINT. Secrets: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+# Both jobs use the "cdn" environment: add required reviewers to it to approve each publication.
+name: Publish to CDN
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'App version to announce (e.g. 1.1.0). Empty: publish the model manifest.'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths: ['cdn/models/manifest.json']
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+concurrency:
+  group: cdn-publish
+  cancel-in-progress: false
+
+jobs:
+  app:
+    name: app/latest.json
+    if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+    runs-on: ubuntu-latest
+    environment: cdn
+    steps:
+      - name: Announce the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          case "$VERSION" in *[!0-9A-Za-z.-]*|'') echo "::error::Not a version: $VERSION"; exit 1;; esac
+          aws s3 cp "s3://${{ vars.R2_BUCKET }}/app/$VERSION/latest.json" latest.json --endpoint-url "${{ vars.R2_ENDPOINT }}" --only-show-errors
+          test "$(node -p "require('./latest.json').version")" = "$VERSION"
+          # Short cache: the apps ask at most once a day, and a mistake can be undone quickly.
+          aws s3 cp latest.json "s3://${{ vars.R2_BUCKET }}/app/latest.json" --endpoint-url "${{ vars.R2_ENDPOINT }}" \
+            --content-type application/json --cache-control "public, max-age=300" --only-show-errors
+          cat latest.json
+
+  models:
+    name: models/manifest.json
+    if: github.event_name == 'push' || inputs.version == ''
+    runs-on: ubuntu-latest
+    environment: cdn
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Every file of the manifest is on the CDN
+        run: node scripts/cdn/check-manifest.mjs cdn/models/manifest.json
+      - name: Publish the manifest
+        run: |
+          aws s3 cp cdn/models/manifest.json "s3://${{ vars.R2_BUCKET }}/models/manifest.json" --endpoint-url "${{ vars.R2_ENDPOINT }}" \
+            --content-type application/json --cache-control "public, max-age=300" --only-show-errors

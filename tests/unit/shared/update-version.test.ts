@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { compareVersions, MAX_NOTES, readRelease, RELEASES_PAGE } from '@shared/update/version'
+import { DOWNLOAD_PAGE } from '@shared/cdn/config'
+import { compareVersions, isVersion, MAX_NOTES, readLatest } from '@shared/update/version'
 
 describe('update check', () => {
   it('compares semantic versions, releases above their pre-releases', () => {
@@ -11,23 +12,58 @@ describe('update check', () => {
     expect(compareVersions('nonsense', '1.0.0')).toBe(0)
   })
 
-  it('reads the latest release and only trusts links to the releases page', () => {
-    const r = readRelease('0.1.0', { tag_name: 'v0.2.0', html_url: `${RELEASES_PAGE}/tag/v0.2.0` })
-    expect(r.available).toBe(true)
-    expect(r.latest).toBe('0.2.0')
-    expect(r.url).toBe(`${RELEASES_PAGE}/tag/v0.2.0`)
-    expect(readRelease('0.1.0', { tag_name: 'v0.2.0', html_url: 'https://evil.example/x' }).url).toBe(RELEASES_PAGE)
-    expect(readRelease('0.2.0', { tag_name: 'v0.2.0' }).available).toBe(false)
-    expect(readRelease('0.1.0', { tag_name: 'v0.3.0', prerelease: true }).available).toBe(false)
-    expect(readRelease('0.1.0', null).available).toBe(false)
+  it('orders versions the way semver does for the cases the CDN publishes', () => {
+    const sorted = ['1.0.0', '0.9.12', '1.0.0-rc.1', '1.2.0', '1.10.0', '1.0.1'].sort(compareVersions)
+    expect(sorted).toEqual(['0.9.12', '1.0.0-rc.1', '1.0.0', '1.0.1', '1.2.0', '1.10.0'])
+    expect(compareVersions('2.0', '2.0.0')).toBe(0)
+    expect(isVersion('1.2.3')).toBe(true)
+    expect(isVersion('latest')).toBe(false)
+    expect(isVersion(3)).toBe(false)
   })
 
-  it('keeps the release notes (trimmed) and the publication date', () => {
-    const r = readRelease('0.1.0', { tag_name: 'v0.2.0', body: '## Novedades\r\n- Algo\r\n', published_at: '2026-12-01T10:00:00Z' })
-    expect(r.notes).toBe('## Novedades\n- Algo')
-    expect(r.publishedAt).toBe('2026-12-01T10:00:00Z')
-    expect(readRelease('0.1.0', { tag_name: 'v0.2.0', body: 'x'.repeat(MAX_NOTES + 50) }).notes).toHaveLength(MAX_NOTES + 1)
-    expect(readRelease('0.1.0', { tag_name: 'v0.2.0', body: '  ', published_at: 'nope' })).not.toHaveProperty('notes')
-    expect(readRelease('0.1.0', { tag_name: 'v0.2.0', published_at: 'nope' })).not.toHaveProperty('publishedAt')
+  const sha = 'a'.repeat(64)
+  const latest = {
+    version: '1.1.0',
+    minSupportedVersion: '1.0.0',
+    notes: '## Novedades\r\n- Algo\r\n',
+    publishedAt: '2026-12-01T10:00:00Z',
+    platforms: {
+      'windows-x64': { url: 'https://cdn.formax3d.app/app/1.1.0/ForMax-Setup-1.1.0.exe', size: 123, sha256: sha.toUpperCase() },
+      'linux-x64': { url: 'https://evil.example/ForMax.AppImage', size: 123, sha256: sha },
+    },
+  }
+
+  it('reads latest.json: newer version, notes, date and the installer of this platform', () => {
+    const r = readLatest('1.0.2', latest, 'windows-x64')
+    expect(r).toMatchObject({ current: '1.0.2', latest: '1.1.0', available: true, url: DOWNLOAD_PAGE, notes: '## Novedades\n- Algo', publishedAt: '2026-12-01T10:00:00Z' })
+    expect(r.mandatory).toBeUndefined()
+    expect(r.download).toEqual({ url: 'https://cdn.formax3d.app/app/1.1.0/ForMax-Setup-1.1.0.exe', size: 123, sha256: sha })
+  })
+
+  it('an installed version below minSupportedVersion must update', () => {
+    expect(readLatest('0.9.0', latest, 'windows-x64').mandatory).toBe(true)
+    expect(readLatest('1.0.0', latest, 'windows-x64').mandatory).toBeUndefined()
+    // Nothing newer to move to: never mandatory, whatever the JSON says.
+    expect(readLatest('1.1.0', { ...latest, minSupportedVersion: '9.0.0' }, 'windows-x64')).toMatchObject({ available: false })
+    expect(readLatest('1.1.0', { ...latest, minSupportedVersion: '9.0.0' }, 'windows-x64').mandatory).toBeUndefined()
+  })
+
+  it('only offers installers hosted on the CDN, for the right platform, with a valid hash', () => {
+    expect(readLatest('1.0.0', latest, 'linux-x64').download).toBeUndefined()
+    expect(readLatest('1.0.0', latest, 'macos-arm64').download).toBeUndefined()
+    expect(readLatest('1.0.0', latest, null).download).toBeUndefined()
+    const bad = { ...latest, platforms: { 'windows-x64': { url: 'https://cdn.formax3d.app/app/x.exe', size: 123, sha256: 'abc' } } }
+    expect(readLatest('1.0.0', bad, 'windows-x64').download).toBeUndefined()
+    const http = { ...latest, platforms: { 'windows-x64': { url: 'http://cdn.formax3d.app/app/x.exe', size: 123, sha256: sha } } }
+    expect(readLatest('1.0.0', http, 'windows-x64').download).toBeUndefined()
+  })
+
+  it('treats a malformed latest.json as "no update"', () => {
+    for (const json of [null, 'x', {}, { version: 'latest' }, { version: 12 }]) {
+      expect(readLatest('1.0.0', json, 'windows-x64')).toEqual({ current: '1.0.0', latest: null, available: false, url: DOWNLOAD_PAGE })
+    }
+    expect(readLatest('1.0.0', { version: '1.0.0' }, 'windows-x64').available).toBe(false)
+    expect(readLatest('1.0.0', { version: 'v1.2.0', notes: 'x'.repeat(MAX_NOTES + 50) }, null).notes).toHaveLength(MAX_NOTES + 1)
+    expect(readLatest('1.0.0', { version: '1.2.0', notes: '  ', publishedAt: 'nope' }, null)).not.toHaveProperty('notes')
   })
 })

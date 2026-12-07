@@ -2,6 +2,12 @@
 # (DMG) and Linux (AppImage) with the electron-builder settings in package.json, and attaches
 # them to a DRAFT GitHub release to review and publish by hand. Builds are unsigned for now
 # (no secrets needed); code signing is a later step (see docs/release.md).
+#
+# CDN (ADR 0030): the `cdn` job uploads the installers to app/<version>/ on Cloudflare R2 with
+# the candidate latest.json next to them (versions, sizes and SHA-256 computed here). Users see
+# the new version only when "Publish to CDN" (cdn-publish.yml) copies it to app/latest.json.
+# It needs the variables R2_BUCKET and R2_ENDPOINT and the secrets R2_ACCESS_KEY_ID and
+# R2_SECRET_ACCESS_KEY; without R2_BUCKET the job is skipped.
 name: Release
 
 on:
@@ -62,3 +68,44 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "ForMax ${GITHUB_REF_NAME#v}" --generate-notes
+
+  cdn:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && vars.R2_BUCKET != ''
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # R2 does not implement the newer default checksums of the AWS CLI.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Tag and package.json agree
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Build latest.json (sizes and SHA-256 of the installers)
+        run: node scripts/cdn/build-latest.mjs --dir dist --out cdn-out
+      - name: Upload app/<version>/ (immutable)
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # A published version is never replaced.
+          if aws s3api head-object --bucket "${{ vars.R2_BUCKET }}" --key "app/$version/latest.json" --endpoint-url "${{ vars.R2_ENDPOINT }}" >/dev/null 2>&1; then
+            echo "::error::app/$version/ is already on the CDN. Publish a new version instead."; exit 1
+          fi
+          aws s3 cp "cdn-out/app/$version" "s3://${{ vars.R2_BUCKET }}/app/$version" --recursive --exclude latest.json \
+            --endpoint-url "${{ vars.R2_ENDPOINT }}" --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          # Last: its presence means the version is complete.
+          aws s3 cp "cdn-out/app/$version/latest.json" "s3://${{ vars.R2_BUCKET }}/app/$version/latest.json" \
+            --endpoint-url "${{ vars.R2_ENDPOINT }}" --content-type application/json --cache-control "public, max-age=31536000, immutable" --only-show-errors
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latest-json
+          path: cdn-out/app/*/latest.json

@@ -3,19 +3,20 @@ import { log } from '@/lib/logging/logger'
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
 import { clayUntextured, deleteNodes, importContent, placeContent, sceneBounds, setTransform, withAiReference } from '@/core/commands/scene-commands'
-import { composeNegative, composePrompt, planBatch, rowGap, type AiStyle } from '@/core/ai/style'
+import { composeNegative, composePrompt, planBatch, planImageBatch, rowGap, type AiStyle, type BatchItem } from '@/core/ai/style'
 import type { Vec3 } from '@/core/project/types'
 import { coreEvents } from '@/core/events/emitter'
-import { createProject } from '@/core/project/factory'
+import { createProject, newId } from '@/core/project/factory'
 import { getProvider } from '@/ai/providers/registry'
 import i18n from '@/i18n'
 import { importModel } from '@/io/importers/import-model'
-import { decimateSelection } from '@/lib/jobs/mesh-jobs'
+import { decimateSelection, hardSurfaceSelection } from '@/lib/jobs/mesh-jobs'
 import { runJob } from '@/lib/jobs/queue'
 import { whileInferring } from '@/stores/viewport-store'
 import { addSceneToLibrary } from '@/lib/library/library-service'
 import { GenerationPreviewController } from './preview-controller'
 import { exclusiveAiTask, type AiRefusal } from './busy'
+import { prepareForModel } from './image-prep'
 import { useAiStore, type AiInputTab, type ReferenceImage, type ReferenceView } from '@/stores/ai-store'
 import type { AiProviderInfo } from '@/ai/providers/registry'
 import { useDialogStore } from '@/stores/dialog-store'
@@ -37,7 +38,7 @@ export function currentProvider() {
 export function supportedTabs(provider: AiProviderInfo): AiInputTab[] {
   const tabs: AiInputTab[] = []
   if (provider.capabilities.text) tabs.push('text')
-  if (provider.capabilities.image) tabs.push('single')
+  if (provider.capabilities.image) tabs.push('single', 'batch')
   if (provider.capabilities.multiview) tabs.push('multiview')
   return tabs
 }
@@ -54,17 +55,25 @@ export const PROVIDER_MODEL: Record<LocalAiProviderId, ManagedModelId> = { hunyu
 
 /** Picks an image file for a reference slot. */
 export async function pickReference(): Promise<ReferenceImage | null> {
+  return (await pickReferences(false))[0] ?? null
+}
+
+/** Picks one or several image files (image batch). */
+export async function pickReferences(multiple = true): Promise<ReferenceImage[]> {
   const api = window.formax
   if (!api) {
     toast.error(t('project.desktopOnly'))
-    return null
+    return []
   }
-  const [file] = await api.fs.showOpenDialog({ title: t('ai.pickImage'), filters: [{ name: t('ai.images'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }] })
-  if (!file) return null
-  const data = await api.fs.readFile(file)
-  const ext = file.split('.').pop()?.toLowerCase()
-  const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
-  return { name: file.replace(/^.*[\\/]/, ''), mime, data, previewUrl: URL.createObjectURL(new Blob([data.slice()], { type: mime })) }
+  const files = await api.fs.showOpenDialog({ title: t(multiple ? 'ai.pickImages' : 'ai.pickImage'), multiple, filters: [{ name: t('ai.images'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }] })
+  const out: ReferenceImage[] = []
+  for (const file of files) {
+    const data = await api.fs.readFile(file)
+    const ext = file.split('.').pop()?.toLowerCase()
+    const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
+    out.push({ name: file.replace(/^.*[\\/]/, ''), mime, data, previewUrl: URL.createObjectURL(new Blob([data.slice()], { type: mime })) })
+  }
+  return out
 }
 
 /**
@@ -121,13 +130,13 @@ export async function checkAiHealth(): Promise<void> {
   })
 }
 
-function collectInputs(): { mode: AiGenerateRequest['mode']; images: AiImageInput[]; prompt?: string } | null {
+async function collectInputs(): Promise<{ mode: AiGenerateRequest['mode']; images: AiImageInput[]; prompt?: string } | null> {
   const ai = useAiStore.getState()
   const tab = effectiveTab(ai.tab, currentProvider().provider)
-  const toInput = (view: ReferenceView, img: ReferenceImage): AiImageInput => ({ view, mime: img.mime, data: img.data })
+  const toInput = async (view: ReferenceView, img: ReferenceImage): Promise<AiImageInput> => ({ view, ...(await prepareForModel(img)) })
   if (tab === 'text') return ai.prompt.trim() ? { mode: 'text', images: [], prompt: ai.prompt.trim() } : null
-  if (tab === 'single') return ai.single ? { mode: 'single', images: [toInput('front', ai.single)] } : null
-  const images = (Object.entries(ai.views) as [ReferenceView, ReferenceImage][]).map(([v, img]) => toInput(v, img))
+  if (tab === 'single') return ai.single ? { mode: 'single', images: [await toInput('front', ai.single)] } : null
+  const images = await Promise.all((Object.entries(ai.views) as [ReferenceView, ReferenceImage][]).map(([v, img]) => toInput(v, img)))
   // The front view (or the first one) goes first: it drives single-image providers.
   images.sort((a, b) => (a.view === 'front' ? -1 : b.view === 'front' ? 1 : 0))
   return images.length ? { mode: images.length > 1 ? 'multiview' : 'single', images } : null
@@ -182,8 +191,9 @@ async function runGeneration(): Promise<void> {
   const style = activeStyle()
   const tab = effectiveTab(ai.tab, provider)
   if (tab === 'text' && ai.batchMode) return runBatch(provider, style)
+  if (tab === 'batch') return runImageBatch(provider, style)
 
-  const inputs = collectInputs()
+  const inputs = await collectInputs()
   if (!inputs) return void toast.info(t('ai.needInput'))
   if (inputs.mode === 'text' && !provider.capabilities.text) return void toast.info(t('ai.textNotSupported', { name: provider.name }))
   const description = inputs.prompt
@@ -206,6 +216,22 @@ async function runBatch(provider: AiProviderInfo, style: AiStyle | null): Promis
   const items = planBatch(ai.prompt, ai.variants, style, opt('seed', 42))
   if (!items.length) return void toast.info(t('ai.needInput'))
   const negative = composeNegative(style)
+  await runPieces(items, style, (item) => ({ inputs: { mode: 'text', images: [], prompt: composePrompt(item.description, style) }, ...(negative ? { negative } : {}) }))
+}
+
+/** "Batch" tab: one model per image, in a row, in a library collection. */
+async function runImageBatch(provider: AiProviderInfo, style: AiStyle | null): Promise<void> {
+  if (!provider.capabilities.image) return void toast.info(t('ai.imageNotSupported', { name: provider.name }))
+  const images = useAiStore.getState().images
+  if (!images.length) return void toast.info(t('ai.needImages'))
+  const items = planImageBatch(images.map((i) => i.name), style, opt('seed', 42))
+  const prepared = await Promise.all(images.map((img) => prepareForModel(img)))
+  await runPieces(items, style, (_item, index) => ({ inputs: { mode: 'single', images: [{ view: 'front', ...prepared[index]! }] } }))
+}
+
+/** Generates batch pieces one after another, in a row, in a new library collection when more than one. */
+async function runPieces(items: BatchItem[], style: AiStyle | null, inputsOf: (item: BatchItem, index: number) => Pick<PieceSpec, 'inputs' | 'negative'>): Promise<void> {
+  const { provider } = currentProvider()
   const library = useLibraryStore.getState()
   const collectionId =
     items.length > 1
@@ -220,9 +246,8 @@ async function runBatch(provider: AiProviderInfo, style: AiStyle | null): Promis
       useAiStore.getState().setBatch({ index: index + 1, total: items.length })
       const minX: number | null = cursor === null ? null : cursor + rowGap(lastWidth, lastWidth)
       const result = await generatePiece(provider, {
-        inputs: { mode: 'text', images: [], prompt: composePrompt(item.description, style) },
+        ...inputsOf(item, index),
         description: item.description,
-        ...(negative ? { negative } : {}),
         seed: item.seed,
         height: item.height,
         minX,
@@ -366,12 +391,16 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
     const name = description ? description.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
     // Rest the model on the grid (generators centre it on the origin), at the style's height and row place.
     const placed = placeContent(clayUntextured(await importModel(glb, `${name}.glb`)), { height: spec.height, minX: spec.minX })
-    const content = withAiReference(placed.content, reference, t('ai.referenceName', { name }), prompt)
+    const assetId = newId('asset')
+    const tagged = withAiReference(placed.content, reference, t('ai.referenceName', { name }), prompt)
+    // The roots remember their library asset: texturing them later updates it.
+    const content = { ...tagged, nodes: tagged.nodes.map((n) => (tagged.rootIds.includes(n.id) ? { ...n, libraryAssetId: assetId } : n)) }
     const command = importContent(content, name)
     useDocumentStore.getState().execute(command)
     if (spec.frame) coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
     preview.finish(content.rootIds)
     void addSceneToLibrary(command.apply(createProject().scene), name, 'ai', {
+      id: assetId,
       format: 'glb',
       ...(prompt ? { prompt } : {}),
       ...(spec.collectionId !== undefined ? { collectionId: spec.collectionId } : {}),
@@ -381,7 +410,12 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
       notifyDesktop(t('ai.generated', { name }))
     }
     // AI › Postprocess › Reduce polygons: generated meshes are often far denser than needed.
-    if (opt('autoDecimate', false)) void decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, importedMeshIds())
+    // AI › Postprocess › Hard surface: flat faces and sharp edges for box-like objects (after any reduction).
+    const ids = importedMeshIds()
+    void (async () => {
+      if (opt('autoDecimate', false)) await decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, ids)
+      if (opt('autoHardSurface', false)) await hardSurfaceSelection({ planeAngle: opt('hardSurfaceAngle', 12) }, ids)
+    })()
     return { bounds: placed.bounds, rootIds: content.rootIds }
   } catch (err) {
     console.error(err)
@@ -407,12 +441,12 @@ function importedMeshIds(): string[] {
 }
 
 /** Downloads and installs a managed model as a background job. */
-export async function installAiModel(id: ManagedModelId, name: string): Promise<void> {
+export async function installAiModel(id: ManagedModelId, name: string, opts: { licenseAccepted?: boolean } = {}): Promise<void> {
   const api = window.formax
   if (!api) return void toast.error(t('project.desktopOnly'))
   // Licenses with restrictions are accepted explicitly before downloading anything.
   const license = useAiStore.getState().models.find((m) => m.info.id === id)?.info.license
-  if (license?.restrictions.length) {
+  if (license?.restrictions.length && !opts.licenseAccepted) {
     const ok = await useDialogStore.getState().askConfirm({
       title: t('aiModels.license.confirmTitle', { name }),
       description: [

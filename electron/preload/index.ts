@@ -6,6 +6,7 @@ import type { ModelInstallProgress } from '../../shared/types/ai-models'
 import type { FormaxApi } from '../../shared/types/formax-api'
 import type { LlmProgress } from '../../shared/types/llm'
 import type { LogEntry } from '../../shared/logging/log-entry'
+import type { TransferProgress } from '../../shared/cdn/transfer'
 
 // Sandboxed preloads cannot require local modules, so channel names are inlined.
 // Keep them in sync with shared/ipc/channels.ts.
@@ -15,7 +16,15 @@ const api: FormaxApi = {
     getInfo: () => ipcRenderer.invoke('app:get-info'),
     getPaths: () => ipcRenderer.invoke('app:get-paths'),
     getHardware: () => ipcRenderer.invoke('app:get-hardware'),
-    checkUpdate: () => ipcRenderer.invoke('app:check-update'),
+    checkUpdate: (auto) => ipcRenderer.invoke('app:check-update', auto === true),
+    downloadUpdate: () => ipcRenderer.invoke('app:download-update'),
+    cancelUpdateDownload: () => ipcRenderer.send('app:cancel-update-download'),
+    openDownloadedUpdate: () => ipcRenderer.invoke('app:show-update-file'),
+    onUpdateProgress: (callback) => {
+      const listener = (_e: IpcRendererEvent, p: TransferProgress) => callback(p)
+      ipcRenderer.on('app:update-progress', listener)
+      return () => ipcRenderer.removeListener('app:update-progress', listener)
+    },
   },
   log: {
     write: (entries) => ipcRenderer.send('log:write', entries),
@@ -91,7 +100,8 @@ const api: FormaxApi = {
     models: {
       list: () => ipcRenderer.invoke('ai-models:list'),
       install: (id) => ipcRenderer.invoke('ai-models:install', id),
-      cancel: (id) => ipcRenderer.send('ai-models:cancel', id),
+      cancel: (id, discard) => ipcRenderer.send('ai-models:cancel', id, discard === true),
+      required: () => ipcRenderer.invoke('ai-models:required'),
       remove: (id) => ipcRenderer.invoke('ai-models:remove', id),
       stop: (id) => ipcRenderer.send('ai-models:stop', id),
       onProgress: (callback) => {

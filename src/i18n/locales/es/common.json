@@ -102,7 +102,10 @@
     "about": "Acerca de ForMax",
     "versions": "Versiones…",
     "toggleXray": "Rayos X",
-    "logs": "Registro de actividad"
+    "logs": "Registro de actividad",
+    "welcome": "Bienvenida",
+    "reportBug": "Reportar un fallo…",
+    "requestFeature": "Sugerir una mejora…"
   },
   "project": {
     "untitled": "Sin título",
@@ -326,7 +329,8 @@
     "tweak": "Mover vértice",
     "strip": "Tira de quads",
     "polygroupPaint": "Pintar grupos",
-    "saveMaterial": "Guardar en la biblioteca"
+    "saveMaterial": "Guardar en la biblioteca",
+    "hardSurface": "Superficie dura"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -424,7 +428,24 @@
     },
     "textNoteCloud": "{{name}} crea el modelo en sus servidores a partir de la descripción, con tu cuenta.",
     "textNoteDirect": "{{name}} crea el modelo directamente a partir de la descripción.",
-    "textNoteSdxl": "TripoSG primero dibuja la descripción como imagen (SDXL) y luego crea el modelo a partir de ella."
+    "textNoteSdxl": "TripoSG primero dibuja la descripción como imagen (SDXL) y luego crea el modelo a partir de ella.",
+    "imageBatchNote": "Cada imagen genera su propio modelo, uno detrás de otro, en fila, con el estilo del proyecto y en una colección de la biblioteca. Usa imágenes de objetos distintos; para varios ángulos del mismo objeto, usa Multivista. Hasta {{max}} imágenes.",
+    "addImages": "Añadir imágenes",
+    "clearImages": "Quitar las {{count}} imágenes",
+    "pickImages": "Elegir imágenes",
+    "needImages": "Añade al menos una imagen.",
+    "imageNotSupported": "{{name}} no genera desde imágenes.",
+    "batchTab": "Por lote",
+    "prepIssues": {
+      "lowResolution": "Resolución baja (menos de 768 px)",
+      "blurry": "Imagen borrosa",
+      "touchesEdge": "El objeto toca el borde: puede quedar cortado",
+      "busyBackground": "Fondo con mucho detalle",
+      "severalObjects": "Parece haber varios objetos",
+      "noObject": "No se distingue el objeto del fondo",
+      "tooSmall": "El objeto ocupa poco de la imagen"
+    },
+    "prepOk": "Imagen lista"
   },
   "timeline": {
     "view": "Vista",
@@ -525,7 +546,14 @@
     "deleteDescription": "Se borrará el archivo del modelo. Esta acción no se puede deshacer.",
     "materialAdded": "Material «{{name}}» guardado en la biblioteca.",
     "materialApplied_one": "Material «{{name}}» aplicado a {{count}} objeto.",
-    "materialApplied_other": "Material «{{name}}» aplicado a {{count}} objetos."
+    "materialApplied_other": "Material «{{name}}» aplicado a {{count}} objetos.",
+    "defaults": {
+      "characters": "Personajes",
+      "props": "Objetos",
+      "environments": "Entornos",
+      "vehicles": "Vehículos",
+      "print": "Impresión 3D"
+    }
   },
   "options": {
     "activeObject": "Objeto activo",
@@ -578,7 +606,8 @@
       "polygroups": "Grupos de polígonos",
       "mocap": "Captura de movimiento",
       "quadRemeshSettings": "Remallado en quads",
-      "artDirector": "Director de arte (agente)"
+      "artDirector": "Director de arte (agente)",
+      "aiPrep": "Preparar imagen"
     },
     "fields": {
       "aiProvider": "Proveedor",
@@ -588,6 +617,7 @@
       "octree": "Resolución del octree",
       "seed": "Semilla",
       "aiTextureModel": "Modelo de textura",
+      "paintResolution": "Resolución nueva",
       "atlasResolution": "Resolución del atlas",
       "faceLimit": "Límite de caras antes de pintar",
       "delight": "Neutralizar la iluminación de la referencia",
@@ -711,7 +741,6 @@
       "material": "Material",
       "paintValue": "Valor (rugosidad / metálico)",
       "brushHardness": "Dureza",
-      "paintResolution": "Resolución nueva",
       "paintLayers": "Capas",
       "environmentLight": "Luz de entorno de estudio",
       "environmentIntensity": "Intensidad del entorno",
@@ -764,7 +793,13 @@
       "reviewFocus": "Qué revisar",
       "reviewAttempts": "Rondas de corrección",
       "reviewModel": "Revisar la selección con el agente",
-      "improvePrompt": "Mejorar la descripción con el agente"
+      "improvePrompt": "Mejorar la descripción con el agente",
+      "trellisResolution": "Resolución de vóxeles",
+      "prepFrame": "Encuadrar el objeto",
+      "prepBackground": "Fondo de las zonas transparentes",
+      "autoHardSurface": "Superficie dura al generar",
+      "hardSurfaceAngle": "Ángulo de cara plana (°)",
+      "hardSurfaceNow": "Aplicar superficie dura a la selección"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -840,11 +875,15 @@
       "shake": "Negar con la cabeza",
       "reviewAll": "Forma y textura",
       "reviewShape": "Solo forma",
-      "reviewTexture": "Solo textura"
+      "reviewTexture": "Solo textura",
+      "prepKeep": "Dejar como está",
+      "prepWhite": "Blanco",
+      "prepGray": "Gris"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
       "faceLimit": "El modelo se simplifica a este número de caras antes de texturizar. 0 conserva todas.",
+      "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño.",
       "delight": "Elimina sombras y reflejos de la imagen de referencia para obtener un color base limpio.",
       "dyntopo": "Tras cada trazo subdivide la zona tocada hasta que sus aristas midan menos que «Tamaño de detalle» (en píxeles, respecto al radio del pincel). Pausa medida: ~0,5 s con 100 k triángulos y ~1,4 s con 1 M. Solo añade detalle; para igualar toda la malla usa Remallar.",
       "adaptive": "0 = densidad uniforme; 1 = más polígonos donde hay más curvatura.",
@@ -856,7 +895,6 @@
       "lodStep": "Porcentaje de triángulos que conserva cada nivel respecto al anterior. Se crean objetos ocultos «_LOD1», «_LOD2»…, el formato que agrupan motores como Unity.",
       "voxelSize": "Tamaño de detalle: cuanto más pequeño, más fino y más lento. Une piezas solapadas y deja triángulos uniformes; se pierden las UV.",
       "hollow": "«Vaciar» deja la pieza hueca con paredes de este grosor (ahorra material y tiempo). Recuerda añadir agujeros de drenaje en resina.",
-      "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño.",
       "environmentLight": "Ilumina con un estudio procedural (sin archivos), también en el modo «Iluminado» del visor.",
       "renderSamples": "Más de 4 renderiza al doble de tamaño y reduce (suavizado de bordes más fino).",
       "reconstructVoxel": "Tamaño de celda al reconstruir una nube de puntos; con 0 se calcula a partir de la separación entre puntos.",
@@ -867,7 +905,12 @@
       "quadSymmetryX": "Remalla la mitad x ≥ 0 y la refleja: las dos mitades quedan iguales y la costura cae en x = 0 (coordenadas del objeto). La malla tiene que estar cerrada.",
       "reviewAgent": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code, Copilot CLI o Codex CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
       "reviewAttempts": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU.",
-      "aiTextureModel": "Local: se ejecuta en tu equipo y necesita una imagen de referencia (si no hay, se dibuja una). API: Meshy o Tripo pintan en sus servidores con tu clave, desde la imagen de referencia o desde una descripción, con mapas PBR."
+      "aiTextureModel": "Local: se ejecuta en tu equipo y necesita una imagen de referencia (si no hay, se dibuja una). API: Meshy o Tripo pintan en sus servidores con tu clave, desde la imagen de referencia o desde una descripción, con mapas PBR.",
+      "trellisResolution": "TRELLIS.2: 512 es más rápido y usa menos VRAM; 1024 da más detalle.",
+      "prepFrame": "Recorta la imagen al objeto y lo centra en un cuadrado con margen antes de enviarla al modelo.",
+      "prepBackground": "Con imágenes con transparencia, rellena el fondo. En fotos opacas el modelo quita el fondo por su cuenta.",
+      "autoHardSurface": "Para objetos de caja (muebles, edificios, props): endereza las caras planas, vuelve vivas sus aristas y sombrea duro las aristas marcadas. En objetos orgánicos, mejor dejarlo apagado.",
+      "hardSurfaceAngle": "Cuánto pueden diferir las caras de una zona para tratarla como plana. Más alto = más zonas planas."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -887,7 +930,10 @@
     "placeholders": {
       "motionPrompt": "p. ej. «andar rápido 4 segundos»"
     },
-    "paidOff": "desactivado"
+    "paidOff": "desactivado",
+    "multiview": "Multivista",
+    "multiviewHint": "Acepta varias vistas del objeto (frente, lado, espalda…)",
+    "noApiKey": "Falta la clave API: configúrala en IA › Gestionar modelos"
   },
   "common": {
     "cancel": "Cancelar",
@@ -972,7 +1018,8 @@
     "newClip": "Nuevo clip {{name}}",
     "selectClip": "Cambiar al clip {{name}}",
     "renameClip": "Renombrar clip a {{name}}",
-    "deleteClip": "Eliminar clip {{name}}"
+    "deleteClip": "Eliminar clip {{name}}",
+    "hardSurface": "Superficie dura"
   },
   "outliner": {
     "title": "Escena",
@@ -1046,7 +1093,8 @@
       "seamUnwrap": "Desplegar por costuras «{{name}}»",
       "compare": "Comparar «{{name}}» con el original",
       "reconstruct": "Superficie desde «{{name}}»",
-      "quadRemesh": "Remallar en quads {{name}}"
+      "quadRemesh": "Remallar en quads {{name}}",
+      "hardSurface": "Superficie dura · {{name}}"
     },
     "selectMesh": "Selecciona al menos una malla.",
     "merged_one": "{{count}} vértice fusionado en «{{name}}»",
@@ -1058,7 +1106,9 @@
     "subdivideLimit": "«{{name}}» no se subdivide: tendría {{tris}} triángulos y el límite es {{limit}}",
     "remeshed": "«{{name}}» remallada: {{tris}} triángulos",
     "remeshCoarser": "«{{name}}»: el tamaño de vóxel se ha ampliado a {{size}} para no agotar la memoria ({{tris}} triángulos)",
-    "remeshEmpty": "«{{name}}» no ha producido superficie: ¿está cerrada? Repárala primero"
+    "remeshEmpty": "«{{name}}» no ha producido superficie: ¿está cerrada? Repárala primero",
+    "hardSurfaceNothing": "{{name}}: no hay caras planas que enderezar.",
+    "hardSurfaceDone": "{{name}}: {{planes}} caras planas enderezadas, {{moved}} vértices ajustados."
   },
   "edit": {
     "toggle": "Modo edición",
@@ -1128,6 +1178,12 @@
       "build": "Compilando extensiones nativas"
     },
     "outdated": "Necesita actualizarse (cambió su instalación). Se reaprovechan las descargas y los pesos.",
+    "pause": "Pausar",
+    "paused": "Descarga de «{{name}}» en pausa. Pulsa Descargar para continuarla donde se quedó.",
+    "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · quedan {{eta}}",
+    "downloadDetailNoEta": "{{received}} de {{total}} · {{speed}}/s",
+    "filesUpdate": "Hay archivos nuevos de este modelo (versión {{version}}, {{size}}). Sigue funcionando con los que tiene.",
+    "requiredDownloading": "ForMax está descargando lo que necesita: {{names}}. Puedes seguir trabajando; lo verás en la cola de procesos.",
     "update": "Actualizar",
     "needsUpdate": "{{name}} necesita actualizarse: ábrelo en el gestor de modelos.",
     "hw": {
@@ -1217,7 +1273,15 @@
     "paidSwitch": "Modelos de pago (Tripo, Meshy, Rodin)",
     "paidOnDesc": "Activados: se pueden elegir y gastan créditos de tu cuenta de cada servicio.",
     "paidOffDesc": "Desactivados: la app no los usa ni gasta créditos. Tus claves se conservan.",
-    "paidOffBadge": "Desactivado"
+    "paidOffBadge": "Desactivado",
+    "hf": {
+      "needs": "Necesita un token de Hugging Face:",
+      "accept": "acepta la licencia aquí",
+      "saved": "token guardado",
+      "missing": "sin token",
+      "add": "Añadir token en Ajustes",
+      "edit": "Cambiar token"
+    }
   },
   "pointCloud": {
     "selectCloud": "Selecciona una nube de puntos para ver sus ajustes.",
@@ -1513,7 +1577,7 @@
       "copilotAgent": "Copilot CLI: modelo y esfuerzo",
       "agentModelDesc": "Se usan en la próxima petición a {{name}}. También se cambian desde el asistente.",
       "checkUpdatesOnStart": "Buscar actualizaciones al iniciar",
-      "checkUpdatesOnStartDesc": "Consulta en GitHub si hay una versión nueva al abrir ForMax. Desactivado: la app nunca se conecta por su cuenta.",
+      "checkUpdatesOnStartDesc": "Consulta si hay una versión nueva al abrir ForMax, como mucho una vez al día. Sin conexión no pasa nada: la app funciona igual.",
       "pluginsEnabled": "Activar plugins",
       "pluginsEnabledDesc": "Ejecuta los plugins instalados. Cada uno corre aislado, sin red, y solo toca la escena con los permisos que declara.",
       "pluginsFolder": "Carpeta de plugins",
@@ -1523,7 +1587,10 @@
       "logKeepSessions": "Sesiones del registro",
       "logKeepSessionsDesc": "Cuántos arranques de la app se guardan en el registro de actividad; los más antiguos se borran.",
       "logMaxSessionMb": "Tamaño máximo por sesión",
-      "logMaxSessionMbDesc": "Al llegar al límite solo se guardan avisos y errores (y después nada) hasta el siguiente arranque."
+      "logMaxSessionMbDesc": "Al llegar al límite solo se guardan avisos y errores (y después nada) hasta el siguiente arranque.",
+      "showOnboarding": "Mostrar la bienvenida al iniciar",
+      "hfToken": "Token de Hugging Face",
+      "hfTokenDesc": "Algunos modelos locales (TRELLIS.2) usan pesos con acceso restringido: acepta su licencia en Hugging Face y pega aquí un token de lectura. Se guarda cifrado."
     },
     "accents": {
       "violet": "Violeta",
@@ -1801,12 +1868,12 @@
   },
   "updates": {
     "available": "Hay una versión nueva de ForMax: {{version}} (tienes la {{current}}).",
-    "download": "Ver descarga",
+    "download": "Ir a la descarga",
     "upToDate": "Tienes la última versión ({{version}}).",
     "failed": "No se ha podido comprobar si hay actualizaciones.",
     "desktopOnly": "Las actualizaciones se comprueban en la app de escritorio.",
     "title": "Buscar actualizaciones",
-    "description": "ForMax consulta las versiones publicadas en GitHub. No descarga ni instala nada por su cuenta.",
+    "description": "ForMax consulta la última versión publicada. No descarga ni instala nada hasta que tú lo pides.",
     "checking": "Buscando una versión nueva…",
     "failedHint": "Comprueba tu conexión y vuelve a intentarlo. Detalle: {{error}}",
     "noReleases": "Todavía no hay versiones publicadas.",
@@ -1815,9 +1882,19 @@
     "publishedOn": "publicada el {{date}}",
     "notes": "Novedades",
     "noNotes": "Esta versión no incluye notas.",
-    "manualInstall": "Descarga el instalador desde la página de la versión y ejecútalo: tus proyectos, la biblioteca y los ajustes se conservan.",
+    "manualInstall": "Descarga el instalador y ejecútalo: tus proyectos, la biblioteca y los ajustes se conservan.",
     "checkAgain": "Volver a buscar",
-    "seeWhatsNew": "Ver novedades"
+    "seeWhatsNew": "Ver novedades",
+    "mandatoryTitle": "Tienes que actualizar ForMax",
+    "mandatory": "La versión {{current}} ya no es compatible. Instala la {{version}} para seguir usando ForMax.",
+    "downloadInstaller": "Descargar el instalador",
+    "downloading": "Descargando el instalador…",
+    "downloaded": "Instalador descargado y comprobado. Tus proyectos, la biblioteca y los ajustes se conservan.",
+    "installNow": "Instalar ahora",
+    "showInFolder": "Mostrar en la carpeta",
+    "downloadFailed": "No se ha podido descargar el instalador. Puedes volver a intentarlo o descargarlo desde el navegador.",
+    "openInBrowser": "Abrir en el navegador",
+    "cancelDownload": "Cancelar la descarga"
   },
   "uv": {
     "noSeams": "La malla no tiene costuras: se desplegará por ángulos. Marca costuras con la herramienta «Marcar costura».",
@@ -2008,6 +2085,8 @@
     "search": "Buscar en la documentación…",
     "noResults": "No hay temas que coincidan.",
     "goToWorkspace": "Ir a este espacio",
+    "screenshot": "Captura de «{{title}}»",
+    "enlarge": "Ampliar la captura",
     "sections": {
       "start": "Empezar",
       "workspaces": "Espacios de trabajo",
@@ -2052,5 +2131,76 @@
       "agent": "Agente",
       "plugin": "Plugin"
     }
+  },
+  "onboarding": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "start": "Empezar",
+    "close": "Cerrar",
+    "dontShowAgain": "No volver a mostrar",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenido a ForMax",
+        "lead": "Tu estudio creativo 2D y 3D con IA.",
+        "body": "Modela, esculpe, texturiza, anima y prepara tus modelos para juegos o impresión 3D en una sola aplicación. La IA funciona en tu equipo, sin depender de la nube."
+      },
+      "ai": {
+        "title": "Crea con IA",
+        "lead": "De una idea a un modelo 3D.",
+        "body": "Genera modelos desde un texto, una imagen o varias vistas y texturízalos con materiales PBR. Usa modelos locales o servicios en la nube y aplica estilos de proyecto para que todo encaje."
+      },
+      "workspaces": {
+        "title": "Espacios de trabajo",
+        "lead": "Cada tarea con sus herramientas.",
+        "body": "Modelado, escultura, UV y texturas, pintado, retopología, rigging, animación, render, impresión 3D y diseño 2D. Cambia de espacio desde la barra de la izquierda."
+      },
+      "agents": {
+        "title": "Asistente y agentes",
+        "lead": "Pide lo que necesitas con tus palabras.",
+        "body": "El asistente local sugiere el siguiente paso. Claude Code, Codex o Copilot pueden editar la escena y el director de arte revisa tus modelos. Siempre en modo propuesta: tú decides si te quedas con los cambios."
+      },
+      "help": {
+        "title": "Atajos y ayuda",
+        "lead": "Todo a mano desde el teclado.",
+        "body": "F1 abre la documentación, Ctrl+Shift+P la paleta de comandos y Ctrl+, los ajustes, donde puedes cambiar cualquier atajo. Puedes volver a ver esta bienvenida desde Ayuda › Bienvenida."
+      }
+    }
+  },
+  "feedback": {
+    "title": "Reportar un fallo o sugerir una mejora",
+    "description": "Rellena el formulario y se abrirá GitHub con la issue ya escrita. Solo tendrás que revisarla y pulsar «Submit new issue».",
+    "kinds": {
+      "bug": "Fallo",
+      "feature": "Mejora"
+    },
+    "fields": {
+      "title": "Título",
+      "bug": {
+        "description": "¿Qué ha pasado?",
+        "details": "Pasos para reproducirlo (opcional)"
+      },
+      "feature": {
+        "description": "¿Qué te gustaría?",
+        "details": "¿Para qué te serviría? (opcional)"
+      }
+    },
+    "placeholders": {
+      "bug": {
+        "title": "La app se cierra al exportar a GLB",
+        "description": "Qué ocurre y qué esperabas que ocurriera.",
+        "details": "1. Abre…\n2. Pulsa…\n3. Aparece el error"
+      },
+      "feature": {
+        "title": "Exportar a formato USDZ",
+        "description": "Describe la funcionalidad o la mejora.",
+        "details": "Tu caso de uso, qué problema resuelve o cómo lo haces hoy."
+      }
+    },
+    "includeSystem": "Incluir la versión de la app y los datos de mi equipo",
+    "note": "Necesitas una cuenta de GitHub. La issue será pública: no incluyas claves, tokens ni datos personales.",
+    "cancel": "Cancelar",
+    "submit": "Continuar en GitHub",
+    "opened": "Se ha abierto GitHub en el navegador para enviar la issue.",
+    "failed": "No se ha podido abrir GitHub."
   }
 }

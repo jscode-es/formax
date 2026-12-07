@@ -1,12 +1,13 @@
 import type { Compatibility, ModelRequirements } from '../ai/compatibility'
+import type { TransferProgress } from '../cdn/transfer'
 
 /** Managed local AI models (downloaded and run by the app). */
-export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large' | 'hunyuan3d-2paint' | 'triposg'
+export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large' | 'hunyuan3d-2paint' | 'triposg' | 'trellis2-texture'
 
 export interface ManagedModelInfo {
   id: ManagedModelId
   /** Provider it powers; texture models texture existing meshes. */
-  provider: 'hunyuan3d' | 'trellis' | 'hunyuan3d-paint' | 'triposg'
+  provider: 'hunyuan3d' | 'trellis' | 'hunyuan3d-paint' | 'triposg' | 'trellis2-paint'
   task: 'shape' | 'texture'
   name: string
   /** Approximate disk usage after install (GB): runtime + dependencies + weights. */
@@ -19,6 +20,8 @@ export interface ManagedModelInfo {
   requirements: ModelRequirements
   /** License and the restrictions the user must accept before installing. */
   license: ModelLicense
+  /** Some weights are gated on Hugging Face: the user accepts their license and saves a token. */
+  hfGated?: { repo: string }
 }
 
 /**
@@ -52,6 +55,8 @@ export interface ModelStatus {
   /** Running engine port (when started). */
   running: boolean
   error?: string
+  /** Newer model files on the CDN (the model still runs with the ones it has). */
+  update?: { version: string; bytes: number; required: boolean }
 }
 
 export interface ModelInstallProgress {
@@ -64,4 +69,15 @@ export interface ModelInstallProgress {
   progress: number | null
   /** Last line of tool output, for the details view. */
   log?: string
+  /** Download in progress: bytes, speed and time left. */
+  download?: TransferProgress
+}
+
+/** A model the CDN manifest marks as required and that is missing or behind on this machine. */
+export interface RequiredModelInfo {
+  id: ManagedModelId
+  /** install = not installed (or installed with an older recipe); update = only its files are behind. */
+  action: 'install' | 'update'
+  /** Bytes the CDN will send. */
+  bytes: number
 }
