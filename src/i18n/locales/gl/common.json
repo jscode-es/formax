@@ -1187,7 +1187,9 @@
     "selectEdgesBevel": "Selecciona arestas (modo 2), vértices ou caras para biselar.",
     "bevelNothing": "Non se puido biselar: as arestas precisan dúas caras (malla pechada nesa zona).",
     "selectVerticesKnife": "Coitelo: selecciona dous ou máis vértices (modo 1) na orde do corte.",
-    "knifeNothing": "Non hai caras que cortar entre eses vértices (deben compartir unha cara e non estar xa unidos)."
+    "knifeNothing": "Non hai caras que cortar entre eses vértices (deben compartir unha cara e non estar xa unidos).",
+    "knifeHint": "Coitelo: fai clic para poñer puntos sobre as caras e preme Intro ou fai dobre clic para cortar. Esc ou clic dereito cancela.",
+    "knifeLineNothing": "A liña non cruza dúas arestas dunha cara visible."
   },
   "modeling": {
     "booleanSelect": "Selecciona dúas ou máis mallas: a activa (a última seleccionada) combínase coas outras.",

@@ -3,6 +3,8 @@ import { replaceNodeMesh } from '@/core/commands/scene-commands'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { edges, fromMeshData, parseEdge, selectionVertices, toMeshData, type EditMesh, type SelectMode, type Vec3 } from '@/geometry/edit/edit-mesh'
 import { bevelEdges, connectVertices, deleteFaces, deleteVertices, extrudeFaces, insetFaces, loopCut, translateVertices } from '@/geometry/edit/edit-ops'
+import { knifeCut } from '@/geometry/edit/knife'
+import { coreEvents } from '@/core/events/emitter'
 import i18n from '@/i18n'
 import { useDocumentStore } from '@/stores/document-store'
 import { useEditStore, type ElementId } from '@/stores/edit-store'
@@ -178,17 +180,33 @@ export function bevel(): void {
   commit(out.mesh, 'history.bevel', out.faces)
 }
 
-/** K: knife — cuts faces between the selected vertices, in the order they were picked. */
+/**
+ * K: knife. With two or more vertices selected it cuts faces between them in the order they
+ * were picked; otherwise it starts drawing a cut line in the viewport.
+ */
 export function knife(): void {
   const { mesh, mode, selection } = edit()
   if (!mesh) return
   if (mode !== 'vertex' || selection.length < 2) {
-    toast.info(i18n.t('edit.selectVerticesKnife'))
+    coreEvents.emit('viewport:knife', {})
     return
   }
   const out = connectVertices(mesh, selection.map(Number))
   if (!out.edges.length) {
     toast.info(i18n.t('edit.knifeNothing'))
+    return
+  }
+  setSelectMode('edge')
+  commit(out.mesh, 'history.knife', out.edges)
+}
+
+/** The viewport finished a knife line: cut along it (path in NDC, `mvp` of the edited object). */
+export function knifeAlong(path: [number, number][], mvp: number[]): void {
+  const { mesh } = edit()
+  if (!mesh) return
+  const out = knifeCut(mesh, mvp, path)
+  if (!out.edges.length) {
+    toast.info(i18n.t('edit.knifeLineNothing'))
     return
   }
   setSelectMode('edge')

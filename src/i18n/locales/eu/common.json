@@ -1187,7 +1187,9 @@
     "selectEdgesBevel": "Hautatu ertzak (2. modua), erpinak edo aurpegiak alakatzeko.",
     "bevelNothing": "Ezin izan da alakatu: ertzek bi aurpegi behar dituzte (sare itxia eremu horretan).",
     "selectVerticesKnife": "Labana: hautatu bi erpin edo gehiago (1. modua) ebakiaren ordenan.",
-    "knifeNothing": "Ez dago erpin horien artean ebakitzeko aurpegirik (aurpegi bat partekatu behar dute eta ez egon jada lotuta)."
+    "knifeNothing": "Ez dago erpin horien artean ebakitzeko aurpegirik (aurpegi bat partekatu behar dute eta ez egon jada lotuta).",
+    "knifeHint": "Labana: egin klik aurpegien gainean puntuak jartzeko, eta sakatu Sartu edo egin klik bikoitza mozteko. Esc edo eskuineko klikak bertan behera uzten du.",
+    "knifeLineNothing": "Lerroak ez ditu ikusgai dagoen aurpegi baten bi ertz gurutzatzen."
   },
   "modeling": {
     "booleanSelect": "Hautatu bi sare edo gehiago: aktiboa (azken hautatua) besteekin konbinatzen da.",

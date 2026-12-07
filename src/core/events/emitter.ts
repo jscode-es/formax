@@ -32,6 +32,8 @@ export interface CoreEvents extends Record<string, unknown> {
     resolve: (sheets: Blob[] | null) => void
   }
   /** Current view of the viewport camera (to place a new camera node), null without a viewport. */
+  /** Edit mode knife (K): the viewport starts drawing a cut line. */
+  'viewport:knife': Record<string, never>
   'viewport:camera': { resolve: (view: { position: [number, number, number]; rotation: [number, number, number]; target: [number, number, number]; fov: number } | null) => void }
   /** Final render (B13.2): the viewport renders the scene with these settings. */
   /** `accept` is called synchronously by the viewport that takes the job (none = no viewport). */

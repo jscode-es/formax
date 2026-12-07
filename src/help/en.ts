@@ -98,7 +98,7 @@ While an AI task is running, the other AI buttons wait: the GPU can only handle 
 
 ### Edit mode (Tab)
 - **1**, **2** and **3** switch between vertices, edges and faces.
-- **E** extrudes, **I** insets a face, **Ctrl+R** makes a loop cut, **Ctrl+B** bevels and **K** cuts with the knife between the selected vertices.
+- **E** extrudes, **I** insets a face, **Ctrl+R** makes a loop cut, **Ctrl+B** bevels and **K** cuts with the knife: between the selected vertices, or, with fewer than two selected, along a line you draw (click points, Enter or double-click cuts, Esc cancels).
 - Every edit is one undo step.
 
 ### Booleans and modifiers

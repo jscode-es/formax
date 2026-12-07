@@ -1187,7 +1187,9 @@
     "selectEdgesBevel": "Sélectionnez des arêtes (mode 2), des sommets ou des faces à biseauter.",
     "bevelNothing": "Biseau impossible : les arêtes ont besoin de deux faces (maillage fermé à cet endroit).",
     "selectVerticesKnife": "Couteau : sélectionnez au moins deux sommets (mode 1) dans l'ordre de coupe.",
-    "knifeNothing": "Aucune face à couper entre ces sommets (ils doivent partager une face sans être déjà reliés)."
+    "knifeNothing": "Aucune face à couper entre ces sommets (ils doivent partager une face sans être déjà reliés).",
+    "knifeHint": "Couteau : cliquez pour placer des points sur les faces, puis Entrée ou double-clic pour couper. Échap ou clic droit annule.",
+    "knifeLineNothing": "La ligne ne traverse pas deux arêtes d'une face visible."
   },
   "modeling": {
     "booleanSelect": "Sélectionnez au moins deux maillages : l'actif (le dernier sélectionné) est combiné avec les autres.",

@@ -1187,7 +1187,9 @@
     "selectEdgesBevel": "请选择要倒角的边（模式 2）、顶点或面。",
     "bevelNothing": "倒角失败：边需要两个面（该处需为闭合网格）。",
     "selectVerticesKnife": "切刀：按切割顺序选择两个或更多顶点（模式 1）。",
-    "knifeNothing": "这些顶点之间没有可切割的面（它们必须共享一个面且尚未相连）。"
+    "knifeNothing": "这些顶点之间没有可切割的面（它们必须共享一个面且尚未相连）。",
+    "knifeHint": "刀具：在面上点击放置点，然后按 Enter 或双击进行切割。Esc 或右键取消。",
+    "knifeLineNothing": "该线没有穿过可见面的两条边。"
   },
   "modeling": {
     "booleanSelect": "请选择两个或更多网格：活动网格（最后选择的）将与其余网格组合。",

@@ -1187,7 +1187,9 @@
     "selectEdgesBevel": "Wähle Kanten (Modus 2), Vertices oder Flächen zum Abschrägen aus.",
     "bevelNothing": "Abschrägen fehlgeschlagen: Die Kanten brauchen zwei Flächen (dort geschlossenes Mesh).",
     "selectVerticesKnife": "Messer: Wähle zwei oder mehr Vertices (Modus 1) in Schnittreihenfolge aus.",
-    "knifeNothing": "Zwischen diesen Vertices gibt es keine Fläche zu schneiden (sie müssen eine Fläche teilen und dürfen noch nicht verbunden sein)."
+    "knifeNothing": "Zwischen diesen Vertices gibt es keine Fläche zu schneiden (sie müssen eine Fläche teilen und dürfen noch nicht verbunden sein).",
+    "knifeHint": "Messer: Punkte über die Flächen klicken, dann Enter oder Doppelklick zum Schneiden. Esc oder Rechtsklick bricht ab.",
+    "knifeLineNothing": "Die Linie kreuzt keine zwei Kanten einer sichtbaren Fläche."
   },
   "modeling": {
     "booleanSelect": "Wähle zwei oder mehr Meshes aus: Das aktive (zuletzt ausgewählte) wird mit den anderen kombiniert.",

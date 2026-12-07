@@ -16,7 +16,7 @@ import { transformCommand } from '@/lib/animation/animation-mode'
 import { useAnimationStore } from '@/stores/animation-store'
 import { coreEvents } from '@/core/events/emitter'
 import { ViewportEngine, type EditState, type GizmoMode } from '@/engine/viewport/viewport-engine'
-import { selectElement, selectElements, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
+import { knifeAlong, selectElement, selectElements, setSelectMode, toggleEditMode, translateSelection } from '@/lib/edit/edit-mode'
 import { markSculptStroke } from '@/lib/sculpt/sculpt-mode'
 import { useDocumentStore } from '@/stores/document-store'
 import { useEditStore } from '@/stores/edit-store'
@@ -130,6 +130,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       onEditPick: (id, additive) => selectElement(id, additive),
       onBoxSelect: (ids, additive) => useDocumentStore.getState().selectMany(ids, additive ? 'add' : 'replace'),
       onEditBoxSelect: (ids, additive) => selectElements(ids, additive),
+      onKnife: (path, mvp) => knifeAlong(path, mvp),
       onEditTranslate: (delta, dragId) => translateSelection(delta, dragId),
       onSculptStroke: () => markSculptStroke(),
       onSculptStats: (stats) => useSculptStore.setState({ stats }),
@@ -248,6 +249,9 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       coreEvents.on('viewport:frame', ({ nodeIds }) => engine.frame(nodeIds)),
       coreEvents.on('viewport:view', ({ preset }) => engine.viewFrom(preset)),
       coreEvents.on('viewport:camera', ({ resolve }) => resolve(engine.viewTransform())),
+      coreEvents.on('viewport:knife', () => {
+        if (engine.startKnife()) toast.info(i18n.t('edit.knifeHint'))
+      }),
       coreEvents.on('render:still', ({ request, onProgress, signal, accept, resolve }) => {
         accept()
         engine.render(request, onProgress, signal).then(resolve, (err: unknown) => {

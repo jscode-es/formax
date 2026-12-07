@@ -1151,7 +1151,9 @@
     "selectEdgesBevel": "Select edges (mode 2), vertices or faces to bevel.",
     "bevelNothing": "Could not bevel: edges need two faces (closed mesh there).",
     "selectVerticesKnife": "Knife: select two or more vertices (mode 1) in cut order.",
-    "knifeNothing": "No faces to cut between those vertices (they must share a face and not be joined already)."
+    "knifeNothing": "No faces to cut between those vertices (they must share a face and not be joined already).",
+    "knifeHint": "Knife: click points across the faces, then Enter or double-click to cut. Esc or right-click cancels.",
+    "knifeLineNothing": "The line doesn't cross two edges of a visible face."
   },
   "modeling": {
     "booleanSelect": "Select two or more meshes: the active one (last selected) is combined with the others.",

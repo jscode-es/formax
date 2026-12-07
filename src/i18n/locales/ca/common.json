@@ -1187,7 +1187,9 @@
     "selectEdgesBevel": "Selecciona arestes (mode 2), vèrtexs o cares per bisellar.",
     "bevelNothing": "No s'ha pogut bisellar: les arestes necessiten dues cares (malla tancada en aquella zona).",
     "selectVerticesKnife": "Ganivet: selecciona dos o més vèrtexs (mode 1) en l'ordre del tall.",
-    "knifeNothing": "No hi ha cares per tallar entre aquests vèrtexs (han de compartir una cara i no estar ja units)."
+    "knifeNothing": "No hi ha cares per tallar entre aquests vèrtexs (han de compartir una cara i no estar ja units).",
+    "knifeHint": "Ganivet: fes clic per posar punts sobre les cares i prem Retorn o fes doble clic per tallar. Esc o clic dret cancel·la.",
+    "knifeLineNothing": "La línia no creua dues arestes d'una cara visible."
   },
   "modeling": {
     "booleanSelect": "Selecciona dues o més malles: l'activa (l'última seleccionada) es combina amb les altres.",

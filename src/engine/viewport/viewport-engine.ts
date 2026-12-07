@@ -59,6 +59,10 @@ export interface ViewportCallbacks {
   onBoxSelect?: (ids: string[], additive: boolean) => void
   /** Edit mode Ctrl+drag rectangle: elements inside. */
   onEditBoxSelect?: (ids: (number | string)[], additive: boolean) => void
+  /** Edit mode knife: the drawn line (NDC points) and the object's model-view-projection matrix. */
+  onKnife?: (path: [number, number][], mvp: number[]) => void
+  /** Edit mode knife started (true) or ended (false). */
+  onKnifeState?: (active: boolean) => void
   /** Edit mode: element picked (vertex index, edge key or face index; null = empty space). */
   onEditPick: (id: number | string | null, additive: boolean) => void
   /** Edit mode: gizmo moved the element selection by `delta` (object local space) since drag start. */
@@ -275,6 +279,9 @@ export class ViewportEngine {
 
     // Capture phase, first: a press on the axes helper must not orbit, sculpt or pick.
     canvas.addEventListener('pointerdown', this.onViewHelperDown, { capture: true })
+    // Knife: clicks place cut points instead of picking or orbiting.
+    canvas.addEventListener('pointerdown', this.onKnifeDown, { capture: true })
+    canvas.addEventListener('pointerup', this.onKnifeUp, { capture: true })
     // Before brushes and retopology tools: a press on a gizmo handle belongs to the gizmo.
     canvas.addEventListener('pointerdown', this.onGizmoMark, { capture: true })
     canvas.addEventListener('pointermove', this.onTrackPointer, { capture: true })
@@ -623,6 +630,7 @@ export class ViewportEngine {
 
   /** Enters/updates/leaves mesh edit mode (null = object mode). */
   setEdit(state: EditState | null): void {
+    if (!state) this.endKnife(false)
     this.edit = state
     this.sync.setModifierBypass(state?.nodeId ?? null)
     const target = state ? this.sync.objectFor(state.nodeId) ?? null : null
@@ -931,6 +939,9 @@ export class ViewportEngine {
     canvas.removeEventListener('pointerdown', this.onGizmoMark, { capture: true })
     canvas.removeEventListener('pointermove', this.onTrackPointer, { capture: true })
     canvas.removeEventListener('pointerdown', this.onBoxDown, { capture: true })
+    canvas.removeEventListener('pointerdown', this.onKnifeDown, { capture: true })
+    canvas.removeEventListener('pointerup', this.onKnifeUp, { capture: true })
+    this.endKnife(false)
     this.endBox(null)
     canvas.removeEventListener('pointerdown', this.onPointerDown)
     canvas.removeEventListener('pointerup', this.onPointerUp)
@@ -1139,6 +1150,88 @@ export class ViewportEngine {
     if (e.button !== 0 || !this.inViewHelper(e)) return
     this.viewHelperDown = true
     e.stopImmediatePropagation()
+  }
+
+  // ── Knife (edit mode): click points, Enter/double-click cuts, Esc/right-click cancels ──
+  private knife: { points: [number, number][]; hover: [number, number] | null; svg: SVGSVGElement; line: SVGPolylineElement } | null = null
+
+  /** Starts drawing a knife line (edit mode only). */
+  startKnife(): boolean {
+    if (!this.edit || this.knife) return !!this.knife
+    const ns = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(ns, 'svg')
+    svg.setAttribute('class', 'viewport-knife')
+    const line = document.createElementNS(ns, 'polyline')
+    svg.appendChild(line)
+    this.container.appendChild(svg)
+    this.knife = { points: [], hover: null, svg, line }
+    this.renderer.domElement.style.cursor = 'crosshair'
+    window.addEventListener('pointermove', this.onKnifeMove)
+    window.addEventListener('keydown', this.onKnifeKey, { capture: true })
+    this.callbacks.onKnifeState?.(true)
+    return true
+  }
+
+  get knifeActive(): boolean {
+    return !!this.knife
+  }
+
+  private onKnifeDown = (e: PointerEvent) => {
+    if (!this.knife) return
+    e.stopImmediatePropagation()
+    e.preventDefault()
+    if (e.button === 2) return this.endKnife(false)
+    if (e.button !== 0) return
+    const last = this.knife.points[this.knife.points.length - 1]
+    if (e.detail >= 2 || (last && Math.hypot(last[0] - e.clientX, last[1] - e.clientY) <= CLICK_TOLERANCE)) return this.endKnife(true)
+    this.knife.points.push([e.clientX, e.clientY])
+    this.drawKnife()
+  }
+
+  private onKnifeUp = (e: PointerEvent) => {
+    if (this.knife) e.stopImmediatePropagation()
+  }
+
+  private onKnifeMove = (e: PointerEvent) => {
+    if (!this.knife) return
+    this.knife.hover = [e.clientX, e.clientY]
+    this.drawKnife()
+  }
+
+  private onKnifeKey = (e: KeyboardEvent) => {
+    if (!this.knife) return
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      this.endKnife(e.key === 'Enter')
+    }
+  }
+
+  private drawKnife(): void {
+    const k = this.knife
+    if (!k) return
+    const rect = this.container.getBoundingClientRect()
+    const pts = k.hover && k.points.length ? [...k.points, k.hover] : k.points
+    k.line.setAttribute('points', pts.map(([x, y]) => `${x - rect.left},${y - rect.top}`).join(' '))
+  }
+
+  /** Leaves knife mode; `cut` applies the drawn line. */
+  private endKnife(cut: boolean): void {
+    const k = this.knife
+    if (!k) return
+    this.knife = null
+    k.svg.remove()
+    this.renderer.domElement.style.cursor = ''
+    window.removeEventListener('pointermove', this.onKnifeMove)
+    window.removeEventListener('keydown', this.onKnifeKey, { capture: true })
+    this.callbacks.onKnifeState?.(false)
+    const edit = this.edit
+    const target = edit ? this.sync.objectFor(edit.nodeId) : undefined
+    if (!cut || !edit || !target || k.points.length < 2) return
+    const canvas = this.renderer.domElement.getBoundingClientRect()
+    const path = k.points.map(([x, y]) => [((x - canvas.left) / canvas.width) * 2 - 1, -(((y - canvas.top) / canvas.height) * 2 - 1)] as [number, number])
+    target.updateWorldMatrix(true, false)
+    this.callbacks.onKnife?.(path, this.viewProjection().multiply(target.matrixWorld).elements.slice())
   }
 
   // ── Rectangle selection (Ctrl + drag; Shift adds) ───────────────────────

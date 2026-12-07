@@ -98,7 +98,7 @@ Mientras hay una tarea de IA en marcha, los demás botones de IA esperan: la GPU
 
 ### Modo edición (Tab)
 - **1**, **2** y **3** cambian entre vértices, aristas y caras.
-- **E** extruye, **I** inserta una cara, **Ctrl+R** hace un corte en bucle, **Ctrl+B** bisela y **K** corta con el cuchillo entre los vértices seleccionados.
+- **E** extruye, **I** inserta una cara, **Ctrl+R** hace un corte en bucle, **Ctrl+B** bisela y **K** corta con el cuchillo: entre los vértices seleccionados o, si hay menos de dos, a lo largo de una línea que dibujas (clic para poner puntos, Intro o doble clic corta, Esc cancela).
 - Cada edición es un paso de deshacer.
 
 ### Booleanas y modificadores

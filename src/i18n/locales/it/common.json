@@ -1187,7 +1187,9 @@
     "selectEdgesBevel": "Seleziona spigoli (modalità 2), vertici o facce da smussare.",
     "bevelNothing": "Smussatura non riuscita: gli spigoli richiedono due facce (mesh chiusa in quel punto).",
     "selectVerticesKnife": "Coltello: seleziona due o più vertici (modalità 1) nell'ordine del taglio.",
-    "knifeNothing": "Nessuna faccia da tagliare tra quei vertici (devono condividere una faccia e non essere già uniti)."
+    "knifeNothing": "Nessuna faccia da tagliare tra quei vertici (devono condividere una faccia e non essere già uniti).",
+    "knifeHint": "Coltello: fai clic per mettere punti sulle facce, poi Invio o doppio clic per tagliare. Esc o clic destro annulla.",
+    "knifeLineNothing": "La linea non attraversa due spigoli di una faccia visibile."
   },
   "modeling": {
     "booleanSelect": "Seleziona due o più mesh: quella attiva (l'ultima selezionata) viene combinata con le altre.",
