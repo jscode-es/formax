@@ -65,6 +65,12 @@ export class ProblemsOverlay {
     if (this.group.parent !== target) target.add(this.group)
   }
 
+  /** Draws the markers again over the finished frame (after the selection outline). Needs autoClear off. */
+  drawOnTop(renderer: THREE.WebGLRenderer, camera: THREE.Camera): void {
+    if (!this.group.parent || !this.group.children.length) return
+    renderer.render(this.group, camera)
+  }
+
   private clear(): void {
     for (const c of [...this.group.children]) {
       const o = c as THREE.Mesh

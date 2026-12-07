@@ -1099,6 +1099,7 @@ export class ViewportEngine {
     this.outline.render(this.renderer, this.scene, this.camera)
     const autoClear = this.renderer.autoClear
     this.renderer.autoClear = false
+    this.problems.drawOnTop(this.renderer, this.camera) // the outline would hide problem edges on the silhouette
     this.renderer.clearDepth()
     this.viewHelper.render(this.renderer)
     this.renderer.autoClear = autoClear
