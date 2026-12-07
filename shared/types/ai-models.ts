@@ -9,7 +9,10 @@ export interface ManagedModelInfo {
   /** Provider it powers; texture models texture existing meshes. */
   provider: 'hunyuan3d' | 'trellis' | 'hunyuan3d-paint' | 'triposg' | 'trellis2-paint'
   task: 'shape' | 'texture'
+  /** ForMax alias, shown everywhere in the app (shared/ai/model-names.ts). */
   name: string
+  /** The model it is built on and its publisher (license details and credits). */
+  upstream: string
   /** Approximate disk usage after install (GB): runtime + dependencies + weights. */
   diskGb: number
   /** Minimum NVIDIA VRAM (GB). */

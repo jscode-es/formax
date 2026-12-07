@@ -317,10 +317,10 @@ The format buttons in the panel export straight to that format.
     title: 'Local and cloud AI models',
     body: `### Local
 Managed in **AI › Manage models**. The app downloads, installs and runs each model on your computer (everything stays in the ForMax data folder) and checks first whether your hardware can handle it.
-- **TripoSG** (MIT license): image → 3D and text → 3D.
-- **Hunyuan3D-2** (shape and texture) and **TRELLIS**.
+- **ForMax Shape Medium, Pro and Max**: build the model from an image or a text. Medium needs the least graphics card; Max, the most.
+- **ForMax Paint Pro and Max**: paint a model that already exists. Max produces PBR materials.
 
-Read each model's license before installing it: the manager shows it. For example, Hunyuan3D's license excludes its use in the European Union.
+Read each model's license before installing it: the manager shows it. For example, the license of ForMax Shape Medium and Paint Pro (built on Hunyuan3D-2) excludes its use in the European Union. **Help › About** says which model each one is built on.
 
 ### Cloud
 **Tripo**, **Meshy** and **Rodin** generate or texture on their servers. They need your API key, set in the same dialog and stored encrypted with the system keychain. They use your account's credits.

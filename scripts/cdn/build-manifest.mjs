@@ -3,6 +3,12 @@
 // the manifest the app reads from https://cdn.formax3d.app/models/manifest.json.
 //
 //   node scripts/cdn/build-manifest.mjs --weights "<userData>/ai/weights" [--upload]
+//   node scripts/cdn/build-manifest.mjs --staged cdn-out
+//
+// --staged: for uploading by hand. The files are read from <dir>/models/<id>/<version>/…, the
+// same layout the CDN has (copy the weight folders there first), and the manifest is also
+// written to <dir>/models/manifest.json so the whole folder can be uploaded as it is. Models
+// whose folder is still empty are left out.
 //
 // What goes in comes from cdn/models.config.json: per model, its version and the weight folders
 // (relative to the weights folder, the same layout the app uses) the CDN serves. Each file is
@@ -25,11 +31,12 @@ import { pipeline } from 'node:stream/promises';
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(`--${name}`);
 const value = (name, fallback) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : fallback);
+const staged = value('staged');
 const weights = value('weights');
 const base = value('base', 'https://cdn.formax3d.app').replace(/\/+$/, '');
 const outFile = value('out', 'cdn/models/manifest.json');
-if (!weights) {
-  console.error('usage: node scripts/cdn/build-manifest.mjs --weights <weights folder> [--upload] [--only <id>]');
+if (!weights && !staged) {
+  console.error('usage: node scripts/cdn/build-manifest.mjs --weights <weights folder> [--upload] [--only <id>]\n       node scripts/cdn/build-manifest.mjs --staged <folder with the CDN layout>');
   process.exit(1);
 }
 
@@ -43,14 +50,21 @@ async function sha256(file) {
   return hash.digest('hex');
 }
 
-/** Files under a folder, as paths relative to the weights folder (forward slashes). */
-async function walk(folder) {
+/** Where the weight folders of a model are: the app's weights folder, or its folder in the staged CDN layout. */
+const rootOf = (m) => (staged ? path.join(staged, 'models', m.id, m.version) : weights);
+
+/** Files under a folder, as paths relative to `root` (forward slashes). A missing folder has none. */
+async function walk(root, folder) {
   const out = [];
-  for (const entry of await readdir(path.join(weights, folder), { withFileTypes: true })) {
+  const entries = await readdir(path.join(root, folder), { withFileTypes: true }).catch((err) => {
+    if (staged && err.code === 'ENOENT') return [];
+    throw err;
+  });
+  for (const entry of entries) {
     const rel = `${folder}/${entry.name}`;
     // Hugging Face bookkeeping and partial downloads are not part of the model.
-    if (entry.name === '.cache' || entry.name === '.git' || entry.name.endsWith('.part') || entry.name.endsWith('.lock')) continue;
-    if (entry.isDirectory()) out.push(...(await walk(rel)));
+    if (entry.name === '.cache' || entry.name === '.git' || entry.name === '.gitkeep' || entry.name.endsWith('.part') || entry.name.endsWith('.lock')) continue;
+    if (entry.isDirectory()) out.push(...(await walk(root, rel)));
     else if (entry.isFile()) out.push(rel);
   }
   return out;
@@ -72,14 +86,18 @@ for (const m of config.models) {
   for (const folder of m.folders) {
     const name = typeof folder === 'string' ? folder : folder.path;
     const include = typeof folder === 'string' ? null : folder.include;
-    for (const rel of (await walk(name)).sort()) {
+    for (const rel of (await walk(rootOf(m), name)).sort()) {
       if (!matches(rel.slice(name.length + 1), include)) continue;
-      const local = path.join(weights, rel);
+      const local = path.join(rootOf(m), rel);
       const key = `models/${m.id}/${m.version}/${rel}`;
       process.stdout.write(`hashing ${rel}…\r`);
       files.push({ path: rel, url: `${base}/${encodePath(key)}`, size: (await stat(local)).size, sha256: await sha256(local) });
       uploads.push({ local, key, size: files.at(-1).size });
     }
+  }
+  if (staged && !files.length) {
+    console.log(`${m.id} ${m.version}: no files in ${path.join(staged, 'models', m.id, m.version)} yet, left out`.padEnd(60));
+    continue;
   }
   // Published files never change: the same version must keep the same hashes.
   const before = previous.models.find((x) => x.id === m.id && x.version === m.version);
@@ -94,6 +112,11 @@ for (const m of config.models) {
 await mkdir(path.dirname(outFile), { recursive: true });
 await writeFile(outFile, `${JSON.stringify({ schema: 1, models }, null, 2)}\n`);
 console.log(`${outFile}: ${models.length} models`);
+if (staged) {
+  await mkdir(path.join(staged, 'models'), { recursive: true });
+  await writeFile(path.join(staged, 'models', 'manifest.json'), `${JSON.stringify({ schema: 1, models }, null, 2)}\n`);
+  console.log(`${path.join(staged, 'models', 'manifest.json')}: ready to upload (after the model files)`);
+}
 
 if (flag('upload')) {
   const { R2_BUCKET: bucket, R2_ENDPOINT: endpoint } = process.env;

@@ -8,6 +8,7 @@ import { toast } from '@/lib/notify/toast'
 import { useDialogStore } from '@/stores/dialog-store'
 import type { AppInfo } from '@shared/types/formax-api'
 import type { HardwareProfile } from '@shared/types/system'
+import { MODEL_NAMES, MODEL_NOTICES } from '@shared/ai/model-names'
 
 /** Public source repository (same one the update check reads releases from). */
 const REPOSITORY = 'https://github.com/jscode-es/formax'
@@ -90,6 +91,21 @@ function AboutContent() {
       </dl>
 
       <p className="about-credits">{t('about.credits')}</p>
+
+      {/* The models behind the ForMax aliases, and the notices their licenses require. */}
+      <section className="about-models">
+        <h4>{t('about.modelsTitle')}</h4>
+        <ul>
+          {Object.values(MODEL_NAMES).map((m) => (
+            <li key={m.cdnId}>
+              <strong>{m.alias}</strong> · {m.upstream}
+            </li>
+          ))}
+        </ul>
+        <p>
+          {t('about.modelsNote')} {MODEL_NOTICES.join(' · ')}
+        </p>
+      </section>
 
       <DialogFooter className="about-actions">
         <Button variant="ghost" size="sm" onClick={() => void window.open(REPOSITORY, '_blank')}>

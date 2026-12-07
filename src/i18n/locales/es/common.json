@@ -386,7 +386,7 @@
     "processing": "Procesando…",
     "busyGenerate": "Ya se está generando un modelo: espera a que termine.",
     "busyTexture": "Ya se está texturizando un modelo: espera a que termine.",
-    "textNote": "Hunyuan3D-2 primero dibuja la descripción como imagen (HunyuanDiT) y luego crea el modelo a partir de ella.",
+    "textNote": "ForMax Shape Medium primero dibuja la descripción como imagen y luego crea el modelo a partir de ella.",
     "inputUnsupported": "{{name}} no admite este tipo de entrada.",
     "needInput": "Añade una imagen (o un texto) antes de generar.",
     "providerPending": "{{name}} está pendiente de implementación. Usa un proveedor local.",
@@ -428,7 +428,7 @@
     },
     "textNoteCloud": "{{name}} crea el modelo en sus servidores a partir de la descripción, con tu cuenta.",
     "textNoteDirect": "{{name}} crea el modelo directamente a partir de la descripción.",
-    "textNoteSdxl": "TripoSG primero dibuja la descripción como imagen (SDXL) y luego crea el modelo a partir de ella.",
+    "textNoteSdxl": "ForMax Shape Pro primero dibuja la descripción como imagen y luego crea el modelo a partir de ella.",
     "imageBatchNote": "Cada imagen genera su propio modelo, uno detrás de otro, en fila, con el estilo del proyecto y en una colección de la biblioteca. Usa imágenes de objetos distintos; para varios ángulos del mismo objeto, usa Multivista. Hasta {{max}} imágenes.",
     "addImages": "Añadir imágenes",
     "clearImages": "Quitar las {{count}} imágenes",
@@ -906,7 +906,7 @@
       "reviewAgent": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code, Copilot CLI o Codex CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
       "reviewAttempts": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU.",
       "aiTextureModel": "Local: se ejecuta en tu equipo y necesita una imagen de referencia (si no hay, se dibuja una). API: Meshy o Tripo pintan en sus servidores con tu clave, desde la imagen de referencia o desde una descripción, con mapas PBR.",
-      "trellisResolution": "TRELLIS.2: 512 es más rápido y usa menos VRAM; 1024 da más detalle.",
+      "trellisResolution": "ForMax Paint Max: 512 es más rápido y usa menos VRAM; 1024 da más detalle.",
       "prepFrame": "Recorta la imagen al objeto y lo centra en un cuadrado con margen antes de enviarla al modelo.",
       "prepBackground": "Con imágenes con transparencia, rellena el fondo. En fotos opacas el modelo quita el fondo por su cuenta.",
       "autoHardSurface": "Para objetos de caja (muebles, edificios, props): endereza las caras planas, vuelve vivas sus aristas y sombrea duro las aristas marcadas. En objetos orgánicos, mejor dejarlo apagado.",
@@ -1179,6 +1179,7 @@
     },
     "outdated": "Necesita actualizarse (cambió su instalación). Se reaprovechan las descargas y los pesos.",
     "pause": "Pausar",
+    "basedOn": "Basado en",
     "paused": "Descarga de «{{name}}» en pausa. Pulsa Descargar para continuarla donde se quedó.",
     "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · quedan {{eta}}",
     "downloadDetailNoEta": "{{received}} de {{total}} · {{speed}}/s",
@@ -1590,7 +1591,7 @@
       "logMaxSessionMbDesc": "Al llegar al límite solo se guardan avisos y errores (y después nada) hasta el siguiente arranque.",
       "showOnboarding": "Mostrar la bienvenida al iniciar",
       "hfToken": "Token de Hugging Face",
-      "hfTokenDesc": "Algunos modelos locales (TRELLIS.2) usan pesos con acceso restringido: acepta su licencia en Hugging Face y pega aquí un token de lectura. Se guarda cifrado."
+      "hfTokenDesc": "Algunos modelos locales (ForMax Paint Max) usan pesos con acceso restringido: acepta su licencia en Hugging Face y pega aquí un token de lectura. Se guarda cifrado."
     },
     "accents": {
       "violet": "Violeta",
@@ -2035,6 +2036,8 @@
     "improveRequest": "Mejora la descripción del cuadro de texto."
   },
   "about": {
+    "modelsTitle": "Modelos de IA",
+    "modelsNote": "Los modelos de IA de ForMax están construidos sobre estos modelos. La licencia de cada uno se muestra en IA › Gestionar modelos.",
     "version": "Versión {{version}}",
     "tagline": "Estudio creativo 2D y 3D con IA, que funciona en tu equipo.",
     "runtime": "Entorno",

@@ -14,6 +14,7 @@
 import { app, net } from 'electron'
 import { promises as fsp } from 'node:fs'
 import path from 'node:path'
+import { cdnModelId } from '../../../../shared/ai/model-names'
 import { CDN } from '../../../../shared/cdn/config'
 import { installedFrom, planModel, readManifest, readRegistry, type ManifestModel, type ModelPlan, type ModelRegistry, type ModelsManifest } from '../../../../shared/cdn/manifest'
 import { createSpeedMeter, etaSeconds, type TransferProgress } from '../../../../shared/cdn/transfer'
@@ -97,23 +98,27 @@ export async function loadRegistry(): Promise<ModelRegistry> {
   return readRegistry(await readJson(registryFile()))
 }
 
-/** The manifest entry of a model, or null when the CDN does not serve it (or cannot be read). */
+/**
+ * The manifest entry of a model (by its internal id; the manifest and the registry use its CDN
+ * id, see shared/ai/model-names.ts), or null when the CDN does not serve it or cannot be read.
+ */
 export async function manifestModel(id: string, opts: { network?: boolean } = {}): Promise<ManifestModel | null> {
-  return (await loadManifest(opts))?.models.find((m) => m.id === id) ?? null
+  return (await loadManifest(opts))?.models.find((m) => m.id === cdnModelId(id)) ?? null
 }
 
 /** What is needed to bring a model's CDN files up to date (never connects when `network` is false). */
 export async function planFor(id: string, opts: { network?: boolean } = {}): Promise<{ model: ManifestModel; plan: ModelPlan } | null> {
   const model = await manifestModel(id, opts)
   if (!model) return null
-  return { model, plan: planModel(model, (await loadRegistry()).models[id], app.getVersion()) }
+  return { model, plan: planModel(model, (await loadRegistry()).models[model.id], app.getVersion()) }
 }
 
 /** Forgets a model in the registry (its files were removed). */
 export async function forgetModel(id: string): Promise<void> {
   const registry = await loadRegistry()
-  if (!registry.models[id]) return
-  delete registry.models[id]
+  const key = cdnModelId(id)
+  if (!registry.models[key]) return
+  delete registry.models[key]
   await writeJson(registryFile(), registry)
 }
 

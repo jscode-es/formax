@@ -1,5 +1,6 @@
 import { AI_PROVIDERS } from '@/ai/providers/registry'
 import { key, lit, type OptionsDefinition } from '../options-types'
+import { MODEL_NAMES } from '@shared/ai/model-names'
 
 export const aiOptions: OptionsDefinition = {
   sections: [
@@ -31,7 +32,7 @@ export const aiOptions: OptionsDefinition = {
       id: 'aiTexture',
       fields: [
         { id: 'generateTexture', type: 'switch', default: false, helpKey: 'options.help.generateTexture' },
-        { id: 'aiTextureModel', type: 'select', default: 'trellis2-texture', choices: [lit('hunyuan3d-2paint', 'Hunyuan3D-2 Paint (local)'), lit('trellis2-texture', 'TRELLIS.2 PBR (local)'), { ...lit('meshy', 'Meshy (API)'), paid: true }, { ...lit('tripo', 'Tripo (API)'), paid: true }], helpKey: 'options.help.aiTextureModel' },
+        { id: 'aiTextureModel', type: 'select', default: 'trellis2-texture', choices: [lit('hunyuan3d-2paint', `${MODEL_NAMES['hunyuan3d-2paint'].alias} (local)`), lit('trellis2-texture', `${MODEL_NAMES['trellis2-texture'].alias} (local)`), { ...lit('meshy', 'Meshy (API)'), paid: true }, { ...lit('tripo', 'Tripo (API)'), paid: true }], helpKey: 'options.help.aiTextureModel' },
         { id: 'atlasResolution', type: 'select', default: '1024', choices: [lit('1024', '1024 px'), lit('2048', '2048 px'), lit('4096', '4096 px')] },
         { id: 'trellisResolution', type: 'select', default: '512', choices: [lit('512', '512'), lit('1024', '1024')], helpKey: 'options.help.trellisResolution', showIf: { field: 'aiTextureModel', is: ['trellis2-texture'] } },
         { id: 'faceLimit', type: 'number', default: 40000, min: 0, step: 1000, helpKey: 'options.help.faceLimit' },

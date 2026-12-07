@@ -386,7 +386,7 @@
     "processing": "Processing…",
     "busyGenerate": "A model is already being generated: wait for it to finish.",
     "busyTexture": "A model is already being textured: wait for it to finish.",
-    "textNote": "Hunyuan3D-2 first draws the prompt as an image (HunyuanDiT) and then builds the model from it.",
+    "textNote": "ForMax Shape Medium first draws the prompt as an image and then builds the model from it.",
     "inputUnsupported": "{{name}} doesn't support this input.",
     "needInput": "Add an image (or text) before generating.",
     "providerPending": "{{name}} is pending implementation. Use a local provider.",
@@ -428,7 +428,7 @@
     },
     "textNoteCloud": "{{name}} builds the model on its servers from the description, with your account.",
     "textNoteDirect": "{{name}} builds the model directly from the description.",
-    "textNoteSdxl": "TripoSG first draws the description as an image (SDXL) and then builds the model from it.",
+    "textNoteSdxl": "ForMax Shape Pro first draws the description as an image and then builds the model from it.",
     "imageBatchNote": "Each image becomes its own model, one after another, in a row, with the project style and in a library collection. Use images of different objects; for several angles of the same object, use Multiview. Up to {{max}} images.",
     "addImages": "Add images",
     "clearImages": "Remove the {{count}} images",
@@ -906,7 +906,7 @@
       "reviewAgent": "Uses the agent you already have installed and signed in (Claude Code, Copilot CLI or Codex CLI). It renders the model from six views, compares it with its description and reference and fixes it. Everything it changes is a proposal you can keep or discard.",
       "reviewAttempts": "0 = review only: it explains what it would fix without changing anything. Each round may regenerate or retexture, which takes minutes and uses the GPU.",
       "aiTextureModel": "Local: runs on your computer and needs a reference image (one is drawn if missing). API: Meshy or Tripo paint on their servers with your key, from the reference image or a description, with PBR maps.",
-      "trellisResolution": "TRELLIS.2: 512 is faster and uses less VRAM; 1024 gives finer detail.",
+      "trellisResolution": "ForMax Paint Max: 512 is faster and uses less VRAM; 1024 gives finer detail.",
       "prepFrame": "Crops the image to the object and centres it in a square with a margin before sending it to the model.",
       "prepBackground": "For images with transparency, fills the background. In opaque photos the model removes the background itself.",
       "autoHardSurface": "For box-like objects (furniture, buildings, props): straightens flat faces, sharpens their edges and shades sharp edges hard. Leave it off for organic objects.",
@@ -1179,6 +1179,7 @@
     },
     "outdated": "Needs an update (its setup changed). Downloads and weights are reused.",
     "pause": "Pause",
+    "basedOn": "Based on",
     "paused": "Download of \"{{name}}\" paused. Click Download to continue where it stopped.",
     "downloadDetail": "{{received}} of {{total}} · {{speed}}/s · {{eta}} left",
     "downloadDetailNoEta": "{{received}} of {{total}} · {{speed}}/s",
@@ -1590,7 +1591,7 @@
       "logMaxSessionMbDesc": "At the limit only warnings and errors are kept (then nothing) until the next start.",
       "showOnboarding": "Show the welcome at startup",
       "hfToken": "Hugging Face token",
-      "hfTokenDesc": "Some local models (TRELLIS.2) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted."
+      "hfTokenDesc": "Some local models (ForMax Paint Max) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted."
     },
     "accents": {
       "violet": "Violet",
@@ -2035,6 +2036,8 @@
     "improveRequest": "Improve the description in the text box."
   },
   "about": {
+    "modelsTitle": "AI models",
+    "modelsNote": "ForMax AI models are built on these models. Each license is shown in AI › Manage models.",
     "version": "Version {{version}}",
     "tagline": "AI-first 2D and 3D creative studio that runs on your computer.",
     "runtime": "Runtime",

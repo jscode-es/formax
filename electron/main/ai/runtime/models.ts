@@ -1,6 +1,7 @@
 import path from 'node:path'
 import type { TorchBackend } from '../../../../shared/ai/compatibility'
 import type { ManagedModelId, ManagedModelInfo } from '../../../../shared/types/ai-models'
+import { MODEL_NAMES } from '../../../../shared/ai/model-names'
 
 /** torch device name for a backend (ROCm builds use the "cuda" device). */
 export const torchDevice = (backend: TorchBackend) => (backend === 'rocm' ? 'cuda' : backend)
@@ -51,7 +52,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       id: 'hunyuan3d-2mini',
       provider: 'hunyuan3d',
       task: 'shape',
-      name: 'Hunyuan3D-2 mini',
+      name: MODEL_NAMES['hunyuan3d-2mini'].alias,
+      upstream: MODEL_NAMES['hunyuan3d-2mini'].upstream,
       // + HunyuanDiT v1.1 distilled (~14.5 GB) for text → image → 3D.
       diskGb: 27,
       vramGb: 6,
@@ -103,7 +105,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       id: 'trellis-image-large',
       provider: 'trellis',
       task: 'shape',
-      name: 'TRELLIS image large',
+      name: MODEL_NAMES['trellis-image-large'].alias,
+      upstream: MODEL_NAMES['trellis-image-large'].upstream,
       // + text-large (text → 3D) and its CLIP text encoder.
       diskGb: 21,
       vramGb: 16,
@@ -154,7 +157,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       id: 'hunyuan3d-2paint',
       provider: 'hunyuan3d-paint',
       task: 'texture',
-      name: 'Hunyuan3D-2 Paint (turbo)',
+      name: MODEL_NAMES['hunyuan3d-2paint'].alias,
+      upstream: MODEL_NAMES['hunyuan3d-2paint'].upstream,
       diskGb: 20,
       vramGb: 12,
       experimental: true,
@@ -208,7 +212,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       id: 'triposg',
       provider: 'triposg',
       task: 'shape',
-      name: 'TripoSG',
+      name: MODEL_NAMES['triposg'].alias,
+      upstream: MODEL_NAMES['triposg'].upstream,
       // + SDXL base 1.0 fp16 (~7 GB) to draw the description for text → 3D.
       diskGb: 17,
       vramGb: 8,
@@ -269,7 +274,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       id: 'trellis2-texture',
       provider: 'trellis2-paint',
       task: 'texture',
-      name: 'TRELLIS.2 (PBR texture)',
+      name: MODEL_NAMES['trellis2-texture'].alias,
+      upstream: MODEL_NAMES['trellis2-texture'].upstream,
       diskGb: 20,
       vramGb: 12,
       experimental: true,

@@ -317,10 +317,10 @@ Los botones de formato del panel exportan directamente en ese formato.
     title: 'Modelos de IA locales y en la nube',
     body: `### Locales
 Se gestionan en **IA › Gestionar modelos**. La app descarga, instala y ejecuta cada modelo en tu equipo (todo queda en la carpeta de datos de ForMax) y comprueba antes si tu hardware puede con él.
-- **TripoSG** (licencia MIT): imagen → 3D y texto → 3D.
-- **Hunyuan3D-2** (forma y textura) y **TRELLIS**.
+- **ForMax Shape Medium, Pro y Max**: crean el modelo a partir de una imagen o de un texto. Medium pide menos tarjeta gráfica; Max, la que más.
+- **ForMax Paint Pro y Max**: pintan un modelo que ya existe. Max genera materiales PBR.
 
-Lee la licencia de cada modelo antes de instalarlo: se muestra en el gestor. Por ejemplo, la de Hunyuan3D excluye su uso en la Unión Europea.
+Lee la licencia de cada modelo antes de instalarlo: se muestra en el gestor. Por ejemplo, la de ForMax Shape Medium y Paint Pro (basados en Hunyuan3D-2) excluye su uso en la Unión Europea. En **Ayuda › Acerca de** se indica en qué modelo se basa cada uno.
 
 ### En la nube
 **Tripo**, **Meshy** y **Rodin** generan o texturizan en sus servidores. Necesitan tu clave de API, que se configura en el mismo diálogo y se guarda cifrada con el llavero del sistema. Consumen los créditos de tu cuenta.

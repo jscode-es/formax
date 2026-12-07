@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { cdnModelId, MODEL_NAMES } from '@shared/ai/model-names'
 import { cdnPlatform, isCdnUrl } from '@shared/cdn/config'
 import { coversFolder, installedFrom, isSafeRelativePath, planModel, readManifest, readRegistry, type ManifestModel } from '@shared/cdn/manifest'
 import { createSpeedMeter, etaSeconds, formatBytes, formatDuration } from '@shared/cdn/transfer'
@@ -151,5 +152,30 @@ describe('manifest committed in the repository', () => {
     if (text === null) return
     const json = JSON.parse(text) as { models: { id: string }[] }
     expect(readManifest(json)?.models.map((m) => m.id)).toEqual(json.models.map((m) => m.id))
+  })
+})
+
+describe('model aliases', () => {
+  it('gives every model a unique alias and a CDN id the manifest accepts', () => {
+    const names = Object.values(MODEL_NAMES)
+    expect(new Set(names.map((n) => n.alias)).size).toBe(names.length)
+    expect(new Set(names.map((n) => n.cdnId)).size).toBe(names.length)
+    for (const n of names) {
+      expect(n.alias.startsWith('ForMax ')).toBe(true)
+      expect(n.upstream.length).toBeGreaterThan(0)
+      // The manifest drops models whose id it does not accept.
+      expect(readManifest({ schema: 1, models: [{ id: n.cdnId, name: n.alias, version: '1.0.0', files: [] }] })?.models).toHaveLength(1)
+    }
+    expect(cdnModelId('hunyuan3d-2mini')).toBe('shape-medium')
+    expect(cdnModelId('something-else')).toBe('something-else')
+  })
+
+  it('the CDN config in the repository only lists known aliases', async () => {
+    const { readFile } = await import('node:fs/promises')
+    const config = JSON.parse(await readFile('cdn/models.config.json', 'utf8')) as { models: { id: string; name: string }[] }
+    for (const m of config.models) {
+      const known = Object.values(MODEL_NAMES).find((n) => n.cdnId === m.id)
+      expect(known?.alias).toBe(m.name)
+    }
   })
 })

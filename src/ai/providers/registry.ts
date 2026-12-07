@@ -4,6 +4,7 @@
  * user's own API key (ADR 0023, shared/ai/remote-providers).
  */
 import type { GenerationStage } from '@shared/ai/engine-protocol'
+import { MODEL_NAMES } from '@shared/ai/model-names'
 
 export type AiProviderId = 'hunyuan3d' | 'trellis' | 'triposg' | 'tripo' | 'meshy' | 'rodin'
 
@@ -33,7 +34,7 @@ export interface AiProviderInfo {
 export const AI_PROVIDERS: AiProviderInfo[] = [
   {
     id: 'hunyuan3d',
-    name: 'Hunyuan3D-2',
+    name: MODEL_NAMES['hunyuan3d-2mini'].alias,
     kind: 'local',
     available: true,
     // Text goes through text → image (HunyuanDiT, installed with the model since recipe revision 4).
@@ -44,7 +45,7 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
   },
   {
     id: 'trellis',
-    name: 'TRELLIS',
+    name: MODEL_NAMES['trellis-image-large'].alias,
     kind: 'local',
     available: true,
     // Text uses TRELLIS-text-large (installed with the model since recipe revision 4).
@@ -55,7 +56,7 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
   },
   {
     id: 'triposg',
-    name: 'TripoSG',
+    name: MODEL_NAMES.triposg.alias,
     kind: 'local',
     available: true,
     // MIT, no territorial restriction (ADR 0025). Text goes through SDXL (text → image) first.

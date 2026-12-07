@@ -270,6 +270,12 @@ function LocalModelRow({
             {t('aiModels.details', { count: info.license.restrictions.length + compat.issues.length })}
           </summary>
           <span className="model-meta">
+            <Icon icon={Info} size={11} />
+            <span>
+              {t('aiModels.basedOn')}: {info.upstream}
+            </span>
+          </span>
+          <span className="model-meta">
             <Icon icon={Scale} size={11} />
             <span>
               {t('aiModels.license.label')}:{' '}

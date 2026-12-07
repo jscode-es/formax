@@ -26,13 +26,14 @@ import { activeStyle, cloudFailure } from './generate'
 import { composeNegative, composePrompt } from '@/core/ai/style'
 import { getProvider } from '@/ai/providers/registry'
 import { isRemoteTextureProvider } from '@shared/ai/remote-providers'
+import { MODEL_NAMES } from '@shared/ai/model-names'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
 
 export const TEXTURE_MODEL: ManagedModelId = 'trellis2-texture'
 /** Local painters the texture-model option can name (B6.8). */
-const LOCAL_PAINTERS = { 'hunyuan3d-2paint': 'Hunyuan3D-2 Paint', 'trellis2-texture': 'TRELLIS.2' } as const
+const LOCAL_PAINTERS = { 'hunyuan3d-2paint': MODEL_NAMES['hunyuan3d-2paint'].alias, 'trellis2-texture': MODEL_NAMES['trellis2-texture'].alias } as const
 type LocalPainter = keyof typeof LOCAL_PAINTERS
 
 /**
@@ -69,7 +70,7 @@ async function drawReference(prompt: string, name: string, negative?: string): P
   const api = window.formax
   if (!api) return null
   const jobId = `img_${Date.now().toString(36)}`
-  const preview = new GenerationPreviewController(jobId, 'HunyuanDiT', { stages: ['preprocess', 'done'], stepProgress: false, intermediatePoints: [] }, { visualParticles: false })
+  const preview = new GenerationPreviewController(jobId, MODEL_NAMES[DRAW_MODEL].alias, { stages: ['preprocess', 'done'], stepProgress: false, intermediatePoints: [] }, { visualParticles: false })
   const offEvents = api.ai.onEvent((ev) => {
     try {
       preview.handle(ev)
@@ -188,7 +189,7 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
     const full = style?.prompt.trim() && !prompt.includes(style.prompt.trim()) ? composePrompt(prompt, style) : prompt
     if (cloud) description = full
     else {
-      const noDraw = missing(DRAW_MODEL, 'Hunyuan3D-2 mini')
+      const noDraw = missing(DRAW_MODEL, MODEL_NAMES[DRAW_MODEL].alias)
       if (noDraw) return { refused: noDraw }
       image = await drawReference(full, node.name, composeNegative(style))
       if (!image) return { cancelled: true }
