@@ -3,7 +3,8 @@
 import { CircleCheck, TriangleAlert, Wrench } from 'lucide-react'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { useTranslation } from 'react-i18next'
-import { Button, Icon } from '@kivora/nextjs'
+import { Button, Icon, Switch } from '@kivora/nextjs'
+import { PROBLEM_COLORS } from '@/engine/viewport/problems-overlay'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { useDocumentStore } from '@/stores/document-store'
 import { useMeshReportStore } from '@/stores/mesh-report-store'
@@ -25,6 +26,7 @@ export function MeshReportField() {
   })
   const active = activeId ? { id: activeId, mesh: activeMesh } : null
   const entry = useMeshReportStore((s) => (active ? s.reports[active.id] : undefined))
+  const showProblems = useMeshReportStore((s) => s.showProblems)
 
   if (!active) return <p className="option-note">{t('meshReport.selectMesh')}</p>
   if (!entry) return <p className="option-note">{t('meshReport.notAnalyzed')}</p>
@@ -87,6 +89,22 @@ export function MeshReportField() {
             </li>
           ))}
         </ul>
+      )}
+      {!stale && issues.some(([k]) => k !== 'smallComponents') && (
+        <div className="mesh-report-problems">
+          <label className="mesh-report-toggle">
+            <Switch checked={showProblems} onCheckedChange={(v: boolean) => useMeshReportStore.getState().setShowProblems(v)} />
+            {t('meshReport.showProblems')}
+          </label>
+          {showProblems && (
+            <ul className="mesh-report-legend">
+              {r.openEdges > 0 && <li><i style={{ background: PROBLEM_COLORS.open }} />{t('meshReport.legend.open')}</li>}
+              {r.nonManifoldEdges > 0 && <li><i style={{ background: PROBLEM_COLORS.nonManifold }} />{t('meshReport.legend.nonManifold')}</li>}
+              {r.flippedEdges > 0 && <li><i style={{ background: PROBLEM_COLORS.flipped }} />{t('meshReport.legend.flipped')}</li>}
+              {r.degenerateTriangles > 0 && <li><i style={{ background: PROBLEM_COLORS.degenerate }} />{t('meshReport.legend.degenerate')}</li>}
+            </ul>
+          )}
+        </div>
       )}
       {(issues.length > 0 || r.volume < 0) && (
         <Button size="sm" variant="outline" onClick={() => executeCommand('print-3d.autoRepair')}>

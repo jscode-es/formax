@@ -1521,7 +1521,14 @@
     "thinWalls": "Paredes finas (muestras)",
     "thinnest": "Pared más fina",
     "overhangHint": "Las zonas en voladizo necesitarán soportes, o gira la pieza.",
-    "thinHint": "Hay paredes más finas que el mínimo: puede que no se impriman o se rompan."
+    "thinHint": "Hay paredes más finas que el mínimo: puede que no se impriman o se rompan.",
+    "showProblems": "Mostrar los problemas en el visor",
+    "legend": {
+      "open": "Agujeros (aristas abiertas)",
+      "nonManifold": "Aristas compartidas por más de dos caras",
+      "flipped": "Aristas con caras invertidas",
+      "degenerate": "Triángulos degenerados"
+    }
   },
   "print3d": {
     "scaled": "Escalado para caber en {{size}} mm y apoyado en la cama"

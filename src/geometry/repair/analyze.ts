@@ -166,3 +166,53 @@ function countLoops(boundary: Map<number, number>, topo: ReturnType<typeof build
   for (const v of boundary.keys()) roots.add(find(v))
   return roots.size
 }
+
+/** Where the problems of a mesh are, in its own space (B10.5 view of the errors). */
+export interface MeshProblemMarkers {
+  /** Edges used by one triangle (holes): xyz pairs. */
+  open: Float32Array
+  /** Edges shared by more than two triangles: xyz pairs. */
+  nonManifold: Float32Array
+  /** Edges whose two triangles disagree on winding: xyz pairs. */
+  flipped: Float32Array
+  /** Centres of zero-area or repeated-vertex triangles: xyz. */
+  degenerate: Float32Array
+}
+
+/** Problem edges and triangles of `mesh`, the same ones `analyzeMesh` counts. */
+export function meshProblemMarkers(mesh: MeshData): MeshProblemMarkers {
+  const p = mesh.positions
+  const idx = mesh.indices
+  const topo = buildTopology(mesh)
+  const w = topo.weld
+  // Welded vertex → one source vertex (for its position).
+  const source = new Int32Array(topo.weldedCount).fill(-1)
+  for (let v = 0; v < w.length; v++) if (source[w[v]!] === -1) source[w[v]!] = v
+  const open: number[] = []
+  const nonManifold: number[] = []
+  const flipped: number[] = []
+  const push = (out: number[], a: number, b: number) => {
+    const sa = source[a]! * 3
+    const sb = source[b]! * 3
+    out.push(p[sa]!, p[sa + 1]!, p[sa + 2]!, p[sb]!, p[sb + 1]!, p[sb + 2]!)
+  }
+  for (const [key, tris] of topo.edges) {
+    const a = Math.floor(key / topo.weldedCount)
+    const b = key % topo.weldedCount
+    if (tris.length === 1) push(open, a, b)
+    else if (tris.length > 2) push(nonManifold, a, b)
+    else if (direction(idx, w, tris[0]!, a, b) === direction(idx, w, tris[1]!, a, b)) push(flipped, a, b)
+  }
+  const degenerate: number[] = []
+  for (let t = 0; t < idx.length / 3; t++) {
+    const ia = idx[t * 3]!, ib = idx[t * 3 + 1]!, ic = idx[t * 3 + 2]!
+    const a = ia * 3, b = ib * 3, c = ic * 3
+    const ux = p[b]! - p[a]!, uy = p[b + 1]! - p[a + 1]!, uz = p[b + 2]! - p[a + 2]!
+    const vx = p[c]! - p[a]!, vy = p[c + 1]! - p[a + 1]!, vz = p[c + 2]! - p[a + 2]!
+    const area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2
+    if (area < 1e-14 || w[ia] === w[ib] || w[ib] === w[ic] || w[ia] === w[ic]) {
+      degenerate.push((p[a]! + p[b]! + p[c]!) / 3, (p[a + 1]! + p[b + 1]! + p[c + 1]!) / 3, (p[a + 2]! + p[b + 2]! + p[c + 2]!) / 3)
+    }
+  }
+  return { open: Float32Array.from(open), nonManifold: Float32Array.from(nonManifold), flipped: Float32Array.from(flipped), degenerate: Float32Array.from(degenerate) }
+}

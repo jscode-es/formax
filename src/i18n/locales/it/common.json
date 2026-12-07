@@ -1596,7 +1596,14 @@
     "thinWalls": "Pareti sottili (campioni)",
     "thinnest": "Parete più sottile",
     "overhangHint": "Le zone a sbalzo avranno bisogno di supporti, oppure ruota il pezzo.",
-    "thinHint": "Alcune pareti sono più sottili del minimo: potrebbero non stamparsi o rompersi."
+    "thinHint": "Alcune pareti sono più sottili del minimo: potrebbero non stamparsi o rompersi.",
+    "showProblems": "Mostra i problemi nella vista",
+    "legend": {
+      "open": "Fori (spigoli aperti)",
+      "nonManifold": "Spigoli condivisi da più di due facce",
+      "flipped": "Spigoli con facce invertite",
+      "degenerate": "Triangoli degeneri"
+    }
   },
   "print3d": {
     "scaled": "Scalato per stare in {{size}} mm e posizionato sul piatto"

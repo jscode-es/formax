@@ -24,6 +24,7 @@ import { WeightPaintController, type WeightBinding } from './weight-paint-contro
 import { SeamController, type SeamBinding } from './seam-controller'
 import { RetopoController, type RetopoBinding } from './retopo-controller'
 import { HeatmapOverlay, type Heatmap } from './heatmap-overlay'
+import { ProblemsOverlay, type ProblemOverlayData } from './problems-overlay'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { canvasPalette } from '../theme/palette'
 import { finalRender, studioEnvironment } from './final-render'
@@ -119,6 +120,7 @@ export class ViewportEngine {
   private readonly seams: SeamController
   private readonly retopo: RetopoController
   private readonly heatmap: HeatmapOverlay
+  private readonly problems: ProblemsOverlay
   /** Axes in the corner: shows the view orientation, click an axis to look along it. */
   private readonly viewHelper: ViewHelper
   private viewHelperDown = false
@@ -311,6 +313,7 @@ export class ViewportEngine {
     this.seams = new SeamController({ canvas, camera: () => this.camera, objectFor: (id) => this.sync.objectFor(id) })
     // Manual retopology (B10.3).
     this.heatmap = new HeatmapOverlay((id) => this.sync.objectFor(id))
+    this.problems = new ProblemsOverlay((id) => this.sync.objectFor(id))
     this.retopo = new RetopoController({ canvas, camera: () => this.camera, objectFor: (id) => this.sync.objectFor(id), worldPerPixel: (p) => this.worldPerPixel(p) })
 
     this.observer = new ResizeObserver(() => this.resize())
@@ -356,6 +359,7 @@ export class ViewportEngine {
     this.seams.install()
     this.retopo.install()
     this.heatmap.install()
+    this.problems.install()
     this.reattachGizmo()
     if (this.sculpt) this.placeSculpt()
   }
@@ -420,6 +424,11 @@ export class ViewportEngine {
   /** Colour overlay of per-vertex values (null = none). */
   setHeatmap(heat: Heatmap | null): void {
     this.heatmap.set(heat)
+  }
+
+  /** Mesh problem markers over a node (Print 3D, null = none). */
+  setProblems(data: ProblemOverlayData | null): void {
+    this.problems.set(data)
   }
 
   /** Manual retopology session (null = off). */
@@ -935,6 +944,7 @@ export class ViewportEngine {
     this.seams.dispose()
     this.retopo.dispose()
     this.heatmap.dispose()
+    this.problems.dispose()
     this.renderer.setAnimationLoop(null)
     this.observer.disconnect()
     this.gizmo.detach()

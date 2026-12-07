@@ -1521,7 +1521,14 @@
     "thinWalls": "Thin walls (samples)",
     "thinnest": "Thinnest wall",
     "overhangHint": "Overhanging areas will need supports, or rotate the part.",
-    "thinHint": "Some walls are thinner than the minimum: they may not print or may break."
+    "thinHint": "Some walls are thinner than the minimum: they may not print or may break.",
+    "showProblems": "Show problems in the viewport",
+    "legend": {
+      "open": "Holes (open edges)",
+      "nonManifold": "Edges shared by more than two faces",
+      "flipped": "Edges with flipped faces",
+      "degenerate": "Degenerate triangles"
+    }
   },
   "print3d": {
     "scaled": "Scaled to fit {{size}} mm and placed on the plate"

@@ -1596,7 +1596,14 @@
     "thinWalls": "Dünne Wände (Stichproben)",
     "thinnest": "Dünnste Wand",
     "overhangHint": "Überhängende Bereiche brauchen Stützen, oder drehe das Teil.",
-    "thinHint": "Einige Wände sind dünner als das Minimum: Sie könnten nicht gedruckt werden oder brechen."
+    "thinHint": "Einige Wände sind dünner als das Minimum: Sie könnten nicht gedruckt werden oder brechen.",
+    "showProblems": "Probleme im Viewport anzeigen",
+    "legend": {
+      "open": "Löcher (offene Kanten)",
+      "nonManifold": "Kanten, die mehr als zwei Flächen teilen",
+      "flipped": "Kanten mit umgedrehten Flächen",
+      "degenerate": "Degenerierte Dreiecke"
+    }
   },
   "print3d": {
     "scaled": "Auf {{size}} mm skaliert und auf die Druckplatte gesetzt"

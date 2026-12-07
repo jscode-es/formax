@@ -27,6 +27,7 @@ import { useWeightPaintStore } from '@/stores/weight-paint-store'
 import { useSeamStore } from '@/stores/seam-store'
 import { useRetopoStore } from '@/stores/retopo-store'
 import { useCompareStore } from '@/stores/compare-store'
+import { useMeshReportStore } from '@/stores/mesh-report-store'
 import { ikDrag } from '@/lib/rig/ik'
 import { useSculptStore } from '@/stores/sculpt-store'
 import { useToolStore } from '@/stores/tool-store'
@@ -153,6 +154,21 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
       engine.setHeatmap(fresh && showHeatmap && useWorkspaceStore.getState().active === 'retopology' ? { nodeId: entry.nodeId, positions: entry.mesh.positions, indices: entry.mesh.indices, values: entry.distances, max: entry.stats.hausdorff } : null)
     }
     applyHeatmap()
+    // Print 3D › Checks: problem markers of the analysed active mesh while it is unchanged (B10.5).
+    const applyProblems = () => {
+      const reports = useMeshReportStore.getState()
+      const doc = useDocumentStore.getState()
+      const scene = doc.history.present.scene
+      const id = doc.selection.activeId
+      const node = id ? scene.nodes[id] : undefined
+      const entry = id ? reports.reports[id] : undefined
+      const mesh = node?.kind === 'mesh' ? scene.meshes[node.meshId] : undefined
+      const fresh = !!entry && !!mesh && entry.mesh === mesh
+      const hasIssues = !!entry && (!entry.report.watertight || entry.report.degenerateTriangles > 0)
+      const show = reports.showProblems && useWorkspaceStore.getState().active === 'print-3d' && fresh && hasIssues
+      engine.setProblems(show && id && mesh ? { nodeId: id, markers: reports.markersFor(mesh) } : null)
+    }
+    applyProblems()
     engine.setPose(useAnimationStore.getState().pose)
     const view = useViewportStore.getState()
     engine.setShading(view.shading)
@@ -203,9 +219,14 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
         else if (s.revision !== prev.revision) engine.paintRefresh(s.changed)
       }),
       useCompareStore.subscribe(applyHeatmap),
+      useMeshReportStore.subscribe((s, prev) => {
+        if (s.reports !== prev.reports || s.showProblems !== prev.showProblems) applyProblems()
+      }),
+      useWorkspaceStore.subscribe(applyProblems),
       useWorkspaceStore.subscribe(applyHeatmap),
       useDocumentStore.subscribe((s, prev) => {
         if (s.history.present.scene !== prev.history.present.scene) applyHeatmap()
+        if (s.history.present.scene !== prev.history.present.scene || s.selection !== prev.selection) applyProblems()
       }),
       useRetopoStore.subscribe((s, prev) => {
         if (s.binding !== prev.binding) engine.setRetopo(s.binding)

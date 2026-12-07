@@ -1596,7 +1596,14 @@
     "thinWalls": "Paredes finas (mostras)",
     "thinnest": "Parede máis fina",
     "overhangHint": "As zonas en voadizo precisarán soportes, ou xira a peza.",
-    "thinHint": "Algunhas paredes son máis finas que o mínimo: pode que non se impriman ou que rompan."
+    "thinHint": "Algunhas paredes son máis finas que o mínimo: pode que non se impriman ou que rompan.",
+    "showProblems": "Amosar os problemas no visor",
+    "legend": {
+      "open": "Buratos (arestas abertas)",
+      "nonManifold": "Arestas compartidas por máis de dúas caras",
+      "flipped": "Arestas con caras invertidas",
+      "degenerate": "Triángulos dexenerados"
+    }
   },
   "print3d": {
     "scaled": "Escalado para caber en {{size}} mm e colocado sobre a placa"

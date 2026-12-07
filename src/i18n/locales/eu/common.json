@@ -1596,7 +1596,14 @@
     "thinWalls": "Horma meheak (laginak)",
     "thinnest": "Hormarik meheena",
     "overhangHint": "Hegaleko eremuek euskarriak beharko dituzte, edo biratu pieza.",
-    "thinHint": "Horma batzuk gutxienekoa baino meheagoak dira: agian ez dira inprimatuko edo hautsi egingo dira."
+    "thinHint": "Horma batzuk gutxienekoa baino meheagoak dira: agian ez dira inprimatuko edo hautsi egingo dira.",
+    "showProblems": "Erakutsi arazoak bistaratzailean",
+    "legend": {
+      "open": "Zuloak (ertz irekiak)",
+      "nonManifold": "Bi aurpegi baino gehiagok partekatutako ertzak",
+      "flipped": "Aurpegi alderantzikatuak dituzten ertzak",
+      "degenerate": "Triangelu endekatuak"
+    }
   },
   "print3d": {
     "scaled": "{{size}} mm-tan sartzeko eskalatu eta plakan jarri da"

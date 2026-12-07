@@ -1107,3 +1107,10 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .monitor-baseline { stroke: var(--panel-border); stroke-width: 1; }
 .monitor-cursor { stroke: var(--text-soft); stroke-width: 1; stroke-dasharray: 2 2; }
 .monitor-detail { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Print 3D › Checks: problems shown in the viewport (B10.5) */
+.mesh-report-problems { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.mesh-report-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--foreground); cursor: pointer; }
+.mesh-report-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 11px; color: var(--muted-foreground); }
+.mesh-report-legend li { display: flex; align-items: center; gap: 6px; }
+.mesh-report-legend i { width: 14px; height: 3px; border-radius: 2px; flex: none; }

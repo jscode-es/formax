@@ -1596,7 +1596,14 @@
     "thinWalls": "Parets primes (mostres)",
     "thinnest": "Paret més prima",
     "overhangHint": "Les zones en voladís necessitaran suports, o gira la peça.",
-    "thinHint": "Algunes parets són més primes que el mínim: potser no s'imprimiran o es trencaran."
+    "thinHint": "Algunes parets són més primes que el mínim: potser no s'imprimiran o es trencaran.",
+    "showProblems": "Mostra els problemes al visor",
+    "legend": {
+      "open": "Forats (arestes obertes)",
+      "nonManifold": "Arestes compartides per més de dues cares",
+      "flipped": "Arestes amb cares invertides",
+      "degenerate": "Triangles degenerats"
+    }
   },
   "print3d": {
     "scaled": "Escalat per encabir-lo en {{size}} mm i col·locat sobre la placa"

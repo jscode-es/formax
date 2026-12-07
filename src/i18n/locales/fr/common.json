@@ -1596,7 +1596,14 @@
     "thinWalls": "Parois fines (échantillons)",
     "thinnest": "Paroi la plus fine",
     "overhangHint": "Les zones en porte-à-faux auront besoin de supports, ou faites pivoter la pièce.",
-    "thinHint": "Certaines parois sont plus fines que le minimum : elles risquent de ne pas s'imprimer ou de casser."
+    "thinHint": "Certaines parois sont plus fines que le minimum : elles risquent de ne pas s'imprimer ou de casser.",
+    "showProblems": "Afficher les problèmes dans la vue",
+    "legend": {
+      "open": "Trous (arêtes ouvertes)",
+      "nonManifold": "Arêtes partagées par plus de deux faces",
+      "flipped": "Arêtes avec faces inversées",
+      "degenerate": "Triangles dégénérés"
+    }
   },
   "print3d": {
     "scaled": "Mis à l'échelle pour tenir dans {{size}} mm et posé sur le plateau"

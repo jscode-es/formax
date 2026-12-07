@@ -1596,7 +1596,14 @@
     "thinWalls": "薄壁（采样）",
     "thinnest": "最薄壁",
     "overhangHint": "悬垂区域需要支撑，或旋转零件。",
-    "thinHint": "部分壁厚低于最小值：可能无法打印或易断裂。"
+    "thinHint": "部分壁厚低于最小值：可能无法打印或易断裂。",
+    "showProblems": "在视口中显示问题",
+    "legend": {
+      "open": "孔洞（开放边）",
+      "nonManifold": "被两个以上面共享的边",
+      "flipped": "面朝向相反的边",
+      "degenerate": "退化三角形"
+    }
   },
   "print3d": {
     "scaled": "已缩放至 {{size}} mm 以内并放置在打印平台上"
