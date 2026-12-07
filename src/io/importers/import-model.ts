@@ -5,7 +5,7 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js'
 import { PLYLoader } from 'three/addons/loaders/PLYLoader.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import type { ImportedContent } from '@/core/commands/scene-commands'
-import { createGroupNode, createMaterial, createMeshNode, createPointsNode, createTexture, newId } from '@/core/project/factory'
+import { createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, createPointsNode, createTexture, newId } from '@/core/project/factory'
 import type { PbrMaterial, SceneNode, TextureAsset, TextureSlot, Vec3 } from '@/core/project/types'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { assertPointCloud, parseTextPoints, type PointCloudData } from '@/geometry/points/point-cloud'
@@ -163,8 +163,38 @@ const MAP_SLOTS: [TextureSlot, string][] = [
 /** Maps found on imported materials, resolved to texture assets after the scene walk. */
 type MapRequest = { material: PbrMaterial; slot: TextureSlot; texture: THREE.Texture }
 
+/**
+ * The triangles of one material group (index range of the original geometry), with only the
+ * vertices they use. Used to split multi-material meshes into one object per material.
+ */
+export function subMesh(data: MeshData, start: number, count: number): MeshData | null {
+  const end = Math.min(data.indices.length, start + count)
+  if (end - start < 3) return null
+  const remap = new Map<number, number>()
+  const indices = new Uint32Array(end - start)
+  for (let i = start; i < end; i++) {
+    const v = data.indices[i]!
+    let n = remap.get(v)
+    if (n === undefined) {
+      n = remap.size
+      remap.set(v, n)
+    }
+    indices[i - start] = n
+  }
+  const pick = (src: Float32Array | undefined, size: number) => {
+    if (!src) return undefined
+    const out = new Float32Array(remap.size * size)
+    for (const [from, to] of remap) for (let k = 0; k < size; k++) out[to * size + k] = src[from * size + k]!
+    return out
+  }
+  const normals = pick(data.normals, 3)
+  const uvs = pick(data.uvs, 2)
+  const colors = pick(data.colors, 3)
+  return { positions: pick(data.positions, 3)!, indices, ...(normals ? { normals } : {}), ...(uvs ? { uvs } : {}), ...(colors ? { colors } : {}) }
+}
+
 function toPbr(material: THREE.Material | THREE.Material[], cache: Map<THREE.Material, PbrMaterial>, maps: MapRequest[]): PbrMaterial {
-  // Multi-material meshes: only the first material is kept for now (TODO B8.1: material slots).
+  // Multi-material meshes are split per material before this (see importModel); arrays here are a fallback.
   const m = Array.isArray(material) ? material[0]! : material
   const cached = cache.get(m)
   if (cached) return cached
@@ -263,14 +293,37 @@ export async function importModel(bytes: Uint8Array, fileName: string): Promise<
         node = createPointsNode(name, pointsId, transform)
       }
     } else if (object instanceof THREE.Mesh) {
-      const data = toMeshData(object.geometry as THREE.BufferGeometry)
+      const geometry = object.geometry as THREE.BufferGeometry
+      const data = toMeshData(geometry)
+      const materials = Array.isArray(object.material) ? object.material : null
+      if (data && materials && geometry.groups.length > 1) {
+        // One material per group: a group node with one mesh per material, so none is lost.
+        node = createGroupNode(name, transform)
+        const groupNode = { ...node, parentId }
+        nodes.push(groupNode)
+        geometry.groups.forEach((g, i) => {
+          const part = subMesh(data, g.start, g.count)
+          const mat = materials[g.materialIndex ?? 0] ?? materials[0]!
+          if (!part) return
+          const meshId = newId('mesh')
+          meshes[meshId] = part
+          nodes.push({ ...createMeshNode(mat.name || `${name} ${i + 1}`, meshId, toPbr(mat, materialCache, mapRequests).id), parentId: groupNode.id })
+        })
+        for (const child of object.children) visit(child, groupNode.id, false)
+        return
+      }
       if (data) {
         const meshId = newId('mesh')
         meshes[meshId] = data
         node = createMeshNode(name, meshId, toPbr(object.material, materialCache, mapRequests).id, transform)
       }
+    } else if (object instanceof THREE.DirectionalLight || object instanceof THREE.PointLight || object instanceof THREE.SpotLight) {
+      const type = object instanceof THREE.DirectionalLight ? 'directional' : object instanceof THREE.SpotLight ? 'spot' : 'point'
+      node = { ...createLightNode(object.name || name, type, transform), color: `#${object.color.getHexString()}`, intensity: object.intensity }
+    } else if (object instanceof THREE.PerspectiveCamera) {
+      node = { ...createCameraNode(object.name || name, transform), fov: object.fov }
     } else if (object.children.length > 0 || isRoot) {
-      // Lights / cameras / bones are skipped for now; groups keep the hierarchy.
+      // Bones are skipped for now; groups keep the hierarchy.
       node = createGroupNode(name, transform)
     }
 
