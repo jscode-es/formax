@@ -108,7 +108,7 @@ export async function exportModel(scene: Scene, settings: ExportSettings): Promi
       case 'obj':
         return new TextEncoder().encode(writeObj(root)) // keeps quad faces (B10.2)
       case 'fbx':
-        return new TextEncoder().encode(writeFbx(root)) // FBX 7.4 ASCII (no textures or skeletons yet)
+        return new TextEncoder().encode(writeFbx(root, clips)) // FBX 7.4 ASCII with textures, skins and clips
       case 'stl': {
         const view = new STLExporter().parse(root, { binary: true }) as DataView
         return new Uint8Array(view.buffer, view.byteOffset, view.byteLength)

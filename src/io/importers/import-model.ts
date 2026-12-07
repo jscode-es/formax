@@ -65,6 +65,17 @@ async function encodeTexture(texture: THREE.Texture): Promise<{ data: Uint8Array
 }
 
 /** Parses a model file into a Three.js object (geometry-only formats become a single mesh). */
+/** v → 1 − v on every mesh (FBX/OBJ convention to glTF's). */
+function flipUvs(root: THREE.Object3D): void {
+  const done = new Set<THREE.BufferAttribute | THREE.InterleavedBufferAttribute>()
+  root.traverse((o) => {
+    const uv = (o as THREE.Mesh).geometry?.getAttribute?.('uv') as THREE.BufferAttribute | undefined
+    if (!uv || done.has(uv)) return
+    done.add(uv)
+    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i))
+  })
+}
+
 /** True when a glTF/GLB names the Draco extension (searched in its JSON, at the start of the file). */
 export function usesDraco(bytes: Uint8Array): boolean {
   const head = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 1 << 20)))
@@ -99,6 +110,8 @@ async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{
         root.scale.multiplyScalar(toMetres)
         root.position.multiplyScalar(toMetres)
       }
+      // FBX UVs start at the image's bottom-left; ours follow glTF (top-left), like the textures.
+      flipUvs(root)
       return { root, animations: root.animations }
     }
     case 'stl':

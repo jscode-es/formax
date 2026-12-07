@@ -441,6 +441,7 @@ export class SceneSync {
     if (cached) return cached
     const texture = new THREE.Texture()
     texture.name = asset.name
+    texture.userData.formaxAsset = asset // exporters that embed the original file (FBX)
     texture.flipY = false // glTF UV convention (all imported / generated assets)
     texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping
