@@ -51,6 +51,31 @@ describe('bevel', () => {
     expect(isClosedManifold(mesh)).toBe(true)
   })
 
+  it('rounds a bevel with several segments, closed and without T-junctions', () => {
+    const e = cube()
+    const { mesh, faces } = bevelEdges(e, [edges(e)[0]!], 0.1, 4)
+    expect(faces).toHaveLength(4)
+    expect(mesh.faces).toHaveLength(6 + 4)
+    expect(mesh.positions.length / 3).toBe(10 + 2 * 3)
+    expect(isClosedManifold(mesh)).toBe(true)
+    // The rounded rows bulge outwards from the flat chamfer (whose points have |a| + |b| = 0.9
+    // on the two axes across the edge) towards the original edge.
+    const across = (v: number) => {
+      const abs = [0, 1, 2].map((a) => Math.abs(mesh.positions[v * 3 + a]!)).sort((x, y) => x - y)
+      return abs[0]! + abs[1]!
+    }
+    const strip = mesh.faces[faces[1]!]!
+    expect(strip.some((v) => across(v) > 0.9 + 1e-6)).toBe(true)
+    expect(strip.every((v) => across(v) < 1 + 1e-9)).toBe(true)
+  })
+
+  it('rounds every cube edge into a closed mesh', () => {
+    const e = cube()
+    const { mesh, faces } = bevelEdges(e, edges(e), 0.1, 3)
+    expect(faces).toHaveLength(36)
+    expect(isClosedManifold(mesh)).toBe(true)
+  })
+
   it('keeps the mesh when nothing valid is selected', () => {
     const e = cube()
     expect(bevelEdges(e, [], 0.1).mesh).toBe(e)

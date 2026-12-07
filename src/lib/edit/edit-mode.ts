@@ -168,7 +168,7 @@ export function bevel(): void {
     toast.info(i18n.t('edit.selectEdgesBevel'))
     return
   }
-  const out = bevelEdges(mesh, keys, option('bevelWidth', 0.1))
+  const out = bevelEdges(mesh, keys, option('bevelWidth', 0.1), option('bevelSegments', 1))
   if (!out.faces.length) {
     toast.info(i18n.t('edit.bevelNothing'))
     return

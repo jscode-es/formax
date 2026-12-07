@@ -811,7 +811,8 @@
       "bakeHeight": "Bake height",
       "spriteSize": "Sprite sheet: frame width",
       "spriteStep": "Sprite sheet: every N frames",
-      "renderSpriteSheetButton": "Render sprite sheet"
+      "renderSpriteSheetButton": "Render sprite sheet",
+      "bevelSegments": "Bevel segments"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -932,7 +933,8 @@
       "ikKeepBend": "The elbow or knee keeps bending the way it was when the drag started, so the chain does not flip to the other side.",
       "ikMaxAngle": "Each joint of the chain can turn at most this much from its rest pose on each axis. 0 = no limit.",
       "bakeHeight": "Distance from the simple surface to the detailed one along its normal, as a grey map (mid grey = no change). Shown as relief when the object has no normal map.",
-      "spriteSize": "Width of each frame. The height follows the render resolution's aspect ratio. Frames use the timeline range with a transparent background."
+      "spriteSize": "Width of each frame. The height follows the render resolution's aspect ratio. Frames use the timeline range with a transparent background.",
+      "bevelSegments": "Rows across each beveled edge. 1 is a flat chamfer; more rows give a rounded edge."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",

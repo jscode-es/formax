@@ -835,7 +835,8 @@
       "bakeHeight": "Cuire la hauteur",
       "spriteSize": "Feuille de sprites : largeur d'image",
       "spriteStep": "Feuille de sprites : toutes les N images",
-      "renderSpriteSheetButton": "Rendre une feuille de sprites"
+      "renderSpriteSheetButton": "Rendre une feuille de sprites",
+      "bevelSegments": "Segments du biseau"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -956,7 +957,8 @@
       "ikKeepBend": "Le coude ou le genou continue de plier du côté où il était au début du glissement, pour que la chaîne ne bascule pas de l'autre côté.",
       "ikMaxAngle": "Chaque articulation de la chaîne peut tourner au plus de cette valeur depuis sa pose de repos sur chaque axe. 0 = sans limite.",
       "bakeHeight": "Distance de la surface simple à la surface détaillée le long de sa normale, en carte de gris (gris moyen = aucun changement). Affichée en relief si l'objet n'a pas de carte de normales.",
-      "spriteSize": "Largeur de chaque image. La hauteur suit le rapport de la résolution de rendu. Utilise la plage de la timeline avec un fond transparent."
+      "spriteSize": "Largeur de chaque image. La hauteur suit le rapport de la résolution de rendu. Utilise la plage de la timeline avec un fond transparent.",
+      "bevelSegments": "Rangées sur la largeur de chaque arête biseautée. 1 donne un chanfrein plat ; plus de rangées arrondissent l'arête."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",

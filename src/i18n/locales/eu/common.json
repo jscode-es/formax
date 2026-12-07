@@ -835,7 +835,8 @@
       "bakeHeight": "Labean altuera",
       "spriteSize": "Sprite orria: fotogramaren zabalera",
       "spriteStep": "Sprite orria: N fotogramatik behin",
-      "renderSpriteSheetButton": "Errendatu sprite orria"
+      "renderSpriteSheetButton": "Errendatu sprite orria",
+      "bevelSegments": "Alakaren segmentuak"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -956,7 +957,8 @@
       "ikKeepBend": "Ukondoak edo belaunak arrastatzen hastean zuten norabidean tolesten jarraitzen dute, kateak beste aldera salto egin ez dezan.",
       "ikMaxAngle": "Kateko artikulazio bakoitzak gehienez hainbeste biratu dezake atseden-posetik ardatz bakoitzean. 0 = mugarik gabe.",
       "bakeHeight": "Gainazal sinpletik xehatura dagoen distantzia bere normalean zehar, gris-mapa gisa (gris ertaina = aldaketarik ez). Erliebe gisa ikusten da objektuak normal-maparik ez badu.",
-      "spriteSize": "Fotograma bakoitzaren zabalera. Altuera errendatze-bereizmenaren proportzioari jarraitzen dio. Denbora-lerroaren tartea erabiltzen du atzeko plano gardenarekin."
+      "spriteSize": "Fotograma bakoitzaren zabalera. Altuera errendatze-bereizmenaren proportzioari jarraitzen dio. Denbora-lerroaren tartea erabiltzen du atzeko plano gardenarekin.",
+      "bevelSegments": "Alakatutako ertz bakoitzaren zabalerako errenkadak. 1 alaka laua da; errenkada gehiagok ertza biribiltzen dute."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",

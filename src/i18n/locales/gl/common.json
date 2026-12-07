@@ -835,7 +835,8 @@
       "bakeHeight": "Cocer altura",
       "spriteSize": "Folla de sprites: ancho do fotograma",
       "spriteStep": "Folla de sprites: cada N fotogramas",
-      "renderSpriteSheetButton": "Renderizar folla de sprites"
+      "renderSpriteSheetButton": "Renderizar folla de sprites",
+      "bevelSegments": "Segmentos do bisel"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -956,7 +957,8 @@
       "ikKeepBend": "O cóbado ou o xeonllo seguen dobrándose cara a onde estaban ao comezar a arrastrar, así a cadea non salta ao outro lado.",
       "ikMaxAngle": "Cada articulación da cadea pode xirar como moito isto desde a súa pose de repouso en cada eixe. 0 = sen límite.",
       "bakeHeight": "Distancia da superficie simple á detallada ao longo da súa normal, como mapa en grises (gris medio = sen cambio). Vese como relevo se o obxecto non ten mapa de normais.",
-      "spriteSize": "Ancho de cada fotograma. O alto segue a proporción da resolución de render. Usa o rango da liña de tempo con fondo transparente."
+      "spriteSize": "Ancho de cada fotograma. O alto segue a proporción da resolución de render. Usa o rango da liña de tempo con fondo transparente.",
+      "bevelSegments": "Filas ao longo do ancho de cada aresta biselada. 1 é un chafrán plano; máis filas arredondan a aresta."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",

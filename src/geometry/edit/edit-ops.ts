@@ -211,12 +211,15 @@ export function loopCut(e: EditMesh, edge: string): { mesh: EditMesh; edges: str
 }
 
 /**
- * Bevel (chamfer, one segment) of the selected edges by `width`.
+ * Bevel of the selected edges by `width`, with `segments` rows across each strip.
  * Each face slides its corners at the bevel ends along its non-selected edges; every
  * beveled edge becomes a strip, and the small holes left at corners / chain ends are
- * filled. Only manifold edges (two faces) are beveled. Returns the strip faces.
+ * filled. With more than one segment the strip is rounded: its rows follow a quadratic
+ * curve whose control point is the original edge, and the faces around the strip get
+ * the same new vertices on their shared edges (no T-junctions; corner patches stay flat
+ * n-gons). Only manifold edges (two faces) are beveled. Returns the strip faces.
  */
-export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: number): { mesh: EditMesh; faces: number[] } {
+export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: number, segments = 1): { mesh: EditMesh; faces: number[] } {
   const adjacency = edgeFaces(e)
   const sel = new Set(edgeKeys.filter((k) => (adjacency.get(k)?.length ?? 0) === 2))
   if (!sel.size || !(width > 0)) return { mesh: e, faces: [] }
@@ -303,6 +306,7 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
 
   // Strips: one quad per beveled edge, wound against both neighbours.
   const strips: number[] = []
+  const stripEdges = new Map<number, [number, number]>()
   for (const k of sel) {
     const [f1, f2] = adjacency.get(k)!
     const loop = e.faces[f1!]!
@@ -311,6 +315,7 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
     const x1 = corner.get(`${f1}:${x}`), y1 = corner.get(`${f1}:${y}`), x2 = corner.get(`${f2}:${x}`), y2 = corner.get(`${f2}:${y}`)
     if ([x1, y1, x2, y2].some((v) => v === undefined)) continue
     strips.push(faces.length)
+    stripEdges.set(faces.length, [x, y])
     faces.push([y1!, x1!, x2!, y2!])
     faceUvs.push(WALL_UV)
   }
@@ -341,7 +346,94 @@ export function bevelEdges(e: EditMesh, edgeKeys: readonly string[], width: numb
     }
   }
 
-  return { mesh: compactVertices({ positions, faces, faceUvs }), faces: strips }
+  const rows = Math.max(1, Math.min(32, Math.round(segments) || 1))
+  if (rows === 1) return { mesh: compactVertices({ positions, faces, faceUvs }), faces: strips }
+  return roundStrips(positions, faces, faceUvs, strips, stripEdges, rows)
+}
+
+/**
+ * Splits each strip [y1, x1, x2, y2] into `rows` quads across its width. The new points on
+ * x1→x2 and y1→y2 follow a quadratic curve with the original edge vertex as control point,
+ * and are also inserted into every other face that uses those edges.
+ */
+function roundStrips(
+  positions: number[],
+  faces: number[][],
+  faceUvs: number[][],
+  strips: number[],
+  stripEdges: Map<number, [number, number]>,
+  rows: number,
+): { mesh: EditMesh; faces: number[] } {
+  const p = (v: number): Vec3 => [positions[v * 3]!, positions[v * 3 + 1]!, positions[v * 3 + 2]!]
+  /** Interior points from a to b (a < b in the key, listed from a), shared by every face. */
+  const inner = new Map<string, number[]>()
+  const pointsOn = (a: number, b: number, control: Vec3): number[] => {
+    const key = a < b ? `${a}_${b}` : `${b}_${a}`
+    let pts = inner.get(key)
+    if (!pts) {
+      const [lo, hi] = a < b ? [a, b] : [b, a]
+      const pa = p(lo), pb = p(hi)
+      pts = []
+      for (let i = 1; i < rows; i++) {
+        const t = i / rows, s = 1 - t
+        positions.push(
+          s * s * pa[0] + 2 * s * t * control[0] + t * t * pb[0],
+          s * s * pa[1] + 2 * s * t * control[1] + t * t * pb[1],
+          s * s * pa[2] + 2 * s * t * control[2] + t * t * pb[2],
+        )
+        pts.push(positions.length / 3 - 1)
+      }
+      inner.set(key, pts)
+    }
+    return a < b ? pts : pts.slice().reverse()
+  }
+
+  const stripSet = new Set(strips)
+  const rowsOf = new Map<number, { xs: number[]; ys: number[] }>()
+  for (const f of strips) {
+    const [y1, x1, x2, y2] = faces[f]! as [number, number, number, number]
+    const [x, y] = stripEdges.get(f)!
+    rowsOf.set(f, { xs: [x1, ...pointsOn(x1, x2, p(x)), x2], ys: [y1, ...pointsOn(y1, y2, p(y)), y2] })
+  }
+
+  const outFaces: number[][] = []
+  const outUvs: number[][] = []
+  const newStrips: number[] = []
+  faces.forEach((loop, f) => {
+    const rowSet = rowsOf.get(f)
+    if (rowSet && stripSet.has(f)) {
+      const { xs, ys } = rowSet
+      for (let i = 0; i < rows; i++) {
+        newStrips.push(outFaces.length)
+        outFaces.push([ys[i]!, xs[i]!, xs[i + 1]!, ys[i + 1]!])
+        const v0 = i / rows, v1 = (i + 1) / rows
+        outUvs.push([0, v0, 1, v0, 1, v1, 0, v1])
+      }
+      return
+    }
+    // Any other face: insert the shared points on edges it walks.
+    const uvs = faceUvs[f] ?? []
+    const out: number[] = []
+    const outUv: number[] = []
+    loop.forEach((a, i) => {
+      const b = loop[(i + 1) % loop.length]!
+      out.push(a)
+      outUv.push(uvs[i * 2] ?? 0, uvs[i * 2 + 1] ?? 0)
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`
+      const pts = inner.get(key)
+      if (!pts) return
+      const ordered = a < b ? pts : pts.slice().reverse()
+      const j = (i + 1) % loop.length
+      ordered.forEach((v, k) => {
+        const t = (k + 1) / rows
+        out.push(v)
+        outUv.push((uvs[i * 2] ?? 0) + ((uvs[j * 2] ?? 0) - (uvs[i * 2] ?? 0)) * t, (uvs[i * 2 + 1] ?? 0) + ((uvs[j * 2 + 1] ?? 0) - (uvs[i * 2 + 1] ?? 0)) * t)
+      })
+    })
+    outFaces.push(out)
+    outUvs.push(outUv)
+  })
+  return { mesh: compactVertices({ positions, faces: outFaces, faceUvs: outUvs }), faces: newStrips }
 }
 
 /**

@@ -811,7 +811,8 @@
       "bakeHeight": "Hornear altura",
       "spriteSize": "Hoja de sprites: ancho del fotograma",
       "spriteStep": "Hoja de sprites: cada N fotogramas",
-      "renderSpriteSheetButton": "Renderizar hoja de sprites"
+      "renderSpriteSheetButton": "Renderizar hoja de sprites",
+      "bevelSegments": "Segmentos del bisel"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -932,7 +933,8 @@
       "ikKeepBend": "El codo o la rodilla siguen doblándose hacia donde estaban al empezar a arrastrar, así la cadena no salta al otro lado.",
       "ikMaxAngle": "Cada articulación de la cadena puede girar como mucho esto desde su pose de reposo en cada eje. 0 = sin límite.",
       "bakeHeight": "Distancia de la superficie simple a la detallada a lo largo de su normal, como mapa en grises (gris medio = sin cambio). Se ve como relieve si el objeto no tiene mapa de normales.",
-      "spriteSize": "Ancho de cada fotograma. El alto sigue la proporción de la resolución de render. Usa el rango de la línea de tiempo con fondo transparente."
+      "spriteSize": "Ancho de cada fotograma. El alto sigue la proporción de la resolución de render. Usa el rango de la línea de tiempo con fondo transparente.",
+      "bevelSegments": "Filas a lo ancho de cada arista biselada. 1 es un chaflán plano; más filas redondean la arista."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",

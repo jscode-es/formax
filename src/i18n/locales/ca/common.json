@@ -835,7 +835,8 @@
       "bakeHeight": "Cou l'alçada",
       "spriteSize": "Full de sprites: amplada del fotograma",
       "spriteStep": "Full de sprites: cada N fotogrames",
-      "renderSpriteSheetButton": "Renderitzar full de sprites"
+      "renderSpriteSheetButton": "Renderitzar full de sprites",
+      "bevelSegments": "Segments del bisell"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -956,7 +957,8 @@
       "ikKeepBend": "El colze o el genoll continuen doblegant-se cap on eren en començar a arrossegar, així la cadena no salta a l'altre costat.",
       "ikMaxAngle": "Cada articulació de la cadena pot girar com a màxim això des de la seva postura de repòs en cada eix. 0 = sense límit.",
       "bakeHeight": "Distància de la superfície simple a la detallada al llarg de la seva normal, com a mapa en grisos (gris mitjà = sense canvi). Es veu com a relleu si l'objecte no té mapa de normals.",
-      "spriteSize": "Amplada de cada fotograma. L'alçada segueix la proporció de la resolució de render. Fa servir el rang de la línia de temps amb fons transparent."
+      "spriteSize": "Amplada de cada fotograma. L'alçada segueix la proporció de la resolució de render. Fa servir el rang de la línia de temps amb fons transparent.",
+      "bevelSegments": "Files a l'amplada de cada aresta bisellada. 1 és un xamfrà pla; més files arrodoneixen l'aresta."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",

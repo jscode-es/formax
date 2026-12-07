@@ -423,13 +423,14 @@ export const SCENE_TOOLS: SceneTool[] = [
 
   tool(
     'edit_mesh',
-    "Edits a mesh's faces or edges in its own (object) space. Faces are chosen by the direction they face: those within angle_deg (default 30) of direction (e.g. [0,1,0] = facing up); no direction = every face. extrude pushes them out by amount (metres, negative = inwards); inset shrinks each face inside itself by amount (0–1); delete removes them (opens holes); bevel rounds the sharp edges (faces meeting at more than angle_deg) of the chosen faces with width amount (metres). Quads stay quads. One undo step.",
+    "Edits a mesh's faces or edges in its own (object) space. Faces are chosen by the direction they face: those within angle_deg (default 30) of direction (e.g. [0,1,0] = facing up); no direction = every face. extrude pushes them out by amount (metres, negative = inwards); inset shrinks each face inside itself by amount (0–1); delete removes them (opens holes); bevel rounds the sharp edges (faces meeting at more than angle_deg) of the chosen faces with width amount (metres) and segments rows (1 = flat chamfer, more = rounder). Quads stay quads. One undo step.",
     z.object({
       id: z.string(),
       operation: z.enum(['extrude', 'inset', 'delete', 'bevel']),
       direction: vec3.optional(),
       angle_deg: z.number().min(0).max(180).optional(),
       amount: z.number().finite().optional(),
+      segments: z.number().int().min(1).max(32).optional(),
     }),
     {
       properties: {
@@ -438,6 +439,7 @@ export const SCENE_TOOLS: SceneTool[] = [
         direction: { ...vec3Schema, description: 'faces facing this way (object space); omit for all faces' },
         angle_deg: { type: 'number', minimum: 0, maximum: 180 },
         amount: { type: 'number', description: 'extrude: distance; inset: 0–1; bevel: width' },
+        segments: { type: 'integer', minimum: 1, maximum: 32, description: 'bevel only: rows across each edge' },
       },
       required: ['id', 'operation'],
     },
@@ -484,7 +486,7 @@ export const SCENE_TOOLS: SceneTool[] = [
             if (n1[0] * n2[0] + n1[1] * n2[1] + n1[2] * n2[2] < cos) keys.push(key)
           }
           if (!keys.length) throw new ToolError('No sharp edges there: lower angle_deg')
-          next = bevelEdges(e, keys, Math.max(1e-4, a.amount ?? 0.05)).mesh
+          next = bevelEdges(e, keys, Math.max(1e-4, a.amount ?? 0.05), a.segments ?? 1).mesh
           labelKey = 'history.bevel'
           break
         }

@@ -22,6 +22,7 @@ export const modelingOptions: OptionsDefinition = {
         { id: 'extrudeDistance', type: 'number', default: 0.25, step: 0.05, unit: 'm' },
         { id: 'insetAmount', type: 'slider', default: 0.2, min: 0.01, max: 0.9, step: 0.01 },
         { id: 'bevelWidth', type: 'number', default: 0.1, min: 0.001, step: 0.01, unit: 'm' },
+        { id: 'bevelSegments', type: 'number', default: 1, min: 1, max: 32, helpKey: 'options.help.bevelSegments' },
         { id: 'joinWeld', type: 'number', default: 0.001, min: 0, step: 0.001, unit: 'm', helpKey: 'options.help.joinWeld' },
       ],
     },

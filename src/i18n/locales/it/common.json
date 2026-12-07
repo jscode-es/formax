@@ -835,7 +835,8 @@
       "bakeHeight": "Bake dell'altezza",
       "spriteSize": "Sprite sheet: larghezza fotogramma",
       "spriteStep": "Sprite sheet: ogni N fotogrammi",
-      "renderSpriteSheetButton": "Renderizza sprite sheet"
+      "renderSpriteSheetButton": "Renderizza sprite sheet",
+      "bevelSegments": "Segmenti smusso"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -956,7 +957,8 @@
       "ikKeepBend": "Il gomito o il ginocchio continuano a piegarsi verso dove erano all'inizio del trascinamento, così la catena non salta dall'altra parte.",
       "ikMaxAngle": "Ogni articolazione della catena può ruotare al massimo di questo valore dalla posa di riposo su ogni asse. 0 = nessun limite.",
       "bakeHeight": "Distanza dalla superficie semplice a quella dettagliata lungo la sua normale, come mappa in scala di grigi (grigio medio = nessun cambiamento). Appare come rilievo se l'oggetto non ha una normal map.",
-      "spriteSize": "Larghezza di ogni fotogramma. L'altezza segue le proporzioni della risoluzione di render. Usa l'intervallo della timeline con sfondo trasparente."
+      "spriteSize": "Larghezza di ogni fotogramma. L'altezza segue le proporzioni della risoluzione di render. Usa l'intervallo della timeline con sfondo trasparente.",
+      "bevelSegments": "Righe sulla larghezza di ogni spigolo smussato. 1 è uno smusso piatto; più righe arrotondano lo spigolo."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
