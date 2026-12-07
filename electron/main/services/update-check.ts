@@ -14,6 +14,13 @@ import { downloadVerified, ensureFreeSpace, isAbort, verifyFile } from './downlo
  * when the user asks for it, and only handed over once its SHA-256 matches.
  */
 const AUTO_INTERVAL_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Development builds (`npm run dev`) run whatever version package.json says, so update notices
+ * make no sense there: the startup check is skipped and an update is never mandatory. Asking
+ * from the Help menu still works. `FORMAX_UPDATES_DEV=1` turns the real behaviour on to test it.
+ */
+const updatesEnabled = () => app.isPackaged || process.env.FORMAX_UPDATES_DEV === '1'
 const stateFile = () => path.join(app.getPath('userData'), 'update-check.json')
 const platform = () => cdnPlatform(process.platform, process.arch)
 
@@ -33,7 +40,15 @@ async function readSaved(): Promise<Saved | null> {
 
 /** `auto`: the startup check (throttled, quiet); otherwise the user asked and the CDN is always read. */
 export async function checkForUpdate(auto = false): Promise<UpdateInfo> {
+  const info = await readUpdate(auto)
+  // In development nothing may lock the app behind the update dialog.
+  if (!updatesEnabled()) delete info.mandatory
+  return info
+}
+
+async function readUpdate(auto: boolean): Promise<UpdateInfo> {
   const current = app.getVersion()
+  if (auto && !updatesEnabled()) return { current, latest: null, available: false, url: DOWNLOAD_PAGE }
   const saved = auto ? await readSaved() : null
   if (saved && Date.now() - saved.checkedAt < AUTO_INTERVAL_MS && Date.now() >= saved.checkedAt) return readLatest(current, saved.latest, platform())
 

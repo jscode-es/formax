@@ -24,6 +24,7 @@ Antes de etiquetar: `node scripts/changelog.mjs 0.2.0` añade al principio de `C
 - La app lee `https://cdn.formax3d.app/app/latest.json` (ADR 0030). «Ayuda › Buscar actualizaciones» lo consulta siempre; al iniciar, como mucho una vez cada 24 h («Ajustes › General › Buscar actualizaciones al iniciar», **activado por defecto**). Sin conexión no dice nada.
 - Si hay una versión nueva, muestra las notas y descarga el instalador de la plataforma a la carpeta Descargas (se puede cancelar y continuar) y solo lo ofrece cuando su SHA-256 coincide. Si no hay instalador para la plataforma, abre la página de descarga.
 - Si la versión instalada es menor que `minSupportedVersion` (`cdn/app.json`), el aviso es obligatorio: el diálogo no se puede cerrar.
+- **En desarrollo** (`npm run dev`) no se busca al iniciar y el aviso nunca es obligatorio; «Ayuda › Buscar actualizaciones» sigue funcionando. Para probar el comportamiento real en desarrollo, arranca con la variable de entorno `FORMAX_UPDATES_DEV=1`.
 - Pendiente: instalar la actualización sin salir de la app (`electron-updater`), cuando los instaladores estén firmados. No cambia `latest.json`: usa los `latest*.yml` que ya genera `electron-builder`.
 
 ## CDN (Cloudflare R2)
