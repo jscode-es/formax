@@ -1,3 +1,4 @@
+import { isGizmoPress } from './gizmo-press'
 import * as THREE from 'three'
 import type { TextureSlot } from '@/core/project/types'
 import type { DirtyRect, PaintHit, PaintTarget } from '@/geometry/paint/paint-session'
@@ -244,6 +245,7 @@ export class PaintController {
 
   private onDown = (e: PointerEvent) => {
     const b = this.binding
+    if (isGizmoPress(e)) return
     if (!b || e.button !== 0 || e.altKey) return // Alt + drag orbits
     const h = this.hit(e)
     if (!h) return

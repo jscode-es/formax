@@ -1,3 +1,4 @@
+import { isGizmoPress } from './gizmo-press'
 import * as THREE from 'three'
 import { borderEdges } from '@/geometry/retopo/retopo'
 import { TriangleBVH } from '@/geometry/spatial/bvh'
@@ -201,6 +202,10 @@ export class RetopoController {
   }
 
   private onDown = (e: PointerEvent) => {
+    if (isGizmoPress(e)) {
+      this.down = null
+      return
+    }
     this.down = e.button === 0 && !e.altKey && this.binding?.tool() ? { x: e.clientX, y: e.clientY } : null
     const b = this.binding
     if (this.down && b?.retopo && b.tool() === 'strip') {

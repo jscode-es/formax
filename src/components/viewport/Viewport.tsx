@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, MousePointer2, PenTool, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
+import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, Move3d, MousePointer2, PenTool, Rotate3d, Scale3d, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
@@ -45,6 +45,14 @@ const SHADING_ICONS: Record<ShadingMode, LucideIcon> = {
 
 /** Modeling tool → gizmo. */
 const TOOL_GIZMO: Record<string, GizmoMode> = { move: 'translate', rotate: 'rotate', scale: 'scale' }
+/** Workspaces that always show a gizmo (move when nothing else is picked), so the toolbar has no Select there. */
+const ALWAYS_GIZMO = new Set<string>(['rigging', 'animation'])
+const TRANSFORM_TOOLS = [
+  ['select', MousePointer2, 'W'],
+  ['move', Move3d, 'G'],
+  ['rotate', Rotate3d, 'R'],
+  ['scale', Scale3d, 'S'],
+] as const
 
 /** Reads the gizmo configuration from app state (active tool + Modeling › Pivot & snapping options). */
 /** Edit-store → engine edit state. */
@@ -64,10 +72,15 @@ function gizmoConfig() {
   let mode: GizmoMode = workspace === 'modeling' && tool ? (TOOL_GIZMO[tool] ?? null) : null
   const rigTool = useToolStore.getState().active.rigging
   const retopoTool = useToolStore.getState().active.retopology
-  if (workspace === 'retopology' && (retopoTool === 'drawQuads' || retopoTool === 'strip' || retopoTool === 'tweak' || retopoTool === 'relax' || retopoTool === 'snapToSurface')) return { mode: null, space: 'world', snap: null } as const
-  if (workspace === 'rigging' && rigTool === 'weightPaint') mode = null // the brush owns the pointer
+  const picked = tool ? (TOOL_GIZMO[tool] ?? null) : null
+  const retopoDrawing = retopoTool === 'drawQuads' || retopoTool === 'strip' || retopoTool === 'tweak' || retopoTool === 'relax' || retopoTool === 'snapToSurface'
+  if (workspace === 'rigging' && rigTool === 'weightPaint') mode = picked // the brush owns the pointer unless a transform is picked
   else if (workspace === 'rigging' && rigTool === 'poseBone') mode = 'rotate'
-  else if (workspace === 'rigging' || workspace === 'animation') mode = (tool && TOOL_GIZMO[tool]) || 'translate'
+  else if (workspace === 'rigging' || workspace === 'animation') mode = picked || 'translate'
+  else if (workspace === 'retopology' && retopoDrawing) mode = picked
+  // Any other workspace: the transform picked in the viewport toolbar (none with Select), next
+  // to its own tools; a press on a gizmo handle never reaches a brush (see gizmo-press.ts).
+  else if (workspace !== 'modeling') mode = picked
   const space = values['modeling.orientation'] === 'local' ? 'local' : 'world'
   const snap = values['modeling.snap'] === true ? Number(values['modeling.snapIncrement'] ?? 0.25) : null
   return { mode, space, snap } as const
@@ -90,6 +103,9 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
   const editActive = useEditStore((s) => s.active)
   const editMode = useEditStore((s) => s.mode)
   const editCount = useEditStore((s) => s.selection.length)
+  const hasSelection = useDocumentStore((s) => s.selection.ids.length > 0)
+  const activeWorkspace = useWorkspaceStore((s) => s.active)
+  const modelingTool = useToolStore((s) => s.active.modeling ?? 'select')
   const sculpting = useSculptStore((s) => s.binding !== null)
   const sculptStats = useSculptStore((s) => s.stats)
   const sculptTris = useSculptStore((s) => s.triangles)
@@ -312,6 +328,23 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
           ).map(([mode, icon, key]) => (
             <IconButton key={mode} icon={icon} label={t(`edit.modes.${mode}`)} shortcut={key} active={editMode === mode} onClick={() => setSelectMode(mode)} />
           ))}
+        {hasSelection && (
+          <>
+            <span className="viewport-toolbar-divider" />
+            <div className="viewport-transform" role="radiogroup" aria-label={t('sidebar.transform')}>
+              {TRANSFORM_TOOLS.filter(([tool]) => tool !== 'select' || !ALWAYS_GIZMO.has(activeWorkspace)).map(([tool, icon, key]) => (
+                <IconButton
+                  key={tool}
+                  icon={icon}
+                  label={t(`tools.${tool}`)}
+                  shortcut={activeWorkspace === 'modeling' ? key : undefined}
+                  active={modelingTool === tool || (tool === 'move' && ALWAYS_GIZMO.has(activeWorkspace) && !TOOL_GIZMO[modelingTool])}
+                  onClick={() => useToolStore.getState().setTool('modeling', tool)}
+                />
+              ))}
+            </div>
+          </>
+        )}
         <span className="viewport-toolbar-divider" />
         <IconButton icon={Camera} label={t('viewport.screenshot')} onClick={screenshot} />
         <IconButton icon={Grid3x3} label={t('viewport.grid')} active={grid} onClick={toggleGrid} />

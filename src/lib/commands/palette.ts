@@ -6,7 +6,7 @@
  */
 import i18n from '@/i18n'
 import { MENUS } from '@/components/layout/title-bar/menu-definition'
-import { shortcutFor } from '@/lib/keymap/keymap'
+import { KEYMAP, shortcutFor } from '@/lib/keymap/keymap'
 import { useToolStore } from '@/stores/tool-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { OPTIONS } from '@/workspaces/options'
@@ -46,7 +46,9 @@ export function registerPaletteSource(source: PaletteSource): void {
   sources.push(source)
 }
 
-export function buildPaletteEntries(): PaletteEntry[] {
+/** `all`: also commands without a handler right now (names for the shortcuts table). */
+export function buildPaletteEntries(all = false): PaletteEntry[] {
+  const available = (command: string) => all || canExecute(command)
   const out: PaletteEntry[] = []
   const seen = new Set<string>()
   const add = (e: PaletteEntry) => {
@@ -58,7 +60,7 @@ export function buildPaletteEntries(): PaletteEntry[] {
   for (const menu of MENUS) {
     const group = t(menu.labelKey)
     for (const entry of menu.entries) {
-      if (entry.type !== 'item' || entry.command === 'view.commandPalette' || !canExecute(entry.command)) continue
+      if (entry.type !== 'item' || entry.command === 'view.commandPalette' || !available(entry.command)) continue
       add({
         id: `cmd:${entry.command}`,
         label: t(entry.labelKey),
@@ -87,7 +89,7 @@ export function buildPaletteEntries(): PaletteEntry[] {
       for (const item of section.items) {
         const command = item.kind === 'tool' ? `${ws}.tool.${item.id}` : `${ws}.${item.id}`
         // Selecting a tool always works (the tool store); an action needs its handler.
-        if (item.kind === 'action' && !canExecute(command)) continue
+        if (item.kind === 'action' && !available(command)) continue
         add({
           id: `side:${command}`,
           label: t(`tools.${item.id}`),
@@ -103,7 +105,7 @@ export function buildPaletteEntries(): PaletteEntry[] {
     }
     for (const section of OPTIONS[ws].sections) {
       for (const field of section.fields) {
-        if (field.type !== 'button' || !canExecute(field.command)) continue
+        if (field.type !== 'button' || !available(field.command)) continue
         add({
           id: `opt:${field.command}`,
           label: t(`options.fields.${field.id}`),
@@ -137,10 +139,15 @@ export function buildPaletteEntries(): PaletteEntry[] {
 /** Readable name of each command the palette knows (for the shortcuts table). */
 export function commandLabels(): Map<string, string> {
   const labels = new Map<string, string>()
-  for (const e of buildPaletteEntries()) {
+  for (const e of buildPaletteEntries(true)) {
     const command = e.id.slice(e.id.indexOf(':') + 1)
     if (e.id.startsWith('ws:') || labels.has(command)) continue
     labels.set(command, e.group && !e.id.startsWith('cmd:') ? `${e.label} · ${e.group}` : e.label)
+  }
+  // Shortcuts with no menu, tool or button of their own (brush undo, extra views…).
+  for (const b of KEYMAP) {
+    const key = `shortcutNames.${b.command.replaceAll('.', '_')}`
+    if (!labels.has(b.command) && i18n.exists(key)) labels.set(b.command, t(key))
   }
   return labels
 }

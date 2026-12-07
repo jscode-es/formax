@@ -1,3 +1,4 @@
+import { isGizmoPress, markGizmoPress } from './gizmo-press'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
@@ -262,6 +263,8 @@ export class ViewportEngine {
 
     // Capture phase, first: a press on the axes helper must not orbit, sculpt or pick.
     canvas.addEventListener('pointerdown', this.onViewHelperDown, { capture: true })
+    // Before brushes and retopology tools: a press on a gizmo handle belongs to the gizmo.
+    canvas.addEventListener('pointerdown', this.onGizmoMark, { capture: true })
     canvas.addEventListener('pointerdown', this.onBoxDown, { capture: true })
     canvas.addEventListener('pointerdown', this.onPointerDown)
     canvas.addEventListener('pointerup', this.onPointerUp)
@@ -503,7 +506,7 @@ export class ViewportEngine {
   private onSculptDown = (e: PointerEvent) => {
     const sc = this.sculpt
     // Alt + drag orbits even over the mesh; other buttons keep their camera roles.
-    if (!sc || e.button !== 0 || e.altKey) return
+    if (!sc || e.button !== 0 || e.altKey || isGizmoPress(e)) return
     const hit = sc.layer.raycast(this.ndc(e), this.camera)
     if (!hit) return
     const brush = this.brushAt(e, hit)
@@ -900,6 +903,7 @@ export class ViewportEngine {
   dispose(): void {
     const canvas = this.renderer.domElement
     canvas.removeEventListener('pointerdown', this.onViewHelperDown, { capture: true })
+    canvas.removeEventListener('pointerdown', this.onGizmoMark, { capture: true })
     canvas.removeEventListener('pointerdown', this.onBoxDown, { capture: true })
     this.endBox(null)
     canvas.removeEventListener('pointerdown', this.onPointerDown)
@@ -1069,6 +1073,10 @@ export class ViewportEngine {
     const x = e.clientX - (rect.right - (right ?? 0) - size)
     const y = e.clientY - (rect.top + (top ?? 0))
     return x >= 0 && y >= 0 && x <= size && y <= size
+  }
+
+  private onGizmoMark = (e: PointerEvent) => {
+    if (e.button === 0 && this.gizmo.axis && this.gizmo.object) markGizmoPress(e)
   }
 
   private onViewHelperDown = (e: PointerEvent) => {

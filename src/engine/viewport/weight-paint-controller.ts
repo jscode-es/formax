@@ -1,3 +1,4 @@
+import { isGizmoPress } from './gizmo-press'
 import * as THREE from 'three'
 import { TriangleBVH } from '@/geometry/spatial/bvh'
 import type { WeightBrush, WeightSession } from '@/geometry/rig/weight-paint'
@@ -235,6 +236,7 @@ export class WeightPaintController {
 
   private onDown = (e: PointerEvent) => {
     const b = this.binding
+    if (isGizmoPress(e)) return
     if (!b || e.button !== 0 || e.altKey) return // Alt + drag orbits
     const h = this.hit(e)
     if (!h) return
