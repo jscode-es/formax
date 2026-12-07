@@ -202,7 +202,12 @@ export async function renderSpriteSheet(): Promise<void> {
     { desktopOnSuccess: true },
   )
   if (!sprites?.length) return
-  const sheet = packSpriteSheet(sprites, { columns: 0, padding: 2, trim: false, powerOfTwo: false })
+  const sheet = packSpriteSheet(sprites, {
+    columns: Math.max(0, Math.round(opt('spriteColumns', 0))),
+    padding: Math.max(0, Math.round(opt('spritePadding', 2))),
+    trim: opt('spriteTrim', false),
+    powerOfTwo: opt('spritePowerOfTwo', false),
+  })
   if (sheet.width > 16384 || sheet.height > 16384) return void toast.error(t('design2d.sheetTooBig', { w: sheet.width, h: sheet.height }))
   const name = file.split(/[\\/]/).pop() ?? file
   await api.fs.writeFile(file, encodePng(sheet.data, sheet.width, sheet.height))
