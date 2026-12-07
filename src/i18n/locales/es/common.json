@@ -806,7 +806,8 @@
       "joinWeld": "Distancia de soldadura al unir",
       "snapTo": "Ajustar a",
       "ikKeepBend": "Mantener la dirección del doblez",
-      "ikMaxAngle": "Límite de las articulaciones"
+      "ikMaxAngle": "Límite de las articulaciones",
+      "bakeHeight": "Hornear altura"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -925,7 +926,8 @@
       "joinWeld": "Al unir, los vértices de objetos distintos más cercanos que esto se fusionan y las piezas quedan conectadas. Con 0 siguen separadas dentro de la misma malla.",
       "snapTo": "A qué se pega un objeto al moverlo: incrementos de la cuadrícula, o vértices, aristas o caras de otros objetos bajo el puntero. Con Cara, el objeto se apoya sobre la superficie.",
       "ikKeepBend": "El codo o la rodilla siguen doblándose hacia donde estaban al empezar a arrastrar, así la cadena no salta al otro lado.",
-      "ikMaxAngle": "Cada articulación de la cadena puede girar como mucho esto desde su pose de reposo en cada eje. 0 = sin límite."
+      "ikMaxAngle": "Cada articulación de la cadena puede girar como mucho esto desde su pose de reposo en cada eje. 0 = sin límite.",
+      "bakeHeight": "Distancia de la superficie simple a la detallada a lo largo de su normal, como mapa en grises (gris medio = sin cambio). Se ve como relieve si el objeto no tiene mapa de normales."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",

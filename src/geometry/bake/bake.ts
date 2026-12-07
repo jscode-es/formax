@@ -1,7 +1,8 @@
 /**
  * Texture baking (B7.3): projects a detailed mesh onto a simpler one with UVs.
  * - normal: the high mesh's normal in the low mesh's tangent space (OpenGL convention, +Y up);
- * - ao: ambient occlusion from cosine-weighted hemisphere rays against the high mesh.
+ * - ao: ambient occlusion from cosine-weighted hemisphere rays against the high mesh;
+ * - height: how far the high surface is above (or below) the low one along its normal.
  * For each texel of the low mesh's UV layout a ray runs along its normal (from `cage` outside to
  * `cage` inside) to find the high surface. Pure; rows can be baked in parallel and merged.
  */
@@ -12,6 +13,7 @@ export interface BakeOptions {
   size: number
   normal: boolean
   ao: boolean
+  height?: boolean
   /** Max distance between the low and the high surface (scene units). */
   cage: number
   aoSamples: number
@@ -26,6 +28,8 @@ export interface BakeResult {
   /** RGBA, only the requested rows are filled. */
   normal?: Uint8ClampedArray
   ao?: Uint8ClampedArray
+  /** Signed offset of the high surface along the low normal, per texel (scene units). */
+  height?: Float32Array
   /** 1 where a texel belongs to a UV triangle. */
   mask: Uint8Array
   /** Texels whose ray found the high surface. */
@@ -57,6 +61,7 @@ export function bakeMaps(low: MeshData, high: MeshData, options: BakeOptions, on
   const bvh = new TriangleBVH(high.positions, high.indices)
   const normal = options.normal ? new Uint8ClampedArray(N * N * 4) : undefined
   const ao = options.ao ? new Uint8ClampedArray(N * N * 4) : undefined
+  const height = options.height ? new Float32Array(N * N) : undefined
   const mask = new Uint8Array(N * N)
   let hits = 0
   let texels = 0
@@ -112,6 +117,7 @@ export function bakeMaps(low: MeshData, high: MeshData, options: BakeOptions, on
           Hn = norm3([0, 1, 2].map((a) => hw0 * hn[ha * 3 + a]! + hit.u * hn[hb * 3 + a]! + hit.v * hn[hc * 3 + a]!))
           const o = options.cage - hit.t
           H = [P[0]! + Nn[0]! * o, P[1]! + Nn[1]! * o, P[2]! + Nn[2]! * o]
+          if (height) height[pix] = o
         }
         if (normal) {
           // Gram–Schmidt tangent against the interpolated normal; bitangent keeps the UV handedness.
@@ -157,7 +163,7 @@ export function bakeMaps(low: MeshData, high: MeshData, options: BakeOptions, on
     }
     if (onProgress && t % 2000 === 0) onProgress(t / tris)
   }
-  return { size: N, rows: [r0, r1], normal, ao, mask, hits, texels }
+  return { size: N, rows: [r0, r1], normal, ao, ...(height ? { height } : {}), mask, hits, texels }
 }
 
 /** Copies the baked rows of `part` into `into` (same size). */
@@ -169,6 +175,7 @@ export function mergeBake(into: BakeResult, part: BakeResult): void {
   into.mask.set(part.mask.subarray(from, to), from)
   if (into.normal && part.normal) into.normal.set(part.normal.subarray(from * 4, to * 4), from * 4)
   if (into.ao && part.ao) into.ao.set(part.ao.subarray(from * 4, to * 4), from * 4)
+  if (into.height && part.height) into.height.set(part.height.subarray(from, to), from)
   into.hits += part.hits
   into.texels += part.texels
 }
@@ -215,4 +222,20 @@ export function dilate(rgba: Uint8ClampedArray, mask: Uint8Array, size: number, 
     rgba[i * 4 + 2] = background[2]
     rgba[i * 4 + 3] = 255
   }
+}
+
+/**
+ * Height texels as a grey image: mid grey = on the low surface, white = the furthest point above
+ * it, black = as far below (symmetric, so 0.5 stays "no displacement"). `range` is that distance.
+ */
+export function heightToRgba(height: Float32Array, mask: Uint8Array): { rgba: Uint8ClampedArray; range: number } {
+  let range = 0
+  for (let i = 0; i < height.length; i++) if (mask[i]) range = Math.max(range, Math.abs(height[i]!))
+  const rgba = new Uint8ClampedArray(height.length * 4)
+  for (let i = 0; i < height.length; i++) {
+    const v = range > 0 ? (0.5 + height[i]! / (2 * range)) * 255 : 128
+    rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = v
+    rgba[i * 4 + 3] = 255
+  }
+  return { rgba, range }
 }

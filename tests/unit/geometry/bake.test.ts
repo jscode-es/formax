@@ -92,3 +92,25 @@ describe('bakeMaps', () => {
     expect(Array.from(rgba.subarray(15 * 4, 16 * 4))).toEqual([0, 0, 0, 255])
   })
 })
+
+describe('height baking', () => {
+  it('measures how far a bigger cube is above a smaller one', async () => {
+    const { heightToRgba } = await import('@/geometry/bake/bake')
+    const small = smartUnwrap(createCube(1))
+    const big = createCube(1.2)
+    const r = bakeMaps(small, big, { size: 32, normal: false, ao: false, height: true, cage: 0.3, aoSamples: 1, aoDistance: 0.1 })
+    let sum = 0
+    let n = 0
+    for (let i = 0; i < 32 * 32; i++) {
+      if (!r.mask[i]) continue
+      sum += r.height![i]!
+      n++
+    }
+    // Faces 0.1 out; corners of a face are further along the low normal only at the edges.
+    expect(sum / n).toBeGreaterThan(0.09)
+    const { rgba, range } = heightToRgba(r.height!, r.mask)
+    expect(range).toBeGreaterThan(0.09)
+    const first = r.mask.indexOf(1)
+    expect(rgba[first * 4]!).toBeGreaterThan(200)
+  })
+})

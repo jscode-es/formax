@@ -6,7 +6,7 @@ import { evaluateModifiers, type Modifier } from '@/geometry/modifiers'
 
 /** userData key holding the document node id on every synced Object3D. */
 export const NODE_ID = 'formaxNodeId'
-/** Material property per PBR texture slot (height is not displayed yet). */
+/** Material property per PBR texture slot (height is shown as a bump map, see below). */
 const SLOT_PROPERTY: Partial<Record<TextureSlot, 'map' | 'normalMap' | 'roughnessMap' | 'metalnessMap' | 'aoMap' | 'emissiveMap'>> = {
   albedo: 'map',
   normal: 'normalMap',
@@ -401,6 +401,9 @@ export class SceneSync {
         const asset = source.maps[slot] ? scene.textures[source.maps[slot]] : undefined
         material[prop] = asset ? this.textureFor(asset, COLOR_SLOTS.has(slot)) : null
       }
+      // Height: shown as a bump map, only without a normal map (both would add the same relief twice).
+      const height = source.maps.height ? scene.textures[source.maps.height] : undefined
+      material.bumpMap = height && !material.normalMap ? this.textureFor(height, false) : null
       // An emissive map only shows with a non-black emissive colour.
       if (material.emissiveMap && material.emissive.getHex() === 0) {
         material.emissive.set(0xffffff)

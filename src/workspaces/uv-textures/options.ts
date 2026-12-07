@@ -20,6 +20,7 @@ export const uvTexturesOptions: OptionsDefinition = {
       collapsed: true,
       fields: [
         { id: 'bakeNormal', type: 'switch', default: true },
+        { id: 'bakeHeight', type: 'switch', default: false, helpKey: 'options.help.bakeHeight' },
         { id: 'cageExtrusion', type: 'number', default: 0.02, min: 0, step: 0.005, unit: 'm' },
       ],
     },

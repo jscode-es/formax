@@ -830,7 +830,8 @@
       "joinWeld": "Distància de soldadura en unir",
       "snapTo": "Ajusta a",
       "ikKeepBend": "Mantén la direcció del plec",
-      "ikMaxAngle": "Límit de les articulacions"
+      "ikMaxAngle": "Límit de les articulacions",
+      "bakeHeight": "Cou l'alçada"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -949,7 +950,8 @@
       "joinWeld": "En unir, els vèrtexs d'objectes diferents més propers que això es fusionen i les peces queden connectades. Amb 0 continuen separades dins de la mateixa malla.",
       "snapTo": "A què s'enganxa un objecte en moure'l: increments de la quadrícula, o vèrtexs, arestes o cares d'altres objectes sota el punter. Amb Cara, l'objecte es recolza sobre la superfície.",
       "ikKeepBend": "El colze o el genoll continuen doblegant-se cap on eren en començar a arrossegar, així la cadena no salta a l'altre costat.",
-      "ikMaxAngle": "Cada articulació de la cadena pot girar com a màxim això des de la seva postura de repòs en cada eix. 0 = sense límit."
+      "ikMaxAngle": "Cada articulació de la cadena pot girar com a màxim això des de la seva postura de repòs en cada eix. 0 = sense límit.",
+      "bakeHeight": "Distància de la superfície simple a la detallada al llarg de la seva normal, com a mapa en grisos (gris mitjà = sense canvi). Es veu com a relleu si l'objecte no té mapa de normals."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",

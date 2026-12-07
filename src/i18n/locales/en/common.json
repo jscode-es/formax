@@ -806,7 +806,8 @@
       "joinWeld": "Weld distance when joining",
       "snapTo": "Snap to",
       "ikKeepBend": "Keep the bend direction",
-      "ikMaxAngle": "Joint limit"
+      "ikMaxAngle": "Joint limit",
+      "bakeHeight": "Bake height"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -925,7 +926,8 @@
       "joinWeld": "Joining merges vertices of different objects closer than this, so the pieces become connected. 0 keeps them separate inside one mesh.",
       "snapTo": "What a moved object sticks to: grid increments, or the vertices, edges or faces of other objects under the pointer. Face rests the object on the surface.",
       "ikKeepBend": "The elbow or knee keeps bending the way it was when the drag started, so the chain does not flip to the other side.",
-      "ikMaxAngle": "Each joint of the chain can turn at most this much from its rest pose on each axis. 0 = no limit."
+      "ikMaxAngle": "Each joint of the chain can turn at most this much from its rest pose on each axis. 0 = no limit.",
+      "bakeHeight": "Distance from the simple surface to the detailed one along its normal, as a grey map (mid grey = no change). Shown as relief when the object has no normal map."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",

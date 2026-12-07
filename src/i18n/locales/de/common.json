@@ -830,7 +830,8 @@
       "joinWeld": "Verschweißabstand beim Verbinden",
       "snapTo": "Einrasten an",
       "ikKeepBend": "Beugerichtung beibehalten",
-      "ikMaxAngle": "Gelenkgrenze"
+      "ikMaxAngle": "Gelenkgrenze",
+      "bakeHeight": "Höhe backen"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -949,7 +950,8 @@
       "joinWeld": "Beim Verbinden verschmelzen Vertices verschiedener Objekte, die näher als dieser Abstand liegen, sodass die Teile zusammenhängen. Mit 0 bleiben sie im selben Mesh getrennt.",
       "snapTo": "Woran ein bewegtes Objekt haftet: Rasterschritte oder Vertices, Kanten bzw. Flächen anderer Objekte unter dem Zeiger. Mit Fläche setzt sich das Objekt auf die Oberfläche.",
       "ikKeepBend": "Ellbogen oder Knie beugen sich weiter in die Richtung, die sie zu Beginn des Ziehens hatten, damit die Kette nicht auf die andere Seite springt.",
-      "ikMaxAngle": "Jedes Gelenk der Kette darf sich auf jeder Achse höchstens so weit aus seiner Ruhepose drehen. 0 = keine Grenze."
+      "ikMaxAngle": "Jedes Gelenk der Kette darf sich auf jeder Achse höchstens so weit aus seiner Ruhepose drehen. 0 = keine Grenze.",
+      "bakeHeight": "Abstand von der einfachen zur detaillierten Oberfläche entlang ihrer Normale als Graustufen-Map (Mittelgrau = keine Änderung). Wird als Relief angezeigt, wenn das Objekt keine Normal Map hat."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",

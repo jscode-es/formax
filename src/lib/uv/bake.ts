@@ -9,7 +9,7 @@ import { setMaterialMaps } from '@/core/commands/scene-commands'
 import { createTexture } from '@/core/project/factory'
 import { meshTargets, primaryMesh } from '@/core/project/scene-ops'
 import { worldMatrix } from '@/core/project/world'
-import { dilate, mergeBake, type BakeOptions, type BakeResult } from '@/geometry/bake/bake'
+import { dilate, heightToRgba, mergeBake, type BakeOptions, type BakeResult } from '@/geometry/bake/bake'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import { invert, mirrors, multiply, transformPositions } from '@/geometry/mesh/transform'
 import i18n from '@/i18n'
@@ -64,7 +64,8 @@ export async function bakeSelection(): Promise<void> {
   const fromSelf = sourceIds.length === 0
   const wantNormal = opt('bakeNormal', true) && !fromSelf
   const wantAo = opt('bakeAo', true)
-  if (!wantNormal && !wantAo) return void toast.info(i18n.t(fromSelf ? 'bake.selfNeedsAo' : 'bake.nothing'))
+  const wantHeight = opt('bakeHeight', false) && !fromSelf
+  if (!wantNormal && !wantAo && !wantHeight) return void toast.info(i18n.t(fromSelf ? 'bake.selfNeedsAo' : 'bake.nothing'))
 
   const size = Number(opt('textureResolution', '1024'))
   // The cage defaults to 2 % of the target's size when the option is not set.
@@ -73,6 +74,7 @@ export async function bakeSelection(): Promise<void> {
     size,
     normal: wantNormal,
     ao: wantAo,
+    height: wantHeight,
     cage: Math.max(1e-5, opt('cageExtrusion', 0.02)),
     aoSamples: Math.max(1, Math.round(opt('aoSamples', 16))),
     aoDistance: Math.max(1e-4, opt('aoDistance', 0.5)),
@@ -98,7 +100,7 @@ export async function bakeSelection(): Promise<void> {
           })
         }),
       )
-      const merged: BakeResult = { ...parts[0]!, rows: [0, size], mask: new Uint8Array(size * size), hits: 0, texels: 0, normal: wantNormal ? new Uint8ClampedArray(size * size * 4) : undefined, ao: wantAo ? new Uint8ClampedArray(size * size * 4) : undefined }
+      const merged: BakeResult = { ...parts[0]!, rows: [0, size], mask: new Uint8Array(size * size), hits: 0, texels: 0, normal: wantNormal ? new Uint8ClampedArray(size * size * 4) : undefined, ao: wantAo ? new Uint8ClampedArray(size * size * 4) : undefined, ...(wantHeight ? { height: new Float32Array(size * size) } : {}) }
       for (const p of parts) mergeBake(merged, p)
       const pad = Math.max(2, Math.round(size / 128))
       if (merged.normal) dilate(merged.normal, merged.mask, size, pad, [128, 128, 255])
@@ -111,6 +113,11 @@ export async function bakeSelection(): Promise<void> {
   const maps: Parameters<typeof setMaterialMaps>[1] = []
   if (result.normal) maps.push({ slot: 'normal', texture: createTexture(`${target.name} normal`, 'image/png', await encodePng(result.normal, size)) })
   if (result.ao) maps.push({ slot: 'ao', texture: createTexture(`${target.name} AO`, 'image/png', await encodePng(result.ao, size)) })
+  if (result.height) {
+    const { rgba } = heightToRgba(result.height, result.mask)
+    dilate(rgba, result.mask, size, Math.max(2, Math.round(size / 128)), [128, 128, 128])
+    maps.push({ slot: 'height', texture: createTexture(`${target.name} height`, 'image/png', await encodePng(rgba, size)) })
+  }
   useDocumentStore.getState().execute(setMaterialMaps(targetId, maps))
   const coverage = result.texels ? Math.round((result.hits / result.texels) * 100) : 0
   if (!fromSelf && coverage < 90) toast.warning(i18n.t('bake.lowCoverage', { coverage }))

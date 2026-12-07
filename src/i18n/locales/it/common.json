@@ -830,7 +830,8 @@
       "joinWeld": "Distanza di saldatura nell'unione",
       "snapTo": "Aggancia a",
       "ikKeepBend": "Mantieni la direzione di piegatura",
-      "ikMaxAngle": "Limite delle articolazioni"
+      "ikMaxAngle": "Limite delle articolazioni",
+      "bakeHeight": "Bake dell'altezza"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -949,7 +950,8 @@
       "joinWeld": "Nell'unione, i vertici di oggetti diversi più vicini di questa distanza si fondono e i pezzi diventano collegati. Con 0 restano separati nella stessa mesh.",
       "snapTo": "A cosa si aggancia un oggetto spostato: incrementi della griglia, oppure vertici, spigoli o facce di altri oggetti sotto il puntatore. Con Faccia, l'oggetto si appoggia sulla superficie.",
       "ikKeepBend": "Il gomito o il ginocchio continuano a piegarsi verso dove erano all'inizio del trascinamento, così la catena non salta dall'altra parte.",
-      "ikMaxAngle": "Ogni articolazione della catena può ruotare al massimo di questo valore dalla posa di riposo su ogni asse. 0 = nessun limite."
+      "ikMaxAngle": "Ogni articolazione della catena può ruotare al massimo di questo valore dalla posa di riposo su ogni asse. 0 = nessun limite.",
+      "bakeHeight": "Distanza dalla superficie semplice a quella dettagliata lungo la sua normale, come mappa in scala di grigi (grigio medio = nessun cambiamento). Appare come rilievo se l'oggetto non ha una normal map."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
