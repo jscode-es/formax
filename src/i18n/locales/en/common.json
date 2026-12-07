@@ -331,7 +331,8 @@
     "strip": "Quad strip",
     "polygroupPaint": "Paint groups",
     "saveMaterial": "Save to library",
-    "hardSurface": "Hard surface"
+    "hardSurface": "Hard surface",
+    "join": "Join meshes (Ctrl+Shift+J)"
   },
   "ai": {
     "fromText": "From Text",
@@ -633,7 +634,7 @@
       "dimensions": "Dimensions",
       "pivot": "Pivot point",
       "orientation": "Orientation",
-      "snap": "Snap to increments",
+      "snap": "Snap",
       "snapIncrement": "Increment",
       "mirrorModifier": "Mirror",
       "subdivision": "Subdivision",
@@ -801,7 +802,9 @@
       "prepBackground": "Background of transparent areas",
       "autoHardSurface": "Hard surface after generating",
       "hardSurfaceAngle": "Flat face angle (°)",
-      "hardSurfaceNow": "Apply hard surface to the selection"
+      "hardSurfaceNow": "Apply hard surface to the selection",
+      "joinWeld": "Weld distance when joining",
+      "snapTo": "Snap to"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -880,7 +883,11 @@
       "reviewTexture": "Texture only",
       "prepKeep": "Leave as is",
       "prepWhite": "White",
-      "prepGray": "Grey"
+      "prepGray": "Grey",
+      "snapIncrement": "Increments",
+      "snapVertex": "Vertex",
+      "snapEdge": "Edge",
+      "snapFace": "Face"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -912,7 +919,9 @@
       "prepFrame": "Crops the image to the object and centres it in a square with a margin before sending it to the model.",
       "prepBackground": "For images with transparency, fills the background. In opaque photos the model removes the background itself.",
       "autoHardSurface": "For box-like objects (furniture, buildings, props): straightens flat faces, sharpens their edges and shades sharp edges hard. Leave it off for organic objects.",
-      "hardSurfaceAngle": "How much the faces of a region may differ to count as flat. Higher = more flat regions."
+      "hardSurfaceAngle": "How much the faces of a region may differ to count as flat. Higher = more flat regions.",
+      "joinWeld": "Joining merges vertices of different objects closer than this, so the pieces become connected. 0 keeps them separate inside one mesh.",
+      "snapTo": "What a moved object sticks to: grid increments, or the vertices, edges or faces of other objects under the pointer. Face rests the object on the surface."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1021,7 +1030,8 @@
     "selectClip": "Switch to clip {{name}}",
     "renameClip": "Rename clip to {{name}}",
     "deleteClip": "Delete clip {{name}}",
-    "hardSurface": "Hard surface"
+    "hardSurface": "Hard surface",
+    "join": "Join objects ({{n}})"
   },
   "outliner": {
     "title": "Scene",
@@ -1133,7 +1143,10 @@
   "modeling": {
     "booleanSelect": "Select two or more meshes: the active one (last selected) is combined with the others.",
     "booleanEmpty": "The boolean operation leaves no geometry.",
-    "booleanOpen": "\"{{name}}\" is not a closed solid: using the approximate engine (it may leave gaps). Repair the mesh for an exact result."
+    "booleanOpen": "\"{{name}}\" is not a closed solid: using the approximate engine (it may leave gaps). Repair the mesh for an exact result.",
+    "joinSelect": "Select two or more meshes to join (the active one keeps its material and position).",
+    "joinSkinned": "Skinned meshes cannot be joined: unbind them first.",
+    "joined": "{{n}} objects joined into “{{name}}”"
   },
   "modifiers": {
     "selectMesh": "Select a mesh object to see its modifiers.",

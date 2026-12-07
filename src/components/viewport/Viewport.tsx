@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Maximize, Minus, Move3d, MousePointer2, PenTool, Rotate3d, Scale3d, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
+import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Magnet, Maximize, Minus, Move3d, MousePointer2, PenTool, Rotate3d, Scale3d, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
@@ -83,7 +83,8 @@ function gizmoConfig() {
   else if (workspace !== 'modeling') mode = picked
   const space = values['modeling.orientation'] === 'local' ? 'local' : 'world'
   const snap = values['modeling.snap'] === true ? Number(values['modeling.snapIncrement'] ?? 0.25) : null
-  return { mode, space, snap } as const
+  const snapTo = (['vertex', 'edge', 'face'] as const).find((v) => v === values['modeling.snapTo']) ?? 'increment'
+  return { mode, space, snap, snapTo } as const
 }
 
 /** Central 3D viewport. All Three.js work lives in ViewportEngine (src/engine); this wires it to app state. */
@@ -106,6 +107,8 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
   const hasSelection = useDocumentStore((s) => s.selection.ids.length > 0)
   const activeWorkspace = useWorkspaceStore((s) => s.active)
   const modelingTool = useToolStore((s) => s.active.modeling ?? 'select')
+  const snapOn = useOptionsStore((s) => s.values['modeling.snap'] === true)
+  const snapTo = useOptionsStore((s) => (s.values['modeling.snapTo'] as string | undefined) ?? 'increment')
   const sculpting = useSculptStore((s) => s.binding !== null)
   const sculptStats = useSculptStore((s) => s.stats)
   const sculptTris = useSculptStore((s) => s.triangles)
@@ -166,7 +169,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     window.addEventListener(THEME_EVENT, onTheme)
     const applyGizmo = () => {
       const g = gizmoConfig()
-      engine.setGizmo(g.mode, g.space, g.snap)
+      engine.setGizmo(g.mode, g.space, g.snap, g.snapTo)
     }
     applyGizmo()
 
@@ -342,6 +345,12 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
                   onClick={() => useToolStore.getState().setTool('modeling', tool)}
                 />
               ))}
+              <IconButton
+                icon={Magnet}
+                label={`${t('options.fields.snap')} · ${t(`options.choices.snap${snapTo.charAt(0).toUpperCase()}${snapTo.slice(1)}`)}`}
+                active={snapOn}
+                onClick={() => useOptionsStore.getState().setValue('modeling.snap', !snapOn)}
+              />
             </div>
           </>
         )}

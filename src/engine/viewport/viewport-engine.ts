@@ -1,4 +1,5 @@
 import { isGizmoPress, markGizmoPress } from './gizmo-press'
+import { ObjectSnap, type SnapTarget } from './object-snap'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
@@ -154,6 +155,11 @@ export class ViewportEngine {
   /** The document has its own lights: the default ones step aside. */
   private docHasLights = false
   private gizmoMode: GizmoMode = null
+  private snapTarget: SnapTarget = 'increment'
+  private readonly objectSnap = new ObjectSnap()
+  /** Last pointer position over the canvas (NDC), for object snapping while the gizmo drags. */
+  private pointerNdc = new THREE.Vector2()
+  private snapping = false
   private activeId: string | null = null
   private dragId: string | null = null
   private pointerDown: { x: number; y: number } | null = null
@@ -228,7 +234,10 @@ export class ViewportEngine {
         this.dragId = `${this.activeId}:${performance.now()}`
         this.editDragStart = this.edit ? this.editProxy.position.clone() : null
         if (this.gizmo.object === this.pivot) this.beginMultiDrag()
+        this.beginObjectSnap()
       } else {
+        this.objectSnap.end()
+        this.snapping = false
         this.dragId = null
         this.editDragStart = null
         this.multiDrag = null
@@ -250,6 +259,7 @@ export class ViewportEngine {
       const obj = this.gizmo.object
       const id = obj?.userData[NODE_ID] as string | undefined
       if (!obj || !id || !this.dragId) return
+      if (this.snapping && this.snapTarget !== 'increment') this.applyObjectSnap(obj, this.snapTarget)
       this.callbacks.onTransform(
         id,
         {
@@ -265,6 +275,7 @@ export class ViewportEngine {
     canvas.addEventListener('pointerdown', this.onViewHelperDown, { capture: true })
     // Before brushes and retopology tools: a press on a gizmo handle belongs to the gizmo.
     canvas.addEventListener('pointerdown', this.onGizmoMark, { capture: true })
+    canvas.addEventListener('pointermove', this.onTrackPointer, { capture: true })
     canvas.addEventListener('pointerdown', this.onBoxDown, { capture: true })
     canvas.addEventListener('pointerdown', this.onPointerDown)
     canvas.addEventListener('pointerup', this.onPointerUp)
@@ -801,10 +812,15 @@ export class ViewportEngine {
     this.scene.add(this.grid)
   }
 
-  setGizmo(mode: GizmoMode, space: 'world' | 'local' = 'world', snap: number | null = null): void {
+  /**
+   * `snap`: increment for the gizmo (null = off). `snapTo`: with snapping on, what a moved object
+   * sticks to: grid increments, or the vertices, edges or faces of other objects.
+   */
+  setGizmo(mode: GizmoMode, space: 'world' | 'local' = 'world', snap: number | null = null, snapTo: SnapTarget = 'increment'): void {
     this.gizmoMode = mode
+    this.snapTarget = snap === null ? 'increment' : snapTo
     this.gizmo.setSpace(space)
-    this.gizmo.setTranslationSnap(snap)
+    this.gizmo.setTranslationSnap(snapTo === 'increment' ? snap : null)
     this.gizmo.setScaleSnap(snap)
     this.gizmo.setRotationSnap(snap ? THREE.MathUtils.degToRad(15) : null)
     this.reattachGizmo()
@@ -904,6 +920,7 @@ export class ViewportEngine {
     const canvas = this.renderer.domElement
     canvas.removeEventListener('pointerdown', this.onViewHelperDown, { capture: true })
     canvas.removeEventListener('pointerdown', this.onGizmoMark, { capture: true })
+    canvas.removeEventListener('pointermove', this.onTrackPointer, { capture: true })
     canvas.removeEventListener('pointerdown', this.onBoxDown, { capture: true })
     this.endBox(null)
     canvas.removeEventListener('pointerdown', this.onPointerDown)
@@ -1075,6 +1092,35 @@ export class ViewportEngine {
     return x >= 0 && y >= 0 && x <= size && y <= size
   }
 
+  private onTrackPointer = (e: PointerEvent) => {
+    this.pointerNdc.copy(this.ndc(e))
+  }
+
+  /** Object snapping: only a single object dragged with the move gizmo (not edit mode, not a multi-selection). */
+  private beginObjectSnap(): void {
+    const obj = this.gizmo.object
+    this.snapping = this.snapTarget !== 'increment' && this.gizmoMode === 'translate' && !!obj && obj !== this.pivot && obj !== this.editProxy && obj.userData[NODE_ID] !== undefined
+    if (!this.snapping || !obj) return
+    const candidates: THREE.Object3D[] = []
+    for (const child of this.content.children) {
+      if (child === obj || !child.visible) continue
+      let inside = false
+      for (let p: THREE.Object3D | null = obj.parent; p; p = p.parent) if (p === child) inside = true
+      // A parent of the dragged object would always be under the pointer: only its other children count.
+      if (inside) child.traverse((o) => o !== child && o !== obj && o.userData[NODE_ID] !== undefined && !isAncestor(o, obj) && !isAncestor(obj, o) && candidates.push(o))
+      else candidates.push(child)
+    }
+    this.objectSnap.begin(obj, candidates)
+  }
+
+  private applyObjectSnap(obj: THREE.Object3D, target: Exclude<SnapTarget, 'increment'>): void {
+    const delta = this.objectSnap.offset(obj, this.pointerNdc, this.camera, target)
+    if (!delta) return
+    const world = obj.getWorldPosition(new THREE.Vector3()).add(delta)
+    obj.position.copy(obj.parent ? obj.parent.worldToLocal(world) : world)
+    obj.updateMatrixWorld(true)
+  }
+
   private onGizmoMark = (e: PointerEvent) => {
     if (e.button === 0 && this.gizmo.axis && this.gizmo.object) markGizmoPress(e)
   }
@@ -1232,4 +1278,10 @@ export class ViewportEngine {
     if (!hit || hit.faceIndex == null) return null
     return elementFromHit(edit.mesh, edit.faceOfTriangle, edit.mode, hit.faceIndex, target.worldToLocal(hit.point.clone()))
   }
+}
+
+/** True when `a` is `b` or one of its ancestors. */
+function isAncestor(a: THREE.Object3D, b: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = b; p; p = p.parent) if (p === a) return true
+  return false
 }

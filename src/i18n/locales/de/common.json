@@ -346,7 +346,8 @@
     "strip": "Quad-Streifen",
     "polygroupPaint": "Gruppen malen",
     "saveMaterial": "In Bibliothek speichern",
-    "hardSurface": "Hard Surface"
+    "hardSurface": "Hard Surface",
+    "join": "Meshes verbinden (Strg+Umschalt+J)"
   },
   "ai": {
     "fromText": "Aus Text",
@@ -657,7 +658,7 @@
       "dimensions": "Abmessungen",
       "pivot": "Pivotpunkt",
       "orientation": "Ausrichtung",
-      "snap": "In Schritten einrasten",
+      "snap": "Einrasten",
       "snapIncrement": "Schrittweite",
       "mirrorModifier": "Spiegeln",
       "subdivision": "Unterteilung",
@@ -825,7 +826,9 @@
       "prepBackground": "Hintergrund transparenter Bereiche",
       "autoHardSurface": "Hard Surface nach der Generierung",
       "hardSurfaceAngle": "Winkel für ebene Flächen (°)",
-      "hardSurfaceNow": "Hard Surface auf Auswahl anwenden"
+      "hardSurfaceNow": "Hard Surface auf Auswahl anwenden",
+      "joinWeld": "Verschweißabstand beim Verbinden",
+      "snapTo": "Einrasten an"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -904,7 +907,11 @@
       "reviewTexture": "Nur Textur",
       "prepKeep": "Unverändert lassen",
       "prepWhite": "Weiß",
-      "prepGray": "Grau"
+      "prepGray": "Grau",
+      "snapIncrement": "Schritte",
+      "snapVertex": "Vertex",
+      "snapEdge": "Kante",
+      "snapFace": "Fläche"
     },
     "help": {
       "guidance": "Wie stark das Modell der Referenz folgt. Höher: treuer, weniger Vielfalt.",
@@ -936,7 +943,9 @@
       "prepFrame": "Schneidet das Bild auf das Objekt zu und zentriert es mit Rand in einem Quadrat, bevor es an das Modell geht.",
       "prepBackground": "Füllt bei Bildern mit Transparenz den Hintergrund. Bei undurchsichtigen Fotos entfernt das Modell den Hintergrund selbst.",
       "autoHardSurface": "Für kantige Objekte (Möbel, Gebäude, Requisiten): begradigt ebene Flächen, schärft Kanten und schattiert scharfe Kanten hart. Für organische Objekte ausgeschaltet lassen.",
-      "hardSurfaceAngle": "Wie stark die Flächen einer Region abweichen dürfen, damit sie als eben gilt. Höher = mehr ebene Regionen."
+      "hardSurfaceAngle": "Wie stark die Flächen einer Region abweichen dürfen, damit sie als eben gilt. Höher = mehr ebene Regionen.",
+      "joinWeld": "Beim Verbinden verschmelzen Vertices verschiedener Objekte, die näher als dieser Abstand liegen, sodass die Teile zusammenhängen. Mit 0 bleiben sie im selben Mesh getrennt.",
+      "snapTo": "Woran ein bewegtes Objekt haftet: Rasterschritte oder Vertices, Kanten bzw. Flächen anderer Objekte unter dem Zeiger. Mit Fläche setzt sich das Objekt auf die Oberfläche."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -1051,7 +1060,8 @@
     "selectClip": "Zu Clip {{name}} wechseln",
     "renameClip": "Clip in {{name}} umbenennen",
     "deleteClip": "Clip {{name}} löschen",
-    "hardSurface": "Hard Surface"
+    "hardSurface": "Hard Surface",
+    "join": "Objekte verbinden ({{n}})"
   },
   "outliner": {
     "title": "Szene",
@@ -1169,7 +1179,10 @@
   "modeling": {
     "booleanSelect": "Wähle zwei oder mehr Meshes aus: Das aktive (zuletzt ausgewählte) wird mit den anderen kombiniert.",
     "booleanEmpty": "Die boolesche Operation hinterlässt keine Geometrie.",
-    "booleanOpen": "„{{name}}“ ist kein geschlossener Körper: Die Näherungs-Engine wird verwendet (kann Löcher hinterlassen). Repariere das Mesh für ein exaktes Ergebnis."
+    "booleanOpen": "„{{name}}“ ist kein geschlossener Körper: Die Näherungs-Engine wird verwendet (kann Löcher hinterlassen). Repariere das Mesh für ein exaktes Ergebnis.",
+    "joinSelect": "Wähle zwei oder mehr Meshes zum Verbinden aus (das aktive behält Material und Position).",
+    "joinSkinned": "Meshes mit Skelett können nicht verbunden werden: Löse sie zuerst.",
+    "joined": "{{n}} Objekte in „{{name}}“ verbunden"
   },
   "modifiers": {
     "selectMesh": "Wähle ein Mesh-Objekt aus, um seine Modifikatoren zu sehen.",

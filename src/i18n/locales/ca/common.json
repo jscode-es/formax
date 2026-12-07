@@ -346,7 +346,8 @@
     "strip": "Tira de quads",
     "polygroupPaint": "Pinta grups",
     "saveMaterial": "Desa a la biblioteca",
-    "hardSurface": "Superfície dura"
+    "hardSurface": "Superfície dura",
+    "join": "Uneix malles (Ctrl+Maj+J)"
   },
   "ai": {
     "fromText": "Des de text",
@@ -657,7 +658,7 @@
       "dimensions": "Dimensions",
       "pivot": "Punt de pivot",
       "orientation": "Orientació",
-      "snap": "Ajusta a increments",
+      "snap": "Ajust",
       "snapIncrement": "Increment",
       "mirrorModifier": "Mirall",
       "subdivision": "Subdivisió",
@@ -825,7 +826,9 @@
       "prepBackground": "Fons de les zones transparents",
       "autoHardSurface": "Superfície dura després de generar",
       "hardSurfaceAngle": "Angle de cara plana (°)",
-      "hardSurfaceNow": "Aplica superfície dura a la selecció"
+      "hardSurfaceNow": "Aplica superfície dura a la selecció",
+      "joinWeld": "Distància de soldadura en unir",
+      "snapTo": "Ajusta a"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -904,7 +907,11 @@
       "reviewTexture": "Només textura",
       "prepKeep": "Deixa-ho com està",
       "prepWhite": "Blanc",
-      "prepGray": "Gris"
+      "prepGray": "Gris",
+      "snapIncrement": "Increments",
+      "snapVertex": "Vèrtex",
+      "snapEdge": "Aresta",
+      "snapFace": "Cara"
     },
     "help": {
       "guidance": "Fins a quin punt el model segueix la referència. Més alt: més fidel, menys variat.",
@@ -936,7 +943,9 @@
       "prepFrame": "Retalla la imatge a l'objecte i el centra en un quadrat amb marge abans d'enviar-la al model.",
       "prepBackground": "Per a imatges amb transparència, emplena el fons. En fotos opaques, el model mateix en treu el fons.",
       "autoHardSurface": "Per a objectes en forma de caixa (mobles, edificis, atrezzo): endreça les cares planes, n'aguditza les arestes i ombreja dur les arestes vives. Deixa-ho desactivat per a objectes orgànics.",
-      "hardSurfaceAngle": "Quant poden diferir les cares d'una regió per comptar com a plana. Més alt = més regions planes."
+      "hardSurfaceAngle": "Quant poden diferir les cares d'una regió per comptar com a plana. Més alt = més regions planes.",
+      "joinWeld": "En unir, els vèrtexs d'objectes diferents més propers que això es fusionen i les peces queden connectades. Amb 0 continuen separades dins de la mateixa malla.",
+      "snapTo": "A què s'enganxa un objecte en moure'l: increments de la quadrícula, o vèrtexs, arestes o cares d'altres objectes sota el punter. Amb Cara, l'objecte es recolza sobre la superfície."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -1051,7 +1060,8 @@
     "selectClip": "Canvia al clip {{name}}",
     "renameClip": "Canvia el nom del clip a {{name}}",
     "deleteClip": "Elimina el clip {{name}}",
-    "hardSurface": "Superfície dura"
+    "hardSurface": "Superfície dura",
+    "join": "Uneix objectes ({{n}})"
   },
   "outliner": {
     "title": "Escena",
@@ -1169,7 +1179,10 @@
   "modeling": {
     "booleanSelect": "Selecciona dues o més malles: l'activa (l'última seleccionada) es combina amb les altres.",
     "booleanEmpty": "L'operació booleana no deixa geometria.",
-    "booleanOpen": "«{{name}}» no és un sòlid tancat: es fa servir el motor aproximat (pot deixar buits). Repara la malla per a un resultat exacte."
+    "booleanOpen": "«{{name}}» no és un sòlid tancat: es fa servir el motor aproximat (pot deixar buits). Repara la malla per a un resultat exacte.",
+    "joinSelect": "Selecciona dues o més malles per unir (l'activa conserva el seu material i la seva posició).",
+    "joinSkinned": "Les malles amb esquelet no es poden unir: desvincula-les primer.",
+    "joined": "{{n}} objectes units a «{{name}}»"
   },
   "modifiers": {
     "selectMesh": "Selecciona un objecte de malla per veure'n els modificadors.",

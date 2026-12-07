@@ -346,7 +346,8 @@
     "strip": "四边形条带",
     "polygroupPaint": "绘制组",
     "saveMaterial": "保存到资源库",
-    "hardSurface": "硬表面"
+    "hardSurface": "硬表面",
+    "join": "合并网格 (Ctrl+Shift+J)"
   },
   "ai": {
     "fromText": "文本",
@@ -657,7 +658,7 @@
       "dimensions": "尺寸",
       "pivot": "轴心点",
       "orientation": "方向",
-      "snap": "增量吸附",
+      "snap": "吸附",
       "snapIncrement": "增量",
       "mirrorModifier": "镜像",
       "subdivision": "细分",
@@ -825,7 +826,9 @@
       "prepBackground": "透明区域背景",
       "autoHardSurface": "生成后硬表面处理",
       "hardSurfaceAngle": "平面角度 (°)",
-      "hardSurfaceNow": "对所选应用硬表面"
+      "hardSurfaceNow": "对所选应用硬表面",
+      "joinWeld": "合并时的焊接距离",
+      "snapTo": "吸附到"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -904,7 +907,11 @@
       "reviewTexture": "仅纹理",
       "prepKeep": "保持不变",
       "prepWhite": "白色",
-      "prepGray": "灰色"
+      "prepGray": "灰色",
+      "snapIncrement": "增量",
+      "snapVertex": "顶点",
+      "snapEdge": "边",
+      "snapFace": "面"
     },
     "help": {
       "guidance": "模型遵循参考的程度。越高：越忠实，变化越少。",
@@ -936,7 +943,9 @@
       "prepFrame": "在发送给模型前，将图像裁剪到物体并带边距居中放入正方形。",
       "prepBackground": "对于带透明度的图像，填充背景。不透明照片由模型自行去除背景。",
       "autoHardSurface": "适用于棱角分明的物体（家具、建筑、道具）：拉平平面、锐化边缘并对锐边使用硬着色。有机物体请保持关闭。",
-      "hardSurfaceAngle": "区域内各面允许的差异程度，以判定其为平面。越高 = 平面区域越多。"
+      "hardSurfaceAngle": "区域内各面允许的差异程度，以判定其为平面。越高 = 平面区域越多。",
+      "joinWeld": "合并时，不同物体之间距离小于此值的顶点会被焊接，使各部分连接起来。设为 0 时它们在同一网格中保持分离。",
+      "snapTo": "移动物体时吸附的目标：网格增量，或指针下其他物体的顶点、边或面。选择面时，物体会放置在表面上。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1051,7 +1060,8 @@
     "selectClip": "切换到片段 {{name}}",
     "renameClip": "将片段重命名为 {{name}}",
     "deleteClip": "删除片段 {{name}}",
-    "hardSurface": "硬表面"
+    "hardSurface": "硬表面",
+    "join": "合并物体（{{n}}）"
   },
   "outliner": {
     "title": "场景",
@@ -1169,7 +1179,10 @@
   "modeling": {
     "booleanSelect": "请选择两个或更多网格：活动网格（最后选择的）将与其余网格组合。",
     "booleanEmpty": "布尔运算没有留下任何几何体。",
-    "booleanOpen": "“{{name}}”不是闭合实体：将使用近似引擎（可能留下孔洞）。修复网格可获得精确结果。"
+    "booleanOpen": "“{{name}}”不是闭合实体：将使用近似引擎（可能留下孔洞）。修复网格可获得精确结果。",
+    "joinSelect": "请选择两个或更多要合并的网格（活动网格保留其材质和位置）。",
+    "joinSkinned": "已绑定骨骼的网格无法合并：请先解除绑定。",
+    "joined": "已将 {{n}} 个物体合并到“{{name}}”"
   },
   "modifiers": {
     "selectMesh": "选择网格物体以查看其修改器。",

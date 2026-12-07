@@ -1,4 +1,4 @@
-import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes } from '@/core/commands/scene-commands'
+import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes, joinMeshNodes } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
@@ -224,6 +224,24 @@ function optValue<T>(key: string, fallback: T): T {
 }
 
 registerCommand('modeling.mergeByDistance', () => void mergeSelectedByDistance())
+registerCommand('modeling.join', () => {
+  const doc = useDocumentStore.getState()
+  const scene = doc.history.present.scene
+  const meshes = doc.selection.ids.filter((id) => scene.nodes[id]?.kind === 'mesh')
+  const active = doc.selection.activeId && meshes.includes(doc.selection.activeId) ? doc.selection.activeId : meshes.at(-1)
+  if (!active || meshes.length < 2) {
+    toast.info(i18n.t('modeling.joinSelect'))
+    return
+  }
+  const skinned = meshes.filter((id) => (scene.nodes[id] as { skinId?: string }).skinId)
+  if (skinned.includes(active) || skinned.length === meshes.length - 1) {
+    toast.info(i18n.t('modeling.joinSkinned'))
+    return
+  }
+  const weld = Math.max(0, Number(optValue('modeling.joinWeld', 0.001)) || 0)
+  doc.execute(joinMeshNodes(active, meshes, weld))
+  toast.success(i18n.t('modeling.joined', { n: meshes.length - skinned.length, name: scene.nodes[active]!.name }))
+})
 registerCommand('modeling.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
 registerCommand('ai.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
 for (const op of ['union', 'difference', 'intersect'] as const) registerCommand(`modeling.${op}`, () => void runBoolean(op))

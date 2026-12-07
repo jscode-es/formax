@@ -2,7 +2,8 @@ import { evaluateModifiers } from '@/geometry/modifiers'
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
 import { createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, createProject, newId } from '../project/factory'
 import { worldMatrix } from '../project/world'
-import { transformPositions } from '@/geometry/mesh/transform'
+import { invert, multiply, transformPositions } from '@/geometry/mesh/transform'
+import { joinMeshes } from '@/geometry/mesh/join'
 import {
   addNode, descendants, gc, putMaterial, putMesh, putPointCloud, putTexture, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
@@ -698,5 +699,45 @@ export function updateCamera(id: string, patch: Partial<Pick<CameraNode, 'fov'>>
     labelKey: 'history.camera',
     ...(mergeKey ? { mergeKey } : {}),
     apply: (scene) => (scene.nodes[id]?.kind === 'camera' && fov !== undefined ? updateNode<CameraNode>(scene, id, { fov }) : scene),
+  }
+}
+
+/**
+ * Modeling › Join: merges the selected meshes into the active one, in its local space and with
+ * its material (the other objects' materials are dropped). Modifiers of every part are baked in
+ * first. `weldDistance` > 0 also merges vertices of different parts that touch, so the joined
+ * pieces become connected. Skinned meshes are left out. One undo step; the active object stays
+ * selected.
+ */
+export function joinMeshNodes(activeId: string, ids: readonly string[], weldDistance = 0): Command {
+  const meshId = newId('mesh')
+  return {
+    labelKey: 'history.join',
+    labelParams: { n: ids.length },
+    selectAfter: [activeId],
+    apply: (scene) => {
+      const active = scene.nodes[activeId]
+      if (active?.kind !== 'mesh' || active.skinId) return scene
+      const toLocal = invert(worldMatrix(scene, activeId))
+      if (!toLocal) return scene
+      // An ancestor of the active object cannot be removed without removing the active one.
+      const ancestors = new Set<string>()
+      for (let p = active.parentId; p; p = scene.nodes[p]?.parentId ?? null) ancestors.add(p)
+      const others = ids.filter((id) => id !== activeId && !ancestors.has(id) && scene.nodes[id]?.kind === 'mesh' && !(scene.nodes[id] as import('../project/types').MeshNode).skinId)
+      if (others.length === 0) return scene
+      const parts = [activeId, ...others].flatMap((id) => {
+        const node = scene.nodes[id] as import('../project/types').MeshNode
+        const mesh = scene.meshes[node.meshId]
+        if (!mesh) return []
+        const baked = node.modifiers?.length ? evaluateModifiers(mesh, node.modifiers) : mesh
+        return [{ mesh: baked, matrix: multiply(toLocal, worldMatrix(scene, id)) }]
+      })
+      const joined = joinMeshes(parts, weldDistance).mesh
+      const withMesh = updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, joined), activeId, { meshId, modifiers: [] })
+      // Children of a removed object move to the active object's parent, so nothing else disappears.
+      let next = withMesh
+      for (const id of others) for (const child of [...(next.nodes[id]?.children ?? [])]) next = reparent(next, child, active.parentId)
+      return gc(removeNodes(next, others))
+    },
   }
 }

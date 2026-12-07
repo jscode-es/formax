@@ -346,7 +346,8 @@
     "strip": "Quad zerrenda",
     "polygroupPaint": "Pintatu taldeak",
     "saveMaterial": "Gorde liburutegian",
-    "hardSurface": "Gainazal gogorra"
+    "hardSurface": "Gainazal gogorra",
+    "join": "Batu sareak (Ctrl+Maius+J)"
   },
   "ai": {
     "fromText": "Testutik",
@@ -657,7 +658,7 @@
       "dimensions": "Neurriak",
       "pivot": "Pibot-puntua",
       "orientation": "Orientazioa",
-      "snap": "Atxiki gehikuntzei",
+      "snap": "Doikuntza",
       "snapIncrement": "Gehikuntza",
       "mirrorModifier": "Ispilua",
       "subdivision": "Azpizatiketa",
@@ -825,7 +826,9 @@
       "prepBackground": "Eremu gardenen atzealdea",
       "autoHardSurface": "Gainazal gogorra sortu ondoren",
       "hardSurfaceAngle": "Aurpegi lauaren angelua (°)",
-      "hardSurfaceNow": "Aplikatu gainazal gogorra hautapenari"
+      "hardSurfaceNow": "Aplikatu gainazal gogorra hautapenari",
+      "joinWeld": "Soldadura-distantzia batzean",
+      "snapTo": "Doitu honi"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -904,7 +907,11 @@
       "reviewTexture": "Testura soilik",
       "prepKeep": "Utzi dagoen bezala",
       "prepWhite": "Zuria",
-      "prepGray": "Grisa"
+      "prepGray": "Grisa",
+      "snapIncrement": "Gehikuntzak",
+      "snapVertex": "Erpina",
+      "snapEdge": "Ertza",
+      "snapFace": "Aurpegia"
     },
     "help": {
       "guidance": "Ereduak zenbateraino jarraitzen dion erreferentziari. Handiagoa: fidelagoa, aldakortasun txikiagoa.",
@@ -936,7 +943,9 @@
       "prepFrame": "Irudia objektura mozten du eta marjina duen karratu batean zentratzen du eredura bidali aurretik.",
       "prepBackground": "Gardentasuna duten irudietan, atzealdea betetzen du. Argazki opakuetan ereduak berak kentzen du atzealdea.",
       "autoHardSurface": "Kutxa formako objektuetarako (altzariak, eraikinak, atrezzoa): aurpegi lauak zuzentzen ditu, ertzak zorrozten ditu eta ertz biziak itzaldura gogorrarekin erakusten ditu. Utzi desaktibatuta objektu organikoetarako.",
-      "hardSurfaceAngle": "Eskualde bateko aurpegiak zenbat desberdindu daitezkeen lautzat jotzeko. Handiagoa = eskualde lau gehiago."
+      "hardSurfaceAngle": "Eskualde bateko aurpegiak zenbat desberdindu daitezkeen lautzat jotzeko. Handiagoa = eskualde lau gehiago.",
+      "joinWeld": "Batzean, objektu desberdinetako erpinak hau baino hurbilago badaude bat egiten dute eta piezak lotuta geratzen dira. 0 eginda sare berean bereizita jarraitzen dute.",
+      "snapTo": "Objektu bat mugitzean zeri itsasten zaion: saretaren gehikuntzei, edo erakuslearen azpiko beste objektuen erpin, ertz edo aurpegiei. Aurpegiarekin, objektua gainazalean jartzen da."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1051,7 +1060,8 @@
     "selectClip": "Aldatu {{name}} klipera",
     "renameClip": "Aldatu klipari izena: {{name}}",
     "deleteClip": "Ezabatu {{name}} klipa",
-    "hardSurface": "Gainazal gogorra"
+    "hardSurface": "Gainazal gogorra",
+    "join": "Batu objektuak ({{n}})"
   },
   "outliner": {
     "title": "Eszena",
@@ -1169,7 +1179,10 @@
   "modeling": {
     "booleanSelect": "Hautatu bi sare edo gehiago: aktiboa (azken hautatua) besteekin konbinatzen da.",
     "booleanEmpty": "Eragiketa boolearrak ez du geometriarik uzten.",
-    "booleanOpen": "«{{name}}» ez da solido itxia: motor hurbildua erabiltzen da (hutsuneak utz ditzake). Konpondu sarea emaitza zehatza lortzeko."
+    "booleanOpen": "«{{name}}» ez da solido itxia: motor hurbildua erabiltzen da (hutsuneak utz ditzake). Konpondu sarea emaitza zehatza lortzeko.",
+    "joinSelect": "Hautatu batu beharreko bi sare edo gehiago (aktiboak bere materiala eta kokapena gordetzen ditu).",
+    "joinSkinned": "Hezurdura duten sareak ezin dira batu: askatu itzazu lehenik.",
+    "joined": "{{n}} objektu batu dira «{{name}}» objektuan"
   },
   "modifiers": {
     "selectMesh": "Hautatu sare-objektu bat haren aldatzaileak ikusteko.",

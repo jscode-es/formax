@@ -22,6 +22,7 @@ export const modelingOptions: OptionsDefinition = {
         { id: 'extrudeDistance', type: 'number', default: 0.25, step: 0.05, unit: 'm' },
         { id: 'insetAmount', type: 'slider', default: 0.2, min: 0.01, max: 0.9, step: 0.01 },
         { id: 'bevelWidth', type: 'number', default: 0.1, min: 0.001, step: 0.01, unit: 'm' },
+        { id: 'joinWeld', type: 'number', default: 0.001, min: 0, step: 0.001, unit: 'm', helpKey: 'options.help.joinWeld' },
       ],
     },
     {
@@ -30,7 +31,14 @@ export const modelingOptions: OptionsDefinition = {
         { id: 'pivot', type: 'select', default: 'median', choices: [key('median', 'options.choices.median'), key('cursor', 'options.choices.cursor3d'), key('origin', 'options.choices.individualOrigins')] },
         { id: 'orientation', type: 'select', default: 'global', choices: [key('global', 'options.choices.global'), key('local', 'options.choices.local3d')] },
         { id: 'snap', type: 'switch', default: false },
-        { id: 'snapIncrement', type: 'number', default: 0.25, min: 0.001, step: 0.05, unit: 'm' },
+        {
+          id: 'snapTo',
+          type: 'select',
+          default: 'increment',
+          helpKey: 'options.help.snapTo',
+          choices: [key('increment', 'options.choices.snapIncrement'), key('vertex', 'options.choices.snapVertex'), key('edge', 'options.choices.snapEdge'), key('face', 'options.choices.snapFace')],
+        },
+        { id: 'snapIncrement', type: 'number', default: 0.25, min: 0.001, step: 0.05, unit: 'm', showIf: { field: 'snapTo', is: ['increment'] } },
       ],
     },
     {

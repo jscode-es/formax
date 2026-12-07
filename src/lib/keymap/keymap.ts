@@ -92,6 +92,8 @@ export const KEYMAP: KeyBinding[] = [
   // Blender keys inside edit mode; outside it Ctrl+B keeps toggling the side bar.
   { keys: 'Ctrl+B', command: 'modeling.bevel', workspace: 'modeling', when: 'editMode' },
   { keys: 'K', command: 'modeling.knife', workspace: 'modeling', when: 'editMode' },
+  // Join meshes (Blender's Ctrl+J toggles the bottom panel here).
+  { keys: 'Ctrl+Shift+J', command: 'modeling.join', workspace: 'modeling' },
 
   // Modeling tools (Blender-style)
   { keys: 'W', command: 'modeling.tool.select', workspace: 'modeling' },

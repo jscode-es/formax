@@ -346,7 +346,8 @@
     "strip": "Striscia di quad",
     "polygroupPaint": "Dipingi gruppi",
     "saveMaterial": "Salva nella libreria",
-    "hardSurface": "Superficie rigida"
+    "hardSurface": "Superficie rigida",
+    "join": "Unisci mesh (Ctrl+Maiusc+J)"
   },
   "ai": {
     "fromText": "Da testo",
@@ -657,7 +658,7 @@
       "dimensions": "Dimensioni",
       "pivot": "Punto di pivot",
       "orientation": "Orientamento",
-      "snap": "Aggancia a incrementi",
+      "snap": "Aggancio",
       "snapIncrement": "Incremento",
       "mirrorModifier": "Specchio",
       "subdivision": "Suddivisione",
@@ -825,7 +826,9 @@
       "prepBackground": "Sfondo delle aree trasparenti",
       "autoHardSurface": "Superficie rigida dopo la generazione",
       "hardSurfaceAngle": "Angolo di faccia piana (°)",
-      "hardSurfaceNow": "Applica superficie rigida alla selezione"
+      "hardSurfaceNow": "Applica superficie rigida alla selezione",
+      "joinWeld": "Distanza di saldatura nell'unione",
+      "snapTo": "Aggancia a"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -904,7 +907,11 @@
       "reviewTexture": "Solo texture",
       "prepKeep": "Lascia invariato",
       "prepWhite": "Bianco",
-      "prepGray": "Grigio"
+      "prepGray": "Grigio",
+      "snapIncrement": "Incrementi",
+      "snapVertex": "Vertice",
+      "snapEdge": "Spigolo",
+      "snapFace": "Faccia"
     },
     "help": {
       "guidance": "Quanto il modello segue il riferimento. Più alto: più fedele, meno vario.",
@@ -936,7 +943,9 @@
       "prepFrame": "Ritaglia l'immagine sull'oggetto e lo centra in un quadrato con un margine prima di inviarla al modello.",
       "prepBackground": "Per le immagini con trasparenza, riempie lo sfondo. Nelle foto opache è il modello stesso a rimuovere lo sfondo.",
       "autoHardSurface": "Per oggetti squadrati (mobili, edifici, oggetti di scena): raddrizza le facce piane, rende netti gli spigoli e applica un'ombreggiatura rigida agli spigoli vivi. Lascialo disattivato per gli oggetti organici.",
-      "hardSurfaceAngle": "Quanto possono differire le facce di una regione per considerarla piana. Più alto = più regioni piane."
+      "hardSurfaceAngle": "Quanto possono differire le facce di una regione per considerarla piana. Più alto = più regioni piane.",
+      "joinWeld": "Nell'unione, i vertici di oggetti diversi più vicini di questa distanza si fondono e i pezzi diventano collegati. Con 0 restano separati nella stessa mesh.",
+      "snapTo": "A cosa si aggancia un oggetto spostato: incrementi della griglia, oppure vertici, spigoli o facce di altri oggetti sotto il puntatore. Con Faccia, l'oggetto si appoggia sulla superficie."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -1051,7 +1060,8 @@
     "selectClip": "Passa alla clip {{name}}",
     "renameClip": "Rinomina la clip in {{name}}",
     "deleteClip": "Elimina la clip {{name}}",
-    "hardSurface": "Superficie rigida"
+    "hardSurface": "Superficie rigida",
+    "join": "Unisci oggetti ({{n}})"
   },
   "outliner": {
     "title": "Scena",
@@ -1169,7 +1179,10 @@
   "modeling": {
     "booleanSelect": "Seleziona due o più mesh: quella attiva (l'ultima selezionata) viene combinata con le altre.",
     "booleanEmpty": "L'operazione booleana non lascia geometria.",
-    "booleanOpen": "«{{name}}» non è un solido chiuso: viene usato il motore approssimato (può lasciare dei buchi). Ripara la mesh per un risultato esatto."
+    "booleanOpen": "«{{name}}» non è un solido chiuso: viene usato il motore approssimato (può lasciare dei buchi). Ripara la mesh per un risultato esatto.",
+    "joinSelect": "Seleziona due o più mesh da unire (quella attiva mantiene materiale e posizione).",
+    "joinSkinned": "Le mesh con scheletro non si possono unire: scollegale prima.",
+    "joined": "{{n}} oggetti uniti in «{{name}}»"
   },
   "modifiers": {
     "selectMesh": "Seleziona un oggetto mesh per vederne i modificatori.",
