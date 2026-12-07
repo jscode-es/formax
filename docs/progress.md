@@ -383,3 +383,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-07 | Exportación GLB con compresión Draco (ADR 0033) | ver `git log` |
 | 2026-12-07 | Exportación FBX (ASCII 7.4, escritor propio) | ver `git log` |
 | 2026-12-07 | B3.3 importar las animaciones de GLB/FBX como clips | ver `git log` |
+| 2026-12-07 | Apoyar en la cuadrícula: botón en la barra del visor y en Modelado › Transformar (`src/core/project/ground.ts`) | ver `git log` |

@@ -1,5 +1,5 @@
 import {
-  ArrowUpFromLine, Blend, Box, Combine, Cone, Magnet, PenTool, Trash2, Triangle, Cylinder, Globe, Move, MousePointer2, Rotate3d, Scale3d, Scissors,
+  ArrowDownToLine, ArrowUpFromLine, Blend, Box, Combine, Cone, Magnet, PenTool, Trash2, Triangle, Cylinder, Globe, Move, MousePointer2, Rotate3d, Scale3d, Scissors,
   Slice, Square, SquareDashed, Ruler, SquaresIntersect, SquaresSubtract, SquaresUnite, Torus, Spline,
 } from 'lucide-react'
 import { Outliner } from '@/components/outliner/Outliner'
@@ -19,7 +19,7 @@ export const modelingSidebar: SidebarDefinition = {
     {
       id: 'transform',
       layout: 'grid',
-      items: [tool('select', MousePointer2), tool('move', Move), tool('rotate', Rotate3d), tool('scale', Scale3d)],
+      items: [tool('select', MousePointer2), tool('move', Move), tool('rotate', Rotate3d), tool('scale', Scale3d), action('dropToGround', ArrowDownToLine)],
     },
     {
       id: 'meshEdit',

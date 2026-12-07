@@ -337,7 +337,8 @@
     "renderSpriteSheet": "Renderizar hoja de sprites",
     "addIkTarget": "Añadir objetivo IK",
     "removeIkTarget": "Quitar objetivo IK",
-    "applyIk": "Aplicar IK"
+    "applyIk": "Aplicar IK",
+    "dropToGround": "Apoyar en la cuadrícula"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -1175,7 +1176,9 @@
     "booleanOpen": "«{{name}}» no es un sólido cerrado: se usa el motor aproximado (puede dejar huecos). Repara la malla para un resultado exacto.",
     "joinSelect": "Selecciona dos o más mallas para unir (la activa conserva su material y su posición).",
     "joinSkinned": "Las mallas con esqueleto no se pueden unir: desvincúlalas primero.",
-    "joined": "{{n}} objetos unidos en «{{name}}»"
+    "joined": "{{n}} objetos unidos en «{{name}}»",
+    "groundSelect": "Selecciona uno o varios objetos para apoyarlos en la cuadrícula.",
+    "groundAlready": "Ya están apoyados en la cuadrícula."
   },
   "modifiers": {
     "selectMesh": "Selecciona un objeto de malla para ver sus modificadores.",

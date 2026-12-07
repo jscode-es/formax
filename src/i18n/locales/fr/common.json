@@ -352,7 +352,8 @@
     "renderSpriteSheet": "Rendre une feuille de sprites",
     "addIkTarget": "Ajouter une cible IK",
     "removeIkTarget": "Retirer la cible IK",
-    "applyIk": "Appliquer l'IK"
+    "applyIk": "Appliquer l'IK",
+    "dropToGround": "Poser sur la grille"
   },
   "ai": {
     "fromText": "À partir d'un texte",
@@ -1211,7 +1212,9 @@
     "booleanOpen": "« {{name}} » n'est pas un solide fermé : le moteur approximatif est utilisé (il peut laisser des trous). Réparez le maillage pour un résultat exact.",
     "joinSelect": "Sélectionnez au moins deux maillages à joindre (l'actif garde son matériau et sa position).",
     "joinSkinned": "Les maillages liés à un squelette ne peuvent pas être joints : détachez-les d'abord.",
-    "joined": "{{n}} objets joints dans « {{name}} »"
+    "joined": "{{n}} objets joints dans « {{name}} »",
+    "groundSelect": "Sélectionnez un ou plusieurs objets pour les poser sur la grille.",
+    "groundAlready": "Déjà posés sur la grille."
   },
   "modifiers": {
     "selectMesh": "Sélectionnez un objet maillage pour voir ses modificateurs.",

@@ -352,7 +352,8 @@
     "renderSpriteSheet": "渲染精灵图集",
     "addIkTarget": "添加 IK 目标",
     "removeIkTarget": "移除 IK 目标",
-    "applyIk": "应用 IK"
+    "applyIk": "应用 IK",
+    "dropToGround": "放到网格上"
   },
   "ai": {
     "fromText": "文本",
@@ -1211,7 +1212,9 @@
     "booleanOpen": "“{{name}}”不是闭合实体：将使用近似引擎（可能留下孔洞）。修复网格可获得精确结果。",
     "joinSelect": "请选择两个或更多要合并的网格（活动网格保留其材质和位置）。",
     "joinSkinned": "已绑定骨骼的网格无法合并：请先解除绑定。",
-    "joined": "已将 {{n}} 个物体合并到“{{name}}”"
+    "joined": "已将 {{n}} 个物体合并到“{{name}}”",
+    "groundSelect": "请选择一个或多个对象以放到网格上。",
+    "groundAlready": "已经在网格上了。"
   },
   "modifiers": {
     "selectMesh": "选择网格物体以查看其修改器。",

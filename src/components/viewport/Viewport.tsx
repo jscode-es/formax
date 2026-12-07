@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Magnet, Maximize, Minus, Move3d, MousePointer2, PenTool, Rotate3d, Scale3d, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
+import { ArrowDownToLine, Box, Camera, ChartScatter, Circle, Grid2x2, CircleDot, Globe, Grid3x3, Image, Lightbulb, Magnet, Maximize, Minus, Move3d, MousePointer2, PenTool, Rotate3d, Scale3d, Rainbow, ScanEye, Square, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
@@ -8,6 +8,7 @@ import { toast } from '@/lib/notify/toast'
 import { Icon } from '@kivora/nextjs'
 import { useSettingsStore } from '@/stores/settings-store'
 import { ACCENTS } from '@/lib/settings/schema'
+import { executeCommand } from '@/lib/commands/app-commands'
 import { shortcutFor } from '@/lib/keymap/keymap'
 import { THEME_EVENT } from '@/engine/theme/palette'
 import { IconButton } from '@/components/ui/IconButton'
@@ -376,6 +377,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
                 active={snapOn}
                 onClick={() => useOptionsStore.getState().setValue('modeling.snap', !snapOn)}
               />
+              <IconButton icon={ArrowDownToLine} label={t('tools.dropToGround')} shortcut={shortcutFor('modeling.dropToGround')} onClick={() => executeCommand('modeling.dropToGround')} />
             </div>
           </>
         )}

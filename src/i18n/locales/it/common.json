@@ -352,7 +352,8 @@
     "renderSpriteSheet": "Renderizza sprite sheet",
     "addIkTarget": "Aggiungi obiettivo IK",
     "removeIkTarget": "Rimuovi obiettivo IK",
-    "applyIk": "Applica IK"
+    "applyIk": "Applica IK",
+    "dropToGround": "Appoggia sulla griglia"
   },
   "ai": {
     "fromText": "Da testo",
@@ -1211,7 +1212,9 @@
     "booleanOpen": "«{{name}}» non è un solido chiuso: viene usato il motore approssimato (può lasciare dei buchi). Ripara la mesh per un risultato esatto.",
     "joinSelect": "Seleziona due o più mesh da unire (quella attiva mantiene materiale e posizione).",
     "joinSkinned": "Le mesh con scheletro non si possono unire: scollegale prima.",
-    "joined": "{{n}} oggetti uniti in «{{name}}»"
+    "joined": "{{n}} oggetti uniti in «{{name}}»",
+    "groundSelect": "Seleziona uno o più oggetti per appoggiarli sulla griglia.",
+    "groundAlready": "Sono già appoggiati sulla griglia."
   },
   "modifiers": {
     "selectMesh": "Seleziona un oggetto mesh per vederne i modificatori.",

@@ -352,7 +352,8 @@
     "renderSpriteSheet": "Errendatu sprite orria",
     "addIkTarget": "Gehitu IK helburua",
     "removeIkTarget": "Kendu IK helburua",
-    "applyIk": "Aplikatu IK"
+    "applyIk": "Aplikatu IK",
+    "dropToGround": "Jarri saretan"
   },
   "ai": {
     "fromText": "Testutik",
@@ -1211,7 +1212,9 @@
     "booleanOpen": "«{{name}}» ez da solido itxia: motor hurbildua erabiltzen da (hutsuneak utz ditzake). Konpondu sarea emaitza zehatza lortzeko.",
     "joinSelect": "Hautatu batu beharreko bi sare edo gehiago (aktiboak bere materiala eta kokapena gordetzen ditu).",
     "joinSkinned": "Hezurdura duten sareak ezin dira batu: askatu itzazu lehenik.",
-    "joined": "{{n}} objektu batu dira «{{name}}» objektuan"
+    "joined": "{{n}} objektu batu dira «{{name}}» objektuan",
+    "groundSelect": "Hautatu objektu bat edo gehiago saretan jartzeko.",
+    "groundAlready": "Dagoeneko saretan daude."
   },
   "modifiers": {
     "selectMesh": "Hautatu sare-objektu bat haren aldatzaileak ikusteko.",

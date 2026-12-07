@@ -352,7 +352,8 @@
     "renderSpriteSheet": "Sprite-Sheet rendern",
     "addIkTarget": "IK-Ziel hinzufügen",
     "removeIkTarget": "IK-Ziel entfernen",
-    "applyIk": "IK anwenden"
+    "applyIk": "IK anwenden",
+    "dropToGround": "Auf das Raster setzen"
   },
   "ai": {
     "fromText": "Aus Text",
@@ -1211,7 +1212,9 @@
     "booleanOpen": "„{{name}}“ ist kein geschlossener Körper: Die Näherungs-Engine wird verwendet (kann Löcher hinterlassen). Repariere das Mesh für ein exaktes Ergebnis.",
     "joinSelect": "Wähle zwei oder mehr Meshes zum Verbinden aus (das aktive behält Material und Position).",
     "joinSkinned": "Meshes mit Skelett können nicht verbunden werden: Löse sie zuerst.",
-    "joined": "{{n}} Objekte in „{{name}}“ verbunden"
+    "joined": "{{n}} Objekte in „{{name}}“ verbunden",
+    "groundSelect": "Wähle ein oder mehrere Objekte, um sie auf das Raster zu setzen.",
+    "groundAlready": "Liegen bereits auf dem Raster."
   },
   "modifiers": {
     "selectMesh": "Wähle ein Mesh-Objekt aus, um seine Modifikatoren zu sehen.",

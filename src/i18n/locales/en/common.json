@@ -337,7 +337,8 @@
     "renderSpriteSheet": "Render Sprite Sheet",
     "addIkTarget": "Add IK target",
     "removeIkTarget": "Remove IK target",
-    "applyIk": "Apply IK"
+    "applyIk": "Apply IK",
+    "dropToGround": "Rest on the grid"
   },
   "ai": {
     "fromText": "From Text",
@@ -1175,7 +1176,9 @@
     "booleanOpen": "\"{{name}}\" is not a closed solid: using the approximate engine (it may leave gaps). Repair the mesh for an exact result.",
     "joinSelect": "Select two or more meshes to join (the active one keeps its material and position).",
     "joinSkinned": "Skinned meshes cannot be joined: unbind them first.",
-    "joined": "{{n}} objects joined into “{{name}}”"
+    "joined": "{{n}} objects joined into “{{name}}”",
+    "groundSelect": "Select one or more objects to rest them on the grid.",
+    "groundAlready": "Already resting on the grid."
   },
   "modifiers": {
     "selectMesh": "Select a mesh object to see its modifiers.",

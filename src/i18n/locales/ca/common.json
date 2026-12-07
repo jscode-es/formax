@@ -352,7 +352,8 @@
     "renderSpriteSheet": "Renderitzar full de sprites",
     "addIkTarget": "Afegeix objectiu IK",
     "removeIkTarget": "Treu l'objectiu IK",
-    "applyIk": "Aplica la IK"
+    "applyIk": "Aplica la IK",
+    "dropToGround": "Recolza a la quadrícula"
   },
   "ai": {
     "fromText": "Des de text",
@@ -1211,7 +1212,9 @@
     "booleanOpen": "«{{name}}» no és un sòlid tancat: es fa servir el motor aproximat (pot deixar buits). Repara la malla per a un resultat exacte.",
     "joinSelect": "Selecciona dues o més malles per unir (l'activa conserva el seu material i la seva posició).",
     "joinSkinned": "Les malles amb esquelet no es poden unir: desvincula-les primer.",
-    "joined": "{{n}} objectes units a «{{name}}»"
+    "joined": "{{n}} objectes units a «{{name}}»",
+    "groundSelect": "Selecciona un o més objectes per recolzar-los a la quadrícula.",
+    "groundAlready": "Ja estan recolzats a la quadrícula."
   },
   "modifiers": {
     "selectMesh": "Selecciona un objecte de malla per veure'n els modificadors.",

@@ -1,5 +1,6 @@
 import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes, joinMeshNodes } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
+import { groundPositions } from '@/core/project/ground'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { addMaterialToLibrary, addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
@@ -40,7 +41,7 @@ import { compareWithOriginal } from '@/lib/retopo/compare'
 import { reconstructFromPoints } from '@/lib/retopo/reconstruct'
 import { quadRemeshSelection } from '@/lib/retopo/quad-remesh'
 import { clearSeams, projectSelectionFromView, seamsFromUvIslands, unwrapBySeams } from '@/lib/uv/seam-mode'
-import { toggleKeyAtCurrent } from '@/lib/animation/animation-mode'
+import { toggleKeyAtCurrent, transformCommand } from '@/lib/animation/animation-mode'
 import { generateArmatureMotion } from '@/lib/animation/motion'
 import { importMocap } from '@/lib/animation/mocap'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile, renderSpriteSheet, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
@@ -225,6 +226,14 @@ function optValue<T>(key: string, fallback: T): T {
 }
 
 registerCommand('modeling.mergeByDistance', () => void mergeSelectedByDistance())
+// Rest the selected objects on the grid (lowest point at y = 0), each on its own; keys when animated.
+registerCommand('modeling.dropToGround', () => {
+  const doc = useDocumentStore.getState()
+  const items = groundPositions(doc.history.present.scene, doc.selection.ids)
+  if (!doc.selection.ids.length) return void toast.info(i18n.t('modeling.groundSelect'))
+  if (!items.length) return void toast.info(i18n.t('modeling.groundAlready'))
+  doc.execute(transformCommand(items.map(({ id, position }) => ({ id, transform: { position } }))))
+})
 registerCommand('modeling.join', () => {
   const doc = useDocumentStore.getState()
   const scene = doc.history.present.scene
