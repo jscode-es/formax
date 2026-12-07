@@ -5,7 +5,7 @@
       "id": "shape-medium",
       "name": "ForMax Shape Medium",
       "version": "1.0.0",
-      "required": false,
+      "required": true,
       "minAppVersion": "0.1.0",
       "folders": [
         "tencent/Hunyuan3D-2mini",
@@ -20,7 +20,8 @@
       "minAppVersion": "0.1.0",
       "folders": [
         "VAST-AI/TripoSG",
-        "madebyollin/sdxl-vae-fp16-fix"
+        "madebyollin/sdxl-vae-fp16-fix",
+        "stabilityai/stable-diffusion-xl-base-1.0"
       ]
     },
     {
@@ -31,14 +32,15 @@
       "minAppVersion": "0.1.0",
       "folders": [
         "microsoft/TRELLIS-image-large",
-        "microsoft/TRELLIS-text-large"
+        "microsoft/TRELLIS-text-large",
+        "openai/clip-vit-large-patch14"
       ]
     },
     {
       "id": "paint-pro",
       "name": "ForMax Paint Pro",
       "version": "1.0.0",
-      "required": false,
+      "required": true,
       "minAppVersion": "0.1.0",
       "folders": [
         "tencent/Hunyuan3D-2"

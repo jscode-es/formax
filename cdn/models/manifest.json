@@ -1,0 +1,968 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "id": "shape-medium",
+      "name": "ForMax Shape Medium",
+      "version": "1.0.0",
+      "required": true,
+      "minAppVersion": "0.1.0",
+      "files": [
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/LICENSE",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/LICENSE",
+          "size": 17829,
+          "sha256": "94259df223918a5733677965c1bfe1774a2dba25042d9c3b47a3418ea6c1f324"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/NOTICE",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/NOTICE",
+          "size": 32065,
+          "sha256": "9ef89c88faf6fa97a7cc9ffc15deec7a8c27fb7ac9bca1f57e2884a5f8d48f42"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/model_index.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/model_index.json",
+          "size": 636,
+          "sha256": "4a3db9cdb500fd3933362cd4e9c2eef1fb3d9a4f437a1fbde5ac4e98f3eafbd4"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/scheduler/scheduler_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/scheduler/scheduler_config.json",
+          "size": 566,
+          "sha256": "5b2adf0166a009ad4637967e555b69102b38240c46294cea0fabb6882973f759"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder/config.json",
+          "size": 840,
+          "sha256": "968833abc78add3eeb3d2a06db3d6c7a8f1ec8b5ae1100305a6e0d5cee8aa8b2"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder/model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder/model.safetensors",
+          "size": 1408188288,
+          "sha256": "3c260984a2c5a7b3dc7771726fd75733dda5a795651e4547b1d609f3232c3b2c"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/config.json",
+          "size": 776,
+          "sha256": "e5e73dc1b19e8a61543714a7f61e7873e1b69a774b2a9fe238b1421cc88a5e11"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/model-00001-of-00002.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/model-00001-of-00002.safetensors",
+          "size": 4993585936,
+          "sha256": "af080cdffaeae51725217d47898841cf31ba4c70ba63d9bf957786f9b1a30795"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/model-00002-of-00002.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/model-00002-of-00002.safetensors",
+          "size": 1686275552,
+          "sha256": "3b49976cb1fe40da28a600d783f4686024c97eb01f224c54305cce55ddcd8a5e"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/model.safetensors.index.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/text_encoder_2/model.safetensors.index.json",
+          "size": 19885,
+          "sha256": "7d1c96db95f747494d7c9000a04e24a65ad2ae8f80d40def94d26c8aa278052a"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer/special_tokens_map.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer/special_tokens_map.json",
+          "size": 695,
+          "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer/tokenizer_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer/tokenizer_config.json",
+          "size": 1241,
+          "sha256": "83a1be3898d73c1f884980d96e0fb94b2728b8165be1804b8d2da077279fb1ff"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer/vocab.txt",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer/vocab.txt",
+          "size": 316627,
+          "sha256": "e4d5b58fd3e4756d6973acd3019f5de1f68114d4e6c1c11b5f61f4cec82a12aa"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer_2/special_tokens_map.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer_2/special_tokens_map.json",
+          "size": 416,
+          "sha256": "80f4c6c5cf3867d7669ff8aa8f6aebb8a7499322e62d7faae06262d6014edd61"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer_2/spiece.model",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer_2/spiece.model",
+          "size": 4309802,
+          "sha256": "ef78f86560d809067d12bac6c09f19a462cb3af3f54d2b8acbba26e1433125d6"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer_2/tokenizer_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/tokenizer_2/tokenizer_config.json",
+          "size": 861,
+          "sha256": "1a58e10cd96de03535d55f2706031b7c7c8a6c5d0ee452cc58408d5890ad51f1"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/transformer/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/transformer/config.json",
+          "size": 488,
+          "sha256": "fd4098637d05cd955a91dfa354511985a5ac7bc82c55913668c8e51326e96f7b"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/transformer/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/transformer/diffusion_pytorch_model.safetensors",
+          "size": 6066290824,
+          "sha256": "d7f02a181208353ee52b5a539455424f6b0089f8ab107f5d8a4cb13019950460"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/vae/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/vae/config.json",
+          "size": 730,
+          "sha256": "19f943986c9511fc143dd78233ba31bd1b701a1125213a6b2072fa299fc396d3"
+        },
+        {
+          "path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/vae/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled/vae/diffusion_pytorch_model.safetensors",
+          "size": 334643268,
+          "sha256": "98a14dc6fe8d71c83576f135a87c61a16561c9c080abba418d2cc976ee034f88"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/LICENSE",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/LICENSE",
+          "size": 17829,
+          "sha256": "94259df223918a5733677965c1bfe1774a2dba25042d9c3b47a3418ea6c1f324"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/NOTICE",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/NOTICE",
+          "size": 32065,
+          "sha256": "9ef89c88faf6fa97a7cc9ffc15deec7a8c27fb7ac9bca1f57e2884a5f8d48f42"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/hunyuan3d-dit-v2-mini/config.yaml",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/hunyuan3d-dit-v2-mini/config.yaml",
+          "size": 1628,
+          "sha256": "cabcba7f6115752c8fe5b370e12bf714936f70377a8a80f151872f76c2d64609"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/hunyuan3d-dit-v2-mini/model.fp16.ckpt",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/hunyuan3d-dit-v2-mini/model.fp16.ckpt",
+          "size": 3820332336,
+          "sha256": "5db349f205888502adcc7fd97db1071d8601dc718a7433910fe3085376456c0e"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/hunyuan3d-dit-v2-mini/model.fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/hunyuan3d-dit-v2-mini/model.fp16.safetensors",
+          "size": 3819958234,
+          "sha256": "3cc66f3bea33e4062b7dbc875ffe1d70c4888914aec3e91b60f94e9bd01b522b"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/hunyuan3d-vae-v2-mini/config.yaml",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/hunyuan3d-vae-v2-mini/config.yaml",
+          "size": 334,
+          "sha256": "e0c27b4339cf42ef94fc40e2bfed3960cdc62e34fa4d6609f18b40a1f8e4ab8f"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/hunyuan3d-vae-v2-mini/model.fp16.ckpt",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/hunyuan3d-vae-v2-mini/model.fp16.ckpt",
+          "size": 428526216,
+          "sha256": "814cd7d5ca5d382d089f9354f9244a7afea643edad675cb66db5fc246aff169b"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2mini/hunyuan3d-vae-v2-mini/model.fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-medium/1.0.0/tencent/Hunyuan3D-2mini/hunyuan3d-vae-v2-mini/model.fp16.safetensors",
+          "size": 428455666,
+          "sha256": "64592fce41fe71505e533a24d7a7d573f1bfa2c62de974ce2af0490b65220913"
+        }
+      ]
+    },
+    {
+      "id": "shape-pro",
+      "name": "ForMax Shape Pro",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "files": [
+        {
+          "path": "VAST-AI/TripoSG/.gitattributes",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/.gitattributes",
+          "size": 1564,
+          "sha256": "a9450d29ea6d0dcc5cbb4872058e93b50345acdccca6507e69b014b79e5797af"
+        },
+        {
+          "path": "VAST-AI/TripoSG/LICENSE",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/LICENSE",
+          "size": 1125,
+          "sha256": "0fc2acd0176b345d3da59f466861ad09b78698de4200739aeaa2ffc9ae7a6842"
+        },
+        {
+          "path": "VAST-AI/TripoSG/NOTICE",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/NOTICE",
+          "size": 1019,
+          "sha256": "b2a2b68a04f338d53fa7676c2033acb5dd165d0ce6324be0fa14894ee0bb0f39"
+        },
+        {
+          "path": "VAST-AI/TripoSG/README.md",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/README.md",
+          "size": 1465,
+          "sha256": "0f4c34a1a17acdbcff02c259d7f4f7b5df1b8956395c625c28da97930eb82ef3"
+        },
+        {
+          "path": "VAST-AI/TripoSG/feature_extractor_dinov2/preprocessor_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/feature_extractor_dinov2/preprocessor_config.json",
+          "size": 436,
+          "sha256": "14e780d86fa1861f8751f868d7f45425b5feb55c38ca26f152ca5097ab30f828"
+        },
+        {
+          "path": "VAST-AI/TripoSG/image_encoder_dinov2/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/image_encoder_dinov2/config.json",
+          "size": 1104,
+          "sha256": "8ed81b0d5ffd2c8b2cecd7dc1326d3eefa409bc9d525537b6b2a3c70a992fd02"
+        },
+        {
+          "path": "VAST-AI/TripoSG/image_encoder_dinov2/model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/image_encoder_dinov2/model.safetensors",
+          "size": 1217522888,
+          "sha256": "351298372671ac681b8a21fd2e31fde992414d9287a13449c100149ff1f16ba0"
+        },
+        {
+          "path": "VAST-AI/TripoSG/model_index.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/model_index.json",
+          "size": 525,
+          "sha256": "750af638d10fc67a5f43d19ef0a0d1d3d446174e24b73bddd0a49226016c80c2"
+        },
+        {
+          "path": "VAST-AI/TripoSG/scheduler/scheduler_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/scheduler/scheduler_config.json",
+          "size": 158,
+          "sha256": "ea7c9b4d502dcaba97cd85291cfd7dbd3c6c82cbc4c775af5c6d9224864279c9"
+        },
+        {
+          "path": "VAST-AI/TripoSG/transformer/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/transformer/config.json",
+          "size": 191,
+          "sha256": "54ad779e68f9bc7303122cdf291f6db48dec7c67e41d28c05ac359daf914128a"
+        },
+        {
+          "path": "VAST-AI/TripoSG/transformer/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/transformer/diffusion_pytorch_model.safetensors",
+          "size": 5758280104,
+          "sha256": "f24cfb174129de1268807bf747f9509fc9967134072f697fa98f72c7e669244c"
+        },
+        {
+          "path": "VAST-AI/TripoSG/vae/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/vae/config.json",
+          "size": 335,
+          "sha256": "2fb6ba9b364d42c9681879dca0f7edcb978f2db974a1ca4b15d28f9b15a5baed"
+        },
+        {
+          "path": "VAST-AI/TripoSG/vae/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/VAST-AI/TripoSG/vae/diffusion_pytorch_model.safetensors",
+          "size": 970685468,
+          "sha256": "a2e667c24927a5a35e5f19fcb4c75890e9399aa966b6db8131d7df733a750c8b"
+        },
+        {
+          "path": "madebyollin/sdxl-vae-fp16-fix/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/madebyollin/sdxl-vae-fp16-fix/config.json",
+          "size": 631,
+          "sha256": "f18b16fa4381c90ab44a3d7abd2e90afd05a2c31b8ca69998bc93c6453aeb7b7"
+        },
+        {
+          "path": "madebyollin/sdxl-vae-fp16-fix/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/madebyollin/sdxl-vae-fp16-fix/diffusion_pytorch_model.safetensors",
+          "size": 334643238,
+          "sha256": "1b909373b28f2137098b0fd9dbc6f97f8410854f31f84ddc9fa04b077b0ace2c"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/LICENSE.md",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/LICENSE.md",
+          "size": 14107,
+          "sha256": "744afca95783155040321a97b52e56e19e38aaf28eb1340e46673ff76f8f719c"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/model_index.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/model_index.json",
+          "size": 609,
+          "sha256": "6d7b93508390ab91ac5bfbe4aeb4dc2d83f7bb1b05fb069d714b5b0c75f70d44"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/scheduler/scheduler_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/scheduler/scheduler_config.json",
+          "size": 479,
+          "sha256": "af3e45a949aff8b8341ab8b811429ec03fee857a700a1d9477363e4fff9666e2"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/text_encoder/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/text_encoder/config.json",
+          "size": 565,
+          "sha256": "39b8b2e4b1949e36969caa425b6c81c68bace99198dd9078ce05d16ad401fe7f"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/text_encoder/model.fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/text_encoder/model.fp16.safetensors",
+          "size": 246144152,
+          "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/text_encoder_2/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/text_encoder_2/config.json",
+          "size": 575,
+          "sha256": "a892d1c3a69a7e9247a24de2bc1d5891e3109a54696e53be20093af671072c34"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/text_encoder_2/model.fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/text_encoder_2/model.fp16.safetensors",
+          "size": 1389382176,
+          "sha256": "0db5386a07342eebf8c86cf1fa132e77c9c320a252bcf53be5a9e3a832383b2a"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer/merges.txt",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer/merges.txt",
+          "size": 524619,
+          "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer/special_tokens_map.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer/special_tokens_map.json",
+          "size": 472,
+          "sha256": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer/tokenizer_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer/tokenizer_config.json",
+          "size": 737,
+          "sha256": "19d7b034cb0cc3ce9766c2231373ab8aa8991fc72e2c8f76558bfaae3de0d563"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer/vocab.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer/vocab.json",
+          "size": 1059962,
+          "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/merges.txt",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/merges.txt",
+          "size": 524619,
+          "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/special_tokens_map.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/special_tokens_map.json",
+          "size": 460,
+          "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/tokenizer_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/tokenizer_config.json",
+          "size": 725,
+          "sha256": "c9d23941f76a41cbd50eda9290f57be7828f0a7a677939e9ef181f7e12bd1bdf"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/vocab.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/tokenizer_2/vocab.json",
+          "size": 1059962,
+          "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/unet/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/unet/config.json",
+          "size": 1680,
+          "sha256": "30ebc70750223e59006f7f2b4e1e6c102570aa19a9c4ae3e1fbe7591332dbae6"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/unet/diffusion_pytorch_model.fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/unet/diffusion_pytorch_model.fp16.safetensors",
+          "size": 5135149760,
+          "sha256": "83e012a805b84c7ca28e5646747c90a243c65c8ba4f070e2d7ddc9d74661e139"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/vae/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/vae/config.json",
+          "size": 642,
+          "sha256": "0b331c8ac22ded5f9997a144a575c1d113d6169aff262c353f39015bd24a6264"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/vae/diffusion_pytorch_model.fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/vae/diffusion_pytorch_model.fp16.safetensors",
+          "size": 167335342,
+          "sha256": "bcb60880a46b63dea58e9bc591abe15f8350bde47b405f9c38f4be70c6161e68"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/vae_1_0/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/vae_1_0/config.json",
+          "size": 607,
+          "sha256": "89a914a415bc3211fe15306c5b1d89774d928d6cc6c91dc8e86208710829355c"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/vae_1_0/diffusion_pytorch_model.fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/vae_1_0/diffusion_pytorch_model.fp16.safetensors",
+          "size": 167335342,
+          "sha256": "eb6516ab7e1104d5d1a174a4d65c57835ae38061531d0a2192103aecfb790cc1"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/vae_decoder/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/vae_decoder/config.json",
+          "size": 607,
+          "sha256": "89a914a415bc3211fe15306c5b1d89774d928d6cc6c91dc8e86208710829355c"
+        },
+        {
+          "path": "stabilityai/stable-diffusion-xl-base-1.0/vae_encoder/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-pro/1.0.0/stabilityai/stable-diffusion-xl-base-1.0/vae_encoder/config.json",
+          "size": 607,
+          "sha256": "89a914a415bc3211fe15306c5b1d89774d928d6cc6c91dc8e86208710829355c"
+        }
+      ]
+    },
+    {
+      "id": "shape-max",
+      "name": "ForMax Shape Max",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "files": [
+        {
+          "path": "microsoft/TRELLIS-image-large/.gitattributes",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/.gitattributes",
+          "size": 1519,
+          "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/LICENSE",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/LICENSE",
+          "size": 1141,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/README.md",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/README.md",
+          "size": 464,
+          "sha256": "9b64b43ea1d58635f14f2ebe5664c22be6fee8943943ece39a14e98b1da4378c"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_dec_gs_swin8_B_64l8gs32_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_dec_gs_swin8_B_64l8gs32_fp16.json",
+          "size": 843,
+          "sha256": "ebe9d3eade6d9cb7662efae109197e97d7ab58aebd5e8ede0c8991dfce88a06a"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_dec_gs_swin8_B_64l8gs32_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_dec_gs_swin8_B_64l8gs32_fp16.safetensors",
+          "size": 171450952,
+          "sha256": "38c84bcef5ce0af1f48b1b5558dabc7575a13346043c41a7e0610f1fa619a161"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_dec_mesh_swin8_B_64l8m256c_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_dec_mesh_swin8_B_64l8m256c_fp16.json",
+          "size": 372,
+          "sha256": "293900795cb69cc972d1a20a4940ee12f7e007952c2ae92d128dda91b96ac317"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_dec_mesh_swin8_B_64l8m256c_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_dec_mesh_swin8_B_64l8m256c_fp16.safetensors",
+          "size": 181903412,
+          "sha256": "3e87aba94b5786407eb06d0502c1ed0885a0027a3f2b8537bfe15b0a92c01859"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_dec_rf_swin8_B_64l8r16_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_dec_rf_swin8_B_64l8r16_fp16.json",
+          "size": 396,
+          "sha256": "9b46a04602988b9cd83f1d0537de1cb93c4c1b6d35a0bbbcb07bb37bac66b766"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_dec_rf_swin8_B_64l8r16_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_dec_rf_swin8_B_64l8r16_fp16.safetensors",
+          "size": 171450488,
+          "sha256": "737da6578d01948016b7c39786113af0d64a46f7922f6b8b5e698b84643be514"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_enc_swin8_B_64l8_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_enc_swin8_B_64l8_fp16.json",
+          "size": 321,
+          "sha256": "7b7e2bd3e831bdd5a6129cea36424a47ad73c1b9ad109d1de54e0f14af4d28a2"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_enc_swin8_B_64l8_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_enc_swin8_B_64l8_fp16.safetensors",
+          "size": 173242816,
+          "sha256": "21dceac6bee917ab6458ff52c9757ba89a779d03031c7bd17f9e7f0103bfd436"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_flow_img_dit_L_64l8p2_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_flow_img_dit_L_64l8p2_fp16.json",
+          "size": 442,
+          "sha256": "c0a9bd57227f55cf75ff02562c27bb05c50174f06955f56a79dea2982fd7a8f9"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/slat_flow_img_dit_L_64l8p2_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/slat_flow_img_dit_L_64l8p2_fp16.safetensors",
+          "size": 1203755136,
+          "sha256": "6df944c4830130ae64266e3e2a279475eaedfead3d0fbc988b38458591704e6b"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16.json",
+          "size": 245,
+          "sha256": "646781293f1cda74720de85d1cef50a957fb4aebd9a4bd014e454e32f2330ac5"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/ss_dec_conv3d_16l8_fp16.safetensors",
+          "size": 147591972,
+          "sha256": "1c76d4a40519aa2d711cc263a8404105231ac26db31d946bed48b84fee79009a"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/ss_enc_conv3d_16l8_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/ss_enc_conv3d_16l8_fp16.json",
+          "size": 244,
+          "sha256": "12efe92a0d7dcd790f251acb94a6950957ea4398268e2838ef7319c3f20b071e"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/ss_enc_conv3d_16l8_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/ss_enc_conv3d_16l8_fp16.safetensors",
+          "size": 119068016,
+          "sha256": "107874eeaa0feb82f51b19db5da7db534fb7e7f19e5a122b9ff1bc2e258bfc6d"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/ss_flow_img_dit_L_16l8_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/ss_flow_img_dit_L_16l8_fp16.json",
+          "size": 385,
+          "sha256": "bf69161da7ece9a87394dd4441f0cfa6d4261696a214a8f68388c81fa9a6b5b7"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/ckpts/ss_flow_img_dit_L_16l8_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/ckpts/ss_flow_img_dit_L_16l8_fp16.safetensors",
+          "size": 1130770840,
+          "sha256": "96dc6bfd4136fd950af564dd16b4ae533c9ba6af8f26c670646b2a9f2789b1db"
+        },
+        {
+          "path": "microsoft/TRELLIS-image-large/pipeline.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-image-large/pipeline.json",
+          "size": 1987,
+          "sha256": "2686b6c9b3b0a100b544d5f9dc7b3ecb15c9d98be9852d68e8731bd8dbe52a42"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/.gitattributes",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/.gitattributes",
+          "size": 1519,
+          "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/LICENSE",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/LICENSE",
+          "size": 1141,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/README.md",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/README.md",
+          "size": 479,
+          "sha256": "6057addd2978c25c7f38ad912511f3920b4921f07ebe3a42219bcdede6de1866"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/ckpts/slat_flow_txt_dit_L_64l8p2_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/ckpts/slat_flow_txt_dit_L_64l8p2_fp16.json",
+          "size": 441,
+          "sha256": "cd504d21edd8e57056988141889c13f6cd16605cedf418de5dc079b767d9830a"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/ckpts/slat_flow_txt_dit_L_64l8p2_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/ckpts/slat_flow_txt_dit_L_64l8p2_fp16.safetensors",
+          "size": 1178589272,
+          "sha256": "569d21d249b6946eb60b32a0fb23114a74cf99b75b49a9ec7061d023b1f52415"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/ckpts/ss_flow_txt_dit_L_16l8_fp16.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/ckpts/ss_flow_txt_dit_L_16l8_fp16.json",
+          "size": 384,
+          "sha256": "ea3ce3f8442188e6803c38f1064674d36abe4f6d0de13936f9d2154d6b774c52"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/ckpts/ss_flow_txt_dit_L_16l8_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/ckpts/ss_flow_txt_dit_L_16l8_fp16.safetensors",
+          "size": 1105604976,
+          "sha256": "d424badaaae8b18cfc2b778894bfa28d34d7d217513ee9fa5597f466571300f5"
+        },
+        {
+          "path": "microsoft/TRELLIS-text-large/pipeline.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/microsoft/TRELLIS-text-large/pipeline.json",
+          "size": 2131,
+          "sha256": "7663d444948b8b9630506bffcdf6fe3edaf87b696ce2f53caa4f64f7e53a2b52"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/LICENSE",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/LICENSE",
+          "size": 1064,
+          "sha256": "987e63b32f6c89ff5160e429458a872ff048e6860b590a3912e938f9da8f14db"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/config.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/config.json",
+          "size": 4519,
+          "sha256": "8a09b467700c58138c29d53c605b34ebc69beaadd13274a8a2af8ad2c2f4032a"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/merges.txt",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/merges.txt",
+          "size": 524619,
+          "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/model.safetensors",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/model.safetensors",
+          "size": 1710540580,
+          "sha256": "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/preprocessor_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/preprocessor_config.json",
+          "size": 316,
+          "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/special_tokens_map.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/special_tokens_map.json",
+          "size": 389,
+          "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/tokenizer.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/tokenizer.json",
+          "size": 2224003,
+          "sha256": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/tokenizer_config.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/tokenizer_config.json",
+          "size": 905,
+          "sha256": "deef455e52fa5e8151e339add0582e4235f066009601360999d3a9cda83b1129"
+        },
+        {
+          "path": "openai/clip-vit-large-patch14/vocab.json",
+          "url": "https://cdn.formax3d.app/models/shape-max/1.0.0/openai/clip-vit-large-patch14/vocab.json",
+          "size": 961143,
+          "sha256": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69"
+        }
+      ]
+    },
+    {
+      "id": "paint-pro",
+      "name": "ForMax Paint Pro",
+      "version": "1.0.0",
+      "required": true,
+      "minAppVersion": "0.1.0",
+      "files": [
+        {
+          "path": "tencent/Hunyuan3D-2/LICENSE",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/LICENSE",
+          "size": 17829,
+          "sha256": "94259df223918a5733677965c1bfe1774a2dba25042d9c3b47a3418ea6c1f324"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/NOTICE",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/NOTICE",
+          "size": 32065,
+          "sha256": "9ef89c88faf6fa97a7cc9ffc15deec7a8c27fb7ac9bca1f57e2884a5f8d48f42"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/feature_extractor/preprocessor_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/feature_extractor/preprocessor_config.json",
+          "size": 466,
+          "sha256": "205d45875859846dc1ca211b9a19f5db72f47e953b396954ee34d48d8e95c3c6"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/model_index.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/model_index.json",
+          "size": 621,
+          "sha256": "13a10da7af47b30e4da0e76ab44902d8826457afaa431024f7033a369a2572c0"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/scheduler/scheduler_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/scheduler/scheduler_config.json",
+          "size": 533,
+          "sha256": "ba61cbc02207f4a6276fd7cd3a76b96ac12ed6d847aad48d65e54cd9be928b69"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/text_encoder/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/text_encoder/config.json",
+          "size": 583,
+          "sha256": "55c23f6c5b5a2dc5aea935ad82eb6e13a9fa839cf3acd3608fac419a4efd893d"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/text_encoder/model.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/text_encoder/model.safetensors",
+          "size": 680820392,
+          "sha256": "bc1827c465450322616f06dea41596eac7d493f4e95904dcb51f0fc745c4e13f"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/merges.txt",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/merges.txt",
+          "size": 524619,
+          "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/special_tokens_map.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/special_tokens_map.json",
+          "size": 574,
+          "sha256": "c2d0fb8b86ad86b1f46134d4a5f93fd1e688c932a78efc8d149087c33a53ad06"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/tokenizer_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/tokenizer_config.json",
+          "size": 855,
+          "sha256": "516314ccab66918d7cb647480ac27abd3520d14e1e5825aac99f50c851c16071"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/vocab.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/tokenizer/vocab.json",
+          "size": 1059962,
+          "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/unet/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/unet/config.json",
+          "size": 1835,
+          "sha256": "ba51cb0cff8c8404dd028dc9b55a4dc706114fca2e0feb6a844f54ae981d2d2a"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/unet/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/unet/diffusion_pytorch_model.safetensors",
+          "size": 3463772592,
+          "sha256": "0ce61d15a43d11ba19079ab8f24dfce78b876d3f5291470079ef64b17e08ca58"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/vae/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/vae/config.json",
+          "size": 787,
+          "sha256": "f4aa821fb7a627f93e17b83face435b9d38e34f45c37dae91925e2a6c81f497f"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/vae/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-delight-v2-0/vae/diffusion_pytorch_model.safetensors",
+          "size": 167335342,
+          "sha256": "3e4c08995484ee61270175e9e7a072b66a6e4eeb5f0c266667fe1f45b90daf9a"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/.gitattributes",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/.gitattributes",
+          "size": 1519,
+          "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/README.md",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/README.md",
+          "size": 1801,
+          "sha256": "cff91f78ba939df60b532e73238a05af0e89c84f6bfb70dfe6b711d911e53c59"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/feature_extractor/preprocessor_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/feature_extractor/preprocessor_config.json",
+          "size": 342,
+          "sha256": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/image_encoder/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/image_encoder/config.json",
+          "size": 672,
+          "sha256": "c3696fae6f7e5429e71d0474139c7c5f462fa222a25ef436e686429dd90f7eb8"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/image_encoder/model.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/image_encoder/model.safetensors",
+          "size": 1264217240,
+          "sha256": "1891bce857a325727e8965a03f04904847e69484580b2bb2bbbdec717002e882"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/image_encoder/preprocessor_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/image_encoder/preprocessor_config.json",
+          "size": 466,
+          "sha256": "205d45875859846dc1ca211b9a19f5db72f47e953b396954ee34d48d8e95c3c6"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/model_index.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/model_index.json",
+          "size": 620,
+          "sha256": "e694bfd55557d302ba1ce6818f2eace695fb3b2839c38f4de9e66b5106e85f53"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/scheduler/scheduler_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/scheduler/scheduler_config.json",
+          "size": 387,
+          "sha256": "9a6a7268e4d7c1bc5000450927070e338dc57a51f4530078627c88f5828e792d"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/text_encoder/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/text_encoder/config.json",
+          "size": 613,
+          "sha256": "7e33bfc475f6cf76e69b28b101993ca834d1f22ff4d35caefde32d63d4f42fba"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/text_encoder/pytorch_model.bin",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/text_encoder/pytorch_model.bin",
+          "size": 1361671895,
+          "sha256": "c3e254d7b61353497ea0be2c4013df4ea8f739ee88cffa0ba58cd085459ed565"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/merges.txt",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/merges.txt",
+          "size": 524619,
+          "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/special_tokens_map.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/special_tokens_map.json",
+          "size": 460,
+          "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/tokenizer_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/tokenizer_config.json",
+          "size": 807,
+          "sha256": "d562b18a0c6d32a168fce3d7a342fce64579ebacffb98fb71b0affc494fc32d8"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/vocab.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/tokenizer/vocab.json",
+          "size": 1059962,
+          "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/config.json",
+          "size": 911,
+          "sha256": "ce0c6d379e3b1d3e1f79338de70c80a1e36f17a6372439a8249b6fb0dfa1b608"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/diffusion_pytorch_model.bin",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/diffusion_pytorch_model.bin",
+          "size": 7325432923,
+          "sha256": "9bdca4417cdf8278a1087133051a73c2f29cdc56ea9c655f6fe0ba99983d8967"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/diffusion_pytorch_model.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/diffusion_pytorch_model.safetensors",
+          "size": 3722161032,
+          "sha256": "d6acffa4a22f4da61d87f446bfa83e7ac245481c1535fbf25b200fe4462d0b22"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/modules.py",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/unet/modules.py",
+          "size": 26773,
+          "sha256": "abb1d1e5b1914dd48c5e6a9aba4dc302af6eb3823c937261fd0543c4ee39018a"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/vae/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/vae/config.json",
+          "size": 553,
+          "sha256": "424117cb534ce03497c41305ed868980123917b2b6abba4bbaa615e968772903"
+        },
+        {
+          "path": "tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/vae/diffusion_pytorch_model.bin",
+          "url": "https://cdn.formax3d.app/models/paint-pro/1.0.0/tencent/Hunyuan3D-2/hunyuan3d-paint-v2-0-turbo/vae/diffusion_pytorch_model.bin",
+          "size": 334707217,
+          "sha256": "1b4889b6b1d4ce7ae320a02dedaeff1780ad77d415ea0d744b476155c6377ddc"
+        }
+      ]
+    },
+    {
+      "id": "paint-max",
+      "name": "ForMax Paint Max",
+      "version": "1.0.0",
+      "required": false,
+      "minAppVersion": "0.1.0",
+      "files": [
+        {
+          "path": "facebook/dinov3-vitl16-pretrain-lvd1689m/LICENSE.md",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/facebook/dinov3-vitl16-pretrain-lvd1689m/LICENSE.md",
+          "size": 7503,
+          "sha256": "25d122eb8f5b880fd23c736fb6ea8018ee45c12237e00b8a86d14c653904999e"
+        },
+        {
+          "path": "facebook/dinov3-vitl16-pretrain-lvd1689m/config.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/facebook/dinov3-vitl16-pretrain-lvd1689m/config.json",
+          "size": 745,
+          "sha256": "135ecd23e34a70b6fbed8b083fdecb319b7e3a54e3d849258bbe4ddcf1783bb5"
+        },
+        {
+          "path": "facebook/dinov3-vitl16-pretrain-lvd1689m/model.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/facebook/dinov3-vitl16-pretrain-lvd1689m/model.safetensors",
+          "size": 1212559808,
+          "sha256": "dcb2e45127cccbf1601e5f42fef165eea275c8e5213197e8dcf3f48822718179"
+        },
+        {
+          "path": "facebook/dinov3-vitl16-pretrain-lvd1689m/preprocessor_config.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/facebook/dinov3-vitl16-pretrain-lvd1689m/preprocessor_config.json",
+          "size": 585,
+          "sha256": "960c41d1f3a7778b936365769a2d90550b318a6c0a53a0296957adacfe5e0dd7"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/LICENSE",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/LICENSE",
+          "size": 1140,
+          "sha256": "d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/shape_enc_next_dc_f16c32_fp16.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/shape_enc_next_dc_f16c32_fp16.json",
+          "size": 653,
+          "sha256": "5a960a5c419d70f8d4a7a6b6e52ae689cd948c88bd7ed92346adfbf82cd12007"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/shape_enc_next_dc_f16c32_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/shape_enc_next_dc_f16c32_fp16.safetensors",
+          "size": 708797208,
+          "sha256": "f37c5ff5b983b68e9946060000f09bc131f3e84318a2c8b7430a81e4b4636c41"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.json",
+          "size": 458,
+          "sha256": "31f4fdad9974930e5e9324ac9dfb6ef7de6b30cea51854ba515ef827a8d353b2"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.safetensors",
+          "size": 2584672728,
+          "sha256": "11644abade3d650f467b8bd5a78f3a3db19b725a427d8317ecd8b56e2cf0b87c"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.json",
+          "size": 458,
+          "sha256": "3093796257a62f838d2e5578ac4580ca3b7d88d10b87d348065d3fdfcc4c2077"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.safetensors",
+          "size": 2584672728,
+          "sha256": "8371aa1c5d13be79dcd5ddfd2cf3835e902e204dc34427169a1c702828e1a94d"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/tex_dec_next_dc_f16c32_fp16.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/tex_dec_next_dc_f16c32_fp16.json",
+          "size": 705,
+          "sha256": "22074e4ab5b28e2b72d33a3fe61bf416134b89e12d0fc5c729f37da75da0c4d1"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/ckpts/tex_dec_next_dc_f16c32_fp16.safetensors",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/ckpts/tex_dec_next_dc_f16c32_fp16.safetensors",
+          "size": 948458812,
+          "sha256": "00bc70f2ffc747dffff5f20d7c4d2902e139c0c17e04bf89c217fde21bc17f99"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/formax_texturing_pipeline.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/formax_texturing_pipeline.json",
+          "size": 2200,
+          "sha256": "b12353d73095852e90bcc9cd528eb75685ad5b9070906dc68c578d9e3c824b04"
+        },
+        {
+          "path": "microsoft/TRELLIS.2-4B/texturing_pipeline.json",
+          "url": "https://cdn.formax3d.app/models/paint-max/1.0.0/microsoft/TRELLIS.2-4B/texturing_pipeline.json",
+          "size": 2965,
+          "sha256": "64009974a391fe9c948b2943fd2846dc4526bc569c1d56dafb8f9e5c181fcac3"
+        }
+      ]
+    }
+  ]
+}

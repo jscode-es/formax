@@ -109,6 +109,11 @@ for (const m of config.models) {
   console.log(`${m.id} ${m.version}: ${files.length} files, ${(files.reduce((s, f) => s + f.size, 0) / 1e9).toFixed(2)} GB`.padEnd(60));
 }
 
+if (staged && !models.length) {
+  // An empty manifest must never be written (or published): it would tell the app there are no models.
+  console.error(`\nNothing to do: the model folders under ${path.join(staged, 'models')} are empty.\nCopy the weight folders there first (see ${path.join(staged, 'LEEME.txt')}) and run this again.`);
+  process.exit(1);
+}
 await mkdir(path.dirname(outFile), { recursive: true });
 await writeFile(outFile, `${JSON.stringify({ schema: 1, models }, null, 2)}\n`);
 console.log(`${outFile}: ${models.length} models`);

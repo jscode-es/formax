@@ -20,6 +20,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "test:e2e": "playwright test",
     "docs:screenshots": "playwright test -c playwright.screenshots.config.ts",
+    "cdn:manifest": "node scripts/cdn/build-manifest.mjs --staged cdn-out",
+    "cdn:upload": "node scripts/cdn/upload-staged.mjs",
     "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",

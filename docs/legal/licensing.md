@@ -77,8 +77,8 @@ Servir pesos desde `cdn.formax3d.app` es **distribuirlos a terceros**, aunque so
 | **TRELLIS-image-large, TRELLIS-text-large, TRELLIS.2-4B** (Microsoft) | MIT | Sí | Conservar el aviso de copyright y la licencia MIT junto a los archivos |
 | **TripoSG** (VAST) y **sdxl-vae-fp16-fix** | MIT | Sí | Igual |
 | **DINOv3 ViT-L/16** (Meta; lo usa TRELLIS.2) | DINOv3 License | **Sí, por decisión del propietario (2026-12-07)** | La licencia permite redistribuir con dos condiciones, **pendientes de cumplir**: (1) entregar una copia del acuerdo con los pesos (añadir `LICENSE.md` a la carpeta que se sube, así entra en el manifiesto y la app lo descarga con el modelo) y (2) mostrar «Built with DINOv3» en la web, la interfaz o la documentación (encaja en la pantalla de créditos, acción L6). Al servirlo el CDN ya no hace falta el token de Hugging Face del usuario |
-| **Stable Diffusion XL base 1.0** (lo usa TripoSG con texto) | CreativeML Open RAIL++-M | No por ahora | Permite redistribuir con la licencia y sus restricciones de uso; pendiente de decidir |
-| **CLIP ViT-L/14** (lo usa TRELLIS-text) | Ver la fila de TRELLIS text en la sección 2 | No por ahora | Pendiente de aclarar la licencia de los pesos |
+| **Stable Diffusion XL base 1.0** (lo usa ForMax Shape Pro con texto) | CreativeML Open RAIL++-M | **Sí, por decisión del propietario (2026-12-07)** | Permite redistribuir entregando una copia de la licencia (incluida como `LICENSE.md` junto a los pesos) y trasladando sus restricciones de uso a los usuarios |
+| **CLIP ViT-L/14** (lo usa ForMax Shape Max con texto) | MIT en el repositorio `openai/CLIP`; la ficha de los pesos en Hugging Face no declara licencia | **Sí, por decisión del propietario (2026-12-07)** | Se incluye la licencia MIT del repositorio junto a los pesos. Sigue pendiente confirmar que cubre también los pesos (ver la fila de TRELLIS text en la sección 2) |
 
 Lo que se aloja está en `cdn/models.config.json`. Añadir una carpeta ahí exige añadir antes su fila a esta tabla.
 
