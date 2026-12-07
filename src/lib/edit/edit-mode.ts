@@ -201,10 +201,10 @@ export function knife(): void {
 }
 
 /** The viewport finished a knife line: cut along it (path in NDC, `mvp` of the edited object). */
-export function knifeAlong(path: [number, number][], mvp: number[]): void {
+export function knifeAlong(path: [number, number][], mvp: number[], view?: { eye?: [number, number, number]; dir?: [number, number, number] }): void {
   const { mesh } = edit()
   if (!mesh) return
-  const out = knifeCut(mesh, mvp, path)
+  const out = knifeCut(mesh, mvp, path, view)
   if (!out.edges.length) {
     toast.info(i18n.t('edit.knifeLineNothing'))
     return

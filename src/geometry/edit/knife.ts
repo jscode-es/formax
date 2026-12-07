@@ -1,14 +1,21 @@
 import { edgeFaces, edgeKey, parseEdge, type EditMesh } from './edit-mesh'
 import { connectVertices } from './edit-ops'
+import { TriangleBVH } from '../spatial/bvh'
 
 /**
  * Interactive knife (B5.5): cuts a mesh along a line drawn on screen. `m` is the column-major
  * model-view-projection matrix of the object and `path` the drawn points in NDC (-1..1).
  * Every edge of a front-facing face that the line crosses gets a new vertex (placed with
  * perspective-correct interpolation), and faces are split between consecutive crossings.
- * Occlusion is not tested: hidden front-facing faces under the line are cut too.
+ * With `view` (the camera in object space: `eye` for perspective, `dir` for orthographic), edges
+ * hidden behind other parts of the mesh are left alone, like the knife in Blender.
  */
-export function knifeCut(e: EditMesh, m: ArrayLike<number>, path: readonly (readonly [number, number])[]): { mesh: EditMesh; edges: string[] } {
+export function knifeCut(
+  e: EditMesh,
+  m: ArrayLike<number>,
+  path: readonly (readonly [number, number])[],
+  view?: { eye?: readonly [number, number, number]; dir?: readonly [number, number, number] },
+): { mesh: EditMesh; edges: string[] } {
   if (path.length < 2) return { mesh: e, edges: [] }
   const p = e.positions
   const n = p.length / 3
@@ -57,7 +64,10 @@ export function knifeCut(e: EditMesh, m: ArrayLike<number>, path: readonly (read
     }
     if (best) hits.push(best)
   }
-  if (hits.length < 2) return { mesh: e, edges: [] }
+  const visible = view ? occlusionTest(e, view) : null
+  const shown = visible ? hits.filter((h) => visible(h.a, h.b, h.u)) : hits
+  if (shown.length < 2) return { mesh: e, edges: [] }
+  hits.splice(0, hits.length, ...shown)
   hits.sort((x, y) => x.order - y.order)
 
   const positions = e.positions.slice()
@@ -95,4 +105,38 @@ export function knifeCut(e: EditMesh, m: ArrayLike<number>, path: readonly (read
     faceUvs.push(outUv)
   })
   return connectVertices({ positions, faces, faceUvs }, sequence)
+}
+
+/** Is the point at `u` along edge a→b seen from the camera (nothing of the mesh in front of it)? */
+function occlusionTest(e: EditMesh, view: { eye?: readonly [number, number, number]; dir?: readonly [number, number, number] }) {
+  const p = e.positions
+  const tris: number[] = []
+  for (const loop of e.faces) for (let i = 1; i + 1 < loop.length; i++) tris.push(loop[0]!, loop[i]!, loop[i + 1]!)
+  const bvh = new TriangleBVH(Float32Array.from(p), Uint32Array.from(tris))
+  let min = Infinity, max = -Infinity
+  for (let i = 0; i < p.length; i++) {
+    min = Math.min(min, p[i]!)
+    max = Math.max(max, p[i]!)
+  }
+  const size = Math.max(1e-9, max - min)
+  return (a: number, b: number, u: number): boolean => {
+    const x = p[a * 3]! + (p[b * 3]! - p[a * 3]!) * u
+    const y = p[a * 3 + 1]! + (p[b * 3 + 1]! - p[a * 3 + 1]!) * u
+    const z = p[a * 3 + 2]! + (p[b * 3 + 2]! - p[a * 3 + 2]!) * u
+    let ox: number, oy: number, oz: number
+    if (view.eye) [ox, oy, oz] = view.eye
+    else {
+      const d = view.dir ?? [0, 0, -1]
+      const l = Math.hypot(d[0], d[1], d[2]) || 1
+      ox = x - (d[0] / l) * size * 4
+      oy = y - (d[1] / l) * size * 4
+      oz = z - (d[2] / l) * size * 4
+    }
+    const dx = x - ox, dy = y - oy, dz = z - oz
+    const dist = Math.hypot(dx, dy, dz)
+    if (dist < 1e-12) return true
+    // Stop short of the point: the faces that share the edge touch it at `dist`.
+    const hit = bvh.raycast(ox, oy, oz, dx / dist, dy / dist, dz / dist, 1e-9, dist - size * 1e-4, true)
+    return !hit
+  }
 }

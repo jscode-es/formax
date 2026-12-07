@@ -60,7 +60,7 @@ export interface ViewportCallbacks {
   /** Edit mode Ctrl+drag rectangle: elements inside. */
   onEditBoxSelect?: (ids: (number | string)[], additive: boolean) => void
   /** Edit mode knife: the drawn line (NDC points) and the object's model-view-projection matrix. */
-  onKnife?: (path: [number, number][], mvp: number[]) => void
+  onKnife?: (path: [number, number][], mvp: number[], view: { eye?: [number, number, number]; dir?: [number, number, number] }) => void
   /** Edit mode knife started (true) or ended (false). */
   onKnifeState?: (active: boolean) => void
   /** Edit mode: element picked (vertex index, edge key or face index; null = empty space). */
@@ -1232,7 +1232,13 @@ export class ViewportEngine {
     const canvas = this.renderer.domElement.getBoundingClientRect()
     const path = k.points.map(([x, y]) => [((x - canvas.left) / canvas.width) * 2 - 1, -(((y - canvas.top) / canvas.height) * 2 - 1)] as [number, number])
     target.updateWorldMatrix(true, false)
-    this.callbacks.onKnife?.(path, this.viewProjection().multiply(target.matrixWorld).elements.slice())
+    // The camera in the object's space, so edges hidden behind the mesh are not cut.
+    const toLocal = target.matrixWorld.clone().invert()
+    const cam = this.camera as THREE.PerspectiveCamera | THREE.OrthographicCamera
+    const view = (cam as THREE.PerspectiveCamera).isPerspectiveCamera
+      ? { eye: cam.getWorldPosition(new THREE.Vector3()).applyMatrix4(toLocal).toArray() as [number, number, number] }
+      : { dir: cam.getWorldDirection(new THREE.Vector3()).transformDirection(toLocal).toArray() as [number, number, number] }
+    this.callbacks.onKnife?.(path, this.viewProjection().multiply(target.matrixWorld).elements.slice(), view)
   }
 
   // ── Rectangle selection (Ctrl + drag; Shift adds) ───────────────────────

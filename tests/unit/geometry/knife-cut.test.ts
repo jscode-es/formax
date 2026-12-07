@@ -45,6 +45,24 @@ describe('knifeCut', () => {
     expect(isClosedManifold(mesh)).toBe(true)
   })
 
+  it('leaves faces hidden behind the mesh alone when the view is given', () => {
+    // A smaller cube right behind a cube along -Z: on screen the line crosses both front faces.
+    const a = cube()
+    const b = cube()
+    const n = a.positions.length / 3
+    const both: EditMesh = {
+      positions: [...a.positions, ...b.positions.map((v, i) => (i % 3 === 2 ? v - 3 : v * 0.5))],
+      faces: [...a.faces, ...b.faces.map((f) => f.map((v) => v + n))],
+      faceUvs: [...a.faceUvs, ...b.faceUvs],
+    }
+    // Without the view, the hidden cube is cut too.
+    expect(knifeCut(both, IDENTITY, [[-1, 0.1], [1, 0.1]]).mesh.positions.length / 3).toBe(2 * n + 4)
+    const seen = knifeCut(both, IDENTITY, [[-1, 0.1], [1, 0.1]], { dir: [0, 0, -1] })
+    expect(seen.edges).toHaveLength(1)
+    expect(seen.mesh.positions.length / 3).toBe(2 * n + 2)
+    expect(isClosedManifold(seen.mesh)).toBe(true)
+  })
+
   it('does nothing when the line crosses fewer than two edges', () => {
     const e = cube()
     expect(knifeCut(e, IDENTITY, [[2, 2], [3, 3]]).mesh).toBe(e)
