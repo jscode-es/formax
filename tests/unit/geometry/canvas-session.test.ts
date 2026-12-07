@@ -90,3 +90,34 @@ describe('crop', () => {
     expect(Array.from(out.filter((_, i) => i % 4 === 0))).toEqual([5, 6, 9, 10])
   })
 })
+
+describe('CanvasSession selection', () => {
+  const red: [number, number, number] = [255, 0, 0]
+  function painted() {
+    const layer = { id: 'l', name: 'L', opacity: 1, visible: true, blend: 'normal' as const, data: new Uint8ClampedArray(8 * 8 * 4) }
+    const s = new CanvasSession(8, 8, [layer])
+    s.shape('rect', [0, 0], [4, 4], red, { opacity: 1, width: 1, filled: true })
+    return { s, layer }
+  }
+  const alphaAt = (l: { data: Uint8ClampedArray }, x: number, y: number) => l.data[(y * 8 + x) * 4 + 3]!
+
+  it('moves the selected pixels and undoes it in one step', () => {
+    const { s, layer } = painted()
+    expect(alphaAt(layer, 1, 1)).toBe(255)
+    s.moveRegion({ x: 0, y: 0, w: 4, h: 4 }, 4, 4)
+    expect(alphaAt(layer, 1, 1)).toBe(0)
+    expect(alphaAt(layer, 5, 5)).toBe(255)
+    s.undo()
+    expect(alphaAt(layer, 1, 1)).toBe(255)
+    expect(alphaAt(layer, 5, 5)).toBe(0)
+  })
+
+  it('clears the selection on the active layer', () => {
+    const { s, layer } = painted()
+    s.clearRegion({ x: 0, y: 0, w: 2, h: 2 })
+    expect(alphaAt(layer, 1, 1)).toBe(0)
+    expect(alphaAt(layer, 3, 3)).toBe(255)
+    s.undo()
+    expect(alphaAt(layer, 1, 1)).toBe(255)
+  })
+})

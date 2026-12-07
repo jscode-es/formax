@@ -31,7 +31,8 @@ export interface Canvas2DBinding {
 }
 
 /**
- * Imperative 2D canvas view (B15.1): pan (middle button, space or the select tool), zoom to the
+ * Imperative 2D canvas view (B15.1): pan (middle button or space), rectangle selection whose pixels
+ * can be moved or deleted (select tool), zoom to the
  * cursor (wheel), fit (double-click), checkerboard behind transparency, brush cursor and shape
  * preview. The composited image lives in an offscreen canvas updated by dirty rectangles.
  */
@@ -43,7 +44,9 @@ export class Canvas2DView {
   private view = { ox: 0, oy: 0, scale: 1 }
   private raf = 0
   private pointer: { x: number; y: number } | null = null
-  private drag: { kind: 'pan' | 'paint' | 'shape' | 'crop'; sx: number; sy: number; ox: number; oy: number; last?: [number, number]; state?: Tool2DState } | null = null
+  private drag: { kind: 'pan' | 'paint' | 'shape' | 'crop' | 'select' | 'moveSel'; sx: number; sy: number; ox: number; oy: number; last?: [number, number]; state?: Tool2DState } | null = null
+  /** Select tool: the selected rectangle in canvas pixels (null = nothing selected). */
+  private selection: { x: number; y: number; w: number; h: number } | null = null
   private space = false
   private readonly observer: ResizeObserver
   private palette = canvasPalette()
@@ -62,6 +65,8 @@ export class Canvas2DView {
     c.addEventListener('contextmenu', (e) => e.preventDefault())
     window.addEventListener('keydown', this.onKey)
     window.addEventListener('keyup', this.onKey)
+    // Capture: Delete and Escape act on the 2D selection before the app's shortcuts see them.
+    window.addEventListener('keydown', this.onSelectionKey, { capture: true })
     window.addEventListener(THEME_EVENT, this.onTheme)
     this.observer = new ResizeObserver(() => this.resize())
     this.observer.observe(container)
@@ -72,6 +77,7 @@ export class Canvas2DView {
     const sameCanvas = binding && this.binding && binding.canvasId === this.binding.canvasId && binding.session.width === this.binding.session.width && binding.session.height === this.binding.session.height
     this.binding = binding
     this.drag = null
+    if (!sameCanvas) this.selection = null
     if (!binding) {
       this.image = null
       this.request()
@@ -196,6 +202,27 @@ export class Canvas2DView {
       ctx.setLineDash([])
     }
 
+    // Selection: marching outline, the new one while dragging, and the pixels while moving them.
+    const selRect = d?.kind === 'select' && this.pointer ? this.cropRect(d.sx, d.sy, this.toImage({ clientX: this.pointer.x, clientY: this.pointer.y })) : this.selection
+    if (selRect && b.tool({ ctrl: false, shift: false }).tool === 'select') {
+      let { x: sx, y: sy } = selRect
+      if (d?.kind === 'moveSel' && this.pointer) {
+        const [px, py] = this.toImage({ clientX: this.pointer.x, clientY: this.pointer.y })
+        sx += Math.round(px - d.sx)
+        sy += Math.round(py - d.sy)
+        ctx.globalAlpha = 0.85
+        ctx.drawImage(this.image, selRect.x, selRect.y, selRect.w, selRect.h, ox + sx * scale, oy + sy * scale, selRect.w * scale, selRect.h * scale)
+        ctx.globalAlpha = 1
+      }
+      const X = ox + sx * scale, Y = oy + sy * scale, W = selRect.w * scale, H = selRect.h * scale
+      ctx.strokeStyle = p.light ? '#000000' : '#ffffff'
+      ctx.strokeRect(X + 0.5, Y + 0.5, W - 1, H - 1)
+      ctx.strokeStyle = p.accent
+      ctx.setLineDash([4, 4])
+      ctx.strokeRect(X + 0.5, Y + 0.5, W - 1, H - 1)
+      ctx.setLineDash([])
+    }
+
     // Brush cursor.
     if (this.pointer && !this.drag?.kind.startsWith('pan')) {
       const st = b.tool({ ctrl: false, shift: false })
@@ -214,6 +241,21 @@ export class Canvas2DView {
     if (e.code === 'Space' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) this.space = e.type === 'keydown'
   }
 
+  private onSelectionKey = (e: KeyboardEvent) => {
+    const b = this.binding
+    if (!b || !this.selection || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+    if (b.tool({ ctrl: false, shift: false }).tool !== 'select' || !this.canvas.isConnected || this.canvas.offsetParent === null) return
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault()
+      this.refresh(b.session.clearRegion(this.selection))
+      b.onStroke()
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      this.selection = null
+      this.request()
+    }
+  }
+
   private onTheme = () => {
     this.palette = canvasPalette()
     this.request()
@@ -230,7 +272,7 @@ export class Canvas2DView {
     if (!b) return
     this.canvas.setPointerCapture(e.pointerId)
     const st = b.tool({ ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })
-    if (e.button === 1 || e.button === 2 || this.space || (e.button === 0 && st.tool === 'select')) {
+    if (e.button === 1 || e.button === 2 || this.space) {
       this.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, ox: this.view.ox, oy: this.view.oy }
       this.canvas.style.cursor = 'grabbing'
       return
@@ -260,6 +302,13 @@ export class Canvas2DView {
       case 'crop':
         this.drag = { kind: 'crop', sx: x, sy: y, ox: 0, oy: 0, state: st }
         return
+      case 'select': {
+        // Inside the selection: move its pixels; elsewhere: draw a new selection.
+        const sel = this.selection
+        const inside = sel && x >= sel.x && x < sel.x + sel.w && y >= sel.y && y < sel.y + sel.h
+        this.drag = { kind: inside ? 'moveSel' : 'select', sx: x, sy: y, ox: 0, oy: 0, state: st }
+        return
+      }
       default:
         b.onPending(st.tool)
     }
@@ -316,7 +365,18 @@ export class Canvas2DView {
         this.refresh(b.session.shape(d.state.shape, [d.sx, d.sy], end, d.state.color, { opacity: d.state.opacity, width: Math.max(1, d.state.size / 4), filled: d.state.filled }))
         b.onStroke()
       }
-    } else if (d.kind === 'crop') {
+    } else if (d.kind === 'select') {
+      const end = this.toImage(e)
+      this.selection = Math.hypot(end[0] - d.sx, end[1] - d.sy) >= 2 ? this.cropRect(d.sx, d.sy, end) : null
+    } else if (d.kind === 'moveSel' && this.selection) {
+      const end = this.toImage(e)
+      const dx = Math.round(end[0] - d.sx), dy = Math.round(end[1] - d.sy)
+      if (dx || dy) {
+        this.refresh(b.session.moveRegion(this.selection, dx, dy))
+        this.selection = { ...this.selection, x: this.selection.x + dx, y: this.selection.y + dy }
+        b.onStroke()
+      }
+} else if (d.kind === 'crop') {
       const end = this.toImage(e)
       // A click (no drag) does nothing; a drag crops to the rectangle.
       if (Math.hypot(end[0] - d.sx, end[1] - d.sy) >= 2) b.onCrop(this.cropRect(d.sx, d.sy, end))
@@ -347,6 +407,7 @@ export class Canvas2DView {
     this.observer.disconnect()
     window.removeEventListener('keydown', this.onKey)
     window.removeEventListener('keyup', this.onKey)
+    window.removeEventListener('keydown', this.onSelectionKey, { capture: true })
     window.removeEventListener(THEME_EVENT, this.onTheme)
     this.canvas.remove()
   }

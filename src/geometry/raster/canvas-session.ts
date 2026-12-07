@@ -332,6 +332,76 @@ export class CanvasSession {
     return this.composite(rect)
   }
 
+  /** Selection rectangle clipped to the canvas (null when nothing is left). */
+  private clip(r: { x: number; y: number; w: number; h: number }): { x0: number; y0: number; x1: number; y1: number } | null {
+    const x0 = Math.max(0, Math.floor(r.x)), y0 = Math.max(0, Math.floor(r.y))
+    const x1 = Math.min(this.width, Math.floor(r.x + r.w)), y1 = Math.min(this.height, Math.floor(r.y + r.h))
+    return x1 > x0 && y1 > y0 ? { x0, y0, x1, y1 } : null
+  }
+
+  /** Makes the selected pixels of the active layer transparent (Select › Delete). One undo step. */
+  clearRegion(r: { x: number; y: number; w: number; h: number }): Rect | null {
+    const c = this.clip(r)
+    if (!c) return null
+    this.beginStroke()
+    const d = this.stroke!.layer.data
+    let any = false
+    for (let y = c.y0; y < c.y1; y++)
+      for (let x = c.x0; x < c.x1; x++) {
+        const i = (y * this.width + x) * 4
+        if (d[i + 3] === 0) continue
+        this.touch(x, y)
+        d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0
+        any = true
+      }
+    this.endStroke()
+    return any ? this.composite(c) : null
+  }
+
+  /**
+   * Moves the selected pixels of the active layer by (dx, dy) (Select tool drag): the source area
+   * becomes transparent and the pixels are laid over what is at the destination; whatever falls
+   * outside the canvas is lost. One undo step.
+   */
+  moveRegion(r: { x: number; y: number; w: number; h: number }, dx: number, dy: number): Rect | null {
+    const c = this.clip(r)
+    dx = Math.round(dx)
+    dy = Math.round(dy)
+    if (!c || (dx === 0 && dy === 0)) return null
+    this.beginStroke()
+    const d = this.stroke!.layer.data
+    const w = c.x1 - c.x0, h = c.y1 - c.y0
+    const copy = new Uint8ClampedArray(w * h * 4)
+    for (let y = 0; y < h; y++) copy.set(d.subarray(((c.y0 + y) * this.width + c.x0) * 4, ((c.y0 + y) * this.width + c.x1) * 4), y * w * 4)
+    for (let y = c.y0; y < c.y1; y++)
+      for (let x = c.x0; x < c.x1; x++) {
+        this.touch(x, y)
+        const i = (y * this.width + x) * 4
+        d[i] = d[i + 1] = d[i + 2] = d[i + 3] = 0
+      }
+    let rect: Rect | null = c
+    for (let y = 0; y < h; y++) {
+      const ty = c.y0 + y + dy
+      if (ty < 0 || ty >= this.height) continue
+      for (let x = 0; x < w; x++) {
+        const tx = c.x0 + x + dx
+        if (tx < 0 || tx >= this.width) continue
+        const s = (y * w + x) * 4
+        const sa = copy[s + 3]! / 255
+        if (sa <= 0) continue
+        this.touch(tx, ty)
+        const i = (ty * this.width + tx) * 4
+        const da = d[i + 3]! / 255
+        const a = sa + da * (1 - sa)
+        for (let k = 0; k < 3; k++) d[i + k] = a > 0 ? (copy[s + k]! * sa + d[i + k]! * da * (1 - sa)) / a : 0
+        d[i + 3] = a * 255
+        rect = unionRect(rect, { x0: tx, y0: ty, x1: tx + 1, y1: ty + 1 })
+      }
+    }
+    this.endStroke()
+    return this.composite(rect)
+  }
+
   /** Color of the visible image at (x, y) (eyedropper). */
   sample(x: number, y: number): [number, number, number] {
     const i = (Math.min(this.height - 1, Math.max(0, Math.floor(y))) * this.width + Math.min(this.width - 1, Math.max(0, Math.floor(x)))) * 4
