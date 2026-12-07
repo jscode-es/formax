@@ -640,7 +640,8 @@
       "mocap": "Captura de movemento",
       "quadRemeshSettings": "Remallado en quads",
       "artDirector": "Director de arte (axente)",
-      "aiPrep": "Preparar a imaxe"
+      "aiPrep": "Preparar a imaxe",
+      "brushDynamics": "Dinámica do pincel"
     },
     "fields": {
       "aiProvider": "Provedor",
@@ -844,7 +845,16 @@
       "bevelSegments": "Segmentos do bisel",
       "paintMask": "Máscara",
       "paintMaskSharpness": "Nitidez da máscara",
-      "bakeCurvatureButton": "Cocer mapa de curvatura"
+      "bakeCurvatureButton": "Cocer mapa de curvatura",
+      "brushes": "Pinceis",
+      "brushSpacing": "Espazado",
+      "brushAngle": "Ángulo",
+      "brushFollow": "Seguir o trazo",
+      "brushScatter": "Dispersión",
+      "brushSizeJitter": "Variación de tamaño",
+      "brushAngleJitter": "Variación de ángulo",
+      "brushOpacityJitter": "Variación de opacidade",
+      "brushPressureSize": "A presión cambia o tamaño"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -971,7 +981,10 @@
       "spriteSize": "Ancho de cada fotograma. O alto segue a proporción da resolución de render. Usa o rango da liña de tempo con fondo transparente.",
       "bevelSegments": "Filas ao longo do ancho de cada aresta biselada. 1 é un chafrán plano; máis filas arredondan a aresta.",
       "paintMask": "Pinta só onde a superficie se curva: en bordos e relevos (convexo) ou en cavidades e pregues (cóncavo). Máis nitidez deixa só a curvatura máis forte.",
-      "bakeCurvature": "Garda un PNG en grises coa curvatura da malla activa sobre as súas UV (branco = bordos, negro = cavidades), para usalo como máscara noutras ferramentas. Usa a resolución de textura de arriba."
+      "bakeCurvature": "Garda un PNG en grises coa curvatura da malla activa sobre as súas UV (branco = bordos, negro = cavidades), para usalo como máscara noutras ferramentas. Usa a resolución de textura de arriba.",
+      "brushSpacing": "Distancia entre toques, en proporción ao diámetro. Baixo = liña continua; alto = estampas separadas.",
+      "brushFollow": "Xira a punta na dirección na que pintas (cerdas, pinceis planos).",
+      "brushPressureSize": "Cun lapis, ao apertar máis o pincel medra (a opacidade sempre segue a presión)."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "Pintando a máscara: o pincel oculta a capa e a goma (ou Ctrl) volve mostrala.",
     "notPainting": "Selecciona unha malla con UV en Pintura e materiais para usar capas.",
-    "renameConfirm": "Renomear"
+    "renameConfirm": "Renomear",
+    "brushes": {
+      "title": "Pinceis",
+      "import": "Importar punta",
+      "importTitle": "Imaxe do pincel",
+      "images": "Imaxes",
+      "imported": "Pincel «{{name}}» engadido",
+      "importFailed": "Non se puido usar esa imaxe como punta de pincel.",
+      "delete": "Eliminar pincel",
+      "deleteTitle": "Eliminar o pincel «{{name}}»?",
+      "names": {
+        "roundHard": "Redondo duro",
+        "roundSoft": "Redondo suave",
+        "airbrush": "Aerógrafo",
+        "pencil": "Lapis",
+        "ink": "Tinta",
+        "chalk": "Xiz",
+        "flat": "Pincel plano",
+        "bristles": "Cerdas",
+        "fan": "Abano",
+        "square": "Cadrado",
+        "splatter": "Salpicadura",
+        "spray": "Spray",
+        "stipple": "Punteado",
+        "grunge": "Desgaste",
+        "grass": "Herba",
+        "leaf": "Follas"
+      }
+    }
   },
   "animation": {
     "selectObject": "Selecciona un obxecto para poñer fotogramas clave.",

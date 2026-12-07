@@ -10,6 +10,7 @@ export const paintMaterialsOptions: OptionsDefinition = {
     {
       id: 'paintBrush',
       fields: [
+        { id: 'brushes', type: 'custom', component: 'brushes' },
         { id: 'paintChannel', type: 'select', default: 'albedo', choices: ['albedo', 'roughness', 'metallic', 'emission'].map((c) => key(c, `options.choices.${c}`)) },
         { id: 'paintColor', type: 'color', default: '#8b8fff' },
         // Roughness / metallic are painted as a value (0 = smooth / dielectric).
@@ -21,6 +22,20 @@ export const paintMaterialsOptions: OptionsDefinition = {
         { id: 'paintMaskSharpness', type: 'slider', default: 1, min: 0.25, max: 4, step: 0.25, showIf: { field: 'paintMask', is: ['convex', 'concave'] } },
         { id: 'paintResolution', type: 'select', default: '2048', choices: ['1024', '2048', '4096'].map((v) => ({ value: v, label: `${v} × ${v} px` })), helpKey: 'options.help.paintResolution' },
         { id: 'paintHint', type: 'note' },
+      ],
+    },
+    {
+      id: 'brushDynamics',
+      collapsed: true,
+      fields: [
+        { id: 'brushSpacing', type: 'slider', default: 10, min: 1, max: 200, unit: '%', helpKey: 'options.help.brushSpacing' },
+        { id: 'brushAngle', type: 'slider', default: 0, min: -180, max: 180, step: 1, unit: '°' },
+        { id: 'brushFollow', type: 'switch', default: false, helpKey: 'options.help.brushFollow' },
+        { id: 'brushScatter', type: 'slider', default: 0, min: 0, max: 200, unit: '%' },
+        { id: 'brushSizeJitter', type: 'slider', default: 0, min: 0, max: 100, unit: '%' },
+        { id: 'brushAngleJitter', type: 'slider', default: 0, min: 0, max: 180, step: 1, unit: '°' },
+        { id: 'brushOpacityJitter', type: 'slider', default: 0, min: 0, max: 100, unit: '%' },
+        { id: 'brushPressureSize', type: 'switch', default: false, helpKey: 'options.help.brushPressureSize' },
       ],
     },
     {

@@ -640,7 +640,8 @@
       "mocap": "Motion Capture",
       "quadRemeshSettings": "Quad-Remesh",
       "artDirector": "Art Director (Agent)",
-      "aiPrep": "Bild vorbereiten"
+      "aiPrep": "Bild vorbereiten",
+      "brushDynamics": "Pinseldynamik"
     },
     "fields": {
       "aiProvider": "Anbieter",
@@ -844,7 +845,16 @@
       "bevelSegments": "Fasen-Segmente",
       "paintMask": "Maske",
       "paintMaskSharpness": "Maskenschärfe",
-      "bakeCurvatureButton": "Krümmungskarte backen"
+      "bakeCurvatureButton": "Krümmungskarte backen",
+      "brushes": "Pinsel",
+      "brushSpacing": "Abstand",
+      "brushAngle": "Winkel",
+      "brushFollow": "Strich folgen",
+      "brushScatter": "Streuung",
+      "brushSizeJitter": "Größen-Jitter",
+      "brushAngleJitter": "Winkel-Jitter",
+      "brushOpacityJitter": "Deckkraft-Jitter",
+      "brushPressureSize": "Druck ändert die Größe"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -971,7 +981,10 @@
       "spriteSize": "Breite jedes Bildes. Die Höhe folgt dem Seitenverhältnis der Render-Auflösung. Verwendet den Zeitleistenbereich mit transparentem Hintergrund.",
       "bevelSegments": "Reihen über jede gefaste Kante. 1 ist eine flache Fase; mehr Reihen runden die Kante ab.",
       "paintMask": "Malt nur dort, wo sich die Fläche krümmt: an Kanten und Erhebungen (konvex) oder in Vertiefungen und Falten (konkav). Höhere Schärfe behält nur die stärkste Krümmung.",
-      "bakeCurvature": "Speichert ein Graustufen-PNG der Krümmung des aktiven Meshes über seine UVs (weiß = Kanten, schwarz = Vertiefungen) als Maske für andere Werkzeuge. Verwendet die Texturauflösung oben."
+      "bakeCurvature": "Speichert ein Graustufen-PNG der Krümmung des aktiven Meshes über seine UVs (weiß = Kanten, schwarz = Vertiefungen) als Maske für andere Werkzeuge. Verwendet die Texturauflösung oben.",
+      "brushSpacing": "Abstand zwischen den Tupfern als Anteil des Durchmessers. Niedrig = durchgehende Linie, hoch = einzelne Stempel.",
+      "brushFollow": "Dreht die Spitze in Malrichtung (Borsten, Flachpinsel).",
+      "brushPressureSize": "Mit einem Stift wird der Pinsel bei stärkerem Druck größer (die Deckkraft folgt immer dem Druck)."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "Maske malen: Der Pinsel verbirgt die Ebene und der Radierer (oder Strg) zeigt sie wieder.",
     "notPainting": "Wähle unter Malen & Materialien ein Mesh mit UVs aus, um Ebenen zu verwenden.",
-    "renameConfirm": "Umbenennen"
+    "renameConfirm": "Umbenennen",
+    "brushes": {
+      "title": "Pinsel",
+      "import": "Spitze importieren",
+      "importTitle": "Pinselbild",
+      "images": "Bilder",
+      "imported": "Pinsel „{{name}}“ hinzugefügt",
+      "importFailed": "Dieses Bild konnte nicht als Pinselspitze verwendet werden.",
+      "delete": "Pinsel löschen",
+      "deleteTitle": "Pinsel „{{name}}“ löschen?",
+      "names": {
+        "roundHard": "Rund hart",
+        "roundSoft": "Rund weich",
+        "airbrush": "Airbrush",
+        "pencil": "Bleistift",
+        "ink": "Tinte",
+        "chalk": "Kreide",
+        "flat": "Flachpinsel",
+        "bristles": "Borsten",
+        "fan": "Fächerpinsel",
+        "square": "Quadrat",
+        "splatter": "Spritzer",
+        "spray": "Spray",
+        "stipple": "Tupfen",
+        "grunge": "Abnutzung",
+        "grass": "Gras",
+        "leaf": "Blätter"
+      }
+    }
   },
   "animation": {
     "selectObject": "Wähle ein Objekt aus, um Keyframes zu setzen.",

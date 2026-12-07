@@ -640,7 +640,8 @@
       "mocap": "Captura de moviment",
       "quadRemeshSettings": "Remallat en quads",
       "artDirector": "Director d'art (agent)",
-      "aiPrep": "Prepara la imatge"
+      "aiPrep": "Prepara la imatge",
+      "brushDynamics": "Dinàmica del pinzell"
     },
     "fields": {
       "aiProvider": "Proveïdor",
@@ -844,7 +845,16 @@
       "bevelSegments": "Segments del bisell",
       "paintMask": "Màscara",
       "paintMaskSharpness": "Nitidesa de la màscara",
-      "bakeCurvatureButton": "Cou el mapa de curvatura"
+      "bakeCurvatureButton": "Cou el mapa de curvatura",
+      "brushes": "Pinzells",
+      "brushSpacing": "Espaiat",
+      "brushAngle": "Angle",
+      "brushFollow": "Segueix el traç",
+      "brushScatter": "Dispersió",
+      "brushSizeJitter": "Variació de mida",
+      "brushAngleJitter": "Variació d'angle",
+      "brushOpacityJitter": "Variació d'opacitat",
+      "brushPressureSize": "La pressió canvia la mida"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -971,7 +981,10 @@
       "spriteSize": "Amplada de cada fotograma. L'alçada segueix la proporció de la resolució de render. Fa servir el rang de la línia de temps amb fons transparent.",
       "bevelSegments": "Files a l'amplada de cada aresta bisellada. 1 és un xamfrà pla; més files arrodoneixen l'aresta.",
       "paintMask": "Pinta només on la superfície es corba: a les vores i relleus (convex) o a les cavitats i plecs (còncau). Més nitidesa deixa només la curvatura més forta.",
-      "bakeCurvature": "Desa un PNG en grisos amb la curvatura de la malla activa sobre les seves UV (blanc = vores, negre = cavitats), per fer-lo servir com a màscara en altres eines. Fa servir la resolució de textura de dalt."
+      "bakeCurvature": "Desa un PNG en grisos amb la curvatura de la malla activa sobre les seves UV (blanc = vores, negre = cavitats), per fer-lo servir com a màscara en altres eines. Fa servir la resolució de textura de dalt.",
+      "brushSpacing": "Distància entre tocs, en proporció al diàmetre. Baix = línia contínua; alt = estampes separades.",
+      "brushFollow": "Gira la punta en la direcció en què pintes (truges, pinzells plans).",
+      "brushPressureSize": "Amb un llapis, en prémer més el pinzell creix (l'opacitat sempre segueix la pressió)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "Pintant la màscara: el pinzell amaga la capa i la goma (o Ctrl) la torna a mostrar.",
     "notPainting": "Selecciona una malla amb UV a Pintura i materials per fer servir capes.",
-    "renameConfirm": "Canvia el nom"
+    "renameConfirm": "Canvia el nom",
+    "brushes": {
+      "title": "Pinzells",
+      "import": "Importa punta",
+      "importTitle": "Imatge del pinzell",
+      "images": "Imatges",
+      "imported": "Pinzell «{{name}}» afegit",
+      "importFailed": "No s'ha pogut fer servir aquesta imatge com a punta de pinzell.",
+      "delete": "Elimina el pinzell",
+      "deleteTitle": "Vols eliminar el pinzell «{{name}}»?",
+      "names": {
+        "roundHard": "Rodó dur",
+        "roundSoft": "Rodó suau",
+        "airbrush": "Aerògraf",
+        "pencil": "Llapis",
+        "ink": "Tinta",
+        "chalk": "Guix",
+        "flat": "Pinzell pla",
+        "bristles": "Truges",
+        "fan": "Ventall",
+        "square": "Quadrat",
+        "splatter": "Esquitxada",
+        "spray": "Esprai",
+        "stipple": "Puntejat",
+        "grunge": "Desgast",
+        "grass": "Herba",
+        "leaf": "Fulles"
+      }
+    }
   },
   "animation": {
     "selectObject": "Selecciona un objecte per posar fotogrames clau.",

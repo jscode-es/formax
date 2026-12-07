@@ -616,7 +616,8 @@
       "mocap": "Motion capture",
       "quadRemeshSettings": "Quad remesh",
       "artDirector": "Art director (agent)",
-      "aiPrep": "Prepare image"
+      "aiPrep": "Prepare image",
+      "brushDynamics": "Brush dynamics"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -820,7 +821,16 @@
       "bevelSegments": "Bevel segments",
       "paintMask": "Mask",
       "paintMaskSharpness": "Mask sharpness",
-      "bakeCurvatureButton": "Bake curvature map"
+      "bakeCurvatureButton": "Bake curvature map",
+      "brushes": "Brushes",
+      "brushSpacing": "Spacing",
+      "brushAngle": "Angle",
+      "brushFollow": "Follow the stroke",
+      "brushScatter": "Scatter",
+      "brushSizeJitter": "Size jitter",
+      "brushAngleJitter": "Angle jitter",
+      "brushOpacityJitter": "Opacity jitter",
+      "brushPressureSize": "Pressure changes size"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -947,7 +957,10 @@
       "spriteSize": "Width of each frame. The height follows the render resolution's aspect ratio. Frames use the timeline range with a transparent background.",
       "bevelSegments": "Rows across each beveled edge. 1 is a flat chamfer; more rows give a rounded edge.",
       "paintMask": "Paint only where the surface curves: on edges and bumps (convex) or in cavities and creases (concave). Higher sharpness keeps only the strongest curvature.",
-      "bakeCurvature": "Saves a grey PNG of the active mesh's curvature over its UVs (white = edges, black = cavities), for masks in other tools. Uses the texture resolution above."
+      "bakeCurvature": "Saves a grey PNG of the active mesh's curvature over its UVs (white = edges, black = cavities), for masks in other tools. Uses the texture resolution above.",
+      "brushSpacing": "Distance between dabs, as a share of the brush diameter. Low = continuous line, high = separate stamps.",
+      "brushFollow": "Turns the tip along the direction you paint (bristles, flat brushes).",
+      "brushPressureSize": "With a pen, pressing harder makes the brush bigger (opacity always follows pressure)."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1820,7 +1833,35 @@
     },
     "maskHint": "Painting the mask: the brush hides the layer and the eraser (or Ctrl) shows it again.",
     "notPainting": "Select a mesh with UVs in Paint & materials to use layers.",
-    "renameConfirm": "Rename"
+    "renameConfirm": "Rename",
+    "brushes": {
+      "title": "Brushes",
+      "import": "Import tip",
+      "importTitle": "Brush image",
+      "images": "Images",
+      "imported": "Brush “{{name}}” added",
+      "importFailed": "Could not read that image as a brush tip.",
+      "delete": "Delete brush",
+      "deleteTitle": "Delete the brush “{{name}}”?",
+      "names": {
+        "roundHard": "Hard round",
+        "roundSoft": "Soft round",
+        "airbrush": "Airbrush",
+        "pencil": "Pencil",
+        "ink": "Ink",
+        "chalk": "Chalk",
+        "flat": "Flat brush",
+        "bristles": "Bristles",
+        "fan": "Fan brush",
+        "square": "Square",
+        "splatter": "Splatter",
+        "spray": "Spray",
+        "stipple": "Stipple",
+        "grunge": "Grunge",
+        "grass": "Grass",
+        "leaf": "Leaves"
+      }
+    }
   },
   "animation": {
     "selectObject": "Select an object to set keyframes.",

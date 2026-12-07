@@ -1,6 +1,7 @@
 import { isGizmoPress } from './gizmo-press'
 import * as THREE from 'three'
 import type { TextureSlot } from '@/core/project/types'
+import type { BrushTip } from '@/geometry/paint/brush-tips'
 import type { DirtyRect, PaintHit, PaintTarget } from '@/geometry/paint/paint-session'
 import { ORIGINAL_MATERIAL } from '../scene/scene-sync'
 
@@ -15,6 +16,18 @@ export interface PaintBrushState {
   hardness: number
   /** Per-vertex strength 0–1 (curvature mask), or none. */
   mask?: Float32Array | null
+  /** Image tip (B8.4) and how dabs are laid down; absent = round brush every 10 % of the size. */
+  tip?: BrushTip | null
+  /** Distance between dabs, share of the diameter. */
+  spacing?: number
+  /** Degrees. */
+  angle?: number
+  followStroke?: boolean
+  scatter?: number
+  sizeJitter?: number
+  angleJitter?: number
+  opacityJitter?: number
+  pressureSize?: boolean
 }
 
 /** What the app hands the viewport while painting (lib/paint/paint-mode). */
@@ -63,7 +76,7 @@ export class PaintController {
   private gpu: THREE.DataTexture | null = null
   private src: THREE.DataTexture | null = null
   private dirty: DirtyRect | null = null
-  private stroke: { last: THREE.Vector3; radius: number } | null = null
+  private stroke: { last: THREE.Vector3; radius: number; normal: THREE.Vector3; dir: THREE.Vector3 | null } | null = null
   private strokeHappened = false
   private readonly cursor: THREE.Mesh
   private readonly ray = new THREE.Ray()
@@ -234,16 +247,51 @@ export class PaintController {
 
   private dab(e: PointerEvent, center: THREE.Vector3, radius: number, state: PaintBrushState): void {
     const pressure = e.pointerType === 'pen' ? Math.max(0.05, e.pressure) : 1
+    let r = radius * (state.pressureSize ? pressure : 1)
+    if (state.sizeJitter) r *= 1 - Math.random() * Math.min(1, state.sizeJitter)
+    const opacity = state.opacity * pressure * (state.opacityJitter ? 1 - Math.random() * Math.min(1, state.opacityJitter) : 1)
+    let c = center
+    let frame: { u: [number, number, number]; v: [number, number, number] } | undefined
+    if (state.tip || state.scatter) {
+      const { u, v } = this.tipFrame(state)
+      if (state.scatter) c = center.clone().addScaledVector(u, (Math.random() * 2 - 1) * state.scatter * radius).addScaledVector(v, (Math.random() * 2 - 1) * state.scatter * radius)
+      if (state.tip) frame = { u: u.toArray() as [number, number, number], v: v.toArray() as [number, number, number] }
+    }
     const rect = this.binding!.session.dab({
-      center: [center.x, center.y, center.z],
-      radius,
+      center: [c.x, c.y, c.z],
+      radius: r,
       color: state.color,
-      opacity: state.opacity * pressure,
+      opacity,
       hardness: state.hardness,
       erase: state.tool === 'eraser',
       ...(state.mask ? { mask: state.mask } : {}),
+      ...(state.tip && frame ? { tip: state.tip, frame } : {}),
     })
     this.markDirty(rect)
+  }
+
+  /**
+   * Tangent axes of the tip at the stroke's surface point (object space): "up" is the screen's
+   * up (or the stroke direction when the tip follows it), turned by the angle and its jitter.
+   */
+  private tipFrame(state: PaintBrushState): { u: THREE.Vector3; v: THREE.Vector3 } {
+    const s = this.stroke!
+    const n = s.normal
+    const inv = this.target!.matrixWorld.clone().invert()
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.host.camera().quaternion).transformDirection(inv)
+    let u = right.addScaledVector(n, -right.dot(n))
+    if (u.lengthSq() < 1e-10) u = new THREE.Vector3(1, 0, 0).addScaledVector(n, -n.x)
+    u.normalize()
+    let v = new THREE.Vector3().crossVectors(n, u).normalize()
+    let angle = ((state.angle ?? 0) * Math.PI) / 180
+    if (state.followStroke && s.dir) angle += Math.atan2(s.dir.dot(v), s.dir.dot(u)) - Math.PI / 2
+    if (state.angleJitter) angle += ((Math.random() * 2 - 1) * state.angleJitter * Math.PI) / 180
+    if (angle) {
+      const cu = u.clone(), cv = v.clone(), ca = Math.cos(angle), sa = Math.sin(angle)
+      u = cu.clone().multiplyScalar(ca).addScaledVector(cv, sa)
+      v = cv.multiplyScalar(ca).addScaledVector(cu, -sa)
+    }
+    return { u, v }
   }
 
   private onDown = (e: PointerEvent) => {
@@ -270,7 +318,7 @@ export class PaintController {
     const radius = (state.radiusPx * this.host.worldPerPixel(h.world)) / this.scale()
     b.session.beginStroke()
     const local = new THREE.Vector3(...h.local.point)
-    this.stroke = { last: local, radius }
+    this.stroke = { last: local, radius, normal: new THREE.Vector3(...h.local.normal).normalize(), dir: null }
     this.dab(e, local, radius, state)
   }
 
@@ -282,9 +330,11 @@ export class PaintController {
     this.showCursor(h, radiusWorld)
     if (!this.stroke || !h || !state) return
     const p = new THREE.Vector3(...h.local.point)
-    // Dabs every 20 % of the radius along the path.
-    const spacing = Math.max(this.stroke.radius * 0.2, 1e-6)
+    // Dabs every `spacing` of the diameter along the path (10 % by default).
+    const spacing = Math.max(this.stroke.radius * 2 * Math.max(0.01, state.spacing ?? 0.1), 1e-6)
     const dist = this.stroke.last.distanceTo(p)
+    this.stroke.normal.set(...h.local.normal).normalize()
+    if (dist > 1e-9) this.stroke.dir = p.clone().sub(this.stroke.last).normalize()
     const steps = Math.min(40, Math.floor(dist / spacing))
     for (let k = 1; k <= steps; k++) this.dab(e, this.stroke.last.clone().lerp(p, (k * spacing) / dist), this.stroke.radius, state)
     if (steps > 0) this.stroke.last.lerp(p, Math.min(1, (steps * spacing) / dist))

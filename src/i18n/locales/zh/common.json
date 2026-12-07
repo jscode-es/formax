@@ -640,7 +640,8 @@
       "mocap": "动作捕捉",
       "quadRemeshSettings": "四边形重网格",
       "artDirector": "美术指导（智能体）",
-      "aiPrep": "准备图像"
+      "aiPrep": "准备图像",
+      "brushDynamics": "画笔动态"
     },
     "fields": {
       "aiProvider": "提供方",
@@ -844,7 +845,16 @@
       "bevelSegments": "倒角段数",
       "paintMask": "遮罩",
       "paintMaskSharpness": "遮罩锐度",
-      "bakeCurvatureButton": "烘焙曲率贴图"
+      "bakeCurvatureButton": "烘焙曲率贴图",
+      "brushes": "画笔",
+      "brushSpacing": "间距",
+      "brushAngle": "角度",
+      "brushFollow": "跟随笔触",
+      "brushScatter": "散布",
+      "brushSizeJitter": "大小抖动",
+      "brushAngleJitter": "角度抖动",
+      "brushOpacityJitter": "不透明度抖动",
+      "brushPressureSize": "压力改变大小"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -971,7 +981,10 @@
       "spriteSize": "每帧的宽度。高度按渲染分辨率的宽高比计算。使用时间轴范围并采用透明背景。",
       "bevelSegments": "每条倒角边横向的分段数。1 为平直倒角，段数越多越圆滑。",
       "paintMask": "只在表面弯曲处绘制：边缘和凸起（凸）或凹陷和褶皱（凹）。锐度越高，只保留越强的曲率。",
-      "bakeCurvature": "将活动网格在其 UV 上的曲率保存为灰度 PNG（白 = 边缘，黑 = 凹陷），可在其他工具中用作遮罩。使用上方的纹理分辨率。"
+      "bakeCurvature": "将活动网格在其 UV 上的曲率保存为灰度 PNG（白 = 边缘，黑 = 凹陷），可在其他工具中用作遮罩。使用上方的纹理分辨率。",
+      "brushSpacing": "笔迹之间的距离（占画笔直径的比例）。低 = 连续线条，高 = 分开的印章。",
+      "brushFollow": "让笔尖沿绘制方向旋转（鬃毛、平头刷）。",
+      "brushPressureSize": "使用数位笔时，按得越重画笔越大（不透明度始终跟随压力）。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "绘制遮罩：画笔隐藏图层，橡皮擦（或 Ctrl）使其重新显示。",
     "notPainting": "请在 绘制与材质 中选择带 UV 的网格以使用图层。",
-    "renameConfirm": "重命名"
+    "renameConfirm": "重命名",
+    "brushes": {
+      "title": "画笔",
+      "import": "导入笔尖",
+      "importTitle": "画笔图像",
+      "images": "图像",
+      "imported": "已添加画笔“{{name}}”",
+      "importFailed": "无法将该图像用作笔尖。",
+      "delete": "删除画笔",
+      "deleteTitle": "删除画笔“{{name}}”？",
+      "names": {
+        "roundHard": "硬边圆",
+        "roundSoft": "柔边圆",
+        "airbrush": "喷枪",
+        "pencil": "铅笔",
+        "ink": "墨水",
+        "chalk": "粉笔",
+        "flat": "平头刷",
+        "bristles": "鬃毛",
+        "fan": "扇形刷",
+        "square": "方形",
+        "splatter": "飞溅",
+        "spray": "喷雾",
+        "stipple": "点画",
+        "grunge": "磨损",
+        "grass": "草",
+        "leaf": "树叶"
+      }
+    }
   },
   "animation": {
     "selectObject": "选择物体以设置关键帧。",

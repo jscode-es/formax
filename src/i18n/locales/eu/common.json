@@ -640,7 +640,8 @@
       "mocap": "Mugimendu-kaptura",
       "quadRemeshSettings": "Quad bidezko birsaretzea",
       "artDirector": "Arte-zuzendaria (agentea)",
-      "aiPrep": "Prestatu irudia"
+      "aiPrep": "Prestatu irudia",
+      "brushDynamics": "Pintzelaren dinamika"
     },
     "fields": {
       "aiProvider": "Hornitzailea",
@@ -844,7 +845,16 @@
       "bevelSegments": "Alakaren segmentuak",
       "paintMask": "Maskara",
       "paintMaskSharpness": "Maskararen zorroztasuna",
-      "bakeCurvatureButton": "Labetu kurbadura-mapa"
+      "bakeCurvatureButton": "Labetu kurbadura-mapa",
+      "brushes": "Pintzelak",
+      "brushSpacing": "Tartea",
+      "brushAngle": "Angelua",
+      "brushFollow": "Jarraitu trazuari",
+      "brushScatter": "Sakabanaketa",
+      "brushSizeJitter": "Tamainaren aldakuntza",
+      "brushAngleJitter": "Angeluaren aldakuntza",
+      "brushOpacityJitter": "Opakutasunaren aldakuntza",
+      "brushPressureSize": "Presioak tamaina aldatzen du"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -971,7 +981,10 @@
       "spriteSize": "Fotograma bakoitzaren zabalera. Altuera errendatze-bereizmenaren proportzioari jarraitzen dio. Denbora-lerroaren tartea erabiltzen du atzeko plano gardenarekin.",
       "bevelSegments": "Alakatutako ertz bakoitzaren zabalerako errenkadak. 1 alaka laua da; errenkada gehiagok ertza biribiltzen dute.",
       "paintMask": "Gainazala kurbatzen den lekuan bakarrik margotzen du: ertz eta erliebeetan (ganbila) edo barrunbe eta tolesturetan (ahurra). Zorroztasun handiagoak kurbadura indartsuena bakarrik uzten du.",
-      "bakeCurvature": "Sare aktiboaren kurbaduraren PNG gris bat gordetzen du bere UVen gainean (zuria = ertzak, beltza = barrunbeak), beste tresnetan maskara gisa erabiltzeko. Goiko testura-bereizmena erabiltzen du."
+      "bakeCurvature": "Sare aktiboaren kurbaduraren PNG gris bat gordetzen du bere UVen gainean (zuria = ertzak, beltza = barrunbeak), beste tresnetan maskara gisa erabiltzeko. Goiko testura-bereizmena erabiltzen du.",
+      "brushSpacing": "Ukituen arteko distantzia, diametroaren proportzioan. Txikia = lerro jarraitua; handia = zigilu bereiziak.",
+      "brushFollow": "Punta margotzen duzun norabidean biratzen du (zurdak, pintzel lauak).",
+      "brushPressureSize": "Arkatz batekin, gehiago sakatzean pintzela handitzen da (opakutasunak beti jarraitzen dio presioari)."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "Maskara pintatzen: pintzelak geruza ezkutatzen du eta borragomak (edo Ctrl-ek) berriro erakusten du.",
     "notPainting": "Hautatu UVak dituen sare bat Pintura eta materialetan geruzak erabiltzeko.",
-    "renameConfirm": "Aldatu izena"
+    "renameConfirm": "Aldatu izena",
+    "brushes": {
+      "title": "Pintzelak",
+      "import": "Inportatu punta",
+      "importTitle": "Pintzelaren irudia",
+      "images": "Irudiak",
+      "imported": "«{{name}}» pintzela gehitu da",
+      "importFailed": "Ezin izan da irudi hori pintzel-punta gisa erabili.",
+      "delete": "Ezabatu pintzela",
+      "deleteTitle": "«{{name}}» pintzela ezabatu?",
+      "names": {
+        "roundHard": "Biribil gogorra",
+        "roundSoft": "Biribil leuna",
+        "airbrush": "Aerografoa",
+        "pencil": "Arkatza",
+        "ink": "Tinta",
+        "chalk": "Klarion",
+        "flat": "Pintzel laua",
+        "bristles": "Zurdak",
+        "fan": "Haizemailea",
+        "square": "Karratua",
+        "splatter": "Zipriztinak",
+        "spray": "Spraya",
+        "stipple": "Puntukatua",
+        "grunge": "Higadura",
+        "grass": "Belarra",
+        "leaf": "Hostoak"
+      }
+    }
   },
   "animation": {
     "selectObject": "Hautatu objektu bat gako-fotogramak jartzeko.",

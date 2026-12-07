@@ -640,7 +640,8 @@
       "mocap": "Motion capture",
       "quadRemeshSettings": "Remesh a quad",
       "artDirector": "Art director (agente)",
-      "aiPrep": "Prepara immagine"
+      "aiPrep": "Prepara immagine",
+      "brushDynamics": "Dinamica del pennello"
     },
     "fields": {
       "aiProvider": "Provider",
@@ -844,7 +845,16 @@
       "bevelSegments": "Segmenti smusso",
       "paintMask": "Maschera",
       "paintMaskSharpness": "Nitidezza maschera",
-      "bakeCurvatureButton": "Calcola mappa di curvatura"
+      "bakeCurvatureButton": "Calcola mappa di curvatura",
+      "brushes": "Pennelli",
+      "brushSpacing": "Spaziatura",
+      "brushAngle": "Angolo",
+      "brushFollow": "Segui il tratto",
+      "brushScatter": "Dispersione",
+      "brushSizeJitter": "Variazione dimensione",
+      "brushAngleJitter": "Variazione angolo",
+      "brushOpacityJitter": "Variazione opacità",
+      "brushPressureSize": "La pressione cambia la dimensione"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -971,7 +981,10 @@
       "spriteSize": "Larghezza di ogni fotogramma. L'altezza segue le proporzioni della risoluzione di render. Usa l'intervallo della timeline con sfondo trasparente.",
       "bevelSegments": "Righe sulla larghezza di ogni spigolo smussato. 1 è uno smusso piatto; più righe arrotondano lo spigolo.",
       "paintMask": "Dipinge solo dove la superficie si curva: su spigoli e rilievi (convesso) o in cavità e pieghe (concavo). Più nitidezza tiene solo la curvatura più forte.",
-      "bakeCurvature": "Salva un PNG in scala di grigi della curvatura della mesh attiva sulle sue UV (bianco = spigoli, nero = cavità), come maschera per altri strumenti. Usa la risoluzione della texture qui sopra."
+      "bakeCurvature": "Salva un PNG in scala di grigi della curvatura della mesh attiva sulle sue UV (bianco = spigoli, nero = cavità), come maschera per altri strumenti. Usa la risoluzione della texture qui sopra.",
+      "brushSpacing": "Distanza tra i tocchi, in proporzione al diametro. Bassa = linea continua, alta = timbri separati.",
+      "brushFollow": "Ruota la punta nella direzione in cui dipingi (setole, pennelli piatti).",
+      "brushPressureSize": "Con una penna, premendo di più il pennello si ingrandisce (l'opacità segue sempre la pressione)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "Pittura della maschera: il pennello nasconde il livello e la gomma (o Ctrl) lo mostra di nuovo.",
     "notPainting": "Seleziona una mesh con UV in Pittura e materiali per usare i livelli.",
-    "renameConfirm": "Rinomina"
+    "renameConfirm": "Rinomina",
+    "brushes": {
+      "title": "Pennelli",
+      "import": "Importa punta",
+      "importTitle": "Immagine del pennello",
+      "images": "Immagini",
+      "imported": "Pennello «{{name}}» aggiunto",
+      "importFailed": "Impossibile usare questa immagine come punta del pennello.",
+      "delete": "Elimina pennello",
+      "deleteTitle": "Eliminare il pennello «{{name}}»?",
+      "names": {
+        "roundHard": "Tondo duro",
+        "roundSoft": "Tondo morbido",
+        "airbrush": "Aerografo",
+        "pencil": "Matita",
+        "ink": "Inchiostro",
+        "chalk": "Gesso",
+        "flat": "Pennello piatto",
+        "bristles": "Setole",
+        "fan": "Ventaglio",
+        "square": "Quadrato",
+        "splatter": "Schizzi",
+        "spray": "Spray",
+        "stipple": "Puntinato",
+        "grunge": "Usura",
+        "grass": "Erba",
+        "leaf": "Foglie"
+      }
+    }
   },
   "animation": {
     "selectObject": "Seleziona un oggetto per impostare i fotogrammi chiave.",

@@ -12,6 +12,7 @@ import type { PaintBinding, PaintBrushState } from '@/engine/viewport/paint-cont
 import { BASE_LAYER, LayerStack, type BlendMode, type LayerInit, type PaintFocus } from '@/geometry/paint/layer-stack'
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { curvatureMask, vertexCurvature } from '@/geometry/analysis/curvature'
+import { brushDynamics } from './brushes'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import i18n from '@/i18n'
 import { registerPendingFlush } from '@/lib/document/pending-edits'
@@ -78,6 +79,7 @@ function brush(mods: { shift: boolean; ctrl: boolean }): PaintBrushState | null 
     opacity: opt('opacity', 100) / 100,
     hardness: opt('brushHardness', 0.5),
     mask: paintMask(),
+    ...brushDynamics(),
   }
 }
 

@@ -18,6 +18,7 @@ import { LightCameraField } from './LightCameraField'
 import { MaterialField } from './MaterialField'
 import { MeshReportField } from './MeshReportField'
 import { PaintLayersField } from './PaintLayersField'
+import { BrushesField } from './BrushesField'
 import { PointCloudField } from './PointCloudField'
 import { TransformField } from './TransformField'
 import { executeCommand } from '@/lib/commands/app-commands'
@@ -97,6 +98,8 @@ export function OptionControl({ field, storeKey }: { field: OptionField; storeKe
         <MaterialField />
       ) : field.component === 'paintLayers' ? (
         <PaintLayersField />
+      ) : field.component === 'brushes' ? (
+        <BrushesField />
       ) : field.component === 'lightCamera' ? (
         <LightCameraField />
       ) : field.component === 'layers2d' ? (

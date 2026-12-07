@@ -640,7 +640,8 @@
       "mocap": "Capture de mouvement",
       "quadRemeshSettings": "Remaillage en quads",
       "artDirector": "Directeur artistique (agent)",
-      "aiPrep": "Préparer l'image"
+      "aiPrep": "Préparer l'image",
+      "brushDynamics": "Dynamique du pinceau"
     },
     "fields": {
       "aiProvider": "Fournisseur",
@@ -844,7 +845,16 @@
       "bevelSegments": "Segments du biseau",
       "paintMask": "Masque",
       "paintMaskSharpness": "Netteté du masque",
-      "bakeCurvatureButton": "Précalculer la courbure"
+      "bakeCurvatureButton": "Précalculer la courbure",
+      "brushes": "Pinceaux",
+      "brushSpacing": "Pas",
+      "brushAngle": "Angle",
+      "brushFollow": "Suivre le tracé",
+      "brushScatter": "Diffusion",
+      "brushSizeJitter": "Variation de taille",
+      "brushAngleJitter": "Variation d'angle",
+      "brushOpacityJitter": "Variation d'opacité",
+      "brushPressureSize": "La pression change la taille"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -971,7 +981,10 @@
       "spriteSize": "Largeur de chaque image. La hauteur suit le rapport de la résolution de rendu. Utilise la plage de la timeline avec un fond transparent.",
       "bevelSegments": "Rangées sur la largeur de chaque arête biseautée. 1 donne un chanfrein plat ; plus de rangées arrondissent l'arête.",
       "paintMask": "Peint seulement là où la surface se courbe : sur les arêtes et reliefs (convexe) ou dans les cavités et plis (concave). Plus de netteté ne garde que la courbure la plus forte.",
-      "bakeCurvature": "Enregistre un PNG en niveaux de gris de la courbure du maillage actif sur ses UV (blanc = arêtes, noir = cavités), comme masque pour d'autres outils. Utilise la résolution de texture ci-dessus."
+      "bakeCurvature": "Enregistre un PNG en niveaux de gris de la courbure du maillage actif sur ses UV (blanc = arêtes, noir = cavités), comme masque pour d'autres outils. Utilise la résolution de texture ci-dessus.",
+      "brushSpacing": "Distance entre les touches, en proportion du diamètre. Bas = ligne continue, haut = empreintes séparées.",
+      "brushFollow": "Oriente la forme dans la direction du tracé (poils, pinceaux plats).",
+      "brushPressureSize": "Avec un stylet, appuyer plus fort agrandit le pinceau (l'opacité suit toujours la pression)."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "Peinture du masque : le pinceau masque le calque et la gomme (ou Ctrl) le fait réapparaître.",
     "notPainting": "Sélectionnez un maillage avec UV dans Peinture et matériaux pour utiliser les calques.",
-    "renameConfirm": "Renommer"
+    "renameConfirm": "Renommer",
+    "brushes": {
+      "title": "Pinceaux",
+      "import": "Importer une forme",
+      "importTitle": "Image du pinceau",
+      "images": "Images",
+      "imported": "Pinceau « {{name}} » ajouté",
+      "importFailed": "Impossible d'utiliser cette image comme forme de pinceau.",
+      "delete": "Supprimer le pinceau",
+      "deleteTitle": "Supprimer le pinceau « {{name}} » ?",
+      "names": {
+        "roundHard": "Rond dur",
+        "roundSoft": "Rond doux",
+        "airbrush": "Aérographe",
+        "pencil": "Crayon",
+        "ink": "Encre",
+        "chalk": "Craie",
+        "flat": "Pinceau plat",
+        "bristles": "Poils",
+        "fan": "Éventail",
+        "square": "Carré",
+        "splatter": "Éclaboussures",
+        "spray": "Spray",
+        "stipple": "Pointillé",
+        "grunge": "Usure",
+        "grass": "Herbe",
+        "leaf": "Feuilles"
+      }
+    }
   },
   "animation": {
     "selectObject": "Sélectionnez un objet pour poser des images clés.",

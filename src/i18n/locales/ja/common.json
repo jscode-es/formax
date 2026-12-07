@@ -640,7 +640,8 @@
       "mocap": "モーションキャプチャ",
       "quadRemeshSettings": "クアッドリメッシュ",
       "artDirector": "アートディレクター（エージェント）",
-      "aiPrep": "画像を準備"
+      "aiPrep": "画像を準備",
+      "brushDynamics": "ブラシのダイナミクス"
     },
     "fields": {
       "aiProvider": "プロバイダー",
@@ -844,7 +845,16 @@
       "bevelSegments": "ベベルのセグメント数",
       "paintMask": "マスク",
       "paintMaskSharpness": "マスクのシャープさ",
-      "bakeCurvatureButton": "曲率マップをベイク"
+      "bakeCurvatureButton": "曲率マップをベイク",
+      "brushes": "ブラシ",
+      "brushSpacing": "間隔",
+      "brushAngle": "角度",
+      "brushFollow": "ストロークに沿う",
+      "brushScatter": "散布",
+      "brushSizeJitter": "サイズのジッター",
+      "brushAngleJitter": "角度のジッター",
+      "brushOpacityJitter": "不透明度のジッター",
+      "brushPressureSize": "筆圧でサイズを変える"
     },
     "choices": {
       "local": "ローカル（このコンピューター）",
@@ -971,7 +981,10 @@
       "spriteSize": "各フレームの幅。高さはレンダー解像度の縦横比に従います。タイムラインの範囲を透明背景でレンダリングします。",
       "bevelSegments": "ベベルした各エッジの幅方向の分割数。1 は平らな面取り、増やすと丸くなります。",
       "paintMask": "表面が曲がっている場所だけに描きます: エッジや凸部（凸）またはくぼみや折り目（凹）。シャープさを上げると強い曲率だけが残ります。",
-      "bakeCurvature": "アクティブなメッシュの曲率を UV 上のグレースケール PNG として保存します（白 = エッジ、黒 = くぼみ）。他のツールのマスク用です。上のテクスチャ解像度を使います。"
+      "bakeCurvature": "アクティブなメッシュの曲率を UV 上のグレースケール PNG として保存します（白 = エッジ、黒 = くぼみ）。他のツールのマスク用です。上のテクスチャ解像度を使います。",
+      "brushSpacing": "スタンプの間隔（ブラシ直径に対する割合）。小さい＝連続した線、大きい＝離れたスタンプ。",
+      "brushFollow": "描く方向に先端を回転させます（毛筆・平筆）。",
+      "brushPressureSize": "ペンで強く押すとブラシが大きくなります（不透明度は常に筆圧に従います）。"
     },
     "notes": {
       "activeUvSource": "モデルをインポートまたは生成して UV を編集します。",
@@ -1901,7 +1914,35 @@
     },
     "maskHint": "マスクをペイント: ブラシでレイヤーを隠し、消しゴム（または Ctrl）で再表示します。",
     "notPainting": "レイヤーを使うには、ペイントとマテリアルで UV のあるメッシュを選択してください。",
-    "renameConfirm": "名前を変更"
+    "renameConfirm": "名前を変更",
+    "brushes": {
+      "title": "ブラシ",
+      "import": "先端を読み込む",
+      "importTitle": "ブラシ画像",
+      "images": "画像",
+      "imported": "ブラシ「{{name}}」を追加しました",
+      "importFailed": "その画像はブラシ先端として使えませんでした。",
+      "delete": "ブラシを削除",
+      "deleteTitle": "ブラシ「{{name}}」を削除しますか？",
+      "names": {
+        "roundHard": "円・硬め",
+        "roundSoft": "円・柔らかめ",
+        "airbrush": "エアブラシ",
+        "pencil": "鉛筆",
+        "ink": "インク",
+        "chalk": "チョーク",
+        "flat": "平筆",
+        "bristles": "毛筆",
+        "fan": "扇形ブラシ",
+        "square": "四角",
+        "splatter": "飛び散り",
+        "spray": "スプレー",
+        "stipple": "点描",
+        "grunge": "汚し",
+        "grass": "草",
+        "leaf": "葉"
+      }
+    }
   },
   "animation": {
     "selectObject": "オブジェクトを選択するとキーフレームを設定できます。",
