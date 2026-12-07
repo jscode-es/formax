@@ -3,6 +3,9 @@ import type { TorchBackend } from '../../../../shared/ai/compatibility'
 import type { ManagedModelId, ManagedModelInfo } from '../../../../shared/types/ai-models'
 import { MODEL_NAMES } from '../../../../shared/ai/model-names'
 
+/** GitHub archive of one commit (the code is pinned: a moving branch could break an install). */
+const githubArchive = (repo: string, commit: string) => `https://github.com/${repo}/archive/${commit}.zip`
+
 /** torch device name for a backend (ROCm builds use the "cuda" device). */
 export const torchDevice = (backend: TorchBackend) => (backend === 'rocm' ? 'cuda' : backend)
 
@@ -22,8 +25,12 @@ export interface Recipe {
    */
   revision: number
   python: string
+  /** Source archive, pinned to a commit (githubArchive) so every install gets the same code. */
   sourceZip: string
-  /** Folder name inside the archive. */
+  /**
+   * Folder the source is kept in (src/<id>/<sourceDir>). The archive's own top folder is renamed
+   * to it, so pinning a new commit does not move an existing install.
+   */
   sourceDir: string
   /** Extra packages installed with torch from its index, per backend (their builds must match torch). */
   torchExtras: Partial<Record<TorchBackend, string[]>>
@@ -73,7 +80,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       },
     },
     python: '3.10',
-    sourceZip: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2/archive/refs/heads/main.zip',
+    sourceZip: githubArchive('Tencent-Hunyuan/Hunyuan3D-2', 'f8db63096c8282cb27354314d896feba5ba6ff8a'),
     sourceDir: 'Hunyuan3D-2-main',
     // 4: text → 3D through text → image (HunyuanDiT v1.1 distilled, same Tencent Hunyuan community license).
     revision: 4,
@@ -126,7 +133,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       },
     },
     python: '3.10',
-    sourceZip: 'https://github.com/microsoft/TRELLIS/archive/refs/heads/main.zip',
+    sourceZip: githubArchive('microsoft/TRELLIS', '193e0502b5cb3eb5997ec457d5340e95d09b158e'),
     sourceDir: 'TRELLIS-main',
     // 4: text → 3D (TRELLIS-text-large + CLIP weights).
     revision: 4,
@@ -176,7 +183,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       },
     },
     python: '3.10',
-    sourceZip: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2/archive/refs/heads/main.zip',
+    sourceZip: githubArchive('Tencent-Hunyuan/Hunyuan3D-2', 'f8db63096c8282cb27354314d896feba5ba6ff8a'),
     sourceDir: 'Hunyuan3D-2-main',
     revision: 2,
     torchExtras: {},
@@ -230,7 +237,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       },
     },
     python: '3.10',
-    sourceZip: 'https://github.com/VAST-AI-Research/TripoSG/archive/refs/heads/main.zip',
+    sourceZip: githubArchive('VAST-AI-Research/TripoSG', 'fc5c40990181e2a756c4e0b1c2f4d6b5202faf8c'),
     sourceDir: 'TripoSG-main',
     // 2: text → 3D through SDXL (weights + accelerate for its CPU offload).
     revision: 2,
@@ -293,7 +300,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       },
     },
     python: '3.10',
-    sourceZip: 'https://github.com/microsoft/TRELLIS.2/archive/refs/heads/main.zip',
+    sourceZip: githubArchive('microsoft/TRELLIS.2', '75fbf0183001ed9876c8dbb35de6b68552ee08bd'),
     sourceDir: 'TRELLIS.2-main',
     // 2: FlexGEMM built from a pinned commit with an nvcc/MSVC fix. 3: o-voxel too.
     revision: 3,
@@ -311,7 +318,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     // pip clones them with their submodules (needs git on PATH).
     buildSteps: [
       { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/NVlabs/nvdiffrast.git@v0.4.0'] },
-      { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/JeffreyXiang/CuMesh.git'] },
+      { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/JeffreyXiang/CuMesh.git@12289e1062f0603f2f0d0771b02e1395d247f26f'] },
       // FlexGEMM, pinned and fixed: nvcc + MSVC reject `x.data_ptr<T>()` inside a generic lambda
       // ("type name is not allowed"); `x.template data_ptr<T>()` is the portable spelling.
       {
