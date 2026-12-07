@@ -98,8 +98,11 @@ async function parseToObject(bytes: Uint8Array, ext: ImportExtension): Promise<{
         draco?.dispose()
       }
     }
-    case 'obj':
-      return { root: new OBJLoader().parse(new TextDecoder().decode(bytes)) }
+    case 'obj': {
+      const root = new OBJLoader().parse(new TextDecoder().decode(bytes))
+      flipUvs(root) // OBJ UVs start at the image's bottom-left, like FBX
+      return { root }
+    }
     case 'fbx': {
       const root = new FBXLoader().parse(toArrayBuffer(bytes), '')
       // FBX stores its unit as centimetres per unit (1 = cm, the 3ds Max / Maya default; 100 = m).

@@ -34,7 +34,8 @@ export function writeObj(root: THREE.Object3D): string {
         out.push(`v ${v.x} ${v.y} ${v.z} ${color.r} ${color.g} ${color.b}`)
       } else out.push(`v ${v.x} ${v.y} ${v.z}`)
     }
-    if (uv) for (let i = 0; i < uv.count; i++) out.push(`vt ${uv.getX(i)} ${uv.getY(i)}`)
+    // OBJ's UV origin is the image's bottom-left; ours follow glTF (top-left).
+    if (uv) for (let i = 0; i < uv.count; i++) out.push(`vt ${uv.getX(i)} ${1 - uv.getY(i)}`)
     if (normal) {
       normalMatrix.getNormalMatrix(o.matrixWorld)
       for (let i = 0; i < normal.count; i++) {

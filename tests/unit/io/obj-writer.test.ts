@@ -51,3 +51,20 @@ describe('OBJ writer', () => {
     expect(f(mirrored)).toEqual([...f(normal)].reverse())
   })
 })
+
+describe('OBJ UV convention', () => {
+  it('writes V flipped (bottom-left origin) and reads it back to ours', async () => {
+    const { importModel } = await import('@/io/importers/import-model')
+    const root = new THREE.Group()
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3))
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0.25, 1, 0.25, 0, 1]), 2))
+    root.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial()))
+    root.updateMatrixWorld(true)
+    const text = writeObj(root)
+    expect(text).toContain('vt 0 0.75')
+    const content = await importModel(new TextEncoder().encode(text), 'tri.obj')
+    const mesh = Object.values(content.meshes)[0]!
+    expect(mesh.uvs![1]).toBeCloseTo(0.25)
+  })
+})
