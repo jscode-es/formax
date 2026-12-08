@@ -1814,7 +1814,9 @@
       "showOnboarding": "起動時にようこそ画面を表示",
       "hfToken": "Hugging Face トークン",
       "hfTokenDesc": "一部のローカルモデル（ForMax Paint Max）はアクセス制限付きのウェイトを使います。Hugging Face でライセンスに同意し、ここに読み取りトークンを貼り付けてください。暗号化して保存されます。",
-      "showOnboardingDesc": "ForMax の起動時にようこそツアーを開きます。"
+      "showOnboardingDesc": "ForMax の起動時にようこそツアーを開きます。",
+      "textureOnMeshChange": "テクスチャ付きメッシュが変わったとき",
+      "textureOnMeshChangeDesc": "リメッシュ、スカルプト、編集、UV 展開でテクスチャが崩れます。「確認」はビューポートに通知を表示し、「転送」は新しいメッシュへ自動で投影します（スカルプトや編集を終えたとき）。"
     },
     "accents": {
       "violet": "バイオレット",
@@ -1887,6 +1889,10 @@
       "removed": "{{name}} のキーを削除しました。",
       "invalid": "このキーは有効ではないようです。",
       "noKeychain": "システムのキーチェーンが利用できないため、キーを安全に保存できません。Linux ではキーチェーン（GNOME Keyring または KWallet）をインストールしてロックを解除してください。"
+    },
+    "textureOnMeshChange": {
+      "ask": "ビューポートで確認",
+      "transfer": "テクスチャを自動で転送"
     }
   },
   "llm": {

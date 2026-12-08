@@ -12,6 +12,7 @@ import {
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
 import { textureSelection } from '@/lib/ai/texture'
 import { keepCurrentTexture, regenerateTexture, transferTexture } from '@/lib/texture/retexture'
+import { startAutoTransfer } from '@/lib/texture/auto-transfer'
 import { improvePromptWithAgent, reviewSelectionWithAgent } from '@/lib/ai/art-director'
 import { exportUvTemplate } from '@/lib/uv/uv-template'
 import { deleteActiveAnimationClip, newAnimationClip, renameActiveAnimationClip, selectClip } from '@/lib/animation/clips'
@@ -180,6 +181,7 @@ registerCommand('ai.texture', () => void textureSelection())
 registerCommand('texture.transfer', () => void transferTexture())
 registerCommand('texture.regenerate', () => void regenerateTexture())
 registerCommand('texture.keep', () => keepCurrentTexture())
+startAutoTransfer((nodeId) => transferTexture(nodeId))
 registerCommand('ai.review', () => void reviewSelectionWithAgent())
 registerCommand('ai.improvePrompt', () => void improvePromptWithAgent())
 registerCommand('paint-materials.aiTexture', () => void textureSelection())

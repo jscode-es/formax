@@ -1814,7 +1814,9 @@
       "showOnboarding": "Erakutsi ongietorria abiaraztean",
       "hfToken": "Hugging Face tokena",
       "hfTokenDesc": "Eredu lokal batzuek (ForMax Paint Max) sarbide mugatuko pisuak erabiltzen dituzte: onartu haien lizentzia Hugging Face-n eta itsatsi hemen irakurtzeko token bat. Zifratuta gordetzen da.",
-      "showOnboardingDesc": "Ongietorriko aurkezpena irekitzen du ForMax abiaraztean."
+      "showOnboardingDesc": "Ongietorriko aurkezpena irekitzen du ForMax abiaraztean.",
+      "textureOnMeshChange": "Testuradun sare bat aldatzean",
+      "textureOnMeshChangeDesc": "Birsaretzeak, zizelkatzeak, editatzeak edo UVak zabaltzeak testura hausten du. «Galdetu»-k abisua erakusten du bisorean; «Transferitu»-k bere kabuz proiektatzen du sare berrian (zizelkatzetik edo ediziotik irtetean)."
     },
     "accents": {
       "violet": "Morea",
@@ -1887,6 +1889,10 @@
       "removed": "{{name}} gakoa kendu da.",
       "invalid": "Gako horrek ez dirudi baliozkoa.",
       "noKeychain": "Sistemaren gako-sorta ez dago erabilgarri; beraz, gakoak ezin dira modu seguruan gorde. Linuxen, instalatu eta desblokeatu gako-sorta bat (GNOME Keyring edo KWallet)."
+    },
+    "textureOnMeshChange": {
+      "ask": "Galdetu bisorean",
+      "transfer": "Testura automatikoki transferitu"
     }
   },
   "llm": {

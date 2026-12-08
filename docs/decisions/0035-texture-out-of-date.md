@@ -18,10 +18,11 @@ Remallar, esculpir, editar o volver a desplegar las UV de un modelo texturizado 
   - El mapa de normales (espacio tangente) se reorienta: pasa al espacio del objeto con el marco del triángulo de origen y se escribe en el del triángulo de destino.
   - Se ejecuta por franjas en paralelo y se dilatan los bordes. Malla y mapas entran en un solo paso de deshacer (`retextureMesh`).
 - **Regenerar con IA:** vuelve a texturizar la malla nueva con la imagen de referencia del modelo (`aiReference`) y el pintor elegido, igual que «Texturizar con IA». El estilo sale de esa referencia, así que se mantiene.
+- **Cambios que no afectan a la textura:** si la malla nueva comparte posiciones, índices y UV con la anterior (costuras, colores de vértice, grupos de polígonos), la textura no se considera desactualizada.
+- **Modo automático** (Ajustes › Visor › «Al cambiar una malla con textura»: Preguntar / Transferir; `textureOnMeshChange`, por defecto Preguntar). En Transferir, `lib/texture/auto-transfer.ts` transfiere sola cada textura desactualizada, nunca durante la escultura ni la edición: lo hace al salir del modo. Cada estado (nodo, malla y malla de la textura) se intenta una sola vez, así que deshacer una transferencia no la repite (aparece el aviso) y una que no puede hacerse no entra en bucle.
 - **Aviso en el visor** (`TextureSyncBanner`) cuando el objeto activo está desactualizado: «Transferir textura», «Regenerar con IA» (solo si hay referencia) e «Ignorar» (`keepTexture`). Se oculta al esculpir o editar. Comandos `texture.transfer`, `texture.regenerate` y `texture.keep`.
 
 ## Consecuencias
 - El proyecto guarda una malla más por cada objeto con la textura desactualizada, hasta que se transfiere o se ignora.
 - La transferencia aplana las capas de pintura: los mapas resultantes ya no tienen capas.
 - Mover unos pocos vértices en modo edición también marca la textura. Las UV siguen valiendo, así que basta con «Ignorar».
-- Pendiente: una opción para transferir de forma automática al salir de escultura o de edición.

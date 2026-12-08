@@ -1814,7 +1814,9 @@
       "showOnboarding": "Willkommen beim Start anzeigen",
       "hfToken": "Hugging-Face-Token",
       "hfTokenDesc": "Einige lokale Modelle (ForMax Paint Max) nutzen zugangsbeschränkte Gewichte: Akzeptiere ihre Lizenz auf Hugging Face und füge hier ein Lese-Token ein. Es wird verschlüsselt gespeichert.",
-      "showOnboardingDesc": "Öffnet die Willkommenstour beim Start von ForMax."
+      "showOnboardingDesc": "Öffnet die Willkommenstour beim Start von ForMax.",
+      "textureOnMeshChange": "Wenn sich ein texturiertes Mesh ändert",
+      "textureOnMeshChangeDesc": "Remeshen, Sculpten, Bearbeiten oder UV-Abwickeln zerstört die Textur. „Fragen“ zeigt einen Hinweis im Viewport; „Übertragen“ projiziert sie selbst auf das neue Mesh (beim Verlassen von Sculpt- oder Bearbeitungsmodus)."
     },
     "accents": {
       "violet": "Violett",
@@ -1887,6 +1889,10 @@
       "removed": "{{name}}-Schlüssel entfernt.",
       "invalid": "Dieser Schlüssel scheint ungültig zu sein.",
       "noKeychain": "Der Schlüsselbund des Systems ist nicht verfügbar, daher können Schlüssel nicht sicher gespeichert werden. Unter Linux installiere und entsperre einen Schlüsselbund (GNOME Keyring oder KWallet)."
+    },
+    "textureOnMeshChange": {
+      "ask": "Im Viewport fragen",
+      "transfer": "Textur automatisch übertragen"
     }
   },
   "llm": {

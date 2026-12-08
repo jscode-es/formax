@@ -1814,7 +1814,9 @@
       "showOnboarding": "启动时显示欢迎页",
       "hfToken": "Hugging Face 令牌",
       "hfTokenDesc": "部分本地模型（ForMax Paint Max）使用受限访问的权重：请在 Hugging Face 上接受其许可证，并在此粘贴读取令牌。令牌会加密保存。",
-      "showOnboardingDesc": "ForMax 启动时打开欢迎导览。"
+      "showOnboardingDesc": "ForMax 启动时打开欢迎导览。",
+      "textureOnMeshChange": "带贴图的网格改变时",
+      "textureOnMeshChangeDesc": "重新拓扑、雕刻、编辑或展开 UV 会破坏贴图。“询问”在视口中显示提示；“转移”会自动投射到新网格（离开雕刻或编辑模式时）。"
     },
     "accents": {
       "violet": "紫色",
@@ -1887,6 +1889,10 @@
       "removed": "已移除 {{name}} 密钥。",
       "invalid": "此密钥似乎无效。",
       "noKeychain": "系统钥匙串不可用，因此无法安全保存密钥。Linux 上请安装并解锁钥匙串（GNOME Keyring 或 KWallet）。"
+    },
+    "textureOnMeshChange": {
+      "ask": "在视口中询问",
+      "transfer": "自动转移贴图"
     }
   },
   "llm": {

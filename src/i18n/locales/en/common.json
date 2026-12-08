@@ -1739,7 +1739,9 @@
       "showOnboarding": "Show the welcome at startup",
       "hfToken": "Hugging Face token",
       "hfTokenDesc": "Some local models (ForMax Paint Max) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted.",
-      "showOnboardingDesc": "Opens the welcome tour when ForMax starts."
+      "showOnboardingDesc": "Opens the welcome tour when ForMax starts.",
+      "textureOnMeshChange": "When a textured mesh changes",
+      "textureOnMeshChangeDesc": "Remeshing, sculpting, editing or unwrapping breaks the texture. “Ask” shows a notice in the viewport; “Transfer” projects it onto the new mesh on its own (when leaving sculpt or edit mode)."
     },
     "accents": {
       "violet": "Violet",
@@ -1809,6 +1811,10 @@
       "removed": "{{name}} key removed.",
       "invalid": "That key does not look valid.",
       "noKeychain": "The system keychain is not available, so keys cannot be stored safely. On Linux install and unlock a keychain (GNOME Keyring or KWallet)."
+    },
+    "textureOnMeshChange": {
+      "ask": "Ask in the viewport",
+      "transfer": "Transfer the texture automatically"
     }
   },
   "llm": {

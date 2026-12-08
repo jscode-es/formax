@@ -24,6 +24,8 @@ export const settingsSchema = z.object({
   sculptUndoMb: z.number().int().min(32).max(4096).catch(256),
   sculptHeavyMillions: z.number().min(0.5).max(50).catch(5),
   workers: z.number().int().min(0).max(16).catch(0),
+  /** A textured mesh changed (remesh, sculpt, edit, UV): ask in the viewport, or transfer its texture on its own (ADR 0035). */
+  textureOnMeshChange: z.enum(['ask', 'transfer']).catch('ask'),
   localLlmAuto: z.boolean().catch(true),
   /** Model and effort per agent CLI ('' = the CLI's own default). */
   // Settings saved before there were defaults have '' here: they get the defaults too.

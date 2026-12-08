@@ -1814,7 +1814,9 @@
       "showOnboarding": "Afficher l'accueil au démarrage",
       "hfToken": "Jeton Hugging Face",
       "hfTokenDesc": "Certains modèles locaux (ForMax Paint Max) utilisent des poids à accès restreint : acceptez leur licence sur Hugging Face et collez ici un jeton de lecture. Il est stocké chiffré.",
-      "showOnboardingDesc": "Ouvre la visite de bienvenue au démarrage de ForMax."
+      "showOnboardingDesc": "Ouvre la visite de bienvenue au démarrage de ForMax.",
+      "textureOnMeshChange": "Quand un maillage texturé change",
+      "textureOnMeshChangeDesc": "Remailler, sculpter, éditer ou déplier les UV casse la texture. « Demander » affiche un avis dans la vue ; « Transférer » la projette seule sur le nouveau maillage (en quittant la sculpture ou l'édition)."
     },
     "accents": {
       "violet": "Violet",
@@ -1887,6 +1889,10 @@
       "removed": "Clé {{name}} retirée.",
       "invalid": "Cette clé ne semble pas valide.",
       "noKeychain": "Le trousseau du système n'est pas disponible, les clés ne peuvent donc pas être stockées en sécurité. Sous Linux, installez et déverrouillez un trousseau (GNOME Keyring ou KWallet)."
+    },
+    "textureOnMeshChange": {
+      "ask": "Demander dans la vue",
+      "transfer": "Transférer la texture automatiquement"
     }
   },
   "llm": {

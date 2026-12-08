@@ -238,5 +238,10 @@ export function primaryMesh(scene: Scene, id: string | null): string | null {
 /** True when a mesh node's textures were made for another version of its mesh (ADR 0035). */
 export function textureOutOfDate(scene: Scene, nodeId: string | null | undefined): boolean {
   const n = nodeId ? scene.nodes[nodeId] : undefined
-  return !!n && n.kind === 'mesh' && !!n.textureMesh && n.textureMesh !== n.meshId && !!scene.meshes[n.textureMesh]
+  if (!n || n.kind !== 'mesh' || !n.textureMesh || n.textureMesh === n.meshId) return false
+  const before = scene.meshes[n.textureMesh]
+  const now = scene.meshes[n.meshId]
+  if (!before || !now) return false
+  // Changes that keep the surface and its UVs (seams, vertex colours, polygroups) do not affect the texture.
+  return !(before.positions === now.positions && before.indices === now.indices && before.uvs === now.uvs)
 }

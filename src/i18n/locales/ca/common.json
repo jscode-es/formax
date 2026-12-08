@@ -1814,7 +1814,9 @@
       "showOnboarding": "Mostra la benvinguda en iniciar",
       "hfToken": "Token de Hugging Face",
       "hfTokenDesc": "Alguns models locals (ForMax Paint Max) fan servir pesos d'accés restringit: accepta'n la llicència a Hugging Face i enganxa aquí un token de lectura. Es guarda xifrat.",
-      "showOnboardingDesc": "Obre la presentació de benvinguda en iniciar ForMax."
+      "showOnboardingDesc": "Obre la presentació de benvinguda en iniciar ForMax.",
+      "textureOnMeshChange": "En canviar una malla amb textura",
+      "textureOnMeshChangeDesc": "Remallar, esculpir, editar o desplegar UV trenca la textura. «Preguntar» mostra un avís al visor; «Transferir» la projecta sola sobre la malla nova (en sortir d'escultura o d'edició)."
     },
     "accents": {
       "violet": "Violeta",
@@ -1887,6 +1889,10 @@
       "removed": "Clau de {{name}} eliminada.",
       "invalid": "Aquesta clau no sembla vàlida.",
       "noKeychain": "El clauer del sistema no està disponible, així que les claus no es poden guardar de manera segura. A Linux, instal·la i desbloqueja un clauer (GNOME Keyring o KWallet)."
+    },
+    "textureOnMeshChange": {
+      "ask": "Preguntar al visor",
+      "transfer": "Transferir la textura automàticament"
     }
   },
   "llm": {

@@ -1814,7 +1814,9 @@
       "showOnboarding": "Mostra il benvenuto all'avvio",
       "hfToken": "Token Hugging Face",
       "hfTokenDesc": "Alcuni modelli locali (ForMax Paint Max) usano pesi ad accesso limitato: accetta la loro licenza su Hugging Face e incolla qui un token di lettura. Viene salvato cifrato.",
-      "showOnboardingDesc": "Apre la presentazione di benvenuto all'avvio di ForMax."
+      "showOnboardingDesc": "Apre la presentazione di benvenuto all'avvio di ForMax.",
+      "textureOnMeshChange": "Quando una mesh con texture cambia",
+      "textureOnMeshChangeDesc": "Rimeshare, scolpire, modificare o svolgere le UV rompe la texture. «Chiedi» mostra un avviso nella vista; «Trasferisci» la proietta da sola sulla nuova mesh (all'uscita da scultura o modifica)."
     },
     "accents": {
       "violet": "Viola",
@@ -1887,6 +1889,10 @@
       "removed": "Chiave di {{name}} rimossa.",
       "invalid": "Questa chiave non sembra valida.",
       "noKeychain": "Il portachiavi di sistema non è disponibile, quindi le chiavi non possono essere salvate in modo sicuro. Su Linux installa e sblocca un portachiavi (GNOME Keyring o KWallet)."
+    },
+    "textureOnMeshChange": {
+      "ask": "Chiedi nella vista",
+      "transfer": "Trasferisci la texture automaticamente"
     }
   },
   "llm": {

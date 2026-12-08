@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addPrimitive, keepTexture, replaceNodeMesh, retextureMesh, setMaterialMaps } from '@/core/commands/scene-commands'
 import { createProject, createTexture } from '@/core/project/factory'
 import { textureOutOfDate } from '@/core/project/scene-ops'
+import { nextAutoTransfer } from '@/lib/texture/auto-transfer'
 import type { MeshNode, Scene } from '@/core/project/types'
 import { createSphere } from '@/geometry/primitives'
 
@@ -60,5 +61,27 @@ describe('out-of-date textures', () => {
     expect(done.meshes[n.meshId]).toBe(unwrapped)
     expect(done.materials[n.materialId]!.maps.albedo).toBe(tex.id)
     expect(done.meshes[before]).toBeUndefined()
+  })
+
+  it('ignores changes that keep the surface and its UVs (seams, colours)', () => {
+    const { scene, id } = texturedCube()
+    const mesh = scene.meshes[node(scene, id).meshId]!
+    const seams = replaceNodeMesh(id, { ...mesh, seams: new Uint32Array([0, 1]) }, 'history.seams').apply(scene)
+    expect(node(seams, id).textureMesh).toBeDefined()
+    expect(textureOutOfDate(seams, id)).toBe(false)
+  })
+
+  it('picks each out-of-date state once for the automatic transfer', () => {
+    const { scene, id } = texturedCube()
+    const remeshed = replaceNodeMesh(id, createSphere(0.5, 8, 4)).apply(scene)
+    const tried = new Set<string>()
+    const first = nextAutoTransfer(remeshed, tried)
+    expect(first?.nodeId).toBe(id)
+    tried.add(first!.key)
+    // Same state again (e.g. after undoing the transfer): not picked twice.
+    expect(nextAutoTransfer(remeshed, tried)).toBeNull()
+    // A further change is a new state.
+    expect(nextAutoTransfer(replaceNodeMesh(id, createSphere(0.5, 6, 3)).apply(remeshed), tried)?.nodeId).toBe(id)
+    expect(nextAutoTransfer(scene, new Set())).toBeNull()
   })
 })

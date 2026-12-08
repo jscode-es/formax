@@ -328,6 +328,7 @@ export function SettingsDialog() {
         r('viewportShading', <SelectSetting k="viewportShading" options={SHADING_CHOICES.map((m) => ({ value: m, label: t(`viewport.shading.${m}`) }))} />),
         r('viewportGrid', <SwitchSetting k="viewportGrid" />),
         r('viewportOrthographic', <SwitchSetting k="viewportOrthographic" />),
+        r('textureOnMeshChange', <SelectSetting k="textureOnMeshChange" options={(['ask', 'transfer'] as const).map((v) => ({ value: v, label: t(`settings.textureOnMeshChange.${v}`) }))} />),
       ],
     },
     {

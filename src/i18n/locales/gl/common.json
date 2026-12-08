@@ -1814,7 +1814,9 @@
       "showOnboarding": "Mostrar a benvida ao iniciar",
       "hfToken": "Token de Hugging Face",
       "hfTokenDesc": "Algúns modelos locais (ForMax Paint Max) usan pesos de acceso restrinxido: acepta a súa licenza en Hugging Face e pega aquí un token de lectura. Gárdase cifrado.",
-      "showOnboardingDesc": "Abre a presentación de benvida ao iniciar ForMax."
+      "showOnboardingDesc": "Abre a presentación de benvida ao iniciar ForMax.",
+      "textureOnMeshChange": "Ao cambiar unha malla con textura",
+      "textureOnMeshChangeDesc": "Remallar, esculpir, editar ou despregar UV rompe a textura. «Preguntar» mostra un aviso no visor; «Transferir» proxéctaa soa sobre a malla nova (ao saír de escultura ou de edición)."
     },
     "accents": {
       "violet": "Violeta",
@@ -1887,6 +1889,10 @@
       "removed": "Clave de {{name}} eliminada.",
       "invalid": "Esa clave non parece válida.",
       "noKeychain": "O chaveiro do sistema non está dispoñible, polo que as claves non se poden gardar de forma segura. En Linux, instala e desbloquea un chaveiro (GNOME Keyring ou KWallet)."
+    },
+    "textureOnMeshChange": {
+      "ask": "Preguntar no visor",
+      "transfer": "Transferir a textura automaticamente"
     }
   },
   "llm": {
