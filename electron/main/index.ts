@@ -56,6 +56,10 @@ void app.whenReady().then(async () => {
 // The live monitor's samplers (nvidia-smi, disk counters) never outlive the app.
 app.on('will-quit', () => stopMonitor())
 
+// Development: scripts/dev-electron.mjs asks for a clean quit (engines and servers stop) before it
+// restarts the app on a main-process change.
+if (!app.isPackaged && process.send) process.on('message', (msg) => msg === 'formax:quit' && app.quit())
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })

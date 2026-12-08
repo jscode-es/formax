@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "concurrently -k -n next,electron -c blue,magenta \"npm:dev:next\" \"npm:dev:electron\"",
     "dev:next": "next dev -p 3000",
-    "dev:electron": "wait-on http://localhost:3000 && npm run build:electron && node scripts/dev-electron-icon.mjs && cross-env NODE_ENV=development electron .",
+    "dev:electron": "wait-on http://localhost:3000 && npm run build:electron && node scripts/dev-electron-icon.mjs && node scripts/dev-electron.mjs",
     "build": "next build && npm run build:electron && npm run sentry:sourcemaps",
     "build:electron": "tsc -p tsconfig.electron.json",
     "dist": "npm run build && electron-builder",
