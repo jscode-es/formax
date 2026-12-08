@@ -1349,7 +1349,9 @@
       "triposg": "Erstellt detaillierte 3D-Modelle aus einem Bild oder Text, mit guter Balance zwischen Qualität und Speicher.",
       "trellis-image-large": "Erstellt 3D-Modelle aus einem Bild oder Text in höchster Qualität. Braucht eine leistungsstarke Grafikkarte.",
       "hunyuan3d-2paint": "Malt die Textur eines vorhandenen Modells anhand eines Referenzbildes.",
-      "trellis2-texture": "Malt ein vorhandenes Modell mit vollständigen PBR-Materialien (Farbe, Rauheit und Metallizität) anhand eines Referenzbildes."
+      "trellis2-texture": "Malt ein vorhandenes Modell mit vollständigen PBR-Materialien (Farbe, Rauheit und Metallizität) anhand eines Referenzbildes.",
+      "z-image-turbo": "Zeichnet hochwertige Bilder aus einer Beschreibung als Referenz zum Modellieren. Mit 8–12 GB Grafikspeicher wird es komprimiert geladen.",
+      "sdxl-image": "Zeichnet Bilder aus einer Beschreibung, schnell und mit wenig Speicher (6 GB). Teilt Dateien mit ForMax Shape Pro."
     },
     "paused": "Download von „{{name}}“ pausiert. Klicke auf Herunterladen, um dort fortzufahren, wo er stehen blieb.",
     "downloadDetail": "{{received}} von {{total}} · {{speed}}/s · noch {{eta}}",

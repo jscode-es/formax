@@ -1349,7 +1349,9 @@
       "triposg": "3D eredu xehatuak sortzen ditu irudi edo testu batetik, kalitatearen eta memoriaren arteko oreka onarekin.",
       "trellis-image-large": "3D ereduak sortzen ditu irudi edo testu batetik kalitate gorenarekin. Txartel grafiko indartsua behar du.",
       "hunyuan3d-2paint": "Lehendik dagoen eredu baten testura pintatzen du erreferentzia-irudi batetik.",
-      "trellis2-texture": "Lehendik dagoen eredu bat PBR material osoekin pintatzen du (kolorea, zimurtasuna eta metalikotasuna) erreferentzia-irudi batetik."
+      "trellis2-texture": "Lehendik dagoen eredu bat PBR material osoekin pintatzen du (kolorea, zimurtasuna eta metalikotasuna) erreferentzia-irudi batetik.",
+      "z-image-turbo": "Kalitate handiko irudiak marrazten ditu testu batetik, modelatzean erreferentzia gisa erabiltzeko. 8–12 GB bideo-memoriarekin konprimituta kargatzen da.",
+      "sdxl-image": "Irudiak marrazten ditu testu batetik, azkar eta memoria gutxirekin (6 GB). Fitxategiak partekatzen ditu ForMax Shape Pro-rekin."
     },
     "paused": "«{{name}}»-(r)en deskarga pausatuta. Egin klik Deskargatu botoian gelditu zen lekutik jarraitzeko.",
     "downloadDetail": "{{total}}-(e)tik {{received}} · {{speed}}/s · {{eta}} falta dira",

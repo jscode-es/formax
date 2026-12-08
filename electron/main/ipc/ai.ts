@@ -5,7 +5,7 @@ import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../
 import { IMAGE_MODEL_IDS, type ImageModelId, type ManagedModelId } from '../../../shared/types/ai-models'
 import { generateWithEngine, imageWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel, requiredModels } from '../ai/runtime/installer'
-import { MANAGED_MODELS } from '../ai/runtime/models'
+import { MANAGED_MODELS, RECIPES } from '../ai/runtime/models'
 import { isRemoteProvider, REMOTE_PROVIDERS, REMOTE_TEXTURE_PROVIDERS, type RemoteAiProviderId } from '../../../shared/ai/remote-providers'
 import { generateRemote, textureRemote } from '../ai/remote/remote'
 import { clearKey, KEY_IDS, keyStatus, setKey } from '../ai/remote/keys'
@@ -20,7 +20,8 @@ const PROVIDER_MODEL: Record<Exclude<AiGenerateRequest['provider'], RemoteAiProv
   triposg: 'triposg',
 }
 
-const modelIdSchema = z.enum(['hunyuan3d-2mini', 'trellis-image-large', 'hunyuan3d-2paint', 'triposg', 'trellis2-texture'])
+// Every recipe id (the list follows RECIPES: a new model can be installed without touching this file).
+const modelIdSchema = z.enum(Object.keys(RECIPES) as [ManagedModelId, ...ManagedModelId[]])
 const requestSchema = z.object({
   jobId: z.string().min(1).max(100),
   provider: z.enum(['hunyuan3d', 'trellis', 'triposg', ...REMOTE_PROVIDERS]),

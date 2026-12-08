@@ -1349,7 +1349,9 @@
       "triposg": "从图像或文本创建精细的 3D 模型，在质量与显存之间取得良好平衡。",
       "trellis-image-large": "从图像或文本以最高质量创建 3D 模型。需要高性能显卡。",
       "hunyuan3d-2paint": "根据参考图为现有模型绘制纹理。",
-      "trellis2-texture": "根据参考图为现有模型绘制完整的 PBR 材质（颜色、粗糙度和金属度）。"
+      "trellis2-texture": "根据参考图为现有模型绘制完整的 PBR 材质（颜色、粗糙度和金属度）。",
+      "z-image-turbo": "根据描述绘制高质量图像，用作建模参考。显存为 8–12 GB 时以压缩方式加载。",
+      "sdxl-image": "根据描述绘制图像，速度快、显存占用少（6 GB）。与 ForMax Shape Pro 共享文件。"
     },
     "paused": "“{{name}}”的下载已暂停。点击下载可从中断处继续。",
     "downloadDetail": "{{received}} / {{total}} · {{speed}}/s · 剩余 {{eta}}",

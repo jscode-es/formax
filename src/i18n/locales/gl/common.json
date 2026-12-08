@@ -1349,7 +1349,9 @@
       "triposg": "Crea modelos 3D detallados a partir dunha imaxe ou dun texto, cun bo equilibrio entre calidade e memoria.",
       "trellis-image-large": "Crea modelos 3D a partir dunha imaxe ou dun texto coa máxima calidade. Precisa unha tarxeta gráfica potente.",
       "hunyuan3d-2paint": "Pinta a textura dun modelo que xa existe a partir dunha imaxe de referencia.",
-      "trellis2-texture": "Pinta un modelo que xa existe con materiais PBR completos (cor, rugosidade e metálico) a partir dunha imaxe de referencia."
+      "trellis2-texture": "Pinta un modelo que xa existe con materiais PBR completos (cor, rugosidade e metálico) a partir dunha imaxe de referencia.",
+      "z-image-turbo": "Debuxa imaxes de alta calidade a partir dun texto, para usalas como referencia ao modelar. Con 8–12 GB de memoria de vídeo cárgase comprimido.",
+      "sdxl-image": "Debuxa imaxes a partir dun texto, rápido e con pouca memoria (6 GB). Comparte ficheiros con ForMax Shape Pro."
     },
     "paused": "Descarga de «{{name}}» en pausa. Fai clic en Descargar para continuala onde quedou.",
     "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · quedan {{eta}}",
