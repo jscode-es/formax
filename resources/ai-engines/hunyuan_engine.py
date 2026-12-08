@@ -3,7 +3,10 @@ ForMax managed engine for Hunyuan3D-2 (mini). Runs inside the model's venv with
 cwd = model source dir. Weights resolve from $HY3DGEN_MODELS (prefetched by the app).
 
 Real progress: the DiT pipeline reports each denoising step through its callback.
-Hunyuan streams no intermediate geometry, so the app shows a *visual* preview.
+Early shape (B6.5, ADR 0039): a few times during the flow-matching denoising the final latent is
+estimated from the current one and the model's velocity, decoded on a coarse 64³ grid and its
+surface cells are sent as points (source=surface), like TripoSG. Skipped when VRAM is short or the
+pipeline is not shaped as expected; the app then keeps its visual preview.
 
 Text → 3D: the prompt becomes an image with HunyuanDiT v1.1 (distilled), the text → image
 model Tencent pairs with Hunyuan3D-2, loaded on first use with CPU offload so it fits next
@@ -48,9 +51,77 @@ if args.device == "cpu" and "dtype" in inspect.signature(Hunyuan3DDiTFlowMatchin
 pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(args.model_path, **load_kwargs)
 rembg = BackgroundRemover()
 _params = inspect.signature(pipeline.__call__).parameters
-HAS_CALLBACK = "callback" in _params
+
+# The flow-matching pipeline takes the callback through **kwargs (kwargs.pop("callback")), so the
+# signature alone does not show it: look at the source too.
+try:
+    _call_source = inspect.getsource(type(pipeline).__call__)
+except (OSError, TypeError):
+    _call_source = ""
+HAS_CALLBACK = "callback" in _params or 'pop("callback"' in _call_source
+CALLBACK_STEPS_KW = "callback_steps" in _params or 'pop("callback_steps"' in _call_source
 if not HAS_CALLBACK:
     log("Pipeline has no step callback: progress will be reported as unknown")
+
+# Early shape preview: the scheduler's step is wrapped to remember the model's velocity and the
+# next sigma (the pipeline's callback only receives the scheduler output, not the velocity).
+PREVIEW_RESOLUTION = 64  # cells per side: ~275k queries, a fraction of a second on a consumer GPU
+PREVIEW_UPDATES = 8
+PREVIEW_BOUNDS = 1.01  # the box the pipeline extracts the final mesh from (box_v)
+PREVIEW_MIN_FREE_VRAM = 1.5 * 1024**3
+_last_step = {}
+try:
+    from hy3dgen.shapegen.models.autoencoders.volume_decoders import VanillaVolumeDecoder
+
+    _sched = pipeline.scheduler
+    _orig_step = _sched.step
+
+    def _remembering_step(model_output, timestep, sample, *a, **kw):
+        idx = _sched.step_index
+        out = _orig_step(model_output, timestep, sample, *a, **kw)
+        try:
+            _last_step["velocity"] = model_output
+            _last_step["sigma_next"] = float(_sched.sigmas[(idx if idx is not None else _sched.step_index - 1) + 1])
+        except Exception:  # noqa: BLE001
+            _last_step.clear()
+        return out
+
+    _sched.step = _remembering_step
+    PREVIEW_AVAILABLE = HAS_CALLBACK and hasattr(pipeline.vae, "geo_decoder") and hasattr(pipeline.vae, "scale_factor")
+except Exception as exc:  # noqa: BLE001 — an unexpected pipeline only loses the preview
+    PREVIEW_AVAILABLE = False
+    log(f"Early shape preview unavailable: {type(exc).__name__}: {exc}")
+_preview_decoder = VanillaVolumeDecoder() if PREVIEW_AVAILABLE else None
+
+
+def send_preview_shape(job, sample) -> None:
+    """Estimated final latent → surface cells of a coarse grid → job.points(surface)."""
+    if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] < PREVIEW_MIN_FREE_VRAM:
+        return  # the generation needs the memory more than the preview
+    velocity, sigma_next = _last_step.get("velocity"), _last_step.get("sigma_next")
+    if velocity is None or sigma_next is None:
+        return
+    # Flow matching here runs sigma 0 → 1 with the data at 1: x1 = x + (1 − sigma) · v.
+    x1 = sample.float() + (1.0 - sigma_next) * velocity.float()
+    vae = pipeline.vae
+    latents = vae(x1.to(next(vae.parameters()).dtype) / vae.scale_factor)
+    logits = _preview_decoder(latents, vae.geo_decoder, bounds=PREVIEW_BOUNDS, octree_resolution=PREVIEW_RESOLUTION, num_chunks=40000, enable_pbar=False)[0]
+    # Whatever the sign convention, the box corner is outside the object.
+    inside = (logits > 0) != bool(logits[0, 0, 0] > 0)
+    pad = torch.nn.functional.pad(inside[None, None].float(), (1, 1, 1, 1, 1, 1), value=0.0)[0, 0] > 0.5
+    neighbours_inside = (
+        pad[2:, 1:-1, 1:-1] & pad[:-2, 1:-1, 1:-1] & pad[1:-1, 2:, 1:-1] & pad[1:-1, :-2, 1:-1] & pad[1:-1, 1:-1, 2:] & pad[1:-1, 1:-1, :-2]
+    )
+    cells = torch.nonzero(inside & ~neighbours_inside)
+    n = logits.shape[0]
+    if cells.shape[0] < 32 or cells.shape[0] > n * n * 12:
+        return  # nothing recognisable yet (empty, or a noisy blob filling the box)
+    cell = 2 * PREVIEW_BOUNDS / (n - 1)
+    # Grid index i, j, k is x, y, z (meshgrid "ij"), the same space as the final mesh. Jitter inside
+    # each cell so the cloud does not look like a voxel grid.
+    xyz = -PREVIEW_BOUNDS + cells.float() * cell + (torch.rand(cells.shape, device=cells.device) - 0.5) * cell
+    job.points("surface", xyz.cpu().numpy(), resolution=n)
+
 _paint = None
 _t2i = None
 
@@ -162,15 +233,25 @@ def generate(job):
         output_type="trimesh",
     )
     if HAS_CALLBACK:
-        def on_step(step, _t, _latents):
+        every = max(1, steps // PREVIEW_UPDATES)
+        preview = {"on": PREVIEW_AVAILABLE}
+
+        def on_step(step, _t, outputs):
             # Real fraction of completed denoising steps.
             job.stage("latent", (step + 1) / steps)
             if step + 1 >= steps:
                 job.stage("mesh", None)  # volume decoding + marching cubes follow
+            # The silhouette every few steps, never on the last one (the real mesh follows).
+            elif preview["on"] and (step + 1) % every == 0:
+                try:
+                    send_preview_shape(job, getattr(outputs, "prev_sample", outputs))
+                except Exception as exc:  # noqa: BLE001 — the preview must never break a generation
+                    preview["on"] = False
+                    log(f"Early shape preview turned off: {type(exc).__name__}: {exc}")
 
         kwargs["callback"] = on_step
-        if "callback_steps" in _params:
-            kwargs["callback_steps"] = 1
+        if CALLBACK_STEPS_KW:
+            kwargs["callback_steps"] = 1  # popped without a default: `i % None` would fail
     else:
         job.stage("latent", None)
 

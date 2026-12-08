@@ -41,7 +41,7 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     available: true,
     // Text goes through text → image (HunyuanDiT, installed with the model since recipe revision 4).
     capabilities: { text: true, image: true, multiview: false, texture: true },
-    generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: [] },
+    generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: ['surface'] },
     defaultUrl: 'http://127.0.0.1:8081',
     docsUrl: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2',
   },
