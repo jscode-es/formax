@@ -2204,6 +2204,8 @@
     "flatModel": "Ereduak ez du altuerarik: ezin zaio hezurdurarik egokitu.",
     "skeletonName": "Hezurdura",
     "autoRigDone": "Hezurdura humanoidea sortu da. Berrikusi hezurren kokapena sarea lotu aurretik.",
+    "autoRigTurned": "Pertsonaia ez zegoen aurrez aurre: hezurdura {{degrees}}° biratu da egokitzeko. Berrikusi hezurrak sarea lotu aurretik.",
+    "autoRigTurnedUnsure": "Ez dago argi pertsonaia nora begira dagoen: hezurdura {{degrees}}° biratu da. Berrikusi hezurrak; alderantziz badaude, biratu eredua eta sortu berriro hezurdura.",
     "boneName": "Hezurra",
     "selectArmature": "Hautatu hezurdura bat edo haren hezurretako bat.",
     "mirrored_one": "Hezur {{count}} ispilatu da",

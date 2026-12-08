@@ -2123,6 +2123,8 @@
     "flatModel": "El modelo no tiene altura: no se puede ajustar un esqueleto.",
     "skeletonName": "Esqueleto",
     "autoRigDone": "Esqueleto humanoide creado. Revisa la posición de los huesos antes de vincular la malla.",
+    "autoRigTurned": "El personaje no miraba de frente: el esqueleto se ha girado {{degrees}}° para encajar. Revisa los huesos antes de vincular la malla.",
+    "autoRigTurnedUnsure": "No está claro hacia dónde mira el personaje: el esqueleto se ha girado {{degrees}}°. Revisa los huesos; si quedan al revés, gira el modelo y vuelve a crear el esqueleto.",
     "boneName": "Hueso",
     "selectArmature": "Selecciona un esqueleto o uno de sus huesos.",
     "mirrored_one": "{{count}} hueso reflejado",

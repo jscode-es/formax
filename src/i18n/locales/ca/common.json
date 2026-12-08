@@ -2204,6 +2204,8 @@
     "flatModel": "El model no té alçada: no s'hi pot ajustar un esquelet.",
     "skeletonName": "Esquelet",
     "autoRigDone": "Esquelet humanoide creat. Revisa la posició dels ossos abans de vincular la malla.",
+    "autoRigTurned": "El personatge no mirava de cara: l'esquelet s'ha girat {{degrees}}° perquè encaixi. Revisa els ossos abans de vincular la malla.",
+    "autoRigTurnedUnsure": "No és clar cap on mira el personatge: l'esquelet s'ha girat {{degrees}}°. Revisa els ossos; si queden al revés, gira el model i torna a crear l'esquelet.",
     "boneName": "Os",
     "selectArmature": "Selecciona un esquelet o un dels seus ossos.",
     "mirrored_one": "{{count}} os emmirallat",

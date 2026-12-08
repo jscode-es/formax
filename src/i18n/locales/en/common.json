@@ -2123,6 +2123,8 @@
     "flatModel": "The model has no height: a skeleton cannot be fitted.",
     "skeletonName": "Skeleton",
     "autoRigDone": "Humanoid skeleton created. Check the bone positions before binding the mesh.",
+    "autoRigTurned": "The character was not facing forward: the skeleton was turned {{degrees}}° to fit. Check the bones before binding the mesh.",
+    "autoRigTurnedUnsure": "It is unclear which way the character faces: the skeleton was turned {{degrees}}°. Check the bones; if they are backwards, rotate the model and create the skeleton again.",
     "boneName": "Bone",
     "selectArmature": "Select a skeleton or one of its bones.",
     "mirrored_one": "{{count}} bone mirrored",

@@ -2204,6 +2204,8 @@
     "flatModel": "Le modèle n'a pas de hauteur : impossible d'y ajuster un squelette.",
     "skeletonName": "Squelette",
     "autoRigDone": "Squelette humanoïde créé. Vérifiez la position des os avant de lier le maillage.",
+    "autoRigTurned": "Le personnage ne faisait pas face : le squelette a été tourné de {{degrees}}° pour s'ajuster. Vérifiez les os avant de lier le maillage.",
+    "autoRigTurnedUnsure": "L'orientation du personnage n'est pas claire : le squelette a été tourné de {{degrees}}°. Vérifiez les os ; s'ils sont à l'envers, tournez le modèle et recréez le squelette.",
     "boneName": "Os",
     "selectArmature": "Sélectionnez un squelette ou l'un de ses os.",
     "mirrored_one": "{{count}} os symétrisé",

@@ -2204,6 +2204,8 @@
     "flatModel": "Das Modell hat keine Höhe: Es kann kein Skelett angepasst werden.",
     "skeletonName": "Skelett",
     "autoRigDone": "Humanoides Skelett erstellt. Prüfe die Knochenpositionen, bevor du das Mesh bindest.",
+    "autoRigTurned": "Die Figur schaute nicht nach vorn: Das Skelett wurde um {{degrees}}° gedreht, damit es passt. Prüfe die Knochen, bevor du das Mesh bindest.",
+    "autoRigTurnedUnsure": "Unklar, wohin die Figur schaut: Das Skelett wurde um {{degrees}}° gedreht. Prüfe die Knochen; sind sie verkehrt herum, drehe das Modell und erstelle das Skelett neu.",
     "boneName": "Knochen",
     "selectArmature": "Wähle ein Skelett oder einen seiner Knochen aus.",
     "mirrored_one": "{{count}} Knochen gespiegelt",

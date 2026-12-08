@@ -2204,6 +2204,8 @@
     "flatModel": "Il modello non ha altezza: impossibile adattargli uno scheletro.",
     "skeletonName": "Scheletro",
     "autoRigDone": "Scheletro umanoide creato. Controlla la posizione delle ossa prima di collegare la mesh.",
+    "autoRigTurned": "Il personaggio non era rivolto in avanti: lo scheletro è stato ruotato di {{degrees}}° per adattarsi. Controlla le ossa prima di collegare la mesh.",
+    "autoRigTurnedUnsure": "Non è chiaro dove guardi il personaggio: lo scheletro è stato ruotato di {{degrees}}°. Controlla le ossa; se sono al contrario, ruota il modello e ricrea lo scheletro.",
     "boneName": "Osso",
     "selectArmature": "Seleziona uno scheletro o una delle sue ossa.",
     "mirrored_one": "{{count}} osso specchiato",

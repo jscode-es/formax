@@ -2,7 +2,7 @@ import { buildBones, mirrorName, boneWorlds, eulerXYZ, type BoneSpec, type V3 } 
 import { composeTRS, invert, multiply } from '@/geometry/mesh/transform'
 import { createArmatureNode, createBoneNode, createGroupNode } from '../project/factory'
 import { addNode, removeNodes, updateNode } from '../project/scene-ops'
-import type { BoneNode, Scene } from '../project/types'
+import type { BoneNode, Scene, Transform } from '../project/types'
 import type { Command } from './command'
 
 const uniqueName = (scene: Scene, name: string) => {
@@ -14,8 +14,8 @@ const uniqueName = (scene: Scene, name: string) => {
 }
 
 /** A skeleton from bone specs in armature space (auto-rig) — the armature sits at the origin. */
-export function addSkeleton(name: string, specs: readonly BoneSpec[]): Command {
-  const armature = createArmatureNode(name)
+export function addSkeleton(name: string, specs: readonly BoneSpec[], transform?: Partial<Transform>): Command {
+  const armature = createArmatureNode(name, transform)
   const built = buildBones(specs)
   const nodes = new Map<string, BoneNode>()
   for (const b of built) nodes.set(b.name, createBoneNode(b.name, b.length, { position: b.position, rotation: b.rotation }))

@@ -10,8 +10,9 @@ import type { Scene } from '@/core/project/types'
 import { worldMatrix } from '@/core/project/world'
 import { invert, transformPositions } from '@/geometry/mesh/transform'
 import { fitHumanoid } from '@/geometry/rig/fit'
+import { humanoidFacing, toFacingFrame } from '@/geometry/rig/orient'
 import { fitQuadruped } from '@/geometry/rig/quadruped'
-import { BONE_NAMINGS, renameBones, type BoneNaming } from '@/geometry/rig/naming'
+import { BONE_NAMINGS, boneSide, renameBones, type BoneNaming } from '@/geometry/rig/naming'
 import type { Box } from '@/geometry/rig/rig'
 import i18n from '@/i18n'
 import { toast } from '@/lib/notify/toast'
@@ -49,6 +50,18 @@ function selectionGeometry(scene: Scene, ids: readonly string[]): { box: Box; po
   return { box: { min, max }, positions }
 }
 
+function boundsOf(p: Float32Array): Box {
+  const min: [number, number, number] = [Infinity, Infinity, Infinity]
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < p.length; i += 3) {
+    for (let a = 0; a < 3; a++) {
+      min[a] = Math.min(min[a]!, p[i + a]!)
+      max[a] = Math.max(max[a]!, p[i + a]!)
+    }
+  }
+  return { min, max }
+}
+
 /** The armature a node belongs to (itself, or the ancestor armature of a bone). */
 export function armatureOf(scene: Scene, id: string | null): string | null {
   let cur = id
@@ -75,9 +88,24 @@ export function autoRig(): void {
   const naming = values['rigging.boneNaming'] as BoneNaming | undefined
   const scheme: BoneNaming = naming && BONE_NAMINGS.includes(naming) ? naming : 'formax'
   // Quadrupeds keep their own names (engines have no standard quadruped rig to match).
-  const specs = type === 'quadruped' ? fitQuadruped(positions, box) : renameBones(fitHumanoid(positions, box, { fingers }), scheme)
-  doc().execute(addSkeleton(t('rig.skeletonName'), specs))
-  toast.success(t(type === 'quadruped' ? 'rig.autoRigDoneQuadruped' : 'rig.autoRigDone'))
+  if (type === 'quadruped') {
+    doc().execute(addSkeleton(t('rig.skeletonName'), fitQuadruped(positions, box)))
+    return void toast.success(t('rig.autoRigDoneQuadruped'))
+  }
+  // Generated characters often come in sideways or back to the camera: fit the skeleton in the
+  // character's own frame (facing +Z) and turn the armature to match, so the mesh is untouched.
+  const facing = humanoidFacing(positions, box)
+  if (Math.abs(facing.yaw) < 1e-6) {
+    doc().execute(addSkeleton(t('rig.skeletonName'), renameBones(fitHumanoid(positions, box, { fingers }), scheme)))
+  } else {
+    const pivot: [number, number, number] = [(box.min[0] + box.max[0]) / 2, 0, (box.min[2] + box.max[2]) / 2]
+    const local = toFacingFrame(positions, pivot, facing.yaw)
+    const specs = renameBones(fitHumanoid(local, boundsOf(local), { fingers }), scheme)
+    doc().execute(addSkeleton(t('rig.skeletonName'), specs, { position: pivot, rotation: [0, facing.yaw, 0] }))
+  }
+  if (Math.abs(facing.yaw) < 1e-6) return void toast.success(t('rig.autoRigDone'))
+  const turn = Math.round((facing.yaw * 180) / Math.PI)
+  toast.success(t(facing.sure ? 'rig.autoRigTurned' : 'rig.autoRigTurnedUnsure', { degrees: turn }))
 }
 
 /** Child of the selected bone; with an armature selected, a bone at its root; otherwise a new armature. */
@@ -134,8 +162,8 @@ export function bindSelection(): void {
   if (!boneIds.length) return void toast.info(t('rig.noBones'))
   const bones = boneIds.map((id) => {
     const m = worldMatrix(scene, id)
-    const b = scene.nodes[id] as { length: number }
-    return { m, head: [m[12]!, m[13]!, m[14]!] as [number, number, number], tail: [m[12]! + m[4]! * b.length, m[13]! + m[5]! * b.length, m[14]! + m[6]! * b.length] as [number, number, number] }
+    const b = scene.nodes[id] as { length: number; name: string }
+    return { m, side: boneSide(b.name), head: [m[12]!, m[13]!, m[14]!] as [number, number, number], tail: [m[12]! + m[4]! * b.length, m[13]! + m[5]! * b.length, m[14]! + m[6]! * b.length] as [number, number, number] }
   })
   const inverseBind = new Float32Array(bones.length * 16)
   bones.forEach((b, i) => inverseBind.set(invert(b.m)!, i * 16))

@@ -2204,6 +2204,8 @@
     "flatModel": "O modelo non ten altura: non se lle pode axustar un esqueleto.",
     "skeletonName": "Esqueleto",
     "autoRigDone": "Esqueleto humanoide creado. Revisa a posición dos ósos antes de vincular a malla.",
+    "autoRigTurned": "O personaxe non miraba de fronte: o esqueleto xirouse {{degrees}}° para encaixar. Revisa os ósos antes de vincular a malla.",
+    "autoRigTurnedUnsure": "Non está claro cara a onde mira o personaxe: o esqueleto xirouse {{degrees}}°. Revisa os ósos; se quedan ao revés, xira o modelo e volve crear o esqueleto.",
     "boneName": "Óso",
     "selectArmature": "Selecciona un esqueleto ou un dos seus ósos.",
     "mirrored_one": "{{count}} óso reflectido",

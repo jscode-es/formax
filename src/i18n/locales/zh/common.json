@@ -2204,6 +2204,8 @@
     "flatModel": "模型没有高度：无法适配骨骼。",
     "skeletonName": "骨骼",
     "autoRigDone": "已创建人形骨骼。绑定网格前请检查骨骼位置。",
+    "autoRigTurned": "角色没有面向前方：骨架已旋转 {{degrees}}° 以对齐。绑定网格前请检查骨骼。",
+    "autoRigTurnedUnsure": "无法确定角色的朝向：骨架已旋转 {{degrees}}°。请检查骨骼；如果方向相反，请旋转模型并重新创建骨架。",
     "boneName": "骨骼",
     "selectArmature": "选择骨架或其中一根骨骼。",
     "mirrored_one": "已镜像 {{count}} 根骨骼",
