@@ -7,6 +7,7 @@ import { Icon, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from
 import { executeCommand } from '@/lib/commands/app-commands'
 import { getProvider } from '@/ai/providers/registry'
 import { AiTaskButton } from '@/components/ai/AiTaskButton'
+import { GALLERY_DRAG_TYPE, useImageDrop } from '@/components/ai/useImageDrop'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { planBatch } from '@/core/ai/style'
 import { effectiveTab, pickReference, pickReferences, supportedTabs } from '@/lib/ai/generate'
@@ -19,11 +20,12 @@ import { MAX_BATCH_IMAGES, useAiStore, type AiInputTab, type AiStudio, type Refe
 
 const VIEWS: ReferenceView[] = ['front', 'back', 'left', 'right', 'top']
 
-function DropSlot({ label, image, onPick, onClear, tall }: { label: string; image?: ReferenceImage | null; onPick: () => void; onClear: () => void; tall?: boolean }) {
+function DropSlot({ label, image, onPick, onClear, onDropImages, tall }: { label: string; image?: ReferenceImage | null; onPick: () => void; onClear: () => void; onDropImages: (images: ReferenceImage[]) => void; tall?: boolean }) {
   const { t } = useTranslation()
+  const { dragging, handlers } = useImageDrop(onDropImages)
   return (
-    <div className={tall ? 'drop-slot-wrap tall' : 'drop-slot-wrap'}>
-      <button type="button" className={image ? 'drop-slot filled' : 'drop-slot'} onClick={onPick} title={image?.name}>
+    <div className={tall ? 'drop-slot-wrap tall' : 'drop-slot-wrap'} {...handlers}>
+      <button type="button" className={`${image ? 'drop-slot filled' : 'drop-slot'}${dragging ? ' dragover' : ''}`} onClick={onPick} title={image?.name}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
           <img src={image.previewUrl} alt={label} draggable={false} />
@@ -106,12 +108,25 @@ export function AiReferences() {
   )
 
   const batchCount = tab === 'text' && batchMode ? planBatch(prompt, variants, null, 0).length : tab === 'batch' ? images.length : 0
+  const batchDrop = useImageDrop((imgs) => addImages(imgs))
+  /** Several images dropped on one view: that view first, then the empty ones in order. */
+  const dropOnViews = (view: ReferenceView, imgs: ReferenceImage[]) => {
+    const [first, ...rest] = imgs
+    if (first) setView(view, first)
+    const empty = VIEWS.filter((v) => v !== view && !views[v])
+    rest.slice(0, empty.length).forEach((img, i) => setView(empty[i]!, img))
+  }
 
   return (
     <div className="ai-references">
       <Tabs value={studio} onValueChange={(v) => setStudio(v as AiStudio)}>
         <TabsList fullWidth size="sm" className="ai-studio-tabs">
-          <TabsTrigger value="model" size="sm">
+          <TabsTrigger
+            value="model"
+            size="sm"
+            // An image dragged from the gallery opens the 3D tab, so it can be dropped on a view.
+            onDragEnter={(e: React.DragEvent) => Array.from(e.dataTransfer.types).includes(GALLERY_DRAG_TYPE) && setStudio('model')}
+          >
             {t('ai.studio.model')}
           </TabsTrigger>
           <TabsTrigger value="image" size="sm">
@@ -156,12 +171,12 @@ export function AiReferences() {
         </TabsContent>
 
         <TabsContent value="single" className="ai-tab">
-          <DropSlot label={t('ai.dropImage')} image={single} tall onPick={() => void pickReference().then((img) => img && setSingle(img))} onClear={() => setSingle(null)} />
+          <DropSlot label={t('ai.dropImage')} image={single} tall onPick={() => void pickReference().then((img) => img && setSingle(img))} onClear={() => setSingle(null)} onDropImages={(imgs) => setSingle(imgs[0]!)} />
           <ImageChecks image={single} />
         </TabsContent>
 
         <TabsContent value="batch" className="ai-tab">
-          <div className="ai-image-batch">
+          <div className={batchDrop.dragging ? 'ai-image-batch dragover' : 'ai-image-batch'} {...batchDrop.handlers}>
             {/* Empty: the same large drop area as "One view". With images: thumbnails plus an add tile. */}
             {images.length === 0 && (
               <div className="drop-slot-wrap tall">
@@ -209,6 +224,7 @@ export function AiReferences() {
                 image={views[v]}
                 onPick={() => void pickReference().then((img) => img && setView(v, img))}
                 onClear={() => setView(v, null)}
+                onDropImages={(imgs) => dropOnViews(v, imgs)}
               />
             ))}
           </div>

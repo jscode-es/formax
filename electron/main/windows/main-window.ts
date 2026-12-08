@@ -64,6 +64,15 @@ export function createMainWindow(isDev: boolean): BrowserWindow {
   win.on('maximize', sendMaximized)
   win.on('unmaximize', sendMaximized)
 
+  // A file dropped outside a drop target would load it in place of the app: stay on the app's page.
+  win.webContents.on('will-navigate', (e, url) => {
+    try {
+      if (new URL(url).origin !== new URL(win.webContents.getURL()).origin) e.preventDefault()
+    } catch {
+      e.preventDefault()
+    }
+  })
+
   // External links open in the system browser, never inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('http')) void shell.openExternal(url)

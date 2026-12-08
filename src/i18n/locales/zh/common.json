@@ -522,7 +522,8 @@
       "notInstalled": "未安装",
       "installHint": "安装 {{name}} 以绘制图像。",
       "manageModels": "管理模型"
-    }
+    },
+    "dropSkipped": "已跳过 {{n}} 个不是 PNG、JPG 或 WebP 图像的文件。"
   },
   "timeline": {
     "view": "视图",

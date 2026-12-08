@@ -522,7 +522,8 @@
       "notInstalled": "未インストール",
       "installHint": "画像を描くには {{name}} をインストールしてください。",
       "manageModels": "モデルを管理"
-    }
+    },
+    "dropSkipped": "PNG・JPG・WebP 画像ではないファイル {{n}} 件をスキップしました。"
   },
   "timeline": {
     "view": "表示",

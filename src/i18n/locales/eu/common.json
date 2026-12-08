@@ -522,7 +522,8 @@
       "notInstalled": "instalatu gabe",
       "installHint": "Instalatu {{name}} irudiak marrazteko.",
       "manageModels": "Kudeatu ereduak"
-    }
+    },
+    "dropSkipped": "{{n}} fitxategi ez dira PNG, JPG edo WebP irudiak eta ez dira kontuan hartu."
   },
   "timeline": {
     "view": "Ikuspegia",

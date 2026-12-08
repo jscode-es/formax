@@ -522,7 +522,8 @@
       "notInstalled": "non installé",
       "installHint": "Installez {{name}} pour dessiner des images.",
       "manageModels": "Gérer les modèles"
-    }
+    },
+    "dropSkipped": "{{n}} fichier(s) ne sont pas des images PNG, JPG ou WebP et ont été ignorés."
   },
   "timeline": {
     "view": "Affichage",

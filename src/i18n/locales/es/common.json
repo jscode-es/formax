@@ -507,7 +507,8 @@
       "notInstalled": "no instalado",
       "installHint": "Instala {{name}} para dibujar imágenes.",
       "manageModels": "Gestionar modelos"
-    }
+    },
+    "dropSkipped": "{{n}} archivo(s) no son imágenes PNG, JPG o WebP y se han ignorado."
   },
   "timeline": {
     "view": "Vista",

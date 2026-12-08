@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, Textarea } from '@kivora/nextjs'
 import { AiTaskButton } from '@/components/ai/AiTaskButton'
+import { GALLERY_DRAG_TYPE } from '@/components/ai/useImageDrop'
 import { AppSelect } from '@/components/ui/AppSelect'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { modelFromImage, saveImage, splitTurnaround, sendToSingle, sendToView } from '@/lib/ai/image-studio'
@@ -59,7 +60,16 @@ function GalleryItem({ img, index }: { img: ReferenceImage; index: number }) {
     <div className="ai-gallery-item">
       <div className="ai-gallery-thumb" title={img.name}>
         {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
-        <img src={img.previewUrl} alt={img.name} draggable={false} />
+        <img
+          src={img.previewUrl}
+          alt={img.name}
+          draggable
+          onDragStart={(e) => {
+            // Dragged onto a reference slot (one view, multiview, batch) it is used there.
+            e.dataTransfer.setData(GALLERY_DRAG_TYPE, String(index))
+            e.dataTransfer.effectAllowed = 'copy'
+          }}
+        />
         <button type="button" className="drop-slot-clear" aria-label={t('ai.image.remove')} onClick={() => remove(index)}>
           <Icon icon={X} size={12} />
         </button>

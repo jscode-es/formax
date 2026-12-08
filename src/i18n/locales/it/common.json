@@ -522,7 +522,8 @@
       "notInstalled": "non installato",
       "installHint": "Installa {{name}} per disegnare immagini.",
       "manageModels": "Gestisci modelli"
-    }
+    },
+    "dropSkipped": "{{n}} file non sono immagini PNG, JPG o WebP e sono stati ignorati."
   },
   "timeline": {
     "view": "Vista",

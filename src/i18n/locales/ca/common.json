@@ -522,7 +522,8 @@
       "notInstalled": "no instal·lat",
       "installHint": "Instal·la {{name}} per dibuixar imatges.",
       "manageModels": "Gestiona els models"
-    }
+    },
+    "dropSkipped": "{{n}} fitxer(s) no són imatges PNG, JPG o WebP i s'han ignorat."
   },
   "timeline": {
     "view": "Visualització",

@@ -522,7 +522,8 @@
       "notInstalled": "इंस्टॉल नहीं",
       "installHint": "छवियाँ बनाने के लिए {{name}} इंस्टॉल करें।",
       "manageModels": "मॉडल प्रबंधित करें"
-    }
+    },
+    "dropSkipped": "{{n}} फ़ाइलें PNG, JPG या WebP छवियाँ नहीं हैं और छोड़ दी गईं।"
   },
   "timeline": {
     "view": "दृश्य",

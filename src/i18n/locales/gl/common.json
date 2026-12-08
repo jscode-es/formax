@@ -522,7 +522,8 @@
       "notInstalled": "non instalado",
       "installHint": "Instala {{name}} para debuxar imaxes.",
       "manageModels": "Xestionar modelos"
-    }
+    },
+    "dropSkipped": "{{n}} ficheiro(s) non son imaxes PNG, JPG ou WebP e ignoráronse."
   },
   "timeline": {
     "view": "Vista",

@@ -522,7 +522,8 @@
       "notInstalled": "غير مثبت",
       "installHint": "ثبّت {{name}} لرسم الصور.",
       "manageModels": "إدارة النماذج"
-    }
+    },
+    "dropSkipped": "تم تجاهل {{n}} ملف ليست صور PNG أو JPG أو WebP."
   },
   "timeline": {
     "view": "عرض",

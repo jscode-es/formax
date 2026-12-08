@@ -507,7 +507,8 @@
       "notInstalled": "not installed",
       "installHint": "Install {{name}} to draw images.",
       "manageModels": "Manage models"
-    }
+    },
+    "dropSkipped": "{{n}} file(s) are not PNG, JPG or WebP images and were skipped."
   },
   "timeline": {
     "view": "View",

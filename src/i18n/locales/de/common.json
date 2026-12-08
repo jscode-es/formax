@@ -522,7 +522,8 @@
       "notInstalled": "nicht installiert",
       "installHint": "Installiere {{name}}, um Bilder zu zeichnen.",
       "manageModels": "Modelle verwalten"
-    }
+    },
+    "dropSkipped": "{{n}} Datei(en) sind keine PNG-, JPG- oder WebP-Bilder und wurden übersprungen."
   },
   "timeline": {
     "view": "Ansicht",
