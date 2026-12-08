@@ -107,7 +107,7 @@ export async function quadRemeshMeshes(opts: { nodeIds?: readonly string[]; face
       continue
     }
     const result = { positions: out.positions, indices: out.indices, quads: out.quadFlags }
-    const { selectAfter, ...command } = addSiblingMesh(node.id, { ...result, normals: computeNormals(result) }, `${node.name} quads`)
+    const { selectAfter, ...command } = addSiblingMesh(node.id, { ...result, normals: computeNormals(result) }, `${node.name} quads`, undefined, { inheritTexture: true })
     useDocumentStore.getState().execute({ ...command, labelKey: 'history.quadRemesh' })
     const faces = out.quads + out.triangles + out.others
     runs.push({ sourceId: node.id, newId: selectAfter![0]!, faces, quadPercent: faces ? Math.round((out.quads / faces) * 100) : 0 })

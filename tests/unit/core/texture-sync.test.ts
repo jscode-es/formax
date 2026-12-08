@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addPrimitive, keepTexture, replaceNodeMesh, retextureMesh, setMaterialMaps } from '@/core/commands/scene-commands'
+import { addPrimitive, addSiblingMesh, keepTexture, replaceNodeMesh, retextureMesh, setMaterialMaps } from '@/core/commands/scene-commands'
 import { createProject, createTexture } from '@/core/project/factory'
 import { textureOutOfDate } from '@/core/project/scene-ops'
 import { nextAutoTransfer } from '@/lib/texture/auto-transfer'
@@ -29,6 +29,18 @@ describe('out-of-date textures', () => {
     // A second change still points at the mesh the texture was made for.
     const again = replaceNodeMesh(id, createSphere(0.5, 6, 3)).apply(remeshed)
     expect(node(again, id).textureMesh).toBe(before)
+  })
+
+  it('lets a quad remesh of a textured model take its texture by transfer', () => {
+    const { scene, id } = texturedCube()
+    const withTexture = addSiblingMesh(id, createSphere(0.5, 8, 4), 'Cubo quads', 'quads', { inheritTexture: true }).apply(scene)
+    expect(node(withTexture, 'quads').materialId).toBe(node(scene, id).materialId)
+    expect(node(withTexture, 'quads').textureMesh).toBe(node(scene, id).meshId)
+    expect(textureOutOfDate(withTexture, 'quads')).toBe(true)
+    // Manual retopology keeps its plain cage material.
+    const cage = addSiblingMesh(id, createSphere(0.5, 8, 4), 'Cubo retopo', 'cage').apply(scene)
+    expect(node(cage, 'cage').materialId).not.toBe(node(scene, id).materialId)
+    expect(textureOutOfDate(cage, 'cage')).toBe(false)
   })
 
   it('leaves untextured meshes alone', () => {

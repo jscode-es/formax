@@ -8,7 +8,7 @@ import type { MeshData } from '@/geometry/mesh/mesh-data'
 function halves(size: number, topIsHighV: boolean): SourceMap {
   const data = new Uint8ClampedArray(size * size * 4)
   for (let y = 0; y < size; y++) {
-    const v = 1 - (y + 0.5) / size
+    const v = (y + 0.5) / size
     const top = topIsHighV ? v > 0.5 : v < 0.5
     for (let x = 0; x < size; x++) data.set(top ? [255, 0, 0, 255] : [0, 0, 255, 255], (y * size + x) * 4)
   }
@@ -18,7 +18,7 @@ function halves(size: number, topIsHighV: boolean): SourceMap {
 /** Colour of an RGBA image at a UV (nearest texel). */
 function at(rgba: Uint8ClampedArray, size: number, u: number, v: number): number[] {
   const x = Math.min(size - 1, Math.max(0, Math.floor(u * size)))
-  const y = Math.min(size - 1, Math.max(0, Math.floor((1 - v) * size)))
+  const y = Math.min(size - 1, Math.max(0, Math.floor(v * size)))
   return Array.from(rgba.subarray((y * size + x) * 4, (y * size + x) * 4 + 4))
 }
 
@@ -57,6 +57,26 @@ describe('texture transfer', () => {
       checked++
     }
     expect(checked).toBeGreaterThan(50)
+  })
+
+  it('reads and writes texels in the glTF UV convention (row 0 = v 0)', () => {
+    // A square whose source UVs fill the image and whose target UVs use only its top half:
+    // the colour at source v must land at target v / 2, read from image row v (not 1 − v).
+    const plane = (vScale: number): MeshData => ({
+      positions: new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]),
+      indices: new Uint32Array([0, 1, 2, 0, 2, 3]),
+      normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]),
+      uvs: new Float32Array([0, 0, 1, 0, 1, vScale, 0, vScale]),
+    })
+    const size = 32
+    const data = new Uint8ClampedArray(size * size * 4)
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) data.set([Math.round((y / (size - 1)) * 255), 0, 0, 255], (y * size + x) * 4)
+    const out = transferMaps(plane(1), { c: { width: size, height: size, data } }, plane(0.5), { size, cage: 0.01 })
+    // Target v = 0.375 ↔ source v = 0.75: image row 0.75 of the source, red about 190.
+    expect(at(out.maps.c!, size, 0.5, 0.375)[0]).toBeGreaterThan(170)
+    expect(at(out.maps.c!, size, 0.5, 0.375)[0]).toBeLessThan(210)
+    // The bottom half of the target image is outside its UV layout.
+    expect(out.mask[Math.floor(0.75 * size) * size + size / 2]).toBe(0)
   })
 
   it('bakes bands of rows that merge into the whole image', () => {

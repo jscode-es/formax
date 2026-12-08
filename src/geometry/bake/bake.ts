@@ -70,9 +70,9 @@ export function bakeMaps(low: MeshData, high: MeshData, options: BakeOptions, on
   for (let t = 0; t < tris; t++) {
     const ia = li[t * 3]!, ib = li[t * 3 + 1]!, ic = li[t * 3 + 2]!
     // UV → pixel space (row 0 = top = v 1).
-    const ax = uv[ia * 2]! * N, ay = (1 - uv[ia * 2 + 1]!) * N
-    const bx = uv[ib * 2]! * N, by = (1 - uv[ib * 2 + 1]!) * N
-    const cx = uv[ic * 2]! * N, cy = (1 - uv[ic * 2 + 1]!) * N
+    const ax = uv[ia * 2]! * N, ay = uv[ia * 2 + 1]! * N
+    const bx = uv[ib * 2]! * N, by = uv[ib * 2 + 1]! * N
+    const cx = uv[ic * 2]! * N, cy = uv[ic * 2 + 1]! * N
     const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
     if (Math.abs(den) < 1e-12) continue
     const yMin = Math.max(r0, Math.floor(Math.min(ay, by, cy)))

@@ -606,7 +606,18 @@ export function addMeshNode(mesh: import('@/geometry/mesh/mesh-data').MeshData, 
  * New mesh next to `sourceId` with its transform (manual retopology, B10.3): same parent and
  * transform, so both share one local space. Selects nothing; returns its id in `selectAfter`.
  */
-export function addSiblingMesh(sourceId: string, mesh: import('@/geometry/mesh/mesh-data').MeshData, name: string, nodeId = newId('node')): Command {
+export function addSiblingMesh(
+  sourceId: string,
+  mesh: import('@/geometry/mesh/mesh-data').MeshData,
+  name: string,
+  nodeId = newId('node'),
+  /**
+   * A finished replacement of a textured source (quad remesh) takes the source's material and
+   * remembers the source mesh as the one its textures were made for, so the texture can be
+   * transferred to it (ADR 0035). Otherwise it gets a plain retopology material.
+   */
+  options: { inheritTexture?: boolean } = {},
+): Command {
   const meshId = newId('mesh')
   const material = createMaterial({ name, baseColor: '#7cc8b0', roughness: 0.7 })
   return {
@@ -617,6 +628,11 @@ export function addSiblingMesh(sourceId: string, mesh: import('@/geometry/mesh/m
       const source = scene.nodes[sourceId]
       if (!source) return scene
       const siblings = source.parentId ? scene.nodes[source.parentId]!.children : scene.rootIds
+      const inherited = options.inheritTexture && source.kind === 'mesh' ? keepTextureMesh(scene, { ...source, textureMesh: undefined }) : {}
+      if (source.kind === 'mesh' && inherited.textureMesh) {
+        const node = { ...createMeshNode(uniqueName(scene, name), meshId, source.materialId, source.transform), id: nodeId, textureMesh: source.textureMesh ?? source.meshId }
+        return addNode(putMesh(scene, meshId, mesh), node, source.parentId, siblings.indexOf(sourceId) + 1)
+      }
       const node = { ...createMeshNode(uniqueName(scene, name), meshId, material.id, source.transform), id: nodeId }
       return addNode(putMaterial(putMesh(scene, meshId, mesh), material), node, source.parentId, siblings.indexOf(sourceId) + 1)
     },

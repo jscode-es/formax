@@ -12,7 +12,7 @@ import { TriangleBVH } from '../spatial/bvh'
 export interface SourceMap {
   width: number
   height: number
-  /** RGBA, row 0 = top (v = 1). */
+  /** RGBA, row 0 = top (v = 0): the glTF UV convention every document mesh uses. */
   data: Uint8ClampedArray
   /** Tangent-space normal map (re-oriented instead of copied). */
   normal?: boolean
@@ -103,7 +103,7 @@ function basis(n: V3, t: V3, b: V3): { T: V3; B: V3 } {
 /** Bilinear sample with wrapping (RGBA, 0..255). */
 function sample(m: SourceMap, u: number, v: number, out: number[]): void {
   const x = u * m.width - 0.5
-  const y = (1 - v) * m.height - 0.5
+  const y = v * m.height - 0.5
   const x0 = Math.floor(x), y0 = Math.floor(y)
   const fx = x - x0, fy = y - y0
   const wrap = (i: number, n: number) => ((i % n) + n) % n
@@ -167,9 +167,9 @@ export function transferMaps(source: MeshData, maps: Record<string, SourceMap>, 
 
   for (let t = 0; t < tris; t++) {
     const ia = ti[t * 3]!, ib = ti[t * 3 + 1]!, ic = ti[t * 3 + 2]!
-    const ax = tuv[ia * 2]! * N, ay = (1 - tuv[ia * 2 + 1]!) * N
-    const bx = tuv[ib * 2]! * N, by = (1 - tuv[ib * 2 + 1]!) * N
-    const cx = tuv[ic * 2]! * N, cy = (1 - tuv[ic * 2 + 1]!) * N
+    const ax = tuv[ia * 2]! * N, ay = tuv[ia * 2 + 1]! * N
+    const bx = tuv[ib * 2]! * N, by = tuv[ib * 2 + 1]! * N
+    const cx = tuv[ic * 2]! * N, cy = tuv[ic * 2 + 1]! * N
     const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
     if (Math.abs(den) < 1e-12) continue
     const yMin = Math.max(r0, Math.floor(Math.min(ay, by, cy)))
