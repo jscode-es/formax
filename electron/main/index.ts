@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, session } from 'electron'
 import path from 'node:path'
 import { registerIpcHandlers } from './ipc'
 import { registerAppProtocol, registerSchemePrivileges } from './protocol'
@@ -37,6 +37,13 @@ void app.whenReady().then(async () => {
   await registerDevAppUserModelId()
   if (!isDev) {
     registerAppProtocol(path.join(app.getAppPath(), 'out'))
+  } else {
+    // Development: never reuse cached responses of the Next dev server. A reload (Ctrl+R) could
+    // otherwise start a web worker from a cached entry chunk that still points at old code.
+    session.defaultSession.webRequest.onHeadersReceived({ urls: ['http://localhost:*/*', 'http://127.0.0.1:*/*'] }, (details, callback) => {
+      const headers = Object.fromEntries(Object.entries(details.responseHeaders ?? {}).filter(([k]) => k.toLowerCase() !== 'cache-control'))
+      callback({ responseHeaders: { ...headers, 'Cache-Control': ['no-store'] } })
+    })
   }
   registerIpcHandlers()
   createMainWindow(isDev)
