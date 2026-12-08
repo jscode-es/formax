@@ -10,7 +10,7 @@ import type { Scene } from '@/core/project/types'
 import { worldMatrix } from '@/core/project/world'
 import { invert, transformPositions } from '@/geometry/mesh/transform'
 import { fitHumanoid } from '@/geometry/rig/fit'
-import { humanoidFacing, toFacingFrame } from '@/geometry/rig/orient'
+import { humanoidFacing, quadrupedFacing, toFacingFrame } from '@/geometry/rig/orient'
 import { fitQuadruped } from '@/geometry/rig/quadruped'
 import { BONE_NAMINGS, boneSide, renameBones, type BoneNaming } from '@/geometry/rig/naming'
 import type { Box } from '@/geometry/rig/rig'
@@ -88,22 +88,18 @@ export function autoRig(): void {
   const naming = values['rigging.boneNaming'] as BoneNaming | undefined
   const scheme: BoneNaming = naming && BONE_NAMINGS.includes(naming) ? naming : 'formax'
   // Quadrupeds keep their own names (engines have no standard quadruped rig to match).
-  if (type === 'quadruped') {
-    doc().execute(addSkeleton(t('rig.skeletonName'), fitQuadruped(positions, box)))
-    return void toast.success(t('rig.autoRigDoneQuadruped'))
-  }
   // Generated characters often come in sideways or back to the camera: fit the skeleton in the
   // character's own frame (facing +Z) and turn the armature to match, so the mesh is untouched.
-  const facing = humanoidFacing(positions, box)
+  const fit = (p: Float32Array, b: Box) => (type === 'quadruped' ? fitQuadruped(p, b) : renameBones(fitHumanoid(p, b, { fingers }), scheme))
+  const facing = type === 'quadruped' ? quadrupedFacing(positions, box) : humanoidFacing(positions, box)
+  const done = type === 'quadruped' ? 'rig.autoRigDoneQuadruped' : 'rig.autoRigDone'
   if (Math.abs(facing.yaw) < 1e-6) {
-    doc().execute(addSkeleton(t('rig.skeletonName'), renameBones(fitHumanoid(positions, box, { fingers }), scheme)))
-  } else {
-    const pivot: [number, number, number] = [(box.min[0] + box.max[0]) / 2, 0, (box.min[2] + box.max[2]) / 2]
-    const local = toFacingFrame(positions, pivot, facing.yaw)
-    const specs = renameBones(fitHumanoid(local, boundsOf(local), { fingers }), scheme)
-    doc().execute(addSkeleton(t('rig.skeletonName'), specs, { position: pivot, rotation: [0, facing.yaw, 0] }))
+    doc().execute(addSkeleton(t('rig.skeletonName'), fit(positions, box)))
+    return void toast.success(t(done))
   }
-  if (Math.abs(facing.yaw) < 1e-6) return void toast.success(t('rig.autoRigDone'))
+  const pivot: [number, number, number] = [(box.min[0] + box.max[0]) / 2, 0, (box.min[2] + box.max[2]) / 2]
+  const local = toFacingFrame(positions, pivot, facing.yaw)
+  doc().execute(addSkeleton(t('rig.skeletonName'), fit(local, boundsOf(local)), { position: pivot, rotation: [0, facing.yaw, 0] }))
   const turn = Math.round((facing.yaw * 180) / Math.PI)
   toast.success(t(facing.sure ? 'rig.autoRigTurned' : 'rig.autoRigTurnedUnsure', { degrees: turn }))
 }

@@ -16,7 +16,7 @@ El ajuste del humanoide (`fit.ts`) supone un personaje que mira a +Z con los bra
 - **Avisos:**
   - Cuando se gira el esqueleto, el usuario ve un aviso con los grados.
   - Si la detección es dudosa, el aviso le pide revisar los huesos. Si salen al revés, puede girar el modelo y crear el esqueleto otra vez.
-- El cuadrúpedo no cambia: su frente no se puede deducir de los pies de la misma forma.
+- **Cuadrúpedo** (`quadrupedFacing`, añadido el 2026-12-08): el eje largo del tronco, entre el 30 % y el 80 % de la altura, da el eje del cuerpo. La cabeza es la parte más alta, así que el 15 % superior de los puntos se inclina hacia el frente. Es dudoso si esa inclinación es menor que el 20 % del medio largo del tronco.
 
 ## Consecuencias
 - El esqueleto de un personaje girado tiene rotación en su nodo. Al exportarlo, los motores la reciben como la transformación de la raíz del rig.

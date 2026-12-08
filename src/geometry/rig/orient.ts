@@ -50,6 +50,31 @@ export function humanoidFacing(positions: Float32Array, box: Box): Facing {
   return { yaw, sure: sideClear && frontClear }
 }
 
+/**
+ * Which way a standing quadruped faces: the body is longer than wide (the long horizontal axis
+ * of the trunk, between 30 % and 80 % of the height) and the head is the highest part, so the
+ * points of the top band lean towards the front end.
+ */
+export function quadrupedFacing(positions: Float32Array, box: Box): Facing {
+  const h = box.max[1] - box.min[1]
+  const at = (f: number) => box.min[1] + f * h
+  const trunk = band(positions, at(0.3), at(0.8))
+  const alongX = trunk.ex > trunk.ez * 1.1
+  const sideClear = Math.max(trunk.ex, trunk.ez) > Math.min(trunk.ex, trunk.ez) * 1.1
+  // Mean position of the highest points along the long axis, against the trunk's middle.
+  let sum = 0, n = 0
+  for (let i = 0; i < positions.length; i += 3) {
+    if (positions[i + 1]! < at(0.85)) continue
+    sum += alongX ? positions[i]! - trunk.mx : positions[i + 2]! - trunk.mz
+    n++
+  }
+  const lean = n ? sum / n : 0
+  const half = alongX ? trunk.ex : trunk.ez
+  const ahead = lean >= 0 ? 1 : -1
+  const yaw = alongX ? (ahead * Math.PI) / 2 : ahead > 0 ? 0 : Math.PI
+  return { yaw, sure: sideClear && n > 0 && Math.abs(lean) > half * 0.2 }
+}
+
 /** Rotates `p` about the vertical axis through `pivot` by `-yaw` (into the character's frame). */
 export function toFacingFrame(p: Float32Array, pivot: V3, yaw: number): Float32Array {
   const c = Math.cos(yaw), s = Math.sin(yaw)
