@@ -91,3 +91,20 @@ describe('procedural motions', () => {
     expect(parseMotionPrompt('make it purple')).toBeNull()
   })
 })
+
+describe('motion keys are continuous', () => {
+  it('no bone component jumps between consecutive keys (no spin between keys)', () => {
+    for (const kind of ['walk', 'run', 'idle'] as const) {
+      for (const tpose of [false, true]) {
+        const r = generateMotion(skeleton(tpose), { kind, start: 1, fps: 24, seconds: 2 })
+        for (const [id, list] of r.rotation) {
+          for (let i = 1; i < list.length; i++) {
+            const a = list[i - 1]!.value, b = list[i]!.value
+            const jump = Math.max(...[0, 1, 2].map((k) => Math.abs(b[k]! - a[k]!)))
+            expect(jump, `${kind} ${tpose ? 'T' : 'A'} ${id} key ${i}`).toBeLessThan(1.2)
+          }
+        }
+      }
+    }
+  })
+})

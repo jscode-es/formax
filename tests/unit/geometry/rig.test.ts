@@ -78,4 +78,24 @@ describe('fitting the humanoid to the mesh', () => {
     const ua = specs.find((s) => s.name === 'UpperArm.L')!, la = specs.find((s) => s.name === 'LowerArm.L')!
     expect(la.head).toEqual(ua.tail)
   })
+
+  it('finds T-pose arms on cartoon proportions (arm span under 0.6 × the height)', () => {
+    const pts: number[] = []
+    const line = (a: number[], b: number[]) => {
+      for (let i = 0; i <= 80; i++) {
+        const t = i / 80
+        pts.push(a[0]! + (b[0]! - a[0]!) * t, a[1]! + (b[1]! - a[1]!) * t, a[2]! + (b[2]! - a[2]!) * t)
+      }
+    }
+    for (let k = -2; k <= 2; k++) line([k * 0.05, 0.8, 0], [k * 0.05, 1.25, 0]) // torso
+    for (let k = -4; k <= 4; k++) line([k * 0.06, 1.35, 0], [k * 0.06, 1.8, 0]) // big head
+    for (const s of [1, -1]) {
+      line([s * 0.1, 0, 0], [s * 0.1, 0.8, 0]) // leg
+      line([s * 0.15, 1.3, 0], [s * 0.48, 1.3, 0]) // short arm straight out
+    }
+    const box = { min: [-0.48, 0, -0.1] as [number, number, number], max: [0.48, 1.8, 0.1] as [number, number, number] }
+    const wrist = fitHumanoid(new Float32Array(pts), box).find((s) => s.name === 'LowerArm.L')!.tail
+    expect(Math.abs(wrist[0])).toBeGreaterThan(0.3)
+    expect(wrist[1]).toBeGreaterThan(1.2)
+  })
 })

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { boneSide } from '@/geometry/rig/naming'
 import { computeSkinWeights } from '@/geometry/rig/weights'
 
 const bones = [
@@ -44,5 +45,30 @@ describe('weight reach', () => {
     const heel = new Float32Array([0, 0, -0.05])
     const { joints, weights } = computeSkinWeights(heel, new Uint32Array([0, 0, 0]), foot)
     for (let k = 0; k < 4; k++) if (joints[k] === 1) expect(weights[k]).toBe(0)
+  })
+})
+
+describe('limb sides', () => {
+  it('a vertex between two close legs takes weight only from its own side', () => {
+    // Two parallel "legs" 0.1 apart; a vertex just left of the middle.
+    const positions = new Float32Array([0.005, 0.5, 0, -0.3, 0.5, 0])
+    const indices = new Uint32Array([0, 1, 0])
+    const bones = [
+      { head: [0.05, 1, 0] as [number, number, number], tail: [0.05, 0, 0] as [number, number, number], side: 'L' as const },
+      { head: [-0.05, 1, 0] as [number, number, number], tail: [-0.05, 0, 0] as [number, number, number], side: 'R' as const },
+    ]
+    const { joints, weights } = computeSkinWeights(positions, indices, bones)
+    expect(joints[0]).toBe(0)
+    expect(weights[0]).toBeCloseTo(1, 5)
+    const sided = computeSkinWeights(positions, indices, bones.map(({ head, tail }) => ({ head, tail })))
+    expect(sided.weights[1]).toBeGreaterThan(0.2) // without sides both legs pull it
+  })
+
+  it('reads the side from ForMax, Mixamo and generic names', () => {
+    expect(boneSide('Foot.L')).toBe('L')
+    expect(boneSide('mixamorig:RightFoot')).toBe('R')
+    expect(boneSide('thigh_l')).toBe('L')
+    expect(boneSide('Hips')).toBeUndefined()
+    expect(boneSide('Spine')).toBeUndefined()
   })
 })

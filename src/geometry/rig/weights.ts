@@ -4,6 +4,7 @@
  * than the nearest get nothing), optionally smoothed
  * over the mesh, then reduced to the 4 strongest influences (the glTF / GPU limit) summing to 1.
  * Vertices at the same position (UV seams) share weights, so seams never tear when posed.
+ * Bones with a side (.L / .R) only share a vertex with bones of the same side or of the middle.
  */
 import type { V3 } from './rig'
 
@@ -56,7 +57,7 @@ export function weld(positions: Float32Array): { map: Uint32Array; count: number
 export function computeSkinWeights(
   positions: Float32Array,
   indices: Uint32Array,
-  bones: readonly { head: V3; tail: V3 }[],
+  bones: readonly { head: V3; tail: V3; side?: 'L' | 'R' }[],
   opts: WeightOptions = {},
 ): { joints: Uint32Array; weights: Float32Array } {
   const nb = bones.length
@@ -68,19 +69,29 @@ export function computeSkinWeights(
   const eps = (0.05 * avgLen) ** 2 + 1e-12
   // Dense per-welded-vertex weights (count × bones).
   let dense = new Float32Array(count * nb)
+  const vertexSide: ('L' | 'R' | undefined)[] = new Array(count)
   for (let v = 0; v < count; v++) {
     const p: V3 = [rep[v * 3]!, rep[v * 3 + 1]!, rep[v * 3 + 2]!]
     let nearest = Infinity
+    let nearestBone = -1
     for (let b = 0; b < nb; b++) {
       const d2 = segmentDistance2(p, bones[b]!.head, bones[b]!.tail)
       dense[v * nb + b] = d2
-      if (d2 < nearest) nearest = d2
+      if (d2 < nearest) {
+        nearest = d2
+        nearestBone = b
+      }
     }
     const limit = (nearest + eps) * REACH * REACH
+    // A vertex of one limb never takes weight from the opposite one: with the legs (or an arm and
+    // the thigh) close together, the inner faces would stretch between both sides once posed.
+    const side = nearestBone >= 0 ? bones[nearestBone]!.side : undefined
+    vertexSide[v] = side
     let sum = 0
     for (let b = 0; b < nb; b++) {
       const d2 = dense[v * nb + b]!
-      const w = d2 + eps > limit ? 0 : 1 / ((d2 + eps) * (d2 + eps))
+      const other = side !== undefined && bones[b]!.side !== undefined && bones[b]!.side !== side
+      const w = other || d2 + eps > limit ? 0 : 1 / ((d2 + eps) * (d2 + eps))
       dense[v * nb + b] = w
       sum += w
     }
@@ -108,6 +119,14 @@ export function computeSkinWeights(
         }
       }
       dense = next
+    }
+  }
+  // Smoothing can carry weight across faces that join both limbs: drop it again.
+  if (passes && nb) {
+    for (let v = 0; v < count; v++) {
+      const side = vertexSide[v]
+      if (side === undefined) continue
+      for (let b = 0; b < nb; b++) if (bones[b]!.side !== undefined && bones[b]!.side !== side) dense[v * nb + b] = 0
     }
   }
   // Top 4 per welded vertex, normalized, copied to every vertex.

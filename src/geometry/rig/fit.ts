@@ -82,7 +82,17 @@ export function fitHumanoid(positions: Float32Array, box: Box, options: Humanoid
   const cx = (box.min[0] + box.max[0]) / 2
   const slab = h * 0.02
   const torso = h * 0.13 // half width that belongs to the body, not the arms
-  const tpose = box.max[0] - box.min[0] > 0.6 * h
+  // T-pose: the arms stretch out from the shoulders. The whole box is not enough for cartoon
+  // proportions (big head, short arms: the span is under 0.6 × the height), so also look for
+  // anything reaching far from the centre between 55 % and 92 % of the height, where arms
+  // hanging at the sides stay within the shoulders and the hair.
+  let reachOut = 0
+  for (let i = 0; i < positions.length; i += 3) {
+    const fy = (positions[i + 1]! - y0) / h
+    if (fy < 0.55 || fy > 0.92) continue
+    reachOut = Math.max(reachOut, Math.abs(positions[i]! - cx))
+  }
+  const tpose = box.max[0] - box.min[0] > 0.6 * h || reachOut > 0.25 * h
 
   // Joint name → refined position (heads are joints; tails are the next joint or an end point).
   const joints = new Map<string, V3>()

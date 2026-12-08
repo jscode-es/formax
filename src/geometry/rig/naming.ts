@@ -75,3 +75,14 @@ export function canonicalBoneName(name: string): string | null {
   // three.js loaders drop the colon ("mixamorig:Hips" → "mixamorigHips").
   return CANONICAL_BY_NAME.get(name.replace(/^.*[:|]/, '').replace(/^mixamorig_?/i, '').toLowerCase()) ?? null
 }
+
+/** Side of a bone from its name (ForMax, Mixamo, Unreal or a generic _l / Left prefix). */
+export function boneSide(name: string): 'L' | 'R' | undefined {
+  const c = canonicalBoneName(name)
+  if (c?.endsWith('.L')) return 'L'
+  if (c?.endsWith('.R')) return 'R'
+  const n = name.replace(/^.*[:|]/, '')
+  if (/(^left|[._ -]l$|[._]l[._])/i.test(n)) return 'L'
+  if (/(^right|[._ -]r$|[._]r[._])/i.test(n)) return 'R'
+  return undefined
+}

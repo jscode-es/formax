@@ -8,7 +8,7 @@
  * local rotation P⁻¹·Q·P·L (P: parent's rest rotation, L: the bone's rest local rotation).
  */
 import { canonicalBoneName } from './naming'
-import { eulerFromQuat, qaxis, qinv, qmul, qrot, quatFromEuler, type Quat, type Vec3 } from './quat'
+import { eulerFromQuat, qaxis, qinv, qmul, qrot, quatFromEuler, unwrapEuler, type Quat, type Vec3 } from './quat'
 
 export { eulerFromQuat, quatFromEuler, type Vec3 }
 
@@ -184,6 +184,19 @@ function pose(kind: MotionKind, t: number, rig: Rig, amt: number): Pose {
   }
 }
 
+/**
+ * The Euler angles of the same rotation closest to the previous key. Keys are interpolated per
+ * component, so a jump of a whole turn, or to the other equivalent XYZ triple
+ * (x + π, π − y, z + π), would spin the bone (and stretch the skin) between two keys.
+ */
+export function continuousEuler(e: Vec3, prev: Vec3 | null): Vec3 {
+  if (!prev) return e
+  const a = unwrapEuler(e, prev)
+  const b = unwrapEuler([e[0] + Math.PI, Math.PI - e[1], e[2] + Math.PI], prev)
+  const dist = (v: Vec3) => Math.abs(v[0] - prev[0]) + Math.abs(v[1] - prev[1]) + Math.abs(v[2] - prev[2])
+  return dist(b) < dist(a) ? b : a
+}
+
 /** Seconds per cycle at speed 1. */
 const CYCLE: Record<MotionKind, number> = { walk: 1.1, run: 0.7, idle: 4, jump: 1.2, wave: 1.6, dance: 1, nod: 1.2, shake: 1.2 }
 const LOOPING: Record<MotionKind, boolean> = { walk: true, run: true, idle: true, jump: false, wave: true, dance: true, nod: true, shake: true }
@@ -271,7 +284,7 @@ export function generateMotion(bones: readonly MotionBone[], opts: MotionOptions
       const parentRot = bone.parentId && world.has(bone.parentId) ? world.get(bone.parentId)!.rot : ([0, 0, 0, 1] as Quat)
       const localQ = qmul(qmul(qmul(qinv(parentRot), q), parentRot), quatFromEuler(bone.rotation))
       const list = rotation.get(id) ?? []
-      list.push({ frame, value: eulerFromQuat(localQ) })
+      list.push({ frame, value: continuousEuler(eulerFromQuat(localQ), list.length ? list[list.length - 1]!.value : null) })
       rotation.set(id, list)
     }
     if (hipsId && p.hips) {
