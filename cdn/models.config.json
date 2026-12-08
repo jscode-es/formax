@@ -1,82 +1,78 @@
 {
-  "$comment": "What the ForMax CDN serves for each AI model (ADR 0030). 'id' is the model's CDN id (shared/ai/model-names.ts maps it to the app's recipe) and its folder on the CDN; 'name' is its ForMax alias; 'folders' are weight folders relative to <userData>/ai/weights. Hosting weights is distributing them: every folder here must have its row in docs/legal/licensing.md, section 6 (Hunyuan3D-2 and DINOv3 are hosted by the owner's decision, with the conditions written there). Folders not listed keep coming from Hugging Face. 'required: true' makes the app download the model on its own at startup. Raise 'version' whenever the files change: published files are never replaced.",
-  "models": [
-    {
-      "id": "shape-medium",
-      "name": "ForMax Shape Medium",
-      "version": "1.0.0",
-      "required": true,
-      "minAppVersion": "0.1.0",
-      "folders": [
-        "tencent/Hunyuan3D-2mini",
-        "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled"
-      ]
-    },
-    {
-      "id": "shape-pro",
-      "name": "ForMax Shape Pro",
-      "version": "1.0.0",
-      "required": false,
-      "minAppVersion": "0.1.0",
-      "folders": [
-        "VAST-AI/TripoSG",
-        "madebyollin/sdxl-vae-fp16-fix",
-        "stabilityai/stable-diffusion-xl-base-1.0"
-      ]
-    },
-    {
-      "id": "shape-max",
-      "name": "ForMax Shape Max",
-      "version": "1.0.0",
-      "required": false,
-      "minAppVersion": "0.1.0",
-      "folders": [
-        "microsoft/TRELLIS-image-large",
-        "microsoft/TRELLIS-text-large",
-        "openai/clip-vit-large-patch14"
-      ]
-    },
-    {
-      "id": "paint-pro",
-      "name": "ForMax Paint Pro",
-      "version": "1.0.0",
-      "required": true,
-      "minAppVersion": "0.1.0",
-      "folders": [
-        "tencent/Hunyuan3D-2"
-      ]
-    },
-    {
-      "id": "paint-max",
-      "name": "ForMax Paint Max",
-      "version": "1.0.0",
-      "required": false,
-      "minAppVersion": "0.1.0",
-      "folders": [
-        "microsoft/TRELLIS.2-4B",
-        "facebook/dinov3-vitl16-pretrain-lvd1689m"
-      ]
-    },
-    {
-      "id": "image-pro",
-      "name": "ForMax Image Pro",
-      "version": "1.0.0",
-      "required": false,
-      "minAppVersion": "0.1.0",
-      "folders": [
-        "Tongyi-MAI/Z-Image-Turbo"
-      ]
-    },
-    {
-      "id": "image-lite",
-      "name": "ForMax Image Lite",
-      "version": "1.0.0",
-      "required": false,
-      "minAppVersion": "0.1.0",
-      "folders": [
-        "stabilityai/stable-diffusion-xl-base-1.0",
-        "madebyollin/sdxl-vae-fp16-fix"
-      ]
-    }
-  ]
+	"$comment": "What the ForMax CDN serves for each AI model (ADR 0030). 'id' is the model's CDN id (shared/ai/model-names.ts maps it to the app's recipe) and its folder on the CDN; 'name' is its ForMax alias; 'folders' are weight folders relative to <userData>/ai/weights. Hosting weights is distributing them: every folder here must have its row in docs/legal/licensing.md, section 6 (Hunyuan3D-2 and DINOv3 are hosted by the owner's decision, with the conditions written there). Folders not listed keep coming from Hugging Face. 'required: true' makes the app download the model on its own at startup. Raise 'version' whenever the files change: published files are never replaced.",
+	"models": [
+		{
+			"id": "shape-medium",
+			"name": "ForMax Shape Medium",
+			"version": "1.0.0",
+			"required": true,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				"tencent/Hunyuan3D-2mini",
+				"Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled"
+			]
+		},
+		{
+			"id": "shape-pro",
+			"name": "ForMax Shape Pro",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				"VAST-AI/TripoSG",
+				"madebyollin/sdxl-vae-fp16-fix",
+				"stabilityai/stable-diffusion-xl-base-1.0"
+			]
+		},
+		{
+			"id": "shape-max",
+			"name": "ForMax Shape Max",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				"microsoft/TRELLIS-image-large",
+				"microsoft/TRELLIS-text-large",
+				"openai/clip-vit-large-patch14"
+			]
+		},
+		{
+			"id": "paint-pro",
+			"name": "ForMax Paint Pro",
+			"version": "1.0.0",
+			"required": true,
+			"minAppVersion": "0.1.0",
+			"folders": ["tencent/Hunyuan3D-2"]
+		},
+		{
+			"id": "paint-max",
+			"name": "ForMax Paint Max",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				"microsoft/TRELLIS.2-4B",
+				"facebook/dinov3-vitl16-pretrain-lvd1689m"
+			]
+		},
+		{
+			"id": "image-pro",
+			"name": "ForMax Image Pro",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": ["Tongyi-MAI/Z-Image-Turbo"]
+		},
+		{
+			"id": "image-lite",
+			"name": "ForMax Image Lite",
+			"version": "1.0.0",
+			"required": true,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				"stabilityai/stable-diffusion-xl-base-1.0",
+				"madebyollin/sdxl-vae-fp16-fix"
+			]
+		}
+	]
 }
