@@ -24,6 +24,33 @@ sys.path.insert(0, os.getcwd())
 
 from formax_protocol import log, serve  # noqa: E402
 
+
+def _xformers_works() -> bool:
+    """The published xformers wheels have no kernels for some GPUs (e.g. Blackwell, sm_120)."""
+    try:
+        import torch
+        import xformers.ops as xops
+
+        q = torch.randn(1, 16, 2, 64, device="cuda", dtype=torch.float16)
+        xops.memory_efficient_attention(q, q, q)
+        return True
+    except Exception as e:  # noqa: BLE001
+        log(f"xformers unusable on this GPU, using PyTorch attention: {str(e).splitlines()[0]}")
+        return False
+
+
+if os.environ.get("ATTN_BACKEND") == "xformers" and not _xformers_works():
+    import xformers
+    import formax_xops
+
+    # Dense attention: PyTorch's SDPA. DINOv2 (image encoder): its plain attention path.
+    # Sparse attention only knows xformers/flash_attn: it gets the SDPA stand-in as xformers.ops.
+    os.environ["ATTN_BACKEND"] = "sdpa"
+    os.environ["SPARSE_ATTN_BACKEND"] = "xformers"
+    os.environ["XFORMERS_DISABLED"] = "1"
+    sys.modules["xformers.ops"] = formax_xops
+    xformers.ops = formax_xops
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--model_path", default="microsoft/TRELLIS-image-large")
 parser.add_argument("--text_model_path", default="")
@@ -137,7 +164,8 @@ def generate(job):
     slat_params = {"steps": min(steps, 50), "cfg_strength": 3.0}
     multi = len(images) > 1 and hasattr(pipeline, "inject_sampler_multi_image")
 
-    with torch.inference_mode():
+    # no_grad, not inference_mode: to_glb bakes the texture with autograd on these tensors.
+    with torch.no_grad():
         job.stage("preprocess", None)
         images = [pipeline.preprocess_image(im) for im in images]
         job.stage("condition", None)
@@ -176,7 +204,8 @@ def generate_text(job, p):
     steps = int(p["steps"])
     ss_params = {"steps": min(steps, 50), "cfg_strength": float(p["guidance"]) or 7.5}
     slat_params = {"steps": min(steps, 50), "cfg_strength": 7.5}
-    with torch.inference_mode():
+    # no_grad, not inference_mode: to_glb bakes the texture with autograd on these tensors.
+    with torch.no_grad():
         job.stage("condition", None)
         cond = pipeline.get_cond([prompt])
         torch.manual_seed(int(p["seed"]))

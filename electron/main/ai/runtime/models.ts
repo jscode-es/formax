@@ -42,6 +42,11 @@ export interface Recipe {
   skipRequirements?: boolean
   /** Extra pip packages after requirements.txt. */
   extraPackages: string[]
+  /**
+   * Git submodules of the source (a GitHub archive leaves them empty): archive URL pinned to the
+   * commit the parent points at, unpacked into `path` (relative to the source dir) before patches.
+   */
+  submodules?: { path: string; zip: string }[]
   /** Install the source as a package (pip install -e). */
   editable: boolean
   /** Native extensions compiled after the packages (cwd relative to the source dir), with `python <args>`. */
@@ -141,6 +146,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     python: '3.10',
     sourceZip: githubArchive('microsoft/TRELLIS', '193e0502b5cb3eb5997ec457d5340e95d09b158e'),
     sourceDir: 'TRELLIS-main',
+    // FlexiCubes (Apache-2.0), at the commit TRELLIS pins; the mesh decoder imports it.
+    submodules: [{ path: path.join('trellis', 'representations', 'mesh', 'flexicubes'), zip: githubArchive('MaxtirError/FlexiCubes', '815e075a2a400d06c48d94c347674344ed6ae5c5') }],
     // 4: text → 3D (TRELLIS-text-large + CLIP weights). 5: the packages of setup.sh (--basic, spconv,
     // nvdiffrast, mip-splatting): TRELLIS has no requirements.txt, so only torch was installed and the
     // engine failed on `import easydict`.
@@ -157,6 +164,35 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       'spconv-cu126',
     ],
     editable: false,
+    // open3d (~300 MB) is imported at the top of the text pipeline but only its voxelize() uses it
+    // (mesh variants, which ForMax does not call): make the import optional. Annotations are
+    // postponed so `mesh: o3d.geometry.TriangleMesh` does not fail without it.
+    patches: [
+      {
+        file: path.join('trellis', 'pipelines', 'trellis_text_to_3d.py'),
+        find: 'import open3d as o3d\n',
+        replace: 'try:\n    import open3d as o3d  # ForMax: optional, only voxelize() uses it\nexcept ImportError:\n    o3d = None\n',
+        why: 'open3d only needed by voxelize() (mesh variants)',
+      },
+      {
+        file: path.join('trellis', 'pipelines', 'trellis_text_to_3d.py'),
+        find: 'from typing import *\nimport torch\n',
+        replace: 'from __future__ import annotations  # ForMax: o3d annotations without open3d\nfrom typing import *\nimport torch\n',
+        why: 'annotations reference o3d, which may be missing',
+      },
+      // kaolin (no Windows wheels for current torch) is only used for check_tensor's shape asserts.
+      {
+        file: path.join('trellis', 'representations', 'mesh', 'flexicubes', 'flexicubes.py'),
+        find: 'from kaolin.utils.testing import check_tensor\n',
+        replace:
+          'try:\n    from kaolin.utils.testing import check_tensor\nexcept ImportError:  # ForMax: same shape check without kaolin\n' +
+          '    def check_tensor(tensor, shape=None, dtype=None, device=None, throw=True):\n' +
+          '        ok = shape is None or (tensor.dim() == len(shape) and all(s is None or s == d for s, d in zip(shape, tensor.shape)))\n' +
+          '        if not ok and throw:\n            raise ValueError(f"tensor shape {tuple(tensor.shape)} != {shape}")\n' +
+          '        return ok\n',
+        why: 'kaolin only provides check_tensor here',
+      },
+    ],
     // Native CUDA extensions of setup.sh, built with pip inside the Visual Studio environment (needs git).
     buildSteps: [
       { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/NVlabs/nvdiffrast.git@v0.4.0'] },

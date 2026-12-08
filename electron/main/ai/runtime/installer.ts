@@ -302,6 +302,22 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
         const dirs = (await fsp.readdir(srcRoot, { withFileTypes: true })).filter((d) => d.isDirectory())
         if (dirs.length === 1) await fsp.rename(path.join(srcRoot, dirs[0]!.name), srcDir(id))
       }
+      // Submodules: an archive leaves their folders empty; unpack each one's own archive into place.
+      for (const [i, sub] of (recipe.submodules ?? []).entries()) {
+        const subZip = path.join(aiRoot(), 'downloads', `${id}-sub${i}.zip`)
+        await download(sub.zip, subZip, abort.signal, () => undefined)
+        const tmp = path.join(aiRoot(), 'downloads', `${id}-sub${i}`)
+        await fsp.rm(tmp, { recursive: true, force: true })
+        await extract(subZip, tmp)
+        const top = (await fsp.readdir(tmp, { withFileTypes: true })).filter((d) => d.isDirectory())
+        const from = top.length === 1 ? path.join(tmp, top[0]!.name) : tmp
+        const dest = path.join(srcDir(id), sub.path)
+        await fsp.rm(dest, { recursive: true, force: true })
+        await fsp.mkdir(path.dirname(dest), { recursive: true })
+        await fsp.cp(from, dest, { recursive: true })
+        await fsp.rm(tmp, { recursive: true, force: true })
+        log(`submodule ${sub.path}`)
+      }
     } else {
       // Pip-only models: an empty working folder (the engine runs with it as cwd).
       await fsp.mkdir(srcDir(id), { recursive: true })

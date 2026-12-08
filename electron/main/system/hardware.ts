@@ -168,9 +168,12 @@ export async function detectHardware(): Promise<HardwareProfile> {
     cached = { at: Date.now(), gpus }
     toolchainCache = null
   }
-  if (!toolchainCache) {
+  // A local copy: a concurrent call refreshing the GPUs resets the cache while this one awaits
+  // (the model list checks every model at once), which used to return toolchain: null.
+  let toolchain = toolchainCache
+  if (!toolchain) {
     const [cxx, nvcc] = await Promise.all([hasCxx().catch(() => null), nvccInfo().catch(() => null)])
-    toolchainCache = { cxx, nvcc: nvcc?.version ?? null }
+    toolchain = toolchainCache = { cxx, nvcc: nvcc?.version ?? null }
   }
   const cpus = os.cpus()
   return {
@@ -179,6 +182,6 @@ export async function detectHardware(): Promise<HardwareProfile> {
     ramMb: Math.round(os.totalmem() / 1048576),
     freeDiskMb: await freeDiskMb(path.join(app.getPath('userData'), 'ai')),
     gpus: cached.gpus,
-    toolchain: toolchainCache,
+    toolchain,
   }
 }

@@ -124,7 +124,7 @@ export function evaluateModel(profile: HardwareProfile, req: ModelRequirements):
   else if (profile.ramMb < req.minRamMb) warn('ramLow', { have: gb(profile.ramMb), need: gb(req.minRamMb) })
 
   if (req.needsToolchain && variant.backend !== 'cpu') {
-    const tc = profile.toolchain
+    const tc = profile.toolchain ?? { cxx: null, nvcc: null }
     if (req.needsToolchain.cxx) {
       if (tc.cxx === false) block('compiler', { os: profile.os.platform })
       else if (tc.cxx === null) warn('compilerUnknown')
