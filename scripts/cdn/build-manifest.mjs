@@ -8,7 +8,7 @@
 // --staged: for uploading by hand. The files are read from <dir>/models/<id>/<version>/…, the
 // same layout the CDN has (copy the weight folders there first), and the manifest is also
 // written to <dir>/models/manifest.json so the whole folder can be uploaded as it is. Models
-// whose folder is still empty are left out.
+// whose folder is empty keep their published entry, or are left out when they have none yet.
 //
 // What goes in comes from cdn/models.config.json: per model, its version and the weight folders
 // (relative to the weights folder, the same layout the app uses) the CDN serves. Each file is
@@ -96,7 +96,13 @@ for (const m of config.models) {
     }
   }
   if (staged && !files.length) {
-    console.log(`${m.id} ${m.version}: no files in ${path.join(staged, 'models', m.id, m.version)} yet, left out`.padEnd(60));
+    // A model already on the CDN stays in the manifest even when its folder was emptied after the
+    // upload: dropping it would make the app think it is not on the CDN any more.
+    const published = previous.models.find((x) => x.id === m.id && x.version === m.version);
+    if (published) {
+      models.push(published);
+      console.log(`${m.id} ${m.version}: no local files, kept as published`.padEnd(60));
+    } else console.log(`${m.id} ${m.version}: no files in ${path.join(staged, 'models', m.id, m.version)} yet, left out`.padEnd(60));
     continue;
   }
   // Published files never change: the same version must keep the same hashes.
