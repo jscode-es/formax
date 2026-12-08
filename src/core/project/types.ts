@@ -81,6 +81,11 @@ export interface MeshNode extends NodeBase {
   skinId?: string
   /** Non-destructive modifier stack, evaluated for display and export. */
   modifiers?: Modifier[]
+  /**
+   * Mesh the material's textures were made for (AI texturing, texture transfer). Kept while the
+   * node points at another mesh: the texture is then out of date and can be transferred from it.
+   */
+  textureMesh?: string
 }
 
 /** Point cloud object (imported scans, photogrammetry…). Not editable as a mesh. */

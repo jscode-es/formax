@@ -1161,7 +1161,9 @@
     "hardSurface": "硬表面",
     "join": "合并物体（{{n}}）",
     "addIkTarget": "添加 IK 目标",
-    "removeIkTarget": "移除 IK 目标"
+    "removeIkTarget": "移除 IK 目标",
+    "textureTransfer": "转移贴图",
+    "textureKeep": "保留贴图"
   },
   "outliner": {
     "title": "场景",
@@ -2544,5 +2546,18 @@
     "view_back": "后视图",
     "view_left": "左视图",
     "view_bottom": "底视图"
+  },
+  "textureSync": {
+    "outOfDate": "“{{name}}”的贴图是为之前的网格制作的",
+    "transfer": "转移贴图",
+    "transferHint": "将旧贴图投射到新网格上（没有 UV 时先展开）。外观相同，本地完成，只需几秒",
+    "regenerate": "用 AI 重新生成",
+    "regenerateHint": "根据模型的参考图，以相同风格用 AI 重新绘制新网格",
+    "keep": "忽略",
+    "keepHint": "让贴图在新网格上保持原样",
+    "nothing": "活动对象的贴图已与其网格一致。",
+    "noSource": "没有可转移的带 UV 贴图。",
+    "jobLabel": "转移 {{name}} 的贴图",
+    "transferred": "贴图已转移到“{{name}}”的新网格。"
   }
 }

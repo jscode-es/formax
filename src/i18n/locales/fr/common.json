@@ -1161,7 +1161,9 @@
     "hardSurface": "Surface dure",
     "join": "Joindre des objets ({{n}})",
     "addIkTarget": "Ajouter une cible IK",
-    "removeIkTarget": "Retirer la cible IK"
+    "removeIkTarget": "Retirer la cible IK",
+    "textureTransfer": "Transférer la texture",
+    "textureKeep": "Garder la texture"
   },
   "outliner": {
     "title": "Scène",
@@ -2544,5 +2546,18 @@
     "view_back": "Vue arrière",
     "view_left": "Vue de gauche",
     "view_bottom": "Vue de dessous"
+  },
+  "textureSync": {
+    "outOfDate": "La texture de « {{name}} » a été faite pour son maillage précédent",
+    "transfer": "Transférer la texture",
+    "transferHint": "Projette l'ancienne texture sur le nouveau maillage (le déplie s'il n'a pas d'UV). Même rendu, en local, en quelques secondes",
+    "regenerate": "Régénérer avec l'IA",
+    "regenerateHint": "Repeint le nouveau maillage avec l'IA à partir de l'image de référence du modèle, dans le même style",
+    "keep": "Ignorer",
+    "keepHint": "Laisse la texture telle quelle sur le nouveau maillage",
+    "nothing": "La texture de l'objet actif correspond déjà à son maillage.",
+    "noSource": "Aucune texture avec UV à transférer.",
+    "jobLabel": "Transférer la texture de {{name}}",
+    "transferred": "Texture transférée sur le nouveau maillage de « {{name}} »."
   }
 }

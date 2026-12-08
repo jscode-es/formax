@@ -13,6 +13,7 @@ import { shortcutFor } from '@/lib/keymap/keymap'
 import { THEME_EVENT } from '@/engine/theme/palette'
 import { IconButton } from '@/components/ui/IconButton'
 import { GenerationOverlay } from './GenerationOverlay'
+import { TextureSyncBanner } from './TextureSyncBanner'
 import { transformCommand } from '@/lib/animation/animation-mode'
 import { useAnimationStore } from '@/stores/animation-store'
 import { coreEvents } from '@/core/events/emitter'
@@ -312,6 +313,7 @@ export function Viewport({ paused = false }: { paused?: boolean }) {
     <div className="viewport">
       <div ref={containerRef} className="viewport-canvas" />
       <GenerationOverlay />
+      <TextureSyncBanner />
 
       <div className="viewport-info">
         <span>{t('viewport.vertices', { count: stats.vertices })}</span>

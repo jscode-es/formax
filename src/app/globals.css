@@ -636,6 +636,16 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   background: var(--overlay-bg); border: 1px solid var(--panel-border); border-radius: 8px;
   backdrop-filter: blur(6px);
 }
+/* Out-of-date texture after the mesh changed (ADR 0035) */
+.texture-sync {
+  position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100% - 24px); padding: 6px 8px 6px 12px;
+  background: var(--overlay-bg); border: 1px solid color-mix(in srgb, var(--warning, #e0a83a) 55%, var(--panel-border)); border-radius: 8px;
+  backdrop-filter: blur(6px); font-size: 12px; color: var(--text);
+}
+.texture-sync-text { display: inline-flex; align-items: center; gap: 6px; }
+.texture-sync-actions { display: flex; gap: 4px; }
 /* AI generation status (B6.5) */
 .generation-overlay {
   position: absolute; top: 10px; left: 50%; transform: translateX(-50%);

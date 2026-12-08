@@ -63,6 +63,8 @@ export function gc(scene: Scene): Scene {
   for (const n of Object.values(scene.nodes)) {
     if (n.kind === 'mesh') {
       usedMeshes.add(n.meshId)
+      // The mesh an out-of-date texture was made for: the transfer reads it.
+      if (n.textureMesh) usedMeshes.add(n.textureMesh)
       usedMaterials.add(n.materialId)
     } else if (n.kind === 'points') usedClouds.add(n.pointsId)
   }
@@ -231,4 +233,10 @@ export function primaryMesh(scene: Scene, id: string | null): string | null {
     return n?.kind === 'mesh' ? (scene.meshes[n.meshId]?.indices.length ?? 0) : 0
   }
   return ids.reduce((best, nid) => (tris(nid) > tris(best) ? nid : best))
+}
+
+/** True when a mesh node's textures were made for another version of its mesh (ADR 0035). */
+export function textureOutOfDate(scene: Scene, nodeId: string | null | undefined): boolean {
+  const n = nodeId ? scene.nodes[nodeId] : undefined
+  return !!n && n.kind === 'mesh' && !!n.textureMesh && n.textureMesh !== n.meshId && !!scene.meshes[n.textureMesh]
 }

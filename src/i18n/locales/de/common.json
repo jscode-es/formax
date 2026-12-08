@@ -1161,7 +1161,9 @@
     "hardSurface": "Hard Surface",
     "join": "Objekte verbinden ({{n}})",
     "addIkTarget": "IK-Ziel hinzufügen",
-    "removeIkTarget": "IK-Ziel entfernen"
+    "removeIkTarget": "IK-Ziel entfernen",
+    "textureTransfer": "Textur übertragen",
+    "textureKeep": "Textur behalten"
   },
   "outliner": {
     "title": "Szene",
@@ -2544,5 +2546,18 @@
     "view_back": "Rückansicht",
     "view_left": "Linke Ansicht",
     "view_bottom": "Untersicht"
+  },
+  "textureSync": {
+    "outOfDate": "Die Textur von „{{name}}“ wurde für das vorherige Mesh erstellt",
+    "transfer": "Textur übertragen",
+    "transferHint": "Projiziert die alte Textur auf das neue Mesh (abgewickelt, falls es keine UVs hat). Gleiches Aussehen, lokal, in Sekunden",
+    "regenerate": "Mit KI neu erzeugen",
+    "regenerateHint": "Bemalt das neue Mesh erneut mit KI anhand des Referenzbilds des Modells, im selben Stil",
+    "keep": "Ignorieren",
+    "keepHint": "Lässt die Textur auf dem neuen Mesh unverändert",
+    "nothing": "Die Textur des aktiven Objekts passt bereits zu seinem Mesh.",
+    "noSource": "Keine Texturen mit UVs zum Übertragen.",
+    "jobLabel": "Textur von {{name}} übertragen",
+    "transferred": "Textur auf das neue Mesh von „{{name}}“ übertragen."
   }
 }

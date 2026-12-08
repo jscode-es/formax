@@ -1161,7 +1161,9 @@
     "hardSurface": "Gainazal gogorra",
     "join": "Batu objektuak ({{n}})",
     "addIkTarget": "Gehitu IK helburua",
-    "removeIkTarget": "Kendu IK helburua"
+    "removeIkTarget": "Kendu IK helburua",
+    "textureTransfer": "Testura transferitu",
+    "textureKeep": "Testura mantendu"
   },
   "outliner": {
     "title": "Eszena",
@@ -2544,5 +2546,18 @@
     "view_back": "Atzeko ikuspegia",
     "view_left": "Ezkerreko ikuspegia",
     "view_bottom": "Beheko ikuspegia"
+  },
+  "textureSync": {
+    "outOfDate": "«{{name}}»-ren testura aurreko sarearentzat egin zen",
+    "transfer": "Testura transferitu",
+    "transferHint": "Aurreko testura sare berrian proiektatzen du (UVrik ez badu, zabaldu egiten du). Itxura bera, lokalean eta segundotan",
+    "regenerate": "IArekin birsortu",
+    "regenerateHint": "Sare berria IArekin margotzen du berriro ereduaren erreferentzia-iruditik, estilo berarekin",
+    "keep": "Ez ikusi",
+    "keepHint": "Testura dagoen bezala uzten du sare berrian",
+    "nothing": "Objektu aktiboaren testura bere sareari dagokio dagoeneko.",
+    "noSource": "Ez dago transferitzeko UVdun testura-maparik.",
+    "jobLabel": "{{name}}-ren testura transferitu",
+    "transferred": "Testura «{{name}}»-ren sare berrira transferitu da."
   }
 }

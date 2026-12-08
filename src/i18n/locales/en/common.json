@@ -1131,7 +1131,9 @@
     "hardSurface": "Hard surface",
     "join": "Join objects ({{n}})",
     "addIkTarget": "IK target",
-    "removeIkTarget": "Remove IK target"
+    "removeIkTarget": "Remove IK target",
+    "textureTransfer": "Transfer texture",
+    "textureKeep": "Keep texture"
   },
   "outliner": {
     "title": "Scene",
@@ -2448,5 +2450,18 @@
     "view_back": "Back view",
     "view_left": "Left view",
     "view_bottom": "Bottom view"
+  },
+  "textureSync": {
+    "outOfDate": "The texture of “{{name}}” was made for its previous mesh",
+    "transfer": "Transfer texture",
+    "transferHint": "Projects the old texture onto the new mesh (unwrapping it if it has no UVs). Same look, locally, in seconds",
+    "regenerate": "Regenerate with AI",
+    "regenerateHint": "Paints the new mesh again with AI from the model's reference image, in the same style",
+    "keep": "Ignore",
+    "keepHint": "Leaves the texture as it is on the new mesh",
+    "nothing": "The active object's texture already matches its mesh.",
+    "noSource": "There are no texture maps with UVs to transfer.",
+    "jobLabel": "Transfer texture of {{name}}",
+    "transferred": "Texture transferred to the new mesh of “{{name}}”."
   }
 }

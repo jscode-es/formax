@@ -1161,7 +1161,9 @@
     "hardSurface": "Superficie dura",
     "join": "Unir obxectos ({{n}})",
     "addIkTarget": "Engadir obxectivo IK",
-    "removeIkTarget": "Quitar obxectivo IK"
+    "removeIkTarget": "Quitar obxectivo IK",
+    "textureTransfer": "Transferir textura",
+    "textureKeep": "Manter textura"
   },
   "outliner": {
     "title": "Escena",
@@ -2544,5 +2546,18 @@
     "view_back": "Vista traseira",
     "view_left": "Vista esquerda",
     "view_bottom": "Vista inferior"
+  },
+  "textureSync": {
+    "outOfDate": "A textura de «{{name}}» fíxose para a malla anterior",
+    "transfer": "Transferir textura",
+    "transferHint": "Proxecta a textura anterior sobre a malla nova (desprégaa se non ten UV). Mesmo aspecto, en local e en segundos",
+    "regenerate": "Rexenerar con IA",
+    "regenerateHint": "Volve pintar a malla nova con IA a partir da imaxe de referencia do modelo, co mesmo estilo",
+    "keep": "Ignorar",
+    "keepHint": "Deixa a textura como está na malla nova",
+    "nothing": "A textura do obxecto activo xa corresponde á súa malla.",
+    "noSource": "Non hai mapas de textura con UV que transferir.",
+    "jobLabel": "Transferir a textura de {{name}}",
+    "transferred": "Textura transferida á malla nova de «{{name}}»."
   }
 }

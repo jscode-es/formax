@@ -1161,7 +1161,9 @@
     "hardSurface": "ハードサーフェス",
     "join": "オブジェクトを結合（{{n}}）",
     "addIkTarget": "IK ターゲットを追加",
-    "removeIkTarget": "IK ターゲットを削除"
+    "removeIkTarget": "IK ターゲットを削除",
+    "textureTransfer": "テクスチャを転送",
+    "textureKeep": "テクスチャを維持"
   },
   "outliner": {
     "title": "シーン",
@@ -2544,5 +2546,18 @@
     "view_back": "背面ビュー",
     "view_left": "左側面ビュー",
     "view_bottom": "底面ビュー"
+  },
+  "textureSync": {
+    "outOfDate": "「{{name}}」のテクスチャは以前のメッシュ用に作られています",
+    "transfer": "テクスチャを転送",
+    "transferHint": "以前のテクスチャを新しいメッシュに投影します（UV がなければ展開します）。同じ見た目をローカルで数秒で",
+    "regenerate": "AI で再生成",
+    "regenerateHint": "モデルの参照画像から同じスタイルで新しいメッシュを AI で塗り直します",
+    "keep": "無視",
+    "keepHint": "新しいメッシュのテクスチャをそのままにします",
+    "nothing": "アクティブなオブジェクトのテクスチャはすでにメッシュと一致しています。",
+    "noSource": "転送できる UV 付きテクスチャがありません。",
+    "jobLabel": "{{name}} のテクスチャを転送",
+    "transferred": "「{{name}}」の新しいメッシュにテクスチャを転送しました。"
   }
 }

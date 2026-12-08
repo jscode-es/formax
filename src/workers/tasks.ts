@@ -7,6 +7,7 @@ import { flatNormals, mergeByDistance, smoothNormals } from '@/geometry/mesh/ops
 import { hardSurface, type StraightenOptions } from '@/geometry/mesh/hard-surface'
 import { decimate, generateLods, simplifierReady, type DecimateOptions } from '@/geometry/optimization/decimate'
 import { bakeMaps, type BakeOptions } from '@/geometry/bake/bake'
+import { transferMaps, type SourceMap, type TransferOptions } from '@/geometry/bake/transfer'
 import { printChecks, type PrintCheckOptions } from '@/geometry/print/print-checks'
 import { analyzeMesh } from '@/geometry/repair/analyze'
 import { voxelRemesh, type VoxelRemeshOptions } from '@/geometry/remesh/voxel-remesh'
@@ -107,6 +108,11 @@ export const TASKS = {
   'bake.maps': (payload: { low: MeshData; high: MeshData; options: BakeOptions }, ctx: TaskContext) => {
     const out = bakeMaps(payload.low, payload.high, payload.options, ctx.progress)
     return { result: out, transfer: [out.mask.buffer, out.normal?.buffer, out.ao?.buffer].filter((b): b is ArrayBuffer => b instanceof ArrayBuffer) }
+  },
+  /** Texture transfer (ADR 0035): the source maps repainted on the target's UV layout, one band of rows. */
+  'texture.transfer': (payload: { source: MeshData; maps: Record<string, SourceMap>; target: MeshData; options: TransferOptions }, ctx: TaskContext) => {
+    const out = transferMaps(payload.source, payload.maps, payload.target, payload.options, ctx.progress)
+    return { result: out, transfer: [out.mask.buffer, ...Object.values(out.maps).map((m) => m.buffer)].filter((b): b is ArrayBuffer => b instanceof ArrayBuffer) }
   },
 } satisfies Record<string, TaskFn>
 

@@ -464,6 +464,16 @@ export function sceneToContent(scene: Scene): ImportedContent {
  * Gives a mesh node new geometry. The node gets its own mesh id, so other nodes that
  * shared the old mesh (duplicates) are not affected; the old mesh is dropped if unused.
  */
+/**
+ * A textured mesh about to get a new mesh remembers the one its textures were made for (ADR 0035),
+ * so the change can be detected and the texture transferred. Already remembered: kept as it is.
+ */
+function keepTextureMesh(scene: import('../project/types').Scene, node: import('../project/types').MeshNode): { textureMesh?: string } {
+  if (node.textureMesh) return {}
+  const maps = scene.materials[node.materialId]?.maps ?? {}
+  return Object.values(maps).some(Boolean) ? { textureMesh: node.meshId } : {}
+}
+
 export function replaceNodeMesh(nodeId: string, mesh: import('@/geometry/mesh/mesh-data').MeshData, labelKey = 'history.editMesh'): Command {
   const meshId = newId('mesh')
   return {
@@ -471,7 +481,7 @@ export function replaceNodeMesh(nodeId: string, mesh: import('@/geometry/mesh/me
     apply: (scene) => {
       const node = scene.nodes[nodeId]
       if (!node || node.kind !== 'mesh') return scene
-      return gc(updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, mesh), nodeId, { meshId }))
+      return gc(updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, mesh), nodeId, { meshId, ...keepTextureMesh(scene, node) }))
     },
   }
 }
@@ -496,7 +506,8 @@ export function applyTexturedMesh(
       let next = putMaterial(putMesh(scene, meshId, mesh), material)
       for (const tx of textures) next = putTexture(next, tx)
       const { modifiers: _baked, ...rest } = node
-      next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...rest, meshId, materialId: material.id } } }
+      // The textures were made for this mesh: changing it later marks them out of date (ADR 0035).
+      next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...rest, meshId, materialId: material.id, textureMesh: meshId } } }
       return gc(next)
     },
   }
@@ -526,7 +537,7 @@ export function applyModifiers(nodeId: string): Command {
       if (!mesh) return scene
       const baked = evaluateModifiers(mesh, node.modifiers)
       const meshId = newId('mesh')
-      return gc(updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, baked), nodeId, { meshId, modifiers: [] }))
+      return gc(updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, baked), nodeId, { meshId, modifiers: [], ...keepTextureMesh(scene, node) }))
     },
   }
 }
@@ -630,6 +641,45 @@ export function setMaterialMaps(
       for (const l of layers) for (const tx of l.extraTextures) next = putTexture(next, tx)
       next = { ...next, nodes: { ...next.nodes, [nodeId]: { ...node, materialId: material.id } } }
       return gc(next)
+    },
+  }
+}
+
+/**
+ * Puts textures made for the node's current mesh (texture transfer, ADR 0035): the mesh unwrapped
+ * for them when `mesh` is given, the maps in the material, and the texture marked up to date.
+ */
+export function retextureMesh(
+  nodeId: string,
+  mesh: import('@/geometry/mesh/mesh-data').MeshData | null,
+  maps: { slot: import('../project/types').TextureSlot; texture: import('../project/types').TextureAsset }[],
+): Command {
+  const meshId = newId('mesh')
+  const setMaps = setMaterialMaps(nodeId, maps, 'history.textureTransfer')
+  return {
+    labelKey: 'history.textureTransfer',
+    selectAfter: [nodeId],
+    apply: (scene) => {
+      const node = scene.nodes[nodeId]
+      if (!node || node.kind !== 'mesh') return scene
+      // Keep the old mesh alive (textureMesh) until the new maps are in, then point at the new one.
+      let next = mesh ? updateNode<import('../project/types').MeshNode>(putMesh(scene, meshId, mesh), nodeId, { meshId, ...keepTextureMesh(scene, node) }) : scene
+      next = setMaps.apply(next)
+      const current = next.nodes[nodeId]
+      if (!current || current.kind !== 'mesh') return next
+      return gc(updateNode<import('../project/types').MeshNode>(next, nodeId, { textureMesh: current.meshId }))
+    },
+  }
+}
+
+/** Accepts the texture as it is on the changed mesh (no transfer): it stops being out of date. */
+export function keepTexture(nodeId: string): Command {
+  return {
+    labelKey: 'history.textureKeep',
+    apply: (scene) => {
+      const node = scene.nodes[nodeId]
+      if (!node || node.kind !== 'mesh' || !node.textureMesh) return scene
+      return gc(updateNode<import('../project/types').MeshNode>(scene, nodeId, { textureMesh: node.meshId }))
     },
   }
 }

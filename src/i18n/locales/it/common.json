@@ -1161,7 +1161,9 @@
     "hardSurface": "Superficie rigida",
     "join": "Unisci oggetti ({{n}})",
     "addIkTarget": "Aggiungi obiettivo IK",
-    "removeIkTarget": "Rimuovi obiettivo IK"
+    "removeIkTarget": "Rimuovi obiettivo IK",
+    "textureTransfer": "Trasferisci texture",
+    "textureKeep": "Mantieni texture"
   },
   "outliner": {
     "title": "Scena",
@@ -2544,5 +2546,18 @@
     "view_back": "Vista posteriore",
     "view_left": "Vista sinistra",
     "view_bottom": "Vista dal basso"
+  },
+  "textureSync": {
+    "outOfDate": "La texture di «{{name}}» è stata fatta per la mesh precedente",
+    "transfer": "Trasferisci texture",
+    "transferHint": "Proietta la texture precedente sulla nuova mesh (la svolge se non ha UV). Stesso aspetto, in locale e in pochi secondi",
+    "regenerate": "Rigenera con l'IA",
+    "regenerateHint": "Ridipinge la nuova mesh con l'IA dall'immagine di riferimento del modello, con lo stesso stile",
+    "keep": "Ignora",
+    "keepHint": "Lascia la texture com'è sulla nuova mesh",
+    "nothing": "La texture dell'oggetto attivo corrisponde già alla sua mesh.",
+    "noSource": "Non ci sono texture con UV da trasferire.",
+    "jobLabel": "Trasferisci la texture di {{name}}",
+    "transferred": "Texture trasferita sulla nuova mesh di «{{name}}»."
   }
 }

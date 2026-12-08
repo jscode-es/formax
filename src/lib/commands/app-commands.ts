@@ -11,6 +11,7 @@ import {
 } from '@/lib/edit/edit-mode'
 import { checkAiHealth, generateModel } from '@/lib/ai/generate'
 import { textureSelection } from '@/lib/ai/texture'
+import { keepCurrentTexture, regenerateTexture, transferTexture } from '@/lib/texture/retexture'
 import { improvePromptWithAgent, reviewSelectionWithAgent } from '@/lib/ai/art-director'
 import { exportUvTemplate } from '@/lib/uv/uv-template'
 import { deleteActiveAnimationClip, newAnimationClip, renameActiveAnimationClip, selectClip } from '@/lib/animation/clips'
@@ -175,6 +176,10 @@ for (const [id, format] of [['glb', 'glb'], ['fbx', 'fbx'], ['obj', 'obj'], ['st
 registerCommand('ai.generate', () => void generateModel())
 registerCommand('ai.generateImages', () => void generateImages())
 registerCommand('ai.texture', () => void textureSelection())
+// Out-of-date textures after the mesh changed (ADR 0035).
+registerCommand('texture.transfer', () => void transferTexture())
+registerCommand('texture.regenerate', () => void regenerateTexture())
+registerCommand('texture.keep', () => keepCurrentTexture())
 registerCommand('ai.review', () => void reviewSelectionWithAgent())
 registerCommand('ai.improvePrompt', () => void improvePromptWithAgent())
 registerCommand('paint-materials.aiTexture', () => void textureSelection())
