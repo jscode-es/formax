@@ -717,7 +717,6 @@
       "polygroups": "Poligrupos",
       "mocap": "Captura de movemento",
       "quadRemeshSettings": "Remallado en quads",
-      "artDirector": "Director de arte (axente)",
       "aiPrep": "Preparar a imaxe",
       "brushDynamics": "Dinámica do pincel",
       "aiImage": "Imaxe IA"
@@ -902,11 +901,6 @@
       "importMocapButton": "Importar animación…",
       "pureQuads": "Só quads",
       "quadSymmetryX": "Simetría X",
-      "reviewAgent": "Axente",
-      "reviewFocus": "Que revisar",
-      "reviewAttempts": "Roldas de corrección",
-      "reviewModel": "Revisar a selección co axente",
-      "improvePrompt": "Mellorar a descrición co axente",
       "trellisResolution": "Resolución de vóxeles",
       "prepFrame": "Encadrar o obxecto",
       "prepBackground": "Fondo das zonas transparentes",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "Cun esqueleto humanoide seleccionado, a captura trasládase a el facendo coincidir as partes do corpo (nomes de ForMax, Mixamo ou Unreal). Se non, créase un esqueleto novo.",
       "pureQuads": "Sen triángulos soltos. Desactivado, algunhas zonas difíciles conservan triángulos (adoita quedar máis limpo).",
       "quadSymmetryX": "Remalla a metade x ≥ 0 e reflíctea: as dúas metades coinciden e a costura queda en x = 0 (coordenadas do obxecto). A malla ten que estar pechada.",
-      "reviewAgent": "Usa o axente que xa tes instalado e coa sesión iniciada (Claude Code, Copilot CLI ou Codex CLI). Renderiza o modelo desde seis vistas, compárao coa súa descrición e referencia e corríxeo. Todo o que cambia é unha proposta que podes conservar ou descartar.",
-      "reviewAttempts": "0 = só revisar: explica que corrixiría sen cambiar nada. Cada rolda pode volver xerar ou texturizar, o que leva minutos e usa a GPU.",
       "aiTextureModel": "Local: execútase no teu equipo e precisa unha imaxe de referencia (se non hai, debúxase unha). API: Meshy ou Tripo pintan nos seus servidores coa túa clave, a partir da imaxe de referencia ou dunha descrición, con mapas PBR.",
       "trellisResolution": "ForMax Paint Max: 512 é máis rápido e usa menos VRAM; 1024 dá máis detalle.",
       "prepFrame": "Recorta a imaxe ao obxecto e céntrao nun cadrado con marxe antes de enviala ao modelo.",
@@ -1786,7 +1778,8 @@
       "shortcuts": "Atallos de teclado",
       "data": "Datos",
       "about": "Acerca de",
-      "plugins": "Complementos"
+      "plugins": "Complementos",
+      "artDirector": "Director de arte (axente)"
     },
     "rows": {
       "language": "Idioma",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "Algúns modelos locais (ForMax Paint Max) usan pesos de acceso restrinxido: acepta a súa licenza en Hugging Face e pega aquí un token de lectura. Gárdase cifrado.",
       "showOnboardingDesc": "Abre a presentación de benvida ao iniciar ForMax.",
       "textureOnMeshChange": "Ao cambiar unha malla con textura",
-      "textureOnMeshChangeDesc": "Remallar, esculpir, editar ou despregar UV rompe a textura. «Preguntar» mostra un aviso no visor; «Transferir» proxéctaa soa sobre a malla nova (ao saír de escultura ou de edición)."
+      "textureOnMeshChangeDesc": "Remallar, esculpir, editar ou despregar UV rompe a textura. «Preguntar» mostra un aviso no visor; «Transferir» proxéctaa soa sobre a malla nova (ao saír de escultura ou de edición).",
+      "reviewAgent": "Axente",
+      "reviewAgentDesc": "Usa o axente que xa tes instalado e coa sesión iniciada (Claude Code, Copilot CLI ou Codex CLI). Renderiza o modelo desde seis vistas, compárao coa súa descrición e referencia e corríxeo. Todo o que cambia é unha proposta que podes conservar ou descartar.",
+      "reviewFocus": "Que revisar",
+      "reviewFocusDesc": "Só a forma, só a textura ou ambas.",
+      "reviewAttempts": "Roldas de corrección",
+      "reviewAttemptsDesc": "0 = só revisar: explica que corrixiría sen cambiar nada. Cada rolda pode volver xerar ou texturizar, o que leva minutos e usa a GPU.",
+      "reviewActions": "Accións",
+      "reviewActionsDesc": "Actúan sobre o modelo seleccionado ou a descrición actual do espazo IA."
     },
     "accents": {
       "violet": "Violeta",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "Preguntar no visor",
       "transfer": "Transferir a textura automaticamente"
+    },
+    "artDirector": {
+      "review": "Revisar a selección co axente",
+      "improve": "Mellorar a descrición co axente"
     }
   },
   "llm": {

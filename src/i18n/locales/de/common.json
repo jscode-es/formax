@@ -717,7 +717,6 @@
       "polygroups": "Polygruppen",
       "mocap": "Motion Capture",
       "quadRemeshSettings": "Quad-Remesh",
-      "artDirector": "Art Director (Agent)",
       "aiPrep": "Bild vorbereiten",
       "brushDynamics": "Pinseldynamik",
       "aiImage": "KI-Bild"
@@ -902,11 +901,6 @@
       "importMocapButton": "Animation importieren…",
       "pureQuads": "Nur Quads",
       "quadSymmetryX": "X-Symmetrie",
-      "reviewAgent": "Agent",
-      "reviewFocus": "Was geprüft werden soll",
-      "reviewAttempts": "Korrekturrunden",
-      "reviewModel": "Auswahl vom Agenten prüfen lassen",
-      "improvePrompt": "Beschreibung mit dem Agenten verbessern",
       "trellisResolution": "Voxel-Auflösung",
       "prepFrame": "Objekt einpassen",
       "prepBackground": "Hintergrund transparenter Bereiche",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "Ist eine humanoide Armatur ausgewählt, wird die Aufnahme durch Zuordnung der Körperteile auf sie übertragen (ForMax-, Mixamo- oder Unreal-Namen). Sonst wird eine neue Armatur erstellt.",
       "pureQuads": "Keine einzelnen Dreiecke. Ausgeschaltet behalten einige schwierige Stellen Dreiecke (meist sauberer).",
       "quadSymmetryX": "Remesht die Hälfte x ≥ 0 und spiegelt sie: Beide Hälften stimmen überein und die Naht liegt auf x = 0 (Objektkoordinaten). Das Mesh muss geschlossen sein.",
-      "reviewAgent": "Verwendet den Agenten, den du bereits installiert hast und bei dem du angemeldet bist (Claude Code, Copilot CLI oder Codex CLI). Rendert das Modell aus sechs Ansichten, vergleicht es mit Beschreibung und Referenz und korrigiert es. Jede Änderung ist ein Vorschlag, den du behalten oder verwerfen kannst.",
-      "reviewAttempts": "0 = nur prüfen: erklärt, was korrigiert würde, ohne etwas zu ändern. Jede Runde kann neu generieren oder neu texturieren, was Minuten dauert und die GPU nutzt.",
       "aiTextureModel": "Lokal: läuft auf deinem Computer und braucht ein Referenzbild (fehlt es, wird eines gezeichnet). API: Meshy oder Tripo malen auf ihren Servern mit deinem Schlüssel, aus dem Referenzbild oder einer Beschreibung, mit PBR-Maps.",
       "trellisResolution": "ForMax Paint Max: 512 ist schneller und braucht weniger VRAM; 1024 bietet mehr Detail.",
       "prepFrame": "Schneidet das Bild auf das Objekt zu und zentriert es mit Rand in einem Quadrat, bevor es an das Modell geht.",
@@ -1786,7 +1778,8 @@
       "shortcuts": "Tastenkürzel",
       "data": "Daten",
       "about": "Über",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "artDirector": "Art Director (Agent)"
     },
     "rows": {
       "language": "Sprache",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "Einige lokale Modelle (ForMax Paint Max) nutzen zugangsbeschränkte Gewichte: Akzeptiere ihre Lizenz auf Hugging Face und füge hier ein Lese-Token ein. Es wird verschlüsselt gespeichert.",
       "showOnboardingDesc": "Öffnet die Willkommenstour beim Start von ForMax.",
       "textureOnMeshChange": "Wenn sich ein texturiertes Mesh ändert",
-      "textureOnMeshChangeDesc": "Remeshen, Sculpten, Bearbeiten oder UV-Abwickeln zerstört die Textur. „Fragen“ zeigt einen Hinweis im Viewport; „Übertragen“ projiziert sie selbst auf das neue Mesh (beim Verlassen von Sculpt- oder Bearbeitungsmodus)."
+      "textureOnMeshChangeDesc": "Remeshen, Sculpten, Bearbeiten oder UV-Abwickeln zerstört die Textur. „Fragen“ zeigt einen Hinweis im Viewport; „Übertragen“ projiziert sie selbst auf das neue Mesh (beim Verlassen von Sculpt- oder Bearbeitungsmodus).",
+      "reviewAgent": "Agent",
+      "reviewAgentDesc": "Verwendet den Agenten, den du bereits installiert hast und bei dem du angemeldet bist (Claude Code, Copilot CLI oder Codex CLI). Rendert das Modell aus sechs Ansichten, vergleicht es mit Beschreibung und Referenz und korrigiert es. Jede Änderung ist ein Vorschlag, den du behalten oder verwerfen kannst.",
+      "reviewFocus": "Was geprüft werden soll",
+      "reviewFocusDesc": "Nur die Form, nur die Textur oder beides.",
+      "reviewAttempts": "Korrekturrunden",
+      "reviewAttemptsDesc": "0 = nur prüfen: erklärt, was korrigiert würde, ohne etwas zu ändern. Jede Runde kann neu generieren oder neu texturieren, was Minuten dauert und die GPU nutzt.",
+      "reviewActions": "Aktionen",
+      "reviewActionsDesc": "Sie wirken auf das ausgewählte Modell oder die aktuelle Beschreibung im KI-Bereich."
     },
     "accents": {
       "violet": "Violett",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "Im Viewport fragen",
       "transfer": "Textur automatisch übertragen"
+    },
+    "artDirector": {
+      "review": "Auswahl vom Agenten prüfen lassen",
+      "improve": "Beschreibung mit dem Agenten verbessern"
     }
   },
   "llm": {

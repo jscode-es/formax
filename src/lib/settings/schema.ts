@@ -27,6 +27,10 @@ export const settingsSchema = z.object({
   /** A textured mesh changed (remesh, sculpt, edit, UV): ask in the viewport, or transfer its texture on its own (ADR 0035). */
   textureOnMeshChange: z.enum(['ask', 'transfer']).catch('ask'),
   localLlmAuto: z.boolean().catch(true),
+  /** Art director (Settings › Art director, B6.9): agent, what it reviews and correction rounds (0 = review only). */
+  reviewAgent: z.enum(['claude', 'copilot', 'codex']).catch('claude'),
+  reviewFocus: z.enum(['all', 'shape', 'texture']).catch('all'),
+  reviewAttempts: z.number().int().min(0).max(3).catch(1),
   /** Model and effort per agent CLI ('' = the CLI's own default). */
   // Settings saved before there were defaults have '' here: they get the defaults too.
   claudeModel: z.string().max(80).catch('').transform((v) => v.trim() || AGENT_DEFAULTS.claude.model),

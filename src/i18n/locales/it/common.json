@@ -717,7 +717,6 @@
       "polygroups": "Poligruppi",
       "mocap": "Motion capture",
       "quadRemeshSettings": "Remesh a quad",
-      "artDirector": "Art director (agente)",
       "aiPrep": "Prepara immagine",
       "brushDynamics": "Dinamica del pennello",
       "aiImage": "Immagine IA"
@@ -902,11 +901,6 @@
       "importMocapButton": "Importa animazione…",
       "pureQuads": "Solo quad",
       "quadSymmetryX": "Simmetria X",
-      "reviewAgent": "Agente",
-      "reviewFocus": "Cosa rivedere",
-      "reviewAttempts": "Cicli di correzione",
-      "reviewModel": "Fai rivedere la selezione all'agente",
-      "improvePrompt": "Migliora la descrizione con l'agente",
       "trellisResolution": "Risoluzione voxel",
       "prepFrame": "Inquadra l'oggetto",
       "prepBackground": "Sfondo delle aree trasparenti",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "Con un'armatura umanoide selezionata, la cattura viene trasferita su di essa facendo corrispondere le parti del corpo (nomi ForMax, Mixamo o Unreal). Altrimenti viene creata una nuova armatura.",
       "pureQuads": "Nessun triangolo isolato. Se disattivato, alcune zone difficili mantengono i triangoli (di solito più pulito).",
       "quadSymmetryX": "Esegue il remesh della metà x ≥ 0 e la specchia: le due metà coincidono e la cucitura si trova su x = 0 (coordinate dell'oggetto). La mesh deve essere chiusa.",
-      "reviewAgent": "Usa l'agente che hai già installato e con cui hai effettuato l'accesso (Claude Code, Copilot CLI o Codex CLI). Renderizza il modello da sei viste, lo confronta con descrizione e riferimento e lo corregge. Ogni modifica è una proposta che puoi tenere o scartare.",
-      "reviewAttempts": "0 = solo revisione: spiega cosa correggerebbe senza cambiare nulla. Ogni ciclo può rigenerare o ritexturizzare, il che richiede minuti e usa la GPU.",
       "aiTextureModel": "Locale: viene eseguito sul tuo computer e richiede un'immagine di riferimento (se manca ne viene disegnata una). API: Meshy o Tripo dipingono sui loro server con la tua chiave, dall'immagine di riferimento o da una descrizione, con mappe PBR.",
       "trellisResolution": "ForMax Paint Max: 512 è più veloce e usa meno VRAM; 1024 offre più dettaglio.",
       "prepFrame": "Ritaglia l'immagine sull'oggetto e lo centra in un quadrato con un margine prima di inviarla al modello.",
@@ -1786,7 +1778,8 @@
       "shortcuts": "Scorciatoie da tastiera",
       "data": "Dati",
       "about": "Informazioni",
-      "plugins": "Plugin"
+      "plugins": "Plugin",
+      "artDirector": "Art director (agente)"
     },
     "rows": {
       "language": "Lingua",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "Alcuni modelli locali (ForMax Paint Max) usano pesi ad accesso limitato: accetta la loro licenza su Hugging Face e incolla qui un token di lettura. Viene salvato cifrato.",
       "showOnboardingDesc": "Apre la presentazione di benvenuto all'avvio di ForMax.",
       "textureOnMeshChange": "Quando una mesh con texture cambia",
-      "textureOnMeshChangeDesc": "Rimeshare, scolpire, modificare o svolgere le UV rompe la texture. «Chiedi» mostra un avviso nella vista; «Trasferisci» la proietta da sola sulla nuova mesh (all'uscita da scultura o modifica)."
+      "textureOnMeshChangeDesc": "Rimeshare, scolpire, modificare o svolgere le UV rompe la texture. «Chiedi» mostra un avviso nella vista; «Trasferisci» la proietta da sola sulla nuova mesh (all'uscita da scultura o modifica).",
+      "reviewAgent": "Agente",
+      "reviewAgentDesc": "Usa l'agente che hai già installato e con cui hai effettuato l'accesso (Claude Code, Copilot CLI o Codex CLI). Renderizza il modello da sei viste, lo confronta con descrizione e riferimento e lo corregge. Ogni modifica è una proposta che puoi tenere o scartare.",
+      "reviewFocus": "Cosa rivedere",
+      "reviewFocusDesc": "Solo la forma, solo la texture o entrambe.",
+      "reviewAttempts": "Cicli di correzione",
+      "reviewAttemptsDesc": "0 = solo revisione: spiega cosa correggerebbe senza cambiare nulla. Ogni ciclo può rigenerare o ritexturizzare, il che richiede minuti e usa la GPU.",
+      "reviewActions": "Azioni",
+      "reviewActionsDesc": "Agiscono sul modello selezionato o sulla descrizione attuale dello spazio IA."
     },
     "accents": {
       "violet": "Viola",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "Chiedi nella vista",
       "transfer": "Trasferisci la texture automaticamente"
+    },
+    "artDirector": {
+      "review": "Fai rivedere la selezione all'agente",
+      "improve": "Migliora la descrizione con l'agente"
     }
   },
   "llm": {

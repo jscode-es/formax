@@ -717,7 +717,6 @@
       "polygroups": "ポリグループ",
       "mocap": "モーションキャプチャ",
       "quadRemeshSettings": "クアッドリメッシュ",
-      "artDirector": "アートディレクター（エージェント）",
       "aiPrep": "画像を準備",
       "brushDynamics": "ブラシのダイナミクス",
       "aiImage": "AI 画像"
@@ -902,11 +901,6 @@
       "importMocapButton": "アニメーションをインポート…",
       "pureQuads": "クアッドのみ",
       "quadSymmetryX": "X 対称",
-      "reviewAgent": "エージェント",
-      "reviewFocus": "レビュー内容",
-      "reviewAttempts": "修正ラウンド",
-      "reviewModel": "選択をエージェントにレビューさせる",
-      "improvePrompt": "エージェントで説明を改善",
       "trellisResolution": "ボクセル解像度",
       "prepFrame": "オブジェクトをフレーム",
       "prepBackground": "透明部分の背景",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "人型アーマチュアを選択している場合、体の部位を対応させてキャプチャを転送します（ForMax、Mixamo、Unreal の命名）。それ以外は新しいアーマチュアを作成します。",
       "pureQuads": "単独の三角形を残しません。オフにすると難しい箇所に三角形が残ります（通常はこちらがきれい）。",
       "quadSymmetryX": "x ≥ 0 の半分をリメッシュしてミラーします。両半分が一致し、シームは x = 0（オブジェクト座標）に来ます。メッシュは閉じている必要があります。",
-      "reviewAgent": "すでにインストールしてサインイン済みのエージェント（Claude Code、Copilot CLI、Codex CLI）を使います。モデルを 6 方向からレンダリングし、説明と参照と比較して修正します。各変更は提案なので、保持するか破棄できます。",
-      "reviewAttempts": "0 = レビューのみ: 何も変更せずに修正点を説明します。各ラウンドで再生成や再テクスチャリングが行われる場合があり、数分かかり GPU を使います。",
       "aiTextureModel": "ローカル: お使いのコンピューターで実行し、参照画像が必要です（なければ描画します）。API: Meshy または Tripo があなたのキーで自社サーバー上で、参照画像または説明から PBR マップ付きでペイントします。",
       "trellisResolution": "ForMax Paint Max: 512 は高速で VRAM 使用量が少なく、1024 はより詳細です。",
       "prepFrame": "モデルに送る前に、画像を物体に合わせて切り抜き、余白付きで正方形の中央に配置します。",
@@ -1786,7 +1778,8 @@
       "shortcuts": "キーボードショートカット",
       "data": "データ",
       "about": "情報",
-      "plugins": "プラグイン"
+      "plugins": "プラグイン",
+      "artDirector": "アートディレクター（エージェント）"
     },
     "rows": {
       "language": "言語",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "一部のローカルモデル（ForMax Paint Max）はアクセス制限付きのウェイトを使います。Hugging Face でライセンスに同意し、ここに読み取りトークンを貼り付けてください。暗号化して保存されます。",
       "showOnboardingDesc": "ForMax の起動時にようこそツアーを開きます。",
       "textureOnMeshChange": "テクスチャ付きメッシュが変わったとき",
-      "textureOnMeshChangeDesc": "リメッシュ、スカルプト、編集、UV 展開でテクスチャが崩れます。「確認」はビューポートに通知を表示し、「転送」は新しいメッシュへ自動で投影します（スカルプトや編集を終えたとき）。"
+      "textureOnMeshChangeDesc": "リメッシュ、スカルプト、編集、UV 展開でテクスチャが崩れます。「確認」はビューポートに通知を表示し、「転送」は新しいメッシュへ自動で投影します（スカルプトや編集を終えたとき）。",
+      "reviewAgent": "エージェント",
+      "reviewAgentDesc": "すでにインストールしてサインイン済みのエージェント（Claude Code、Copilot CLI、Codex CLI）を使います。モデルを 6 方向からレンダリングし、説明と参照と比較して修正します。各変更は提案なので、保持するか破棄できます。",
+      "reviewFocus": "レビュー内容",
+      "reviewFocusDesc": "形状のみ、テクスチャのみ、または両方。",
+      "reviewAttempts": "修正ラウンド",
+      "reviewAttemptsDesc": "0 = レビューのみ: 何も変更せずに修正点を説明します。各ラウンドで再生成や再テクスチャリングが行われる場合があり、数分かかり GPU を使います。",
+      "reviewActions": "操作",
+      "reviewActionsDesc": "選択中のモデル、または AI ワークスペースの現在の説明に対して実行します。"
     },
     "accents": {
       "violet": "バイオレット",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "ビューポートで確認",
       "transfer": "テクスチャを自動で転送"
+    },
+    "artDirector": {
+      "review": "選択をエージェントにレビューさせる",
+      "improve": "エージェントで説明を改善"
     }
   },
   "llm": {

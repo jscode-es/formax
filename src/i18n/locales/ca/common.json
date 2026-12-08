@@ -717,7 +717,6 @@
       "polygroups": "Poligrups",
       "mocap": "Captura de moviment",
       "quadRemeshSettings": "Remallat en quads",
-      "artDirector": "Director d'art (agent)",
       "aiPrep": "Prepara la imatge",
       "brushDynamics": "Dinàmica del pinzell",
       "aiImage": "Imatge IA"
@@ -902,11 +901,6 @@
       "importMocapButton": "Importa una animació…",
       "pureQuads": "Només quads",
       "quadSymmetryX": "Simetria X",
-      "reviewAgent": "Agent",
-      "reviewFocus": "Què cal revisar",
-      "reviewAttempts": "Rondes de correcció",
-      "reviewModel": "Revisa la selecció amb l'agent",
-      "improvePrompt": "Millora la descripció amb l'agent",
       "trellisResolution": "Resolució de vòxels",
       "prepFrame": "Enquadra l'objecte",
       "prepBackground": "Fons de les zones transparents",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "Amb un esquelet humanoide seleccionat, la captura s'hi trasllada fent coincidir les parts del cos (noms de ForMax, Mixamo o Unreal). Si no, es crea un esquelet nou.",
       "pureQuads": "Sense triangles solts. Desactivat, algunes zones difícils conserven triangles (sol quedar més net).",
       "quadSymmetryX": "Remalla la meitat x ≥ 0 i la reflecteix: les dues meitats coincideixen i la costura queda a x = 0 (coordenades de l'objecte). La malla ha d'estar tancada.",
-      "reviewAgent": "Fa servir l'agent que ja tens instal·lat i amb la sessió iniciada (Claude Code, Copilot CLI o Codex CLI). Renderitza el model des de sis vistes, el compara amb la seva descripció i referència i el corregeix. Tot el que canvia és una proposta que pots conservar o descartar.",
-      "reviewAttempts": "0 = només revisar: explica què corregiria sense canviar res. Cada ronda pot tornar a generar o texturitzar, cosa que triga minuts i fa servir la GPU.",
       "aiTextureModel": "Local: s'executa al teu equip i necessita una imatge de referència (si no n'hi ha, se'n dibuixa una). API: Meshy o Tripo pinten als seus servidors amb la teva clau, a partir de la imatge de referència o d'una descripció, amb mapes PBR.",
       "trellisResolution": "ForMax Paint Max: 512 és més ràpid i fa servir menys VRAM; 1024 dona més detall.",
       "prepFrame": "Retalla la imatge a l'objecte i el centra en un quadrat amb marge abans d'enviar-la al model.",
@@ -1786,7 +1778,8 @@
       "shortcuts": "Dreceres de teclat",
       "data": "Dades",
       "about": "Quant a",
-      "plugins": "Connectors"
+      "plugins": "Connectors",
+      "artDirector": "Director d'art (agent)"
     },
     "rows": {
       "language": "Idioma",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "Alguns models locals (ForMax Paint Max) fan servir pesos d'accés restringit: accepta'n la llicència a Hugging Face i enganxa aquí un token de lectura. Es guarda xifrat.",
       "showOnboardingDesc": "Obre la presentació de benvinguda en iniciar ForMax.",
       "textureOnMeshChange": "En canviar una malla amb textura",
-      "textureOnMeshChangeDesc": "Remallar, esculpir, editar o desplegar UV trenca la textura. «Preguntar» mostra un avís al visor; «Transferir» la projecta sola sobre la malla nova (en sortir d'escultura o d'edició)."
+      "textureOnMeshChangeDesc": "Remallar, esculpir, editar o desplegar UV trenca la textura. «Preguntar» mostra un avís al visor; «Transferir» la projecta sola sobre la malla nova (en sortir d'escultura o d'edició).",
+      "reviewAgent": "Agent",
+      "reviewAgentDesc": "Fa servir l'agent que ja tens instal·lat i amb la sessió iniciada (Claude Code, Copilot CLI o Codex CLI). Renderitza el model des de sis vistes, el compara amb la seva descripció i referència i el corregeix. Tot el que canvia és una proposta que pots conservar o descartar.",
+      "reviewFocus": "Què cal revisar",
+      "reviewFocusDesc": "Només la forma, només la textura o totes dues.",
+      "reviewAttempts": "Rondes de correcció",
+      "reviewAttemptsDesc": "0 = només revisar: explica què corregiria sense canviar res. Cada ronda pot tornar a generar o texturitzar, cosa que triga minuts i fa servir la GPU.",
+      "reviewActions": "Accions",
+      "reviewActionsDesc": "Actuen sobre el model seleccionat o la descripció actual de l'espai IA."
     },
     "accents": {
       "violet": "Violeta",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "Preguntar al visor",
       "transfer": "Transferir la textura automàticament"
+    },
+    "artDirector": {
+      "review": "Revisa la selecció amb l'agent",
+      "improve": "Millora la descripció amb l'agent"
     }
   },
   "llm": {

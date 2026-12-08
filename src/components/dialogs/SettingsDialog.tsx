@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  Box, Cpu, Database, Gauge, Hammer, Info, Keyboard, Palette, Puzzle, RotateCcw, Search, SlidersHorizontal, Sparkles, type LucideIcon,
+  Box, Clapperboard, Cpu, Database, Gauge, Hammer, Info, Keyboard, Palette, Puzzle, RotateCcw, Search, SlidersHorizontal, Sparkles, type LucideIcon,
 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -76,7 +76,7 @@ function SwitchSetting({ k }: { k: 'reduceMotion' | 'viewportGrid' | 'viewportOr
   return <Switch checked={value} onCheckedChange={set} />
 }
 
-function NumberSetting({ k, min, max, step, unit }: { k: 'sculptUndoMb' | 'sculptHeavyMillions' | 'workers' | 'logKeepSessions' | 'logMaxSessionMb'; min: number; max: number; step: number; unit?: string }) {
+function NumberSetting({ k, min, max, step, unit }: { k: 'sculptUndoMb' | 'sculptHeavyMillions' | 'workers' | 'logKeepSessions' | 'logMaxSessionMb' | 'reviewAttempts'; min: number; max: number; step: number; unit?: string }) {
   const { t } = useTranslation()
   const [value, set] = useSetting(k)
   return <NumberInput className="settings-number" value={value} min={min} max={max} step={step} unit={unit} ariaLabel={t(`settings.rows.${k}`)} onCommit={set} />
@@ -383,6 +383,29 @@ export function SettingsDialog() {
         },
         { ...r('claudeAgent', <AgentModelPicker agent="claude" />), description: t('settings.rows.agentModelDesc', { name: 'Claude Code' }) },
         { ...r('copilotAgent', <AgentModelPicker agent="copilot" />), description: t('settings.rows.agentModelDesc', { name: 'Copilot CLI' }) },
+      ],
+    },
+    {
+      // Art director (B6.9): the agent that reviews and corrects generated models.
+      id: 'artDirector',
+      icon: Clapperboard,
+      group: 1,
+      rows: [
+        r('reviewAgent', <SelectSetting k="reviewAgent" options={[{ value: 'claude', label: 'Claude Code' }, { value: 'copilot', label: 'GitHub Copilot CLI' }, { value: 'codex', label: 'Codex CLI' }]} />),
+        r('reviewFocus', <SelectSetting k="reviewFocus" options={(['all', 'shape', 'texture'] as const).map((v) => ({ value: v, label: t(`options.choices.review${v[0]!.toUpperCase()}${v.slice(1)}`) }))} />),
+        r('reviewAttempts', <NumberSetting k="reviewAttempts" min={0} max={3} step={1} />),
+        r(
+          'reviewActions',
+          <div className="settings-inline">
+            {/* They act on the selection: the dialog closes so the result is visible. */}
+            <Button size="sm" variant="outline" onClick={() => { setOpen(false); executeCommand('ai.review') }}>
+              {t('settings.artDirector.review')}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => { setOpen(false); executeCommand('ai.improvePrompt') }}>
+              {t('settings.artDirector.improve')}
+            </Button>
+          </div>,
+        ),
       ],
     },
     {

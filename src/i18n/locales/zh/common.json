@@ -717,7 +717,6 @@
       "polygroups": "多边形组",
       "mocap": "动作捕捉",
       "quadRemeshSettings": "四边形重网格",
-      "artDirector": "美术指导（智能体）",
       "aiPrep": "准备图像",
       "brushDynamics": "画笔动态",
       "aiImage": "AI 图像"
@@ -902,11 +901,6 @@
       "importMocapButton": "导入动画…",
       "pureQuads": "仅四边形",
       "quadSymmetryX": "X 对称",
-      "reviewAgent": "智能体",
-      "reviewFocus": "审查内容",
-      "reviewAttempts": "修正轮数",
-      "reviewModel": "让智能体审查所选",
-      "improvePrompt": "用智能体改进描述",
       "trellisResolution": "体素分辨率",
       "prepFrame": "框显物体",
       "prepBackground": "透明区域背景",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "选中人形骨架时，动作捕捉会按身体部位匹配迁移到该骨架（ForMax、Mixamo 或 Unreal 命名）。否则会新建骨架。",
       "pureQuads": "不保留单独三角形。关闭时部分难处理区域会保留三角形（通常更干净）。",
       "quadSymmetryX": "对 x ≥ 0 的一半重网格并镜像：两半一致，接缝位于 x = 0（物体坐标）。网格必须闭合。",
-      "reviewAgent": "使用您已安装并登录的智能体（Claude Code、Copilot CLI 或 Codex CLI）。从六个视角渲染模型，与描述和参考比较并修正。每项更改都是建议，您可以保留或放弃。",
-      "reviewAttempts": "0 = 仅审查：说明会修正什么，但不做更改。每轮可能重新生成或重新贴图，需要数分钟并占用 GPU。",
       "aiTextureModel": "本地：在您的电脑上运行，需要参考图（若无则会自动绘制）。API：Meshy 或 Tripo 使用您的密钥在其服务器上，根据参考图或描述绘制，并带 PBR 贴图。",
       "trellisResolution": "ForMax Paint Max：512 更快且占用更少显存；1024 细节更多。",
       "prepFrame": "在发送给模型前，将图像裁剪到物体并带边距居中放入正方形。",
@@ -1786,7 +1778,8 @@
       "shortcuts": "键盘快捷键",
       "data": "数据",
       "about": "关于",
-      "plugins": "插件"
+      "plugins": "插件",
+      "artDirector": "美术指导（智能体）"
     },
     "rows": {
       "language": "语言",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "部分本地模型（ForMax Paint Max）使用受限访问的权重：请在 Hugging Face 上接受其许可证，并在此粘贴读取令牌。令牌会加密保存。",
       "showOnboardingDesc": "ForMax 启动时打开欢迎导览。",
       "textureOnMeshChange": "带贴图的网格改变时",
-      "textureOnMeshChangeDesc": "重新拓扑、雕刻、编辑或展开 UV 会破坏贴图。“询问”在视口中显示提示；“转移”会自动投射到新网格（离开雕刻或编辑模式时）。"
+      "textureOnMeshChangeDesc": "重新拓扑、雕刻、编辑或展开 UV 会破坏贴图。“询问”在视口中显示提示；“转移”会自动投射到新网格（离开雕刻或编辑模式时）。",
+      "reviewAgent": "智能体",
+      "reviewAgentDesc": "使用您已安装并登录的智能体（Claude Code、Copilot CLI 或 Codex CLI）。从六个视角渲染模型，与描述和参考比较并修正。每项更改都是建议，您可以保留或放弃。",
+      "reviewFocus": "审查内容",
+      "reviewFocusDesc": "仅形状、仅纹理或两者。",
+      "reviewAttempts": "修正轮数",
+      "reviewAttemptsDesc": "0 = 仅审查：说明会修正什么，但不做更改。每轮可能重新生成或重新贴图，需要数分钟并占用 GPU。",
+      "reviewActions": "操作",
+      "reviewActionsDesc": "作用于所选模型或 AI 工作区中的当前描述。"
     },
     "accents": {
       "violet": "紫色",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "在视口中询问",
       "transfer": "自动转移贴图"
+    },
+    "artDirector": {
+      "review": "让智能体审查所选",
+      "improve": "用智能体改进描述"
     }
   },
   "llm": {

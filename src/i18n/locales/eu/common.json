@@ -717,7 +717,6 @@
       "polygroups": "Poligono-taldeak",
       "mocap": "Mugimendu-kaptura",
       "quadRemeshSettings": "Quad bidezko birsaretzea",
-      "artDirector": "Arte-zuzendaria (agentea)",
       "aiPrep": "Prestatu irudia",
       "brushDynamics": "Pintzelaren dinamika",
       "aiImage": "IA irudia"
@@ -902,11 +901,6 @@
       "importMocapButton": "Inportatu animazioa…",
       "pureQuads": "Quadak soilik",
       "quadSymmetryX": "X simetria",
-      "reviewAgent": "Agentea",
-      "reviewFocus": "Zer berrikusi",
-      "reviewAttempts": "Zuzenketa-txandak",
-      "reviewModel": "Berrikusi hautapena agentearekin",
-      "improvePrompt": "Hobetu deskribapena agentearekin",
       "trellisResolution": "Voxel bereizmena",
       "prepFrame": "Enkoadratu objektua",
       "prepBackground": "Eremu gardenen atzealdea",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "Hezurdura humanoide bat hautatuta, kaptura hartara eramaten da gorputz-atalak bat eginez (ForMax, Mixamo edo Unreal izenak). Bestela, hezurdura berri bat sortzen da.",
       "pureQuads": "Triangelu solterik gabe. Desaktibatuta, eremu zail batzuek triangeluak gordetzen dituzte (normalean garbiagoa).",
       "quadSymmetryX": "x ≥ 0 erdia birsaretzen du eta ispilatu egiten du: bi erdiak bat datoz eta joskura x = 0an geratzen da (objektuaren koordenatuak). Sareak itxita egon behar du.",
-      "reviewAgent": "Dagoeneko instalatuta eta saioa hasita duzun agentea erabiltzen du (Claude Code, Copilot CLI edo Codex CLI). Eredua sei ikuspegitatik errendatzen du, deskribapenarekin eta erreferentziarekin alderatzen du eta zuzentzen du. Aldatzen duen guztia gorde edo baztertu dezakezun proposamena da.",
-      "reviewAttempts": "0 = berrikusi soilik: zer zuzenduko lukeen azaltzen du ezer aldatu gabe. Txanda bakoitzak berriro sortu edo testura eman dezake; horrek minutuak behar ditu eta GPUa erabiltzen du.",
       "aiTextureModel": "Lokala: zure ekipoan exekutatzen da eta erreferentzia-irudi bat behar du (ez badago, bat marrazten da). API: Meshy-k edo Tripo-k beren zerbitzarietan pintatzen dute zure gakoarekin, erreferentzia-iruditik edo deskribapen batetik, PBR mapekin.",
       "trellisResolution": "ForMax Paint Max: 512 azkarragoa da eta VRAM gutxiago erabiltzen du; 1024k xehetasun gehiago ematen du.",
       "prepFrame": "Irudia objektura mozten du eta marjina duen karratu batean zentratzen du eredura bidali aurretik.",
@@ -1786,7 +1778,8 @@
       "shortcuts": "Laster-teklak",
       "data": "Datuak",
       "about": "Honi buruz",
-      "plugins": "Pluginak"
+      "plugins": "Pluginak",
+      "artDirector": "Arte-zuzendaria (agentea)"
     },
     "rows": {
       "language": "Hizkuntza",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "Eredu lokal batzuek (ForMax Paint Max) sarbide mugatuko pisuak erabiltzen dituzte: onartu haien lizentzia Hugging Face-n eta itsatsi hemen irakurtzeko token bat. Zifratuta gordetzen da.",
       "showOnboardingDesc": "Ongietorriko aurkezpena irekitzen du ForMax abiaraztean.",
       "textureOnMeshChange": "Testuradun sare bat aldatzean",
-      "textureOnMeshChangeDesc": "Birsaretzeak, zizelkatzeak, editatzeak edo UVak zabaltzeak testura hausten du. «Galdetu»-k abisua erakusten du bisorean; «Transferitu»-k bere kabuz proiektatzen du sare berrian (zizelkatzetik edo ediziotik irtetean)."
+      "textureOnMeshChangeDesc": "Birsaretzeak, zizelkatzeak, editatzeak edo UVak zabaltzeak testura hausten du. «Galdetu»-k abisua erakusten du bisorean; «Transferitu»-k bere kabuz proiektatzen du sare berrian (zizelkatzetik edo ediziotik irtetean).",
+      "reviewAgent": "Agentea",
+      "reviewAgentDesc": "Dagoeneko instalatuta eta saioa hasita duzun agentea erabiltzen du (Claude Code, Copilot CLI edo Codex CLI). Eredua sei ikuspegitatik errendatzen du, deskribapenarekin eta erreferentziarekin alderatzen du eta zuzentzen du. Aldatzen duen guztia gorde edo baztertu dezakezun proposamena da.",
+      "reviewFocus": "Zer berrikusi",
+      "reviewFocusDesc": "Forma bakarrik, testura bakarrik edo biak.",
+      "reviewAttempts": "Zuzenketa-txandak",
+      "reviewAttemptsDesc": "0 = berrikusi soilik: zer zuzenduko lukeen azaltzen du ezer aldatu gabe. Txanda bakoitzak berriro sortu edo testura eman dezake; horrek minutuak behar ditu eta GPUa erabiltzen du.",
+      "reviewActions": "Ekintzak",
+      "reviewActionsDesc": "Hautatutako ereduan edo IA espazioko uneko deskribapenean jarduten dute."
     },
     "accents": {
       "violet": "Morea",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "Galdetu bisorean",
       "transfer": "Testura automatikoki transferitu"
+    },
+    "artDirector": {
+      "review": "Berrikusi hautapena agentearekin",
+      "improve": "Hobetu deskribapena agentearekin"
     }
   },
   "llm": {

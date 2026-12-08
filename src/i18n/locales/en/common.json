@@ -693,7 +693,6 @@
       "polygroups": "Polygroups",
       "mocap": "Motion capture",
       "quadRemeshSettings": "Quad remesh",
-      "artDirector": "Art director (agent)",
       "aiPrep": "Prepare image",
       "brushDynamics": "Brush dynamics",
       "aiImage": "AI image"
@@ -878,11 +877,6 @@
       "importMocapButton": "Import animation…",
       "pureQuads": "Quads only",
       "quadSymmetryX": "X symmetry",
-      "reviewAgent": "Agent",
-      "reviewFocus": "What to review",
-      "reviewAttempts": "Correction rounds",
-      "reviewModel": "Review the selection with the agent",
-      "improvePrompt": "Improve the description with the agent",
       "trellisResolution": "Voxel resolution",
       "prepFrame": "Frame the object",
       "prepBackground": "Background of transparent areas",
@@ -1031,8 +1025,6 @@
       "mocapToSelected": "With a humanoid armature selected, the capture is moved onto it by matching body parts (ForMax, Mixamo or Unreal names). Otherwise a new armature is created.",
       "pureQuads": "No stray triangles. Off, some hard areas keep triangles (usually cleaner).",
       "quadSymmetryX": "Remeshes the x ≥ 0 half and mirrors it: both halves match and the seam lies on x = 0 (object coordinates). The mesh must be closed.",
-      "reviewAgent": "Uses the agent you already have installed and signed in (Claude Code, Copilot CLI or Codex CLI). It renders the model from six views, compares it with its description and reference and fixes it. Everything it changes is a proposal you can keep or discard.",
-      "reviewAttempts": "0 = review only: it explains what it would fix without changing anything. Each round may regenerate or retexture, which takes minutes and uses the GPU.",
       "aiTextureModel": "Local: runs on your computer and needs a reference image (one is drawn if missing). API: Meshy or Tripo paint on their servers with your key, from the reference image or a description, with PBR maps.",
       "trellisResolution": "ForMax Paint Max: 512 is faster and uses less VRAM; 1024 gives finer detail.",
       "prepFrame": "Crops the image to the object and centres it in a square with a margin before sending it to the model.",
@@ -1711,7 +1703,8 @@
       "shortcuts": "Keyboard shortcuts",
       "data": "Data",
       "about": "About",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "artDirector": "Art director (agent)"
     },
     "rows": {
       "language": "Language",
@@ -1779,7 +1772,15 @@
       "hfTokenDesc": "Some local models (ForMax Paint Max) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted.",
       "showOnboardingDesc": "Opens the welcome tour when ForMax starts.",
       "textureOnMeshChange": "When a textured mesh changes",
-      "textureOnMeshChangeDesc": "Remeshing, sculpting, editing or unwrapping breaks the texture. “Ask” shows a notice in the viewport; “Transfer” projects it onto the new mesh on its own (when leaving sculpt or edit mode)."
+      "textureOnMeshChangeDesc": "Remeshing, sculpting, editing or unwrapping breaks the texture. “Ask” shows a notice in the viewport; “Transfer” projects it onto the new mesh on its own (when leaving sculpt or edit mode).",
+      "reviewAgent": "Agent",
+      "reviewAgentDesc": "Uses the agent you already have installed and signed in (Claude Code, Copilot CLI or Codex CLI). It renders the model from six views, compares it with its description and reference and fixes it. Everything it changes is a proposal you can keep or discard.",
+      "reviewFocus": "What to review",
+      "reviewFocusDesc": "Shape only, texture only, or both.",
+      "reviewAttempts": "Correction rounds",
+      "reviewAttemptsDesc": "0 = review only: it explains what it would fix without changing anything. Each round may regenerate or retexture, which takes minutes and uses the GPU.",
+      "reviewActions": "Actions",
+      "reviewActionsDesc": "They work on the selected model or the current description in the AI workspace."
     },
     "accents": {
       "violet": "Violet",
@@ -1853,6 +1854,10 @@
     "textureOnMeshChange": {
       "ask": "Ask in the viewport",
       "transfer": "Transfer the texture automatically"
+    },
+    "artDirector": {
+      "review": "Review the selection with the agent",
+      "improve": "Improve the description with the agent"
     }
   },
   "llm": {

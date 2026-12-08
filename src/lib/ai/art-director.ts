@@ -10,6 +10,7 @@ import { useAssistantStore } from '@/stores/assistant-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useLayoutStore } from '@/stores/layout-store'
 import { useOptionsStore } from '@/stores/options-store'
+import { useSettingsStore } from '@/stores/settings-store'
 import type { AgentId } from '@shared/types/agent'
 import { activeStyle, currentProvider, providerRefusal } from './generate'
 import { TEXTURE_MODEL } from './texture'
@@ -23,11 +24,11 @@ import { isRemoteTextureProvider } from '@shared/ai/remote-providers'
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
 
-/** The agent chosen in AI › Art director, if it is installed and supported; else the first that is. */
+/** The agent chosen in Settings › Art director, if it is installed and supported; else the first that is. */
 async function chooseAgent(): Promise<AgentId | null> {
   if (!useAssistantStore.getState().agents.length) await refreshAgents()
   const agents = useAssistantStore.getState().agents.filter((a) => a.available && a.supported)
-  const wanted = opt<string>('reviewAgent', 'claude')
+  const wanted = useSettingsStore.getState().values.reviewAgent
   return (agents.find((a) => a.id === wanted) ?? agents[0])?.id ?? null
 }
 
@@ -87,8 +88,8 @@ export async function reviewSelectionWithAgent(): Promise<void> {
       nodeName: target.name,
       prompt,
       hasReference,
-      attempts: opt('reviewAttempts', 1),
-      focus: opt<ReviewFocus>('reviewFocus', 'all'),
+      attempts: useSettingsStore.getState().values.reviewAttempts,
+      focus: useSettingsStore.getState().values.reviewFocus as ReviewFocus,
       canGenerate,
       canTexture: await canTexture(installed),
       ...(activeStyle()?.guide?.trim() ? { styleGuide: activeStyle()!.guide! } : {}),

@@ -693,7 +693,6 @@
       "polygroups": "Grupos de polígonos",
       "mocap": "Captura de movimiento",
       "quadRemeshSettings": "Remallado en quads",
-      "artDirector": "Director de arte (agente)",
       "aiPrep": "Preparar imagen",
       "brushDynamics": "Dinámica del pincel",
       "aiImage": "Imagen IA"
@@ -878,11 +877,6 @@
       "importMocapButton": "Importar animación…",
       "pureQuads": "Solo quads",
       "quadSymmetryX": "Simetría en X",
-      "reviewAgent": "Agente",
-      "reviewFocus": "Qué revisar",
-      "reviewAttempts": "Rondas de corrección",
-      "reviewModel": "Revisar la selección con el agente",
-      "improvePrompt": "Mejorar la descripción con el agente",
       "trellisResolution": "Resolución de vóxeles",
       "prepFrame": "Encuadrar el objeto",
       "prepBackground": "Fondo de las zonas transparentes",
@@ -1031,8 +1025,6 @@
       "mocapToSelected": "Con un esqueleto humanoide seleccionado, la captura se pasa a él emparejando las partes del cuerpo (nombres ForMax, Mixamo o Unreal). Si no, se crea un esqueleto nuevo.",
       "pureQuads": "Sin triángulos sueltos. Desactivado, algunas zonas difíciles quedan con triángulos (suele ser más limpio).",
       "quadSymmetryX": "Remalla la mitad x ≥ 0 y la refleja: las dos mitades quedan iguales y la costura cae en x = 0 (coordenadas del objeto). La malla tiene que estar cerrada.",
-      "reviewAgent": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code, Copilot CLI o Codex CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
-      "reviewAttempts": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU.",
       "aiTextureModel": "Local: se ejecuta en tu equipo y necesita una imagen de referencia (si no hay, se dibuja una). API: Meshy o Tripo pintan en sus servidores con tu clave, desde la imagen de referencia o desde una descripción, con mapas PBR.",
       "trellisResolution": "ForMax Paint Max: 512 es más rápido y usa menos VRAM; 1024 da más detalle.",
       "prepFrame": "Recorta la imagen al objeto y lo centra en un cuadrado con margen antes de enviarla al modelo.",
@@ -1711,7 +1703,8 @@
       "shortcuts": "Atajos de teclado",
       "data": "Datos",
       "about": "Acerca de",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "artDirector": "Director de arte (agente)"
     },
     "rows": {
       "language": "Idioma",
@@ -1779,7 +1772,15 @@
       "hfTokenDesc": "Algunos modelos locales (ForMax Paint Max) usan pesos con acceso restringido: acepta su licencia en Hugging Face y pega aquí un token de lectura. Se guarda cifrado.",
       "showOnboardingDesc": "Abre la presentación de bienvenida al iniciar ForMax.",
       "textureOnMeshChange": "Al cambiar una malla con textura",
-      "textureOnMeshChangeDesc": "Remallar, esculpir, editar o desplegar UV rompe la textura. «Preguntar» muestra un aviso en el visor; «Transferir» la proyecta sola sobre la malla nueva (al salir de escultura o de edición)."
+      "textureOnMeshChangeDesc": "Remallar, esculpir, editar o desplegar UV rompe la textura. «Preguntar» muestra un aviso en el visor; «Transferir» la proyecta sola sobre la malla nueva (al salir de escultura o de edición).",
+      "reviewAgent": "Agente",
+      "reviewAgentDesc": "Usa el agente que ya tienes instalado y con la sesión iniciada (Claude Code, Copilot CLI o Codex CLI). Renderiza el modelo desde seis vistas, lo compara con su descripción y referencia y lo corrige. Todo lo que cambie queda como una propuesta que puedes mantener o descartar.",
+      "reviewFocus": "Qué revisar",
+      "reviewFocusDesc": "Solo la forma, solo la textura o ambas.",
+      "reviewAttempts": "Rondas de corrección",
+      "reviewAttemptsDesc": "0 = solo revisa y explica qué arreglaría, sin tocar nada. Cada ronda puede regenerar o volver a texturizar, lo que tarda minutos y usa la GPU.",
+      "reviewActions": "Acciones",
+      "reviewActionsDesc": "Actúan sobre el modelo seleccionado o la descripción actual del espacio IA."
     },
     "accents": {
       "violet": "Violeta",
@@ -1853,6 +1854,10 @@
     "textureOnMeshChange": {
       "ask": "Preguntar en el visor",
       "transfer": "Transferir la textura automáticamente"
+    },
+    "artDirector": {
+      "review": "Revisar la selección con el agente",
+      "improve": "Mejorar la descripción con el agente"
     }
   },
   "llm": {

@@ -717,7 +717,6 @@
       "polygroups": "Polygroupes",
       "mocap": "Capture de mouvement",
       "quadRemeshSettings": "Remaillage en quads",
-      "artDirector": "Directeur artistique (agent)",
       "aiPrep": "Préparer l'image",
       "brushDynamics": "Dynamique du pinceau",
       "aiImage": "Image IA"
@@ -902,11 +901,6 @@
       "importMocapButton": "Importer une animation…",
       "pureQuads": "Quads uniquement",
       "quadSymmetryX": "Symétrie X",
-      "reviewAgent": "Agent",
-      "reviewFocus": "Que vérifier",
-      "reviewAttempts": "Tours de correction",
-      "reviewModel": "Faire vérifier la sélection par l'agent",
-      "improvePrompt": "Améliorer la description avec l'agent",
       "trellisResolution": "Résolution des voxels",
       "prepFrame": "Cadrer l'objet",
       "prepBackground": "Fond des zones transparentes",
@@ -1055,8 +1049,6 @@
       "mocapToSelected": "Avec une armature humanoïde sélectionnée, la capture y est transférée en faisant correspondre les parties du corps (noms ForMax, Mixamo ou Unreal). Sinon, une nouvelle armature est créée.",
       "pureQuads": "Aucun triangle isolé. Désactivé, certaines zones difficiles gardent des triangles (souvent plus propre).",
       "quadSymmetryX": "Remaille la moitié x ≥ 0 et la symétrise : les deux moitiés correspondent et la couture se trouve sur x = 0 (coordonnées de l'objet). Le maillage doit être fermé.",
-      "reviewAgent": "Utilise l'agent que vous avez déjà installé et connecté (Claude Code, Copilot CLI ou Codex CLI). Il rend le modèle sous six vues, le compare à sa description et à sa référence, puis le corrige. Tout ce qu'il change est une proposition que vous pouvez garder ou rejeter.",
-      "reviewAttempts": "0 = vérification seule : il explique ce qu'il corrigerait sans rien changer. Chaque tour peut régénérer ou retexturer, ce qui prend des minutes et utilise le GPU.",
       "aiTextureModel": "Local : s'exécute sur votre ordinateur et nécessite une image de référence (une est dessinée s'il en manque). API : Meshy ou Tripo peignent sur leurs serveurs avec votre clé, à partir de l'image de référence ou d'une description, avec des maps PBR.",
       "trellisResolution": "ForMax Paint Max : 512 est plus rapide et utilise moins de VRAM ; 1024 donne plus de détails.",
       "prepFrame": "Recadre l'image sur l'objet et le centre dans un carré avec une marge avant de l'envoyer au modèle.",
@@ -1786,7 +1778,8 @@
       "shortcuts": "Raccourcis clavier",
       "data": "Données",
       "about": "À propos",
-      "plugins": "Plugins"
+      "plugins": "Plugins",
+      "artDirector": "Directeur artistique (agent)"
     },
     "rows": {
       "language": "Langue",
@@ -1854,7 +1847,15 @@
       "hfTokenDesc": "Certains modèles locaux (ForMax Paint Max) utilisent des poids à accès restreint : acceptez leur licence sur Hugging Face et collez ici un jeton de lecture. Il est stocké chiffré.",
       "showOnboardingDesc": "Ouvre la visite de bienvenue au démarrage de ForMax.",
       "textureOnMeshChange": "Quand un maillage texturé change",
-      "textureOnMeshChangeDesc": "Remailler, sculpter, éditer ou déplier les UV casse la texture. « Demander » affiche un avis dans la vue ; « Transférer » la projette seule sur le nouveau maillage (en quittant la sculpture ou l'édition)."
+      "textureOnMeshChangeDesc": "Remailler, sculpter, éditer ou déplier les UV casse la texture. « Demander » affiche un avis dans la vue ; « Transférer » la projette seule sur le nouveau maillage (en quittant la sculpture ou l'édition).",
+      "reviewAgent": "Agent",
+      "reviewAgentDesc": "Utilise l'agent que vous avez déjà installé et connecté (Claude Code, Copilot CLI ou Codex CLI). Il rend le modèle sous six vues, le compare à sa description et à sa référence, puis le corrige. Tout ce qu'il change est une proposition que vous pouvez garder ou rejeter.",
+      "reviewFocus": "Que vérifier",
+      "reviewFocusDesc": "La forme seule, la texture seule ou les deux.",
+      "reviewAttempts": "Tours de correction",
+      "reviewAttemptsDesc": "0 = vérification seule : il explique ce qu'il corrigerait sans rien changer. Chaque tour peut régénérer ou retexturer, ce qui prend des minutes et utilise le GPU.",
+      "reviewActions": "Actions",
+      "reviewActionsDesc": "Elles agissent sur le modèle sélectionné ou la description actuelle de l'espace IA."
     },
     "accents": {
       "violet": "Violet",
@@ -1931,6 +1932,10 @@
     "textureOnMeshChange": {
       "ask": "Demander dans la vue",
       "transfer": "Transférer la texture automatiquement"
+    },
+    "artDirector": {
+      "review": "Faire vérifier la sélection par l'agent",
+      "improve": "Améliorer la description avec l'agent"
     }
   },
   "llm": {
