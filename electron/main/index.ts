@@ -8,6 +8,7 @@ import { registerDevAppUserModelId } from './app/register-app-id'
 import { initAppLog } from './logging/app-log'
 import { stopMonitor } from './system/monitor'
 import { initSentry } from './monitoring/sentry'
+import { contentSecurityPolicy, isPermissionAllowed } from './security/policy'
 
 const isDev = !app.isPackaged && process.env.NODE_ENV === 'development'
 
@@ -41,10 +42,17 @@ void app.whenReady().then(async () => {
     // Development: never reuse cached responses of the Next dev server. A reload (Ctrl+R) could
     // otherwise start a web worker from a cached entry chunk that still points at old code.
     session.defaultSession.webRequest.onHeadersReceived({ urls: ['http://localhost:*/*', 'http://127.0.0.1:*/*'] }, (details, callback) => {
-      const headers = Object.fromEntries(Object.entries(details.responseHeaders ?? {}).filter(([k]) => k.toLowerCase() !== 'cache-control'))
-      callback({ responseHeaders: { ...headers, 'Cache-Control': ['no-store'] } })
+      const headers = Object.fromEntries(Object.entries(details.responseHeaders ?? {}).filter(([k]) => !['cache-control', 'content-security-policy'].includes(k.toLowerCase())))
+      // The same policy as the packaged app, plus what the dev server needs (ADR 0042).
+      const responseHeaders: Record<string, string | string[]> = { ...headers, 'Cache-Control': ['no-store'] }
+      if (details.resourceType === 'mainFrame') responseHeaders['Content-Security-Policy'] = [contentSecurityPolicy(true, new URL(details.url).origin)]
+      callback({ responseHeaders })
     })
   }
+  // Only the browser permissions the app uses (clipboard, notifications, full screen…); camera,
+  // microphone, location, USB and the rest are refused without asking (ADR 0042).
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => callback(isPermissionAllowed(permission)))
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => isPermissionAllowed(permission))
   registerIpcHandlers()
   createMainWindow(isDev)
 
@@ -59,6 +67,11 @@ app.on('will-quit', () => stopMonitor())
 // Development: scripts/dev-electron.mjs asks for a clean quit (engines and servers stop) before it
 // restarts the app on a main-process change.
 if (!app.isPackaged && process.send) process.on('message', (msg) => msg === 'formax:quit' && app.quit())
+
+// No embedded web views, ever: nothing in the app uses <webview> (ADR 0042).
+app.on('web-contents-created', (_e, contents) => {
+  contents.on('will-attach-webview', (event) => event.preventDefault())
+})
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

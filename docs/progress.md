@@ -410,3 +410,4 @@ Orden pensado por dependencias: B1–B3 son la base de todo lo demás.
 | 2026-12-08 | B12.3 animación desde vídeo: ForMax Motion (RTMW3D/rtmlib) y paso al esqueleto — ADR 0040; recetas con repos dataset, paquetes por backend y sin dependencias | ver `git log` |
 | 2026-12-08 | B6.7 fase 3: imagen de estilo con ForMax Image Lite + IP-Adapter Plus SDXL (InstantStyle) en vez del adaptador de HunyuanDiT — ADR 0041 | ver `git log` |
 | 2026-12-08 | `npm run dev` reinicia Electron solo al cambiar `electron/` o `shared/` (`scripts/dev-electron.mjs`, cierre limpio por IPC) | ver `git log` |
+| 2026-12-08 | Seguridad: CSP de la página (también en desarrollo), solo los permisos del navegador que se usan, enlaces externos seguros, sin webview y fuses de Electron al empaquetar — ADR 0042 | ver `git log` |

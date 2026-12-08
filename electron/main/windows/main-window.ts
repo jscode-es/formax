@@ -3,6 +3,7 @@ import { IpcChannels } from '../../../shared/ipc/channels'
 import path from 'node:path'
 import { APP_USER_MODEL_ID } from '../app/app-id'
 import { appIconPath } from '../app/icon'
+import { isSafeExternalUrl } from '../security/policy'
 
 const DEV_URL = 'http://localhost:3000'
 
@@ -75,7 +76,7 @@ export function createMainWindow(isDev: boolean): BrowserWindow {
 
   // External links open in the system browser, never inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('http')) void shell.openExternal(url)
+    if (isSafeExternalUrl(url)) void shell.openExternal(url)
     return { action: 'deny' }
   })
 

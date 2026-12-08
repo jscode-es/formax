@@ -1,6 +1,7 @@
 import { net, protocol } from 'electron'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { contentSecurityPolicy } from './security/policy'
 
 export const APP_SCHEME = 'app'
 
@@ -13,7 +14,7 @@ export function registerSchemePrivileges(): void {
 
 /** Serves the static Next.js export (`out/`) under app://formax/. */
 export function registerAppProtocol(outDir: string): void {
-  protocol.handle(APP_SCHEME, (request) => {
+  protocol.handle(APP_SCHEME, async (request) => {
     const { pathname } = new URL(request.url)
     let relative = decodeURIComponent(pathname)
     if (relative.endsWith('/')) relative += 'index.html'
@@ -25,6 +26,11 @@ export function registerAppProtocol(outDir: string): void {
     if (filePath !== root && !filePath.startsWith(root + path.sep)) {
       return new Response('Forbidden', { status: 403 })
     }
-    return net.fetch(pathToFileURL(filePath).toString())
+    const response = await net.fetch(pathToFileURL(filePath).toString())
+    if (!filePath.endsWith('.html')) return response
+    // The page's Content Security Policy (ADR 0042): only the app's own code, no remote connections.
+    const headers = new Headers(response.headers)
+    headers.set('Content-Security-Policy', contentSecurityPolicy(false))
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
   })
 }
