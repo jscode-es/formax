@@ -2,7 +2,7 @@ import { evaluateModifiers } from '@/geometry/modifiers'
 import { createPrimitive, type PrimitiveKind } from '@/geometry/primitives'
 import { createCameraNode, createGroupNode, createLightNode, createMaterial, createMeshNode, createProject, newId } from '../project/factory'
 import { worldMatrix } from '../project/world'
-import { invert, multiply, transformPositions } from '@/geometry/mesh/transform'
+import { composeTRS, invert, multiply, transformPositions } from '@/geometry/mesh/transform'
 import { joinMeshes } from '@/geometry/mesh/join'
 import { separatePieces, type SeparateOptions } from '@/geometry/mesh/separate'
 import {
@@ -848,9 +848,10 @@ export function countPieces(scene: Scene, nodeId: string, options: SeparateOptio
 /**
  * Modeling › Separate pieces: a mesh made of loose pieces (a generated pair of shoes) becomes one
  * object per piece, so each can be selected, moved and edited on its own. The object keeps the
- * largest piece; the others are new siblings right after it with the same transform, material
+ * largest piece; the others are new siblings right after it with the same rotation, scale, material
  * (textures and UVs still match) and AI data, named after it. Modifiers are baked in first.
- * Skinned meshes are left alone. One undo step; all the pieces end up selected.
+ * Every piece gets its pivot at the centre of its own box. Skinned meshes are left alone. One undo
+ * step; all the pieces end up selected.
  */
 export function separateMeshNode(nodeId: string, options: SeparateOptions = {}, newIds: readonly string[] = []): Command {
   const ids: string[] = [...newIds]
@@ -868,20 +869,37 @@ export function separateMeshNode(nodeId: string, options: SeparateOptions = {}, 
       while (ids.length < pieces.length - 1) ids.push(newId('node'))
       // The original (largest piece) stays the active object.
       selected.splice(0, selected.length, ...ids.slice(0, pieces.length - 1), nodeId)
+      // Each piece gets its own pivot: the centre of its box. Its vertices move by the offset and
+      // the object moves back by the same amount, so nothing changes place.
+      const local = composeTRS(node.transform)
+      const centred = pieces.map((piece) => {
+        const lo = [Infinity, Infinity, Infinity]
+        const hi = [-Infinity, -Infinity, -Infinity]
+        for (let i = 0; i < piece.positions.length; i++) {
+          const v = piece.positions[i]!
+          if (v < lo[i % 3]!) lo[i % 3] = v
+          if (v > hi[i % 3]!) hi[i % 3] = v
+        }
+        const c = [(lo[0]! + hi[0]!) / 2, (lo[1]! + hi[1]!) / 2, (lo[2]! + hi[2]!) / 2]
+        const positions = new Float32Array(piece.positions.length)
+        for (let i = 0; i < positions.length; i++) positions[i] = piece.positions[i]! - c[i % 3]!
+        const p = transformPositions(new Float32Array(c), local)
+        return { mesh: { ...piece, positions }, transform: { ...node.transform, position: [p[0]!, p[1]!, p[2]!] as Vec3 } }
+      })
       const firstMesh = newId('mesh')
-      let next = updateNode<import('../project/types').MeshNode>(putMesh(scene, firstMesh, pieces[0]!), nodeId, { meshId: firstMesh, modifiers: [] })
+      let next = updateNode<import('../project/types').MeshNode>(putMesh(scene, firstMesh, centred[0]!.mesh), nodeId, { meshId: firstMesh, modifiers: [], transform: centred[0]!.transform })
       const siblings = () => (node.parentId ? next.nodes[node.parentId]!.children : next.rootIds)
-      pieces.slice(1).forEach((piece, i) => {
+      centred.slice(1).forEach((piece, i) => {
         const meshId = newId('mesh')
         const sibling: import('../project/types').MeshNode = {
-          ...createMeshNode(uniqueName(next, node.name), meshId, node.materialId, node.transform),
+          ...createMeshNode(uniqueName(next, node.name), meshId, node.materialId, piece.transform),
           id: ids[i]!,
           visible: node.visible,
           ...(node.textureMesh ? { textureMesh: node.textureMesh } : {}),
           ...(node.aiReference ? { aiReference: node.aiReference } : {}),
           ...(node.aiPrompt ? { aiPrompt: node.aiPrompt } : {}),
         }
-        next = addNode(putMesh(next, meshId, piece), sibling, node.parentId, siblings().indexOf(nodeId) + 1 + i)
+        next = addNode(putMesh(next, meshId, piece.mesh), sibling, node.parentId, siblings().indexOf(nodeId) + 1 + i)
       })
       return gc(next)
     },

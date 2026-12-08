@@ -14,7 +14,7 @@ const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().valu
  * Separates one mesh object; returns how many objects it became (1 = nothing to separate, 0 = not
  * a separable mesh). `interactive` = a person asked: says why when nothing happens.
  */
-export function separateObject(id: string | null, interactive: boolean): number {
+export function separateObject(id: string | null, interactive: boolean, quiet = false): number {
   const doc = useDocumentStore.getState()
   const scene = doc.history.present.scene
   const node = id ? scene.nodes[id] : undefined
@@ -28,6 +28,6 @@ export function separateObject(id: string | null, interactive: boolean): number 
   const pieces = countPieces(scene, id, options)
   if (pieces < 2) return say(group ? 'modeling.separateOneGrouped' : 'modeling.separateOne', { name: node.name }), pieces
   doc.execute(separateMeshNode(id, options))
-  toast.success(i18n.t('modeling.separated', { n: pieces, name: node.name }))
+  if (!quiet) toast.success(i18n.t('modeling.separated', { n: pieces, name: node.name }))
   return pieces
 }

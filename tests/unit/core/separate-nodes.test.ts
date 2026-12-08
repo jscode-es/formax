@@ -21,7 +21,12 @@ describe('separateMeshNode', () => {
     const first = next.nodes[id] as MeshNode
     const second = next.nodes.second as MeshNode
     expect(second.materialId).toBe(first.materialId)
-    expect(second.transform).toEqual(first.transform)
+    // Each piece pivots on its own centre: the cubes were at x = 0 and x = 3.
+    expect([first.transform.position[0], second.transform.position[0]].sort()).toEqual([0, 3])
+    for (const n of [first, second]) {
+      const xs = Array.from(next.meshes[n.meshId]!.positions).filter((_, i) => i % 3 === 0)
+      expect(Math.min(...xs) + Math.max(...xs)).toBeCloseTo(0)
+    }
     expect(second.name).not.toBe(first.name)
     expect(second.name.startsWith('Zapatos')).toBe(true)
     const total = (scene.meshes[(scene.nodes[id] as MeshNode).meshId]!.indices.length)

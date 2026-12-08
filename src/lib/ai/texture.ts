@@ -2,7 +2,8 @@ import { cloudAiEnabled } from './cloud-switch'
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
 import { refreshLibraryAssetFor } from '@/lib/library/library-service'
-import { aiPromptOf, aiReferenceOf, applyTexturedMesh, setAiReference } from '@/core/commands/scene-commands'
+import { aiPromptOf, aiReferenceOf, applyTexturedMesh, joinMeshNodes, setAiReference } from '@/core/commands/scene-commands'
+import { separateObject } from '@/lib/modeling/separate'
 import { primaryMesh } from '@/core/project/scene-ops'
 import { emptyScene, newId } from '@/core/project/factory'
 import { addNode, putMaterial, putMesh } from '@/core/project/scene-ops'
@@ -137,9 +138,39 @@ export interface TextureOptions {
 /** AI › Texture: textures the active mesh with the reference image (Hunyuan3D-2 Paint). */
 export function textureSelection(): Promise<void> {
   return exclusiveAiTask('texture', async () => {
-    const outcome = await textureNode({ nodeId: useDocumentStore.getState().selection.activeId, interactive: true })
-    if ('refused' in outcome) toast.info(t(outcome.refused.key, outcome.refused.params))
+    const doc = useDocumentStore.getState()
+    const pieces = selectedPieces()
+    if (!pieces) {
+      const outcome = await textureNode({ nodeId: doc.selection.activeId, interactive: true })
+      if ('refused' in outcome) toast.info(t(outcome.refused.key, outcome.refused.params))
+      return
+    }
+    // Several pieces of one model (Separate pieces): the reference image shows them all, so they
+    // are painted together as one mesh and separated again. One undo step.
+    doc.setGroup({ key: `aiTexturePieces:${Date.now()}`, labelKey: 'history.aiTexture' })
+    try {
+      doc.execute(joinMeshNodes(pieces.active, pieces.ids, 0))
+      const outcome = await textureNode({ nodeId: pieces.active, interactive: true })
+      if ('refused' in outcome) toast.info(t(outcome.refused.key, outcome.refused.params))
+      separateObject(pieces.active, false, true)
+    } finally {
+      useDocumentStore.getState().setGroup(null)
+    }
   })
+}
+
+/**
+ * The selection when it is two or more pieces of the same model: unskinned meshes that share one
+ * material (what Separate pieces leaves). null = texture the active object alone, as always.
+ */
+function selectedPieces(): { active: string; ids: string[] } | null {
+  const { selection } = useDocumentStore.getState()
+  const scene = getScene()
+  const meshes = selection.ids.map((id) => scene.nodes[id]).filter((n): n is MeshNode => n?.kind === 'mesh' && !n.skinId)
+  if (meshes.length < 2 || meshes.length !== selection.ids.length) return null
+  if (!meshes.every((n) => n.materialId === meshes[0]!.materialId && n.parentId === meshes[0]!.parentId)) return null
+  const active = selection.activeId && meshes.some((n) => n.id === selection.activeId) ? selection.activeId : meshes.at(-1)!.id
+  return { active, ids: meshes.map((n) => n.id) }
 }
 
 /** Textures one model. The caller holds the AI lock (exclusiveAiTask / tryExclusiveAiTask). */
