@@ -530,7 +530,14 @@
       "installHint": "Instal·la {{name}} per dibuixar imatges.",
       "manageModels": "Gestiona els models"
     },
-    "dropSkipped": "{{n}} fitxer(s) no són imatges PNG, JPG o WebP i s'han ignorat."
+    "dropSkipped": "{{n}} fitxer(s) no són imatges PNG, JPG o WebP i s'han ignorat.",
+    "notes": {
+      "label": "Indicacions (opcional)",
+      "placeholder": "P. ex.: 60 cm d'ample i 40 de fons · el fons igual que l'ample",
+      "hint": "El que la imatge no mostra. ForMax aplica mides («1,8 m d'alt», «60×80×40 cm» = ample × alt × fons), proporcions i multiplicadors. Escriu-les en castellà o anglès. Una sola mida escala tot el model. Rodin també llegeix el text tal qual.",
+      "applied": "Indicacions aplicades: {{size}} (ample × alt × fons)",
+      "notUnderstood": "No he entès les indicacions: escriu mides o proporcions en castellà o anglès, per exemple «40 cm de fondo»."
+    }
   },
   "timeline": {
     "view": "Visualització",

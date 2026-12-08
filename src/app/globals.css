@@ -892,6 +892,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .markdown .md-color { display: inline-flex; align-items: center; gap: 5px; }
 .markdown .md-swatch { width: 10px; height: 10px; border-radius: 3px; border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); flex: none; }
 .ai-studio-tabs { margin-bottom: 8px; }
+.ai-notes { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .ai-image-studio { display: flex; flex-direction: column; gap: 8px; }
 .ai-gallery { display: flex; flex-direction: column; gap: 10px; }
 .ai-gallery-item { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: start; }

@@ -530,7 +530,14 @@
       "installHint": "Installiere {{name}}, um Bilder zu zeichnen.",
       "manageModels": "Modelle verwalten"
     },
-    "dropSkipped": "{{n}} Datei(en) sind keine PNG-, JPG- oder WebP-Bilder und wurden übersprungen."
+    "dropSkipped": "{{n}} Datei(en) sind keine PNG-, JPG- oder WebP-Bilder und wurden übersprungen.",
+    "notes": {
+      "label": "Hinweise (optional)",
+      "placeholder": "Z. B.: 60 cm wide, 40 cm deep · as deep as wide · 60x80x40 cm",
+      "hint": "Was das Bild nicht zeigt. ForMax übernimmt Maße („60x80x40 cm“ = Breite × Höhe × Tiefe), Proportionen und Faktoren, auf Englisch oder Spanisch geschrieben. Ein einzelnes Maß skaliert das ganze Modell. Rodin liest den Text zusätzlich unverändert.",
+      "applied": "Hinweise übernommen: {{size}} (Breite × Höhe × Tiefe)",
+      "notUnderstood": "Hinweise nicht verstanden: Schreibe Maße oder Proportionen auf Englisch oder Spanisch, z. B. „40 cm deep“."
+    }
   },
   "timeline": {
     "view": "Ansicht",

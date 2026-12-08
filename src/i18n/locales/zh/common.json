@@ -530,7 +530,14 @@
       "installHint": "安装 {{name}} 以绘制图像。",
       "manageModels": "管理模型"
     },
-    "dropSkipped": "已跳过 {{n}} 个不是 PNG、JPG 或 WebP 图像的文件。"
+    "dropSkipped": "已跳过 {{n}} 个不是 PNG、JPG 或 WebP 图像的文件。",
+    "notes": {
+      "label": "说明（可选）",
+      "placeholder": "例：60 cm wide, 40 cm deep · as deep as wide · 60x80x40 cm",
+      "hint": "图片中看不出的信息。ForMax 会应用以英语或西班牙语书写的尺寸（“60x80x40 cm” = 宽 × 高 × 深）、比例和倍数。只给一个尺寸时整体缩放模型。Rodin 还会直接读取文本。",
+      "applied": "已应用说明：{{size}}（宽 × 高 × 深）",
+      "notUnderstood": "无法理解说明：请用英语或西班牙语写尺寸或比例，例如“40 cm deep”。"
+    }
   },
   "timeline": {
     "view": "视图",

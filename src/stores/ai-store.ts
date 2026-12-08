@@ -76,6 +76,9 @@ interface AiState {
 
   setTab: (tab: AiInputTab) => void
   setPrompt: (prompt: string) => void
+  /** Image tabs (one view, batch, multiview): notes about what the pictures cannot show (core/ai/notes). */
+  notes: string
+  setNotes: (notes: string) => void
   setSingle: (img: ReferenceImage | null) => void
   setView: (view: ReferenceView, img: ReferenceImage | null) => void
 
@@ -144,6 +147,8 @@ export const useAiStore = create<AiState>((set, get) => ({
   views: {},
   setTab: (tab) => set({ tab }),
   setPrompt: (prompt) => set({ prompt }),
+  notes: '',
+  setNotes: (notes) => set({ notes }),
   setSingle: (single) => {
     revoke(get().single)
     set({ single })

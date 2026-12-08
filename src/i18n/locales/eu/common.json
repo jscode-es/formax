@@ -530,7 +530,14 @@
       "installHint": "Instalatu {{name}} irudiak marrazteko.",
       "manageModels": "Kudeatu ereduak"
     },
-    "dropSkipped": "{{n}} fitxategi ez dira PNG, JPG edo WebP irudiak eta ez dira kontuan hartu."
+    "dropSkipped": "{{n}} fitxategi ez dira PNG, JPG edo WebP irudiak eta ez dira kontuan hartu.",
+    "notes": {
+      "label": "Argibideak (aukerakoa)",
+      "placeholder": "Adib.: 60 cm de ancho y 40 de fondo · 60x80x40 cm",
+      "hint": "Irudiak erakusten ez duena. ForMax-ek neurriak («60×80×40 cm» = zabalera × altuera × sakonera), proportzioak eta biderkatzaileak aplikatzen ditu, gaztelaniaz edo ingelesez idatzita. Neurri bakar batek eredu osoa eskalatzen du. Rodin-ek testua bere horretan ere irakurtzen du.",
+      "applied": "Argibideak aplikatuta: {{size}} (zabalera × altuera × sakonera)",
+      "notUnderstood": "Ez ditut argibideak ulertu: idatzi neurriak edo proportzioak gaztelaniaz edo ingelesez, adib. «40 cm deep»."
+    }
   },
   "timeline": {
     "view": "Ikuspegia",

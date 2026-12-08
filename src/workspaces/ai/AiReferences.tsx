@@ -89,6 +89,23 @@ function IssueMark({ image }: { image?: ReferenceImage | null }) {
   )
 }
 
+/**
+ * Notes for the image tabs (Indicaciones): sizes and proportions the pictures cannot show, read by
+ * ForMax (core/ai/notes) and sent as text to models that accept it with images (Rodin).
+ */
+function NotesField() {
+  const { t } = useTranslation()
+  const notes = useAiStore((s) => s.notes)
+  const setNotes = useAiStore((s) => s.setNotes)
+  return (
+    <div className="ai-notes">
+      <span className="option-label">{t('ai.notes.label')}</span>
+      <Textarea value={notes} onChange={(e) => setNotes(e.currentTarget.value)} placeholder={t('ai.notes.placeholder')} minRows={2} autoResize maxLength={500} aria-label={t('ai.notes.label')} />
+      <p className="option-note">{t('ai.notes.hint')}</p>
+    </div>
+  )
+}
+
 /** "References" block of the AI workspace: text, single image or multiview input. */
 export function AiReferences() {
   const { t } = useTranslation()
@@ -176,6 +193,7 @@ export function AiReferences() {
         <TabsContent value="single" className="ai-tab">
           <DropSlot label={t('ai.dropImage')} image={single} tall onPick={() => void pickReference().then((img) => img && setSingle(img))} onClear={() => setSingle(null)} onDropImages={(imgs) => setSingle(imgs[0]!)} />
           <ImageChecks image={single} />
+          <NotesField />
         </TabsContent>
 
         <TabsContent value="batch" className="ai-tab">
@@ -216,6 +234,7 @@ export function AiReferences() {
             )}
           </div>
           <p className="option-note">{t('ai.imageBatchNote', { max: MAX_BATCH_IMAGES })}</p>
+          <NotesField />
         </TabsContent>
 
         <TabsContent value="multiview" className="ai-tab">
@@ -231,6 +250,7 @@ export function AiReferences() {
               />
             ))}
           </div>
+          <NotesField />
         </TabsContent>
       </Tabs>
 

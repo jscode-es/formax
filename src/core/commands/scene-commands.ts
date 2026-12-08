@@ -403,6 +403,27 @@ export function placeContent(content: ImportedContent, opts: { height: number | 
   return { content: { ...content, nodes }, bounds }
 }
 
+/**
+ * Scales imported content per world axis around the origin (generation notes, core/ai/notes):
+ * root positions and scales. A rotated root cannot take a per-axis world scale without shearing,
+ * so then the content scales uniformly (geometric mean) instead.
+ */
+export function scaleContentAxes(content: ImportedContent, scale: Vec3): ImportedContent {
+  const rotated = content.nodes.some((n) => !n.parentId && n.transform.rotation.some((r) => Math.abs(r) > 1e-6))
+  const k = rotated ? Math.cbrt(Math.abs(scale[0] * scale[1] * scale[2])) : 1
+  const f: Vec3 = rotated ? [k, k, k] : scale
+  if (f.every((v) => Math.abs(v - 1) < 1e-9)) return content
+  return {
+    ...content,
+    nodes: content.nodes.map((n) => {
+      if (n.parentId) return n
+      const p = n.transform.position
+      const s = n.transform.scale
+      return { ...n, transform: { ...n.transform, position: [p[0] * f[0], p[1] * f[1], p[2] * f[2]] as Vec3, scale: [s[0] * f[0], s[1] * f[1], s[2] * f[2]] as Vec3 } }
+    }),
+  }
+}
+
 /** Project style (B6.7): which library style new AI generations use; null = none. */
 export function setAiStyle(styleId: string | null): Command {
   return {

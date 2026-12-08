@@ -530,7 +530,14 @@
       "installHint": "Installa {{name}} per disegnare immagini.",
       "manageModels": "Gestisci modelli"
     },
-    "dropSkipped": "{{n}} file non sono immagini PNG, JPG o WebP e sono stati ignorati."
+    "dropSkipped": "{{n}} file non sono immagini PNG, JPG o WebP e sono stati ignorati.",
+    "notes": {
+      "label": "Indicazioni (facoltativo)",
+      "placeholder": "Es.: 60 cm wide, 40 cm deep · as deep as wide · 60x80x40 cm",
+      "hint": "Ciò che l'immagine non mostra. ForMax applica misure («60x80x40 cm» = larghezza × altezza × profondità), proporzioni e moltiplicatori, scritti in inglese o spagnolo. Una sola misura scala tutto il modello. Rodin legge anche il testo così com'è.",
+      "applied": "Indicazioni applicate: {{size}} (larghezza × altezza × profondità)",
+      "notUnderstood": "Indicazioni non comprese: scrivi misure o proporzioni in inglese o spagnolo, ad es. «40 cm deep»."
+    }
   },
   "timeline": {
     "view": "Vista",

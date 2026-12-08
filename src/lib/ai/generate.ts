@@ -2,7 +2,8 @@ import { cloudAiEnabled } from './cloud-switch'
 import { log } from '@/lib/logging/logger'
 import { notifyDesktop } from '@/lib/notify/desktop'
 import { toast } from '@/lib/notify/toast'
-import { clayUntextured, deleteNodes, importContent, placeContent, sceneBounds, setTransform, withAiReference } from '@/core/commands/scene-commands'
+import { clayUntextured, contentBounds, deleteNodes, importContent, placeContent, scaleContentAxes, sceneBounds, setTransform, withAiReference, type ImportedContent } from '@/core/commands/scene-commands'
+import { hasNotes, notesScale, parseNotes } from '@/core/ai/notes'
 import { composeNegative, composePrompt, planBatch, planImageBatch, rowGap, type AiStyle, type BatchItem } from '@/core/ai/style'
 import type { Vec3 } from '@/core/project/types'
 import { coreEvents } from '@/core/events/emitter'
@@ -317,6 +318,28 @@ export async function generateForAgent(opts: { prompt: string; seed?: number; re
   return { ok: true, rootIds: result.rootIds }
 }
 
+/** Scales a generated model as its notes ask (one toast says what was done or not understood). */
+function applyNotes(content: ImportedContent, parsed: ReturnType<typeof parseNotes> | null, notes: string, provider: AiProviderInfo): ImportedContent {
+  if (!parsed || !notes) return content
+  if (!hasNotes(parsed)) {
+    // Rodin read the text itself; for the rest say nothing was applied.
+    if (provider.id !== 'rodin') toast.info(t('ai.notes.notUnderstood'))
+    return content
+  }
+  const b = contentBounds(content)
+  if (!b) return content
+  const size = { x: b.max[0] - b.min[0], y: b.max[1] - b.min[1], z: b.max[2] - b.min[2] }
+  const s = notesScale(size, parsed)
+  const out = scaleContentAxes(content, [s.x, s.y, s.z])
+  const nb = contentBounds(out)
+  if (nb) {
+    const cm = (v: number) => (Math.round(v * 1000) / 10).toLocaleString(i18n.language)
+    toast.info(t('ai.notes.applied', { size: `${cm(nb.max[0] - nb.min[0])} × ${cm(nb.max[1] - nb.min[1])} × ${cm(nb.max[2] - nb.min[2])} cm` }))
+  }
+  log('info', 'ai', `Notes applied: scale ${s.x.toFixed(3)} × ${s.y.toFixed(3)} × ${s.z.toFixed(3)}`, notes.slice(0, 400))
+  return out
+}
+
 /** Runs one generation as a background job and puts the result in the scene. Null if it did not finish. */
 async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise<PieceResult> {
   const api = window.formax
@@ -324,11 +347,16 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
   const { inputs, description } = spec
   const jobId = `ai_${Date.now().toString(36)}`
   const prompt = inputs.prompt
+  // Image tabs: the notes (Indicaciones). Rodin reads text with its images; for the rest ForMax
+  // applies the sizes and proportions it understands when the model comes in.
+  const notes = inputs.mode === 'text' ? '' : useAiStore.getState().notes.trim()
+  const parsedNotes = notes ? parseNotes(notes) : null
   const label = description ? description.slice(0, 40) : inputs.images.length > 1 ? t('ai.multiview') : t('ai.singleView')
   const request: AiGenerateRequest = {
     jobId,
     provider: provider.id as AiGenerateRequest['provider'],
     ...inputs,
+    ...(notes && provider.id === 'rodin' ? { prompt: notes } : {}),
     ...(spec.negative ? { negative: spec.negative } : {}),
     params: {
       seed: spec.seed,
@@ -390,7 +418,9 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
   try {
     const name = description ? description.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
     // Rest the model on the grid (generators centre it on the origin), at the style's height and row place.
-    const placed = placeContent(clayUntextured(await importModel(glb, `${name}.glb`)), { height: spec.height, minX: spec.minX })
+    const imported = applyNotes(clayUntextured(await importModel(glb, `${name}.glb`)), parsedNotes, notes, provider)
+    // Sizes in the notes win over the style's common height.
+    const placed = placeContent(imported, { height: parsedNotes?.sizes.length ? null : spec.height, minX: spec.minX })
     const assetId = newId('asset')
     const tagged = withAiReference(placed.content, reference, t('ai.referenceName', { name }), prompt)
     // The roots remember their library asset: texturing them later updates it.

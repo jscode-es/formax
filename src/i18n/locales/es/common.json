@@ -515,7 +515,14 @@
       "installHint": "Instala {{name}} para dibujar imágenes.",
       "manageModels": "Gestionar modelos"
     },
-    "dropSkipped": "{{n}} archivo(s) no son imágenes PNG, JPG o WebP y se han ignorado."
+    "dropSkipped": "{{n}} archivo(s) no son imágenes PNG, JPG o WebP y se han ignorado.",
+    "notes": {
+      "label": "Indicaciones (opcional)",
+      "placeholder": "Ej.: 60 cm de ancho y 40 de fondo · el fondo igual que el ancho · el doble de alto",
+      "hint": "Lo que la imagen no muestra. ForMax aplica medidas («1,8 m de alto», «60×80×40 cm» = ancho × alto × fondo), proporciones («base cuadrada», «tan profundo como ancho») y multiplicadores («la mitad de fondo»). Una sola medida escala todo el modelo. Rodin además lee el texto tal cual.",
+      "applied": "Indicaciones aplicadas: {{size}} (ancho × alto × fondo)",
+      "notUnderstood": "No he entendido las indicaciones: escribe medidas o proporciones, por ejemplo «40 cm de fondo» o «el fondo igual que el ancho»."
+    }
   },
   "timeline": {
     "view": "Vista",

@@ -515,7 +515,14 @@
       "installHint": "Install {{name}} to draw images.",
       "manageModels": "Manage models"
     },
-    "dropSkipped": "{{n}} file(s) are not PNG, JPG or WebP images and were skipped."
+    "dropSkipped": "{{n}} file(s) are not PNG, JPG or WebP images and were skipped.",
+    "notes": {
+      "label": "Notes (optional)",
+      "placeholder": "E.g.: 60 cm wide and 40 cm deep · as deep as wide · twice as tall",
+      "hint": "What the picture can't show. ForMax applies sizes (“1.8 m tall”, “60x80x40 cm” = width × height × depth), proportions (“square base”, “depth equal to width”) and multipliers (“half as deep”). A single size scales the whole model. Rodin also reads the text as is.",
+      "applied": "Notes applied: {{size}} (width × height × depth)",
+      "notUnderstood": "Couldn't understand the notes: write sizes or proportions, e.g. “40 cm deep” or “as deep as wide”."
+    }
   },
   "timeline": {
     "view": "View",

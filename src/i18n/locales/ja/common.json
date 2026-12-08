@@ -530,7 +530,14 @@
       "installHint": "画像を描くには {{name}} をインストールしてください。",
       "manageModels": "モデルを管理"
     },
-    "dropSkipped": "PNG・JPG・WebP 画像ではないファイル {{n}} 件をスキップしました。"
+    "dropSkipped": "PNG・JPG・WebP 画像ではないファイル {{n}} 件をスキップしました。",
+    "notes": {
+      "label": "指示（任意）",
+      "placeholder": "例: 60 cm wide, 40 cm deep · as deep as wide · 60x80x40 cm",
+      "hint": "画像では分からない情報です。英語またはスペイン語で書かれた寸法（「60x80x40 cm」＝幅×高さ×奥行き）、比率、倍率を ForMax が適用します。寸法が 1 つだけならモデル全体を拡大縮小します。Rodin はテキストもそのまま読み取ります。",
+      "applied": "指示を適用しました: {{size}}（幅×高さ×奥行き）",
+      "notUnderstood": "指示を理解できませんでした。英語またはスペイン語で寸法や比率を書いてください（例: 「40 cm deep」）。"
+    }
   },
   "timeline": {
     "view": "表示",
