@@ -1,6 +1,7 @@
 'use client'
 
 import { Bone, Copy, CopyPlus, Download, Film, Folder, FolderInput, FolderOpen, Library, Pencil, Sparkles, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Badge, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub,
@@ -66,6 +67,9 @@ export function AssetCard({ asset, showPath, order }: { asset: LibraryAsset; sho
   const open = () => executeCommand(`library.open:${asset.id}`)
   // Actions on the whole selection when this tile is part of a multi-selection.
   const many = selected && selectedIds.length > 1 ? selectedIds : null
+  // The preview card would cover the context menu: it closes while the menu is open.
+  const [hover, setHover] = useState(false)
+  const [menu, setMenu] = useState(false)
   const onClick = (e: React.MouseEvent) => {
     if (e.shiftKey) selectRange(order, asset.id)
     else if (e.ctrlKey || e.metaKey) toggleSelect(asset.id)
@@ -73,8 +77,8 @@ export function AssetCard({ asset, showPath, order }: { asset: LibraryAsset; sho
   }
 
   return (
-    <ContextMenu>
-      <HoverCard openDelay={500} closeDelay={80}>
+    <ContextMenu onOpenChange={(o) => (setMenu(o), o && setHover(false))}>
+      <HoverCard openDelay={500} closeDelay={80} open={hover && !menu} onOpenChange={(o) => setHover(o && !menu)}>
         <ContextMenuTrigger asChild>
           <HoverCardTrigger asChild>
             <button

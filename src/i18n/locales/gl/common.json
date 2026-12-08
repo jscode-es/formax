@@ -123,6 +123,7 @@
     "clearRecent": "Limpar a lista de recentes",
     "packFilter": "Proxecto ForMax con biblioteca",
     "packExported": "«{{name}}» exportado con {{count}} modelos da súa biblioteca",
+    "packExported_one": "«{{name}}» exportado con 1 modelo da súa biblioteca",
     "packExportError": "Non se puido exportar o proxecto coa súa biblioteca",
     "packOpened": "«{{name}}» aberto coa súa biblioteca. Gárdao para conservalo neste equipo."
   },
@@ -1786,7 +1787,7 @@
       "data": "Datos",
       "about": "Acerca de",
       "plugins": "Complementos",
-      "artDirector": "Director de arte (axente)"
+      "artDirector": "Director de arte"
     },
     "rows": {
       "language": "Idioma",

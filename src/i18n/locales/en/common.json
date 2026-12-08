@@ -123,6 +123,7 @@
     "clearRecent": "Clear recent list",
     "packFilter": "ForMax project with library",
     "packExported": "“{{name}}” exported with {{count}} models from its library",
+    "packExported_one": "“{{name}}” exported with 1 model from its library",
     "packExportError": "Couldn't export the project with its library",
     "packOpened": "“{{name}}” opened with its library. Save it to keep it on this computer."
   },
@@ -1711,7 +1712,7 @@
       "data": "Data",
       "about": "About",
       "plugins": "Plugins",
-      "artDirector": "Art director (agent)"
+      "artDirector": "Art director"
     },
     "rows": {
       "language": "Language",

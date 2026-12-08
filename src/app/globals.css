@@ -793,7 +793,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 /* Settings › Appearance › Reduce motion. */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 .assistant-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.settings-inline { display: flex; align-items: center; gap: 10px; }
+.settings-inline { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 10px; }
 
 /* Assistant › thinking indicator. */
 .assistant-thinking { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }

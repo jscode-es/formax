@@ -123,6 +123,7 @@
     "clearRecent": "Esborra la llista de recents",
     "packFilter": "Projecte ForMax amb biblioteca",
     "packExported": "«{{name}}» exportat amb {{count}} models de la seva biblioteca",
+    "packExported_one": "«{{name}}» exportat amb 1 model de la seva biblioteca",
     "packExportError": "No s'ha pogut exportar el projecte amb la seva biblioteca",
     "packOpened": "«{{name}}» obert amb la seva biblioteca. Desa'l per conservar-lo en aquest equip."
   },
@@ -1786,7 +1787,7 @@
       "data": "Dades",
       "about": "Quant a",
       "plugins": "Connectors",
-      "artDirector": "Director d'art (agent)"
+      "artDirector": "Director d'art"
     },
     "rows": {
       "language": "Idioma",

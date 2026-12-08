@@ -123,6 +123,7 @@
     "clearRecent": "Cancella l'elenco dei recenti",
     "packFilter": "Progetto ForMax con libreria",
     "packExported": "«{{name}}» esportato con {{count}} modelli della sua libreria",
+    "packExported_one": "«{{name}}» esportato con 1 modello della sua libreria",
     "packExportError": "Impossibile esportare il progetto con la sua libreria",
     "packOpened": "«{{name}}» aperto con la sua libreria. Salvalo per tenerlo su questo computer."
   },
@@ -1786,7 +1787,7 @@
       "data": "Dati",
       "about": "Informazioni",
       "plugins": "Plugin",
-      "artDirector": "Art director (agente)"
+      "artDirector": "Art director"
     },
     "rows": {
       "language": "Lingua",

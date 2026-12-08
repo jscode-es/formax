@@ -123,6 +123,7 @@
     "clearRecent": "Garbitu azkenen zerrenda",
     "packFilter": "ForMax proiektua liburutegiarekin",
     "packExported": "«{{name}}» esportatuta bere liburutegiko {{count}} ereduekin",
+    "packExported_one": "«{{name}}» esportatuta bere liburutegiko eredu batekin",
     "packExportError": "Ezin izan da proiektua bere liburutegiarekin esportatu",
     "packOpened": "«{{name}}» bere liburutegiarekin irekita. Gorde ezazu ordenagailu honetan gordetzeko."
   },
@@ -1786,7 +1787,7 @@
       "data": "Datuak",
       "about": "Honi buruz",
       "plugins": "Pluginak",
-      "artDirector": "Arte-zuzendaria (agentea)"
+      "artDirector": "Arte-zuzendaria"
     },
     "rows": {
       "language": "Hizkuntza",
