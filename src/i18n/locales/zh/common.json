@@ -359,7 +359,8 @@
     "addIkTarget": "添加 IK 目标",
     "removeIkTarget": "移除 IK 目标",
     "applyIk": "应用 IK",
-    "dropToGround": "放到网格上"
+    "dropToGround": "放到网格上",
+    "separate": "分离部件"
   },
   "ai": {
     "fromText": "文本",
@@ -957,7 +958,9 @@
       "paintMetallic": "画笔金属度",
       "videoMaxSeconds": "视频最长时长",
       "videoRootMotion": "让臀部随人物移动",
-      "videoMotionButton": "从视频生成动画…"
+      "videoMotionButton": "从视频生成动画…",
+      "separateGroup": "保持相互接触的部件在一起",
+      "separateGap": "保持在一起的距离"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "贴图在物体（或 UV 方块）上重复的次数。",
       "paintChannel": "“完整材质”用同一笔同时绘制颜色、粗糙度和金属度。",
       "videoMaxSeconds": "从视频开头读取到此时长。",
-      "videoRootMotion": "关闭后角色会留在原地（例如原地跑步）。"
+      "videoRootMotion": "关闭后角色会留在原地（例如原地跑步）。",
+      "separateGroup": "分离时，同一物体的各部分（鞋底、鞋带、装饰）若包围盒相接触则保持在一起，零散碎片归入最近的部件。关闭后每个松散部分都成为独立物体。",
+      "separateGap": "包围盒距离小于此值的部件视为同一物体。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "移除 IK 目标",
     "textureTransfer": "转移贴图",
     "textureKeep": "保留贴图",
-    "libraryInsert": "从资源库添加 {{count}} 个"
+    "libraryInsert": "从资源库添加 {{count}} 个",
+    "separate": "分离松散部件"
   },
   "outliner": {
     "title": "场景",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "已绑定骨骼的网格无法合并：请先解除绑定。",
     "joined": "已将 {{n}} 个物体合并到“{{name}}”",
     "groundSelect": "请选择一个或多个对象以放到网格上。",
-    "groundAlready": "已经在网格上了。"
+    "groundAlready": "已经在网格上了。",
+    "separateSelect": "请选择一个网格以分离其松散部件。",
+    "separateSkinned": "带骨架的网格无法分离：请先解除绑定。",
+    "separateOne": "“{{name}}”是单个部件：没有可分离的内容。",
+    "separateOneGrouped": "“{{name}}”没有相距足够远的部件。请减小距离，或在选项中关闭“保持相互接触的部件在一起”。",
+    "separated": "“{{name}}”已分离为 {{n}} 个物体"
   },
   "modifiers": {
     "selectMesh": "选择网格物体以查看其修改器。",

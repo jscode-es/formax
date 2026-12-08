@@ -359,7 +359,8 @@
     "addIkTarget": "Gehitu IK helburua",
     "removeIkTarget": "Kendu IK helburua",
     "applyIk": "Aplikatu IK",
-    "dropToGround": "Jarri saretan"
+    "dropToGround": "Jarri saretan",
+    "separate": "Banandu piezak"
   },
   "ai": {
     "fromText": "Testutik",
@@ -957,7 +958,9 @@
       "paintMetallic": "Pintzelaren metalikotasuna",
       "videoMaxSeconds": "Bideoaren gehienezko iraupena",
       "videoRootMotion": "Aldakak pertsonarekin mugitu",
-      "videoMotionButton": "Animazioa bideotik…"
+      "videoMotionButton": "Animazioa bideotik…",
+      "separateGroup": "Mantendu elkarrekin ukitzen diren piezak",
+      "separateGap": "Elkarrekin jarraitzeko distantzia"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "Zenbat aldiz errepikatzen den testura objektuan zehar (edo UV karratuan).",
       "paintChannel": "«Material osoa» aukerak kolorea, zimurtasuna eta metalikotasuna trazu berarekin margotzen ditu.",
       "videoMaxSeconds": "Bideoaren hasieratik iraupen honetaraino irakurtzen da.",
-      "videoRootMotion": "Desaktibatu pertsonaia bere tokian gera dadin (adibidez, aurrera egin gabe korrika)."
+      "videoRootMotion": "Desaktibatu pertsonaia bere tokian gera dadin (adibidez, aurrera egin gabe korrika).",
+      "separateGroup": "Banantzean, objektu beraren zatiak (zola, lokarriak, apaingarriak) elkarrekin geratzen dira haien kutxek elkar ukitzen badute, eta zati txiki solteak gertuen dagoen piezarekin. Desaktibatu zati solte bakoitza objektu bat izan dadin.",
+      "separateGap": "Kutxak hau baino gertuago dituzten piezak objektu beratzat hartzen dira."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "Kendu IK helburua",
     "textureTransfer": "Testura transferitu",
     "textureKeep": "Testura mantendu",
-    "libraryInsert": "Gehitu {{count}} liburutegitik"
+    "libraryInsert": "Gehitu {{count}} liburutegitik",
+    "separate": "Banandu pieza solteak"
   },
   "outliner": {
     "title": "Eszena",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "Hezurdura duten sareak ezin dira batu: askatu itzazu lehenik.",
     "joined": "{{n}} objektu batu dira «{{name}}» objektuan",
     "groundSelect": "Hautatu objektu bat edo gehiago saretan jartzeko.",
-    "groundAlready": "Dagoeneko saretan daude."
+    "groundAlready": "Dagoeneko saretan daude.",
+    "separateSelect": "Hautatu sare bat bere pieza solteak banantzeko.",
+    "separateSkinned": "Eskeletoa duten sareak ezin dira banandu: askatu lehenik.",
+    "separateOne": "«{{name}}» pieza bakarra da: ez dago zer banandu.",
+    "separateOneGrouped": "«{{name}}»-k ez du behar bezain bananduta dagoen piezarik. Murriztu distantzia edo desaktibatu «Mantendu elkarrekin ukitzen diren piezak» aukeretan.",
+    "separated": "«{{name}}» {{n}} objektutan banandu da"
   },
   "modifiers": {
     "selectMesh": "Hautatu sare-objektu bat haren aldatzaileak ikusteko.",

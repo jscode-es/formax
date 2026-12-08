@@ -359,7 +359,8 @@
     "addIkTarget": "Aggiungi obiettivo IK",
     "removeIkTarget": "Rimuovi obiettivo IK",
     "applyIk": "Applica IK",
-    "dropToGround": "Appoggia sulla griglia"
+    "dropToGround": "Appoggia sulla griglia",
+    "separate": "Separa i pezzi"
   },
   "ai": {
     "fromText": "Da testo",
@@ -957,7 +958,9 @@
       "paintMetallic": "Metallicità del pennello",
       "videoMaxSeconds": "Durata massima del video",
       "videoRootMotion": "Muovi i fianchi con la persona",
-      "videoMotionButton": "Animazione da video…"
+      "videoMotionButton": "Animazione da video…",
+      "separateGroup": "Tieni insieme i pezzi che si toccano",
+      "separateGap": "Distanza per restare insieme"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "Quante volte la texture si ripete sull'oggetto (o sul quadrato UV).",
       "paintChannel": "«Materiale completo» dipinge colore, rugosità e metallicità con lo stesso tratto.",
       "videoMaxSeconds": "Il video viene letto dall’inizio fino a questa durata.",
-      "videoRootMotion": "Disattivalo per tenere il personaggio sul posto (ad esempio, correre sul posto)."
+      "videoRootMotion": "Disattivalo per tenere il personaggio sul posto (ad esempio, correre sul posto).",
+      "separateGroup": "Durante la separazione, le parti di uno stesso oggetto (suola, lacci, ornamenti) restano insieme se i loro riquadri si toccano, e i frammenti sciolti restano con il pezzo più vicino. Disattivalo perché ogni parte staccata diventi un oggetto.",
+      "separateGap": "I pezzi con riquadri più vicini di così contano come lo stesso oggetto."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "Rimuovi obiettivo IK",
     "textureTransfer": "Trasferisci texture",
     "textureKeep": "Mantieni texture",
-    "libraryInsert": "Aggiungi {{count}} dalla libreria"
+    "libraryInsert": "Aggiungi {{count}} dalla libreria",
+    "separate": "Separa i pezzi staccati"
   },
   "outliner": {
     "title": "Scena",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "Le mesh con scheletro non si possono unire: scollegale prima.",
     "joined": "{{n}} oggetti uniti in «{{name}}»",
     "groundSelect": "Seleziona uno o più oggetti per appoggiarli sulla griglia.",
-    "groundAlready": "Sono già appoggiati sulla griglia."
+    "groundAlready": "Sono già appoggiati sulla griglia.",
+    "separateSelect": "Seleziona una mesh per separarne i pezzi staccati.",
+    "separateSkinned": "Le mesh con scheletro non si possono separare: scollegale prima.",
+    "separateOne": "«{{name}}» è un unico pezzo: non c'è nulla da separare.",
+    "separateOneGrouped": "«{{name}}» non ha pezzi abbastanza distanti. Riduci la distanza o disattiva «Tieni insieme i pezzi che si toccano» nelle opzioni.",
+    "separated": "«{{name}}» separato in {{n}} oggetti"
   },
   "modifiers": {
     "selectMesh": "Seleziona un oggetto mesh per vederne i modificatori.",

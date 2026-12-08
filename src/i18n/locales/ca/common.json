@@ -359,7 +359,8 @@
     "addIkTarget": "Afegeix objectiu IK",
     "removeIkTarget": "Treu l'objectiu IK",
     "applyIk": "Aplica la IK",
-    "dropToGround": "Recolza a la quadrícula"
+    "dropToGround": "Recolza a la quadrícula",
+    "separate": "Separa les peces"
   },
   "ai": {
     "fromText": "Des de text",
@@ -957,7 +958,9 @@
       "paintMetallic": "Metàl·lic del pinzell",
       "videoMaxSeconds": "Durada màxima del vídeo",
       "videoRootMotion": "Moure els malucs amb la persona",
-      "videoMotionButton": "Animació des de vídeo…"
+      "videoMotionButton": "Animació des de vídeo…",
+      "separateGroup": "Mantén juntes les peces que es toquen",
+      "separateGap": "Distància per seguir juntes"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "Quantes vegades es repeteix la textura al llarg de l'objecte (o del quadrat UV).",
       "paintChannel": "«Material complet» pinta alhora el color, la rugositat i el metàl·lic amb el mateix traç.",
       "videoMaxSeconds": "Es llegeix des del principi del vídeo fins a aquesta durada.",
-      "videoRootMotion": "Desactiva-ho perquè el personatge es quedi al seu lloc (per exemple, córrer sense avançar)."
+      "videoRootMotion": "Desactiva-ho perquè el personatge es quedi al seu lloc (per exemple, córrer sense avançar).",
+      "separateGroup": "En separar, les parts d'un mateix objecte (sola, cordons, adorns) segueixen juntes si les seves caixes es toquen, i les motes soltes es queden amb la peça més propera. Desactiva-ho perquè cada part solta sigui un objecte.",
+      "separateGap": "Les peces amb caixes més properes que això es consideren el mateix objecte."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "Treu l'objectiu IK",
     "textureTransfer": "Transferir textura",
     "textureKeep": "Mantenir textura",
-    "libraryInsert": "Afegir {{count}} de la biblioteca"
+    "libraryInsert": "Afegir {{count}} de la biblioteca",
+    "separate": "Separa les peces soltes"
   },
   "outliner": {
     "title": "Escena",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "Les malles amb esquelet no es poden unir: desvincula-les primer.",
     "joined": "{{n}} objectes units a «{{name}}»",
     "groundSelect": "Selecciona un o més objectes per recolzar-los a la quadrícula.",
-    "groundAlready": "Ja estan recolzats a la quadrícula."
+    "groundAlready": "Ja estan recolzats a la quadrícula.",
+    "separateSelect": "Selecciona una malla per separar-ne les peces soltes.",
+    "separateSkinned": "Les malles amb esquelet no es poden separar: desvincula-les primer.",
+    "separateOne": "«{{name}}» és una sola peça: no hi ha res a separar.",
+    "separateOneGrouped": "«{{name}}» no té peces prou separades. Redueix la distància o desactiva «Mantén juntes les peces que es toquen» a les opcions.",
+    "separated": "«{{name}}» separat en {{n}} objectes"
   },
   "modifiers": {
     "selectMesh": "Selecciona un objecte de malla per veure'n els modificadors.",

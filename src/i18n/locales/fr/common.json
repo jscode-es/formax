@@ -359,7 +359,8 @@
     "addIkTarget": "Ajouter une cible IK",
     "removeIkTarget": "Retirer la cible IK",
     "applyIk": "Appliquer l'IK",
-    "dropToGround": "Poser sur la grille"
+    "dropToGround": "Poser sur la grille",
+    "separate": "Séparer les pièces"
   },
   "ai": {
     "fromText": "À partir d'un texte",
@@ -957,7 +958,9 @@
       "paintMetallic": "Métallique du pinceau",
       "videoMaxSeconds": "Durée maximale de la vidéo",
       "videoRootMotion": "Déplacer les hanches avec la personne",
-      "videoMotionButton": "Animation depuis une vidéo…"
+      "videoMotionButton": "Animation depuis une vidéo…",
+      "separateGroup": "Garder ensemble les pièces qui se touchent",
+      "separateGap": "Distance pour rester ensemble"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "Nombre de répétitions de la texture sur l'objet (ou sur le carré UV).",
       "paintChannel": "« Matériau complet » peint la couleur, la rugosité et le métallique d’un même trait.",
       "videoMaxSeconds": "La vidéo est lue depuis le début jusqu’à cette durée.",
-      "videoRootMotion": "Désactivez-le pour garder le personnage sur place (par exemple, courir sur place)."
+      "videoRootMotion": "Désactivez-le pour garder le personnage sur place (par exemple, courir sur place).",
+      "separateGroup": "Lors de la séparation, les parties d'un même objet (semelle, lacets, ornements) restent ensemble si leurs boîtes se touchent, et les petits fragments restent avec la pièce la plus proche. Désactivez-le pour que chaque partie détachée devienne un objet.",
+      "separateGap": "Les pièces dont les boîtes sont plus proches que cela comptent comme le même objet."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "Retirer la cible IK",
     "textureTransfer": "Transférer la texture",
     "textureKeep": "Garder la texture",
-    "libraryInsert": "Ajouter {{count}} depuis la bibliothèque"
+    "libraryInsert": "Ajouter {{count}} depuis la bibliothèque",
+    "separate": "Séparer les pièces détachées"
   },
   "outliner": {
     "title": "Scène",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "Les maillages liés à un squelette ne peuvent pas être joints : détachez-les d'abord.",
     "joined": "{{n}} objets joints dans « {{name}} »",
     "groundSelect": "Sélectionnez un ou plusieurs objets pour les poser sur la grille.",
-    "groundAlready": "Déjà posés sur la grille."
+    "groundAlready": "Déjà posés sur la grille.",
+    "separateSelect": "Sélectionnez un maillage pour séparer ses pièces détachées.",
+    "separateSkinned": "Les maillages avec squelette ne peuvent pas être séparés : dissociez-les d'abord.",
+    "separateOne": "« {{name}} » est une seule pièce : il n'y a rien à séparer.",
+    "separateOneGrouped": "« {{name}} » n'a pas de pièces assez éloignées. Réduisez la distance ou désactivez « Garder ensemble les pièces qui se touchent » dans les options.",
+    "separated": "« {{name}} » séparé en {{n}} objets"
   },
   "modifiers": {
     "selectMesh": "Sélectionnez un objet maillage pour voir ses modificateurs.",

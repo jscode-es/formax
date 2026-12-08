@@ -344,7 +344,8 @@
     "addIkTarget": "Add IK target",
     "removeIkTarget": "Remove IK target",
     "applyIk": "Apply IK",
-    "dropToGround": "Rest on the grid"
+    "dropToGround": "Rest on the grid",
+    "separate": "Separate pieces"
   },
   "ai": {
     "fromText": "From Text",
@@ -933,7 +934,9 @@
       "paintMetallic": "Brush metallic",
       "videoMaxSeconds": "Longest video stretch",
       "videoRootMotion": "Move the hips with the person",
-      "videoMotionButton": "Animation from video…"
+      "videoMotionButton": "Animation from video…",
+      "separateGroup": "Keep touching pieces together",
+      "separateGap": "Distance to stay together"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1074,7 +1077,9 @@
       "textureRepeats": "How many times the texture repeats across the object (or the UV square).",
       "paintChannel": "“Whole material” paints colour, roughness and metallic together with the same stroke.",
       "videoMaxSeconds": "The video is read from the start up to this length.",
-      "videoRootMotion": "Turn it off to keep the character in place (e.g. running on the spot)."
+      "videoRootMotion": "Turn it off to keep the character in place (e.g. running on the spot).",
+      "separateGroup": "When separating, the parts of one object (sole, laces, trims) stay together if their boxes touch, and loose specks stay with the nearest piece. Turn it off to make every loose part its own object.",
+      "separateGap": "Pieces whose boxes are closer than this count as the same object."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1189,7 +1194,8 @@
     "removeIkTarget": "Remove IK target",
     "textureTransfer": "Transfer texture",
     "textureKeep": "Keep texture",
-    "libraryInsert": "Add {{count}} from the library"
+    "libraryInsert": "Add {{count}} from the library",
+    "separate": "Separate loose pieces"
   },
   "outliner": {
     "title": "Scene",
@@ -1308,7 +1314,12 @@
     "joinSkinned": "Skinned meshes cannot be joined: unbind them first.",
     "joined": "{{n}} objects joined into “{{name}}”",
     "groundSelect": "Select one or more objects to rest them on the grid.",
-    "groundAlready": "Already resting on the grid."
+    "groundAlready": "Already resting on the grid.",
+    "separateSelect": "Select a mesh to separate its loose pieces.",
+    "separateSkinned": "Skinned meshes cannot be separated: unbind them first.",
+    "separateOne": "“{{name}}” is a single piece: there is nothing to separate.",
+    "separateOneGrouped": "“{{name}}” has no pieces far enough apart. Lower the distance or turn off “Keep touching pieces together” in the options.",
+    "separated": "“{{name}}” separated into {{n}} objects"
   },
   "modifiers": {
     "selectMesh": "Select a mesh object to see its modifiers.",

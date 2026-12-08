@@ -359,7 +359,8 @@
     "addIkTarget": "Engadir obxectivo IK",
     "removeIkTarget": "Quitar obxectivo IK",
     "applyIk": "Aplicar IK",
-    "dropToGround": "Apoiar na cuadrícula"
+    "dropToGround": "Apoiar na cuadrícula",
+    "separate": "Separar pezas"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -957,7 +958,9 @@
       "paintMetallic": "Metálico do pincel",
       "videoMaxSeconds": "Duración máxima do vídeo",
       "videoRootMotion": "Mover as cadeiras coa persoa",
-      "videoMotionButton": "Animación desde vídeo…"
+      "videoMotionButton": "Animación desde vídeo…",
+      "separateGroup": "Manter xuntas as pezas que se tocan",
+      "separateGap": "Distancia para seguir xuntas"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "Cantas veces se repite a textura ao longo do obxecto (ou do cadrado UV).",
       "paintChannel": "«Material completo» pinta á vez a cor, a rugosidade e o metálico co mesmo trazo.",
       "videoMaxSeconds": "Lese desde o principio do vídeo ata esta duración.",
-      "videoRootMotion": "Desactívao para que o personaxe quede no seu sitio (por exemplo, correr sen avanzar)."
+      "videoRootMotion": "Desactívao para que o personaxe quede no seu sitio (por exemplo, correr sen avanzar).",
+      "separateGroup": "Ao separar, as partes dun mesmo obxecto (sola, cordóns, adornos) seguen xuntas se as súas caixas se tocan, e as motas soltas quedan coa peza máis próxima. Desactívao para que cada parte solta sexa un obxecto.",
+      "separateGap": "As pezas con caixas máis próximas ca isto considéranse o mesmo obxecto."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "Quitar obxectivo IK",
     "textureTransfer": "Transferir textura",
     "textureKeep": "Manter textura",
-    "libraryInsert": "Engadir {{count}} da biblioteca"
+    "libraryInsert": "Engadir {{count}} da biblioteca",
+    "separate": "Separar pezas soltas"
   },
   "outliner": {
     "title": "Escena",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "As mallas con esqueleto non se poden unir: desvincúlaas primeiro.",
     "joined": "{{n}} obxectos unidos en «{{name}}»",
     "groundSelect": "Selecciona un ou varios obxectos para apoialos na cuadrícula.",
-    "groundAlready": "Xa están apoiados na cuadrícula."
+    "groundAlready": "Xa están apoiados na cuadrícula.",
+    "separateSelect": "Selecciona unha malla para separar as súas pezas soltas.",
+    "separateSkinned": "As mallas con esqueleto non se poden separar: desvincúlaas primeiro.",
+    "separateOne": "«{{name}}» é unha soa peza: non hai nada que separar.",
+    "separateOneGrouped": "«{{name}}» non ten pezas abondo separadas. Reduce a distancia ou desactiva «Manter xuntas as pezas que se tocan» nas opcións.",
+    "separated": "«{{name}}» separado en {{n}} obxectos"
   },
   "modifiers": {
     "selectMesh": "Selecciona un obxecto de malla para ver os seus modificadores.",

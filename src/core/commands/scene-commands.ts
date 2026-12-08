@@ -4,6 +4,7 @@ import { createCameraNode, createGroupNode, createLightNode, createMaterial, cre
 import { worldMatrix } from '../project/world'
 import { invert, multiply, transformPositions } from '@/geometry/mesh/transform'
 import { joinMeshes } from '@/geometry/mesh/join'
+import { separatePieces, type SeparateOptions } from '@/geometry/mesh/separate'
 import {
   addNode, descendants, gc, putMaterial, putMesh, putPointCloud, putTexture, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
@@ -831,6 +832,58 @@ export function joinMeshNodes(activeId: string, ids: readonly string[], weldDist
       let next = withMesh
       for (const id of others) for (const child of [...(next.nodes[id]?.children ?? [])]) next = reparent(next, child, active.parentId)
       return gc(removeNodes(next, others))
+    },
+  }
+}
+
+/** Pieces `separateMeshNode` would make of a mesh object (1 = it is a single piece; 0 = not separable). */
+export function countPieces(scene: Scene, nodeId: string, options: SeparateOptions = {}): number {
+  const node = scene.nodes[nodeId]
+  if (node?.kind !== 'mesh' || node.skinId) return 0
+  const mesh = scene.meshes[node.meshId]
+  if (!mesh) return 0
+  return separatePieces(node.modifiers?.length ? evaluateModifiers(mesh, node.modifiers) : mesh, options).length
+}
+
+/**
+ * Modeling › Separate pieces: a mesh made of loose pieces (a generated pair of shoes) becomes one
+ * object per piece, so each can be selected, moved and edited on its own. The object keeps the
+ * largest piece; the others are new siblings right after it with the same transform, material
+ * (textures and UVs still match) and AI data, named after it. Modifiers are baked in first.
+ * Skinned meshes are left alone. One undo step; all the pieces end up selected.
+ */
+export function separateMeshNode(nodeId: string, options: SeparateOptions = {}, newIds: readonly string[] = []): Command {
+  const ids: string[] = [...newIds]
+  const selected: string[] = [nodeId]
+  return {
+    labelKey: 'history.separate',
+    selectAfter: selected,
+    apply: (scene) => {
+      const node = scene.nodes[nodeId]
+      if (node?.kind !== 'mesh' || node.skinId) return scene
+      const mesh = scene.meshes[node.meshId]
+      if (!mesh) return scene
+      const pieces = separatePieces(node.modifiers?.length ? evaluateModifiers(mesh, node.modifiers) : mesh, options)
+      if (pieces.length < 2) return scene
+      while (ids.length < pieces.length - 1) ids.push(newId('node'))
+      // The original (largest piece) stays the active object.
+      selected.splice(0, selected.length, ...ids.slice(0, pieces.length - 1), nodeId)
+      const firstMesh = newId('mesh')
+      let next = updateNode<import('../project/types').MeshNode>(putMesh(scene, firstMesh, pieces[0]!), nodeId, { meshId: firstMesh, modifiers: [] })
+      const siblings = () => (node.parentId ? next.nodes[node.parentId]!.children : next.rootIds)
+      pieces.slice(1).forEach((piece, i) => {
+        const meshId = newId('mesh')
+        const sibling: import('../project/types').MeshNode = {
+          ...createMeshNode(uniqueName(next, node.name), meshId, node.materialId, node.transform),
+          id: ids[i]!,
+          visible: node.visible,
+          ...(node.textureMesh ? { textureMesh: node.textureMesh } : {}),
+          ...(node.aiReference ? { aiReference: node.aiReference } : {}),
+          ...(node.aiPrompt ? { aiPrompt: node.aiPrompt } : {}),
+        }
+        next = addNode(putMesh(next, meshId, piece), sibling, node.parentId, siblings().indexOf(nodeId) + 1 + i)
+      })
+      return gc(next)
     },
   }
 }

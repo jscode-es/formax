@@ -359,7 +359,8 @@
     "addIkTarget": "IK-Ziel hinzufügen",
     "removeIkTarget": "IK-Ziel entfernen",
     "applyIk": "IK anwenden",
-    "dropToGround": "Auf das Raster setzen"
+    "dropToGround": "Auf das Raster setzen",
+    "separate": "Teile trennen"
   },
   "ai": {
     "fromText": "Aus Text",
@@ -957,7 +958,9 @@
       "paintMetallic": "Pinsel-Metallic",
       "videoMaxSeconds": "Maximale Videolänge",
       "videoRootMotion": "Hüften mit der Person bewegen",
-      "videoMotionButton": "Animation aus Video…"
+      "videoMotionButton": "Animation aus Video…",
+      "separateGroup": "Sich berührende Teile zusammenhalten",
+      "separateGap": "Abstand zum Zusammenbleiben"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "Wie oft sich die Textur über das Objekt (oder das UV-Quadrat) wiederholt.",
       "paintChannel": "„Ganzes Material“ malt Farbe, Rauheit und Metallic mit demselben Strich.",
       "videoMaxSeconds": "Das Video wird vom Anfang bis zu dieser Länge gelesen.",
-      "videoRootMotion": "Ausschalten, damit die Figur auf der Stelle bleibt (z. B. Laufen auf der Stelle)."
+      "videoRootMotion": "Ausschalten, damit die Figur auf der Stelle bleibt (z. B. Laufen auf der Stelle).",
+      "separateGroup": "Beim Trennen bleiben die Teile eines Objekts (Sohle, Schnürsenkel, Verzierungen) zusammen, wenn sich ihre Boxen berühren, und lose Splitter bleiben beim nächsten Teil. Ausschalten, damit jedes lose Teil ein eigenes Objekt wird.",
+      "separateGap": "Teile, deren Boxen näher als dieser Wert liegen, gelten als dasselbe Objekt."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "IK-Ziel entfernen",
     "textureTransfer": "Textur übertragen",
     "textureKeep": "Textur behalten",
-    "libraryInsert": "{{count}} aus der Bibliothek hinzufügen"
+    "libraryInsert": "{{count}} aus der Bibliothek hinzufügen",
+    "separate": "Lose Teile trennen"
   },
   "outliner": {
     "title": "Szene",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "Meshes mit Skelett können nicht verbunden werden: Löse sie zuerst.",
     "joined": "{{n}} Objekte in „{{name}}“ verbunden",
     "groundSelect": "Wähle ein oder mehrere Objekte, um sie auf das Raster zu setzen.",
-    "groundAlready": "Liegen bereits auf dem Raster."
+    "groundAlready": "Liegen bereits auf dem Raster.",
+    "separateSelect": "Wähle ein Mesh, um seine losen Teile zu trennen.",
+    "separateSkinned": "Meshes mit Skelett können nicht getrennt werden: zuerst lösen.",
+    "separateOne": "„{{name}}“ ist ein einziges Teil: Es gibt nichts zu trennen.",
+    "separateOneGrouped": "„{{name}}“ hat keine ausreichend getrennten Teile. Verringere den Abstand oder schalte „Sich berührende Teile zusammenhalten“ in den Optionen aus.",
+    "separated": "„{{name}}“ in {{n}} Objekte getrennt"
   },
   "modifiers": {
     "selectMesh": "Wähle ein Mesh-Objekt aus, um seine Modifikatoren zu sehen.",

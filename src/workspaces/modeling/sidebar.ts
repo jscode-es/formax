@@ -1,6 +1,6 @@
 import {
   ArrowDownToLine, ArrowUpFromLine, Blend, Box, Combine, Cone, Magnet, PenTool, Trash2, Triangle, Cylinder, Globe, Move, MousePointer2, Rotate3d, Scale3d, Scissors,
-  Slice, Square, SquareDashed, Ruler, SquaresIntersect, SquaresSubtract, SquaresUnite, Torus, Spline,
+  Slice, Square, SquareDashed, Ruler, SquaresIntersect, SquaresSubtract, SquaresUnite, Torus, Spline, Ungroup,
 } from 'lucide-react'
 import { Outliner } from '@/components/outliner/Outliner'
 import { action, tool, type SidebarDefinition } from '../types'
@@ -37,7 +37,7 @@ export const modelingSidebar: SidebarDefinition = {
     {
       id: 'boolean',
       layout: 'grid',
-      items: [action('union', SquaresUnite), action('difference', SquaresSubtract), action('intersect', SquaresIntersect), action('join', Combine)],
+      items: [action('union', SquaresUnite), action('difference', SquaresSubtract), action('intersect', SquaresIntersect), action('join', Combine), action('separate', Ungroup)],
     },
   ],
 }

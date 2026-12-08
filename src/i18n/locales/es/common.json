@@ -344,7 +344,8 @@
     "addIkTarget": "Añadir objetivo IK",
     "removeIkTarget": "Quitar objetivo IK",
     "applyIk": "Aplicar IK",
-    "dropToGround": "Apoyar en la cuadrícula"
+    "dropToGround": "Apoyar en la cuadrícula",
+    "separate": "Separar piezas"
   },
   "ai": {
     "fromText": "Desde texto",
@@ -933,7 +934,9 @@
       "paintMetallic": "Metálico del pincel",
       "videoMaxSeconds": "Duración máxima del vídeo",
       "videoRootMotion": "Mover las caderas con la persona",
-      "videoMotionButton": "Animación desde vídeo…"
+      "videoMotionButton": "Animación desde vídeo…",
+      "separateGroup": "Mantener juntas las piezas que se tocan",
+      "separateGap": "Distancia para seguir juntas"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -1074,7 +1077,9 @@
       "textureRepeats": "Cuántas veces se repite la textura a lo largo del objeto (o del cuadrado UV).",
       "paintChannel": "«Material completo» pinta a la vez el color, la rugosidad y el metálico con el mismo trazo.",
       "videoMaxSeconds": "Se lee desde el principio del vídeo hasta esta duración.",
-      "videoRootMotion": "Desactívalo para que el personaje se quede en su sitio (por ejemplo, correr sin avanzar)."
+      "videoRootMotion": "Desactívalo para que el personaje se quede en su sitio (por ejemplo, correr sin avanzar).",
+      "separateGroup": "Al separar, las partes de un mismo objeto (suela, cordones, adornos) siguen juntas si sus cajas se tocan, y las motas sueltas se quedan con la pieza más cercana. Desactívalo para que cada parte suelta sea un objeto.",
+      "separateGap": "Las piezas cuyas cajas están más cerca que esto se consideran el mismo objeto."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1189,7 +1194,8 @@
     "removeIkTarget": "Quitar objetivo IK",
     "textureTransfer": "Transferir textura",
     "textureKeep": "Mantener textura",
-    "libraryInsert": "Añadir {{count}} de la biblioteca"
+    "libraryInsert": "Añadir {{count}} de la biblioteca",
+    "separate": "Separar piezas sueltas"
   },
   "outliner": {
     "title": "Escena",
@@ -1308,7 +1314,12 @@
     "joinSkinned": "Las mallas con esqueleto no se pueden unir: desvincúlalas primero.",
     "joined": "{{n}} objetos unidos en «{{name}}»",
     "groundSelect": "Selecciona uno o varios objetos para apoyarlos en la cuadrícula.",
-    "groundAlready": "Ya están apoyados en la cuadrícula."
+    "groundAlready": "Ya están apoyados en la cuadrícula.",
+    "separateSelect": "Selecciona una malla para separar sus piezas sueltas.",
+    "separateSkinned": "Las mallas con esqueleto no se pueden separar: desvincúlalas primero.",
+    "separateOne": "«{{name}}» es una sola pieza: no hay nada que separar.",
+    "separateOneGrouped": "«{{name}}» no tiene piezas lo bastante separadas. Reduce la distancia o desactiva «Mantener juntas las piezas que se tocan» en las opciones.",
+    "separated": "«{{name}}» separado en {{n}} objetos"
   },
   "modifiers": {
     "selectMesh": "Selecciona un objeto de malla para ver sus modificadores.",

@@ -359,7 +359,8 @@
     "addIkTarget": "IK ターゲットを追加",
     "removeIkTarget": "IK ターゲットを削除",
     "applyIk": "IK を適用",
-    "dropToGround": "グリッドに接地"
+    "dropToGround": "グリッドに接地",
+    "separate": "パーツを分離"
   },
   "ai": {
     "fromText": "テキストから",
@@ -957,7 +958,9 @@
       "paintMetallic": "ブラシのメタリック",
       "videoMaxSeconds": "動画の最大の長さ",
       "videoRootMotion": "人物に合わせて腰を動かす",
-      "videoMotionButton": "動画からアニメーション…"
+      "videoMotionButton": "動画からアニメーション…",
+      "separateGroup": "接しているパーツをまとめる",
+      "separateGap": "まとめる距離"
     },
     "choices": {
       "local": "ローカル（このコンピューター）",
@@ -1098,7 +1101,9 @@
       "textureRepeats": "オブジェクト（または UV 正方形）全体でテクスチャを繰り返す回数。",
       "paintChannel": "「マテリアル全体」は同じストロークで色・ラフネス・メタリックをまとめてペイントします。",
       "videoMaxSeconds": "動画の先頭からこの長さまで読み取ります。",
-      "videoRootMotion": "オフにするとキャラクターはその場にとどまります（その場で走るなど）。"
+      "videoRootMotion": "オフにするとキャラクターはその場にとどまります（その場で走るなど）。",
+      "separateGroup": "分離時、同じオブジェクトの部分（靴底、靴ひも、装飾）はボックスが接していればまとまり、細かい破片は最も近いパーツに含まれます。オフにすると離れた部分ごとにオブジェクトになります。",
+      "separateGap": "ボックスがこの距離より近いパーツは同じオブジェクトとみなします。"
     },
     "notes": {
       "activeUvSource": "モデルをインポートまたは生成して UV を編集します。",
@@ -1219,7 +1224,8 @@
     "removeIkTarget": "IK ターゲットを削除",
     "textureTransfer": "テクスチャを転送",
     "textureKeep": "テクスチャを維持",
-    "libraryInsert": "ライブラリから {{count}} 件を追加"
+    "libraryInsert": "ライブラリから {{count}} 件を追加",
+    "separate": "離れたパーツを分離"
   },
   "outliner": {
     "title": "シーン",
@@ -1344,7 +1350,12 @@
     "joinSkinned": "スケルトンにバインドされたメッシュは結合できません。先にバインドを解除してください。",
     "joined": "{{n}} 個のオブジェクトを「{{name}}」に結合しました",
     "groundSelect": "グリッドに接地するオブジェクトを1つ以上選択してください。",
-    "groundAlready": "すでにグリッドに接地しています。"
+    "groundAlready": "すでにグリッドに接地しています。",
+    "separateSelect": "離れたパーツを分離するメッシュを選択してください。",
+    "separateSkinned": "スケルトン付きメッシュは分離できません。先にバインドを解除してください。",
+    "separateOne": "「{{name}}」は 1 つのパーツです。分離するものがありません。",
+    "separateOneGrouped": "「{{name}}」には十分に離れたパーツがありません。距離を小さくするか、オプションで「接しているパーツをまとめる」をオフにしてください。",
+    "separated": "「{{name}}」を {{n}} 個のオブジェクトに分離しました"
   },
   "modifiers": {
     "selectMesh": "メッシュオブジェクトを選択するとモディファイアーが表示されます。",
