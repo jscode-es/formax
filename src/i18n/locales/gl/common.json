@@ -423,7 +423,16 @@
       "guideNote": "O modelo de imaxe só le o texto de estilo curto de arriba (unhas 60 palabras). O director de arte e «Mellorar descrición» seguen esta guía completa.",
       "guidePreview": "Vista previa",
       "guideEdit": "Editar",
-      "guideEditHint": "Dobre clic para editar"
+      "guideEditHint": "Dobre clic para editar",
+      "image": "Imaxe de estilo (opcional)",
+      "imageFiles": "Imaxes",
+      "imageFailed": "Non se puido ler esa imaxe.",
+      "imagePick": "Escoller imaxe",
+      "imageChange": "Cambiar",
+      "imageRemove": "Quitar",
+      "imageStrength": "Forza do estilo",
+      "imageNote": "As imaxes que debuxe {{lite}} toman o aspecto desta (paleta, acabado, trazo), non o seu contido. Os demais modelos de imaxe ignórana.",
+      "imageIgnored": "{{model}} non usa a imaxe de estilo; só a le {{lite}}. Escólleo en IA › Imaxe para aplicala."
     },
     "processing": "Procesando…",
     "busyGenerate": "Xa se está a xerar un modelo: agarda a que remate.",

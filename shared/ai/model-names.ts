@@ -38,6 +38,8 @@ export const BUNDLED_COMPONENTS: readonly { name: string; usedBy: ManagedModelId
   { name: 'Stable Diffusion XL base 1.0 (Stability AI)', usedBy: 'triposg', license: { name: 'CreativeML Open RAIL++-M', url: 'https://github.com/Stability-AI/generative-models/blob/main/model_licenses/LICENSE-SDXL1.0' } },
   { name: 'Qwen3-4B text encoder (Alibaba Qwen)', usedBy: 'z-image-turbo', license: { name: 'Apache-2.0', url: 'https://huggingface.co/Qwen/Qwen3-4B' } },
   { name: 'SDXL VAE fp16 fix (madebyollin)', usedBy: 'sdxl-image', license: { name: 'MIT', url: 'https://huggingface.co/madebyollin/sdxl-vae-fp16-fix' } },
+  { name: 'IP-Adapter Plus SDXL (h94)', usedBy: 'sdxl-image', license: { name: 'Apache-2.0', url: 'https://huggingface.co/h94/IP-Adapter' } },
+  { name: 'OpenCLIP ViT-H/14 image encoder (LAION)', usedBy: 'sdxl-image', license: { name: 'MIT', url: 'https://huggingface.co/laion/CLIP-ViT-H-14-laion2B-s32B-b79K' } },
   { name: 'CLIP ViT-L/14 (OpenAI)', usedBy: 'trellis-image-large', license: { name: 'MIT', url: 'https://github.com/openai/CLIP/blob/main/LICENSE' } },
 ]
 

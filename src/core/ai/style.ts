@@ -20,8 +20,34 @@ export interface AiStyle {
    * `prompt`; agents (art director, improve description) follow it in full.
    */
   guide?: string
+  /**
+   * Style image (phase 3, ADR 0041): a picture whose look (palette, finish, line) every drawn image
+   * borrows, not its content. A data URL, already reduced (STYLE_IMAGE_SIDE). Only ForMax Image Lite
+   * reads it.
+   */
+  styleImage?: string
+  /** How much of the style image's look to take, 0..1 (default DEFAULT_STYLE_STRENGTH). */
+  styleStrength?: number
   createdAt: string
 }
+
+/** Longest side the style image is kept at (the adapter's encoder sees 224 px anyway). */
+export const STYLE_IMAGE_SIDE = 512
+export const DEFAULT_STYLE_STRENGTH = 0.6
+
+/** The style image as bytes for the image model, or null when the style has none (or it is not a data URL). */
+export function styleImageBytes(style: AiStyle | null): { mime: string; data: Uint8Array } | null {
+  const url = style?.styleImage
+  const match = url ? /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(url) : null
+  if (!match) return null
+  const bin = atob(match[2]!)
+  const data = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
+  return data.length ? { mime: match[1]!, data } : null
+}
+
+/** The style strength, clamped to 0..1. */
+export const styleStrength = (style: AiStyle | null): number => Math.min(1, Math.max(0, style?.styleStrength ?? DEFAULT_STYLE_STRENGTH))
 
 /** Longest style guide kept (characters). */
 export const MAX_GUIDE_CHARS = 20000

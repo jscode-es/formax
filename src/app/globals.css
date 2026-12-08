@@ -592,6 +592,10 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .style-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px 24px; margin: 12px 0; align-items: start; }
 .style-form-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 @media (max-width: 760px) { .style-form { grid-template-columns: minmax(0, 1fr); } }
+.style-image-row { display: flex; align-items: center; gap: 10px; }
+.style-image-thumb { width: 72px; height: 72px; flex: none; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-strong); }
+.style-image-empty { display: grid; place-items: center; color: var(--muted); background: var(--surface); }
+.style-image-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 /* AI task buttons: disabled while any AI task runs; the running one is its own progress bar. */
 .ai-task-button { position: relative; overflow: hidden; }
 .ai-task-button.running:disabled { opacity: 1; cursor: progress; background: var(--accent-soft); color: var(--text); }

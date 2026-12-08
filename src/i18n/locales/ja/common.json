@@ -423,7 +423,16 @@
       "guideNote": "画像モデルが読むのは上の短いスタイルテキスト（約60語）だけです。アートディレクターと「説明を改善」はこのガイド全体に従います。",
       "guidePreview": "プレビュー",
       "guideEdit": "編集",
-      "guideEditHint": "ダブルクリックで編集"
+      "guideEditHint": "ダブルクリックで編集",
+      "image": "スタイル画像（任意）",
+      "imageFiles": "画像",
+      "imageFailed": "その画像を読み込めませんでした。",
+      "imagePick": "画像を選択",
+      "imageChange": "変更",
+      "imageRemove": "削除",
+      "imageStrength": "スタイルの強さ",
+      "imageNote": "{{lite}} が描く画像は、この画像の見た目（配色、質感、線）を取り入れます。内容は取り入れません。他の画像モデルは無視します。",
+      "imageIgnored": "{{model}} はスタイル画像を使いません。読み込むのは {{lite}} だけです。適用するには AI › 画像 で選択してください。"
     },
     "processing": "処理中…",
     "busyGenerate": "すでにモデルを生成中です。完了までお待ちください。",

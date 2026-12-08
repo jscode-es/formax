@@ -495,8 +495,9 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       task: 'image',
       name: MODEL_NAMES['sdxl-image'].alias,
       upstream: MODEL_NAMES['sdxl-image'].upstream,
-      // fp16 weights (~7 GB, shared with ForMax Shape Pro) + its fp16 VAE fix, plus torch and diffusers.
-      diskGb: 12,
+      // fp16 weights (~7 GB, shared with ForMax Shape Pro) + its fp16 VAE fix, the style adapter
+      // (IP-Adapter Plus + its ViT-H image encoder, ~3.4 GB, B6.7), plus torch and diffusers.
+      diskGb: 15,
       vramGb: 6,
       experimental: false,
       // CreativeML Open RAIL++-M: commercial use allowed with use-based restrictions; VAE fix MIT.
@@ -507,12 +508,13 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         platforms: ['win32', 'linux', 'darwin'],
         minGpuMemoryMb: 6 * 1024,
         minRamMb: 16 * 1024,
-        diskMb: 14 * 1024,
+        diskMb: 17 * 1024,
       },
     },
     python: '3.11',
     sourceDir: 'sdxl',
-    revision: 1,
+    // 2: style image (IP-Adapter, ADR 0041).
+    revision: 2,
     torchExtras: {},
     extraPackages: ['huggingface_hub', 'diffusers>=0.30', 'transformers>=4.46', 'accelerate', 'safetensors', 'pillow'],
     editable: false,
@@ -520,11 +522,14 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     weights: [
       { repo: 'stabilityai/stable-diffusion-xl-base-1.0', subfolders: [], patterns: ['model_index.json', '*/config.json', 'scheduler/*', 'tokenizer/*', 'tokenizer_2/*', '*/*.fp16.safetensors'] },
       { repo: 'madebyollin/sdxl-vae-fp16-fix', subfolders: [], patterns: ['config.json', 'diffusion_pytorch_model.safetensors'] },
+      // Style image (B6.7): IP-Adapter Plus for SDXL with the ViT-H image encoder (Apache-2.0).
+      { repo: 'h94/IP-Adapter', subfolders: [], patterns: ['models/image_encoder/config.json', 'models/image_encoder/model.safetensors', 'sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors'] },
     ],
     start: (weightsDir, backend) => ({
       script: 'image_engine.py',
       args: [
         '--kind', 'sdxl',
+        '--ip_adapter_path', path.join(weightsDir, 'h94', 'IP-Adapter'),
         '--model_path', path.join(weightsDir, 'stabilityai', 'stable-diffusion-xl-base-1.0'),
         '--vae_path', path.join(weightsDir, 'madebyollin', 'sdxl-vae-fp16-fix'),
         '--device', torchDevice(backend),

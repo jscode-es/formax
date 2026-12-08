@@ -225,7 +225,9 @@ export function generateWithEngine(id: ManagedModelId, request: AiGenerateReques
 
 /** Draws a reference image (PNG) from a description (task "image", Hunyuan3D-2 engine). */
 export function imageWithEngine(id: ManagedModelId, request: AiImageRequest, onEvent: (event: GenerationEvent) => void, signal: AbortSignal) {
-  return runEngineJob(id, request.jobId, { task: 'image', prompt: request.prompt, negative: request.negative, params: { seed: request.seed, ...(request.size ? { size: request.size } : {}) } }, onEvent, signal)
+  const params = { seed: request.seed, ...(request.size ? { size: request.size } : {}), ...(request.styleImage ? { styleStrength: request.styleStrength ?? 0.6 } : {}) }
+  const style = request.styleImage ? { style_image: { mime: request.styleImage.mime, data: b64(request.styleImage.data) } } : {}
+  return runEngineJob(id, request.jobId, { task: 'image', prompt: request.prompt, negative: request.negative, params, ...style }, onEvent, signal)
 }
 
 /** Reads an actor's joints from a video file (task "pose"): JSON bytes (ForMax Motion). */

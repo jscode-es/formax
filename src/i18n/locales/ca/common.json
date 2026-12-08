@@ -423,7 +423,16 @@
       "guideNote": "El model d'imatge només llegeix el text d'estil curt de dalt (unes 60 paraules). El director d'art i «Millora la descripció» segueixen tota aquesta guia.",
       "guidePreview": "Previsualització",
       "guideEdit": "Edita",
-      "guideEditHint": "Doble clic per editar"
+      "guideEditHint": "Doble clic per editar",
+      "image": "Imatge d'estil (opcional)",
+      "imageFiles": "Imatges",
+      "imageFailed": "No s'ha pogut llegir aquesta imatge.",
+      "imagePick": "Tria una imatge",
+      "imageChange": "Canvia",
+      "imageRemove": "Treu",
+      "imageStrength": "Força de l'estil",
+      "imageNote": "Les imatges que dibuixi {{lite}} agafen l'aspecte d'aquesta (paleta, acabat, traç), no el contingut. Els altres models d'imatge la ignoren.",
+      "imageIgnored": "{{model}} no fa servir la imatge d'estil; només la llegeix {{lite}}. Tria'l a IA › Imatge per aplicar-la."
     },
     "processing": "Processant…",
     "busyGenerate": "Ja s'està generant un model: espera que acabi.",

@@ -61,6 +61,10 @@ const imageSchema = z.object({
   negative: z.string().max(2000).optional(),
   seed: z.number().int().min(0),
   size: z.number().int().min(512).max(1536).multipleOf(64).optional(),
+  styleImage: z
+    .object({ mime: z.enum(['image/png', 'image/jpeg', 'image/webp']), data: z.instanceof(Uint8Array).refine((d) => d.byteLength > 0 && d.byteLength <= 8 * 1024 * 1024) })
+    .optional(),
+  styleStrength: z.number().min(0).max(1).optional(),
 })
 
 const running = new Map<string, AbortController>()

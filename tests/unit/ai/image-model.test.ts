@@ -25,4 +25,10 @@ describe('image model choice', () => {
     expect(MODEL_NAMES['sdxl-image'].alias).toBe('ForMax Image Lite')
     for (const id of IMAGE_MODEL_IDS) expect(MODEL_NAMES[id].cdnId.length).toBeGreaterThan(0)
   })
+
+  it('auto with a style image prefers the model that reads it, when installed', () => {
+    expect(pickImageModel(undefined, new Set(['z-image-turbo', 'sdxl-image']), true)).toBe('sdxl-image')
+    expect(pickImageModel('auto', new Set(['z-image-turbo']), true)).toBe('z-image-turbo')
+    expect(pickImageModel('z-image-turbo', new Set(['sdxl-image']), true)).toBe('z-image-turbo')
+  })
 })

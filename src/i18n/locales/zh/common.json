@@ -423,7 +423,16 @@
       "guideNote": "图像模型只读取上方的简短风格文本（约 60 个词）。美术总监和“改进描述”会遵循整份指南。",
       "guidePreview": "预览",
       "guideEdit": "编辑",
-      "guideEditHint": "双击编辑"
+      "guideEditHint": "双击编辑",
+      "image": "风格图像（可选）",
+      "imageFiles": "图像",
+      "imageFailed": "无法读取该图像。",
+      "imagePick": "选择图像",
+      "imageChange": "更换",
+      "imageRemove": "移除",
+      "imageStrength": "风格强度",
+      "imageNote": "{{lite}} 绘制的图像会采用此图的外观（配色、质感、笔触），而非其内容。其他图像模型会忽略它。",
+      "imageIgnored": "{{model}} 不使用风格图像；只有 {{lite}} 会读取它。请在 AI › 图像 中选择它以应用。"
     },
     "processing": "处理中…",
     "busyGenerate": "已有模型正在生成：请等待其完成。",

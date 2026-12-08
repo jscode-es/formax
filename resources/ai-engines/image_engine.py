@@ -8,12 +8,16 @@ Runs inside the model's venv (diffusers), with cwd = an empty working folder.
                  offload), so it fits 8-12 GB cards. Without bitsandbytes it falls back to
                  sequential offload (slow, but it runs).
   --kind sdxl    ForMax Image Lite = SDXL base 1.0 (CreativeML Open RAIL++-M) with the fp16 VAE fix.
+                 With --ip_adapter_path it also takes a style image (B6.7, ADR 0041): IP-Adapter Plus
+                 ViT-H for SDXL (h94, Apache-2.0) applied only to the style block of the UNet
+                 (InstantStyle), so the picture borrows the look of the image, not its content.
 
 The prompt arrives complete (the app adds the modelling style), so the engine adds nothing to it.
 Real progress: one step per denoising step (callback_on_step_end), reported as "preprocess";
 cancelling is checked at every step.
 """
 import argparse
+import base64
 import io
 import os
 import sys
@@ -26,6 +30,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--kind", choices=("zimage", "sdxl"), required=True)
 parser.add_argument("--model_path", required=True)
 parser.add_argument("--vae_path", default="")
+parser.add_argument("--ip_adapter_path", default="")
 parser.add_argument("--device", default="cuda")
 args = parser.parse_args()
 
@@ -33,6 +38,9 @@ log("Importing diffusers")
 import torch  # noqa: E402
 
 pipe = None
+# True once the IP-Adapter is in the SDXL pipeline (then every call passes an image, blank when unused).
+has_adapter = False
+IP_WEIGHT = "ip-adapter-plus_sdxl_vit-h.safetensors"
 SIZE = 1024
 # Z-Image Turbo: 9 scheduler steps = 8 transformer passes (the published recipe), no guidance.
 SETTINGS = {"zimage": {"steps": 9, "guidance": 0.0}, "sdxl": {"steps": 30, "guidance": 6.0}}
@@ -85,11 +93,37 @@ def load_sdxl():
         kwargs["vae"] = AutoencoderKL.from_pretrained(args.vae_path, torch_dtype=dtype)
     log("Loading SDXL")
     p = StableDiffusionXLPipeline.from_pretrained(args.model_path, **kwargs)
+    load_adapter(p)
     if args.device == "cuda" and vram_gb() < 12:
         p.enable_model_cpu_offload()
     else:
         p.to(args.device)
     return p
+
+
+def load_adapter(p):
+    """The style adapter, before the pipeline moves to the GPU (CPU offload must hook its encoder too)."""
+    global has_adapter
+    root = args.ip_adapter_path
+    if not root or not os.path.isfile(os.path.join(root, "sdxl_models", IP_WEIGHT)):
+        return
+    try:
+        p.load_ip_adapter(root, subfolder="sdxl_models", weight_name=IP_WEIGHT, image_encoder_folder="models/image_encoder")
+        has_adapter = True
+        log("Style adapter ready")
+    except Exception as exc:  # noqa: BLE001 — drawing without a style image still works
+        log(f"Style adapter not loaded: {exc}")
+
+
+def style_scale(strength: float):
+    """InstantStyle: only the style block (up.block_0, attention 1) reads the image."""
+    return {"up": {"block_0": [0.0, strength, 0.0]}}
+
+
+def decode_image(item):
+    from PIL import Image
+
+    return Image.open(io.BytesIO(base64.b64decode(item["data"]))).convert("RGB")
 
 
 def pipeline():
@@ -133,6 +167,17 @@ def generate(job):
         "generator": torch.Generator(device="cpu").manual_seed(seed),
         "callback_on_step_end": on_step,
     }
+    style = req.get("style_image")
+    if style and args.kind != "sdxl":
+        log("This model ignores the style image")
+    if has_adapter:
+        from PIL import Image
+
+        strength = max(0.0, min(1.0, float(params.get("styleStrength", 0.6)))) if style else 0.0
+        p.set_ip_adapter_scale(style_scale(strength))
+        call["ip_adapter_image"] = decode_image(style) if style else Image.new("RGB", (224, 224), "white")
+    elif style:
+        log("Style adapter missing: drawing without the style image (repair ForMax Image Lite)")
     negative = (req.get("negative") or "").strip()
     # Without guidance (Z-Image Turbo) a negative prompt does nothing.
     if negative and settings["guidance"] > 1:

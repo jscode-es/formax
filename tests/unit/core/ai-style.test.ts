@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PROMPT_CHARS, composeNegative, composePrompt, createStyle, heightScale, planBatch, planImageBatch, rowGap } from '@/core/ai/style'
+import { DEFAULT_STYLE_STRENGTH, MAX_PROMPT_CHARS, composeNegative, styleImageBytes, styleStrength, composePrompt, createStyle, heightScale, planBatch, planImageBatch, rowGap } from '@/core/ai/style'
 
 const asian = { ...createStyle('s1', 'Asiático', '2026-12-05'), prompt: 'japanese temple style, red lacquer, stylized', negative: 'modern, plastic' }
 
@@ -53,5 +53,20 @@ describe('planImageBatch', () => {
     const items = planImageBatch(['a.png', 'b.png'], style, 0)
     expect(items.map((i) => i.seed)).toEqual([7, 7])
     expect(items.map((i) => i.height)).toEqual([1.5, 1.5])
+  })
+
+  it('reads the style image back as bytes, and only from an image data URL', () => {
+    const png = 'data:image/png;base64,' + btoa(String.fromCharCode(137, 80, 78, 71))
+    expect(styleImageBytes({ ...asian, styleImage: png })).toEqual({ mime: 'image/png', data: new Uint8Array([137, 80, 78, 71]) })
+    expect(styleImageBytes(asian)).toBeNull()
+    expect(styleImageBytes(null)).toBeNull()
+    expect(styleImageBytes({ ...asian, styleImage: 'data:text/html;base64,PGI+' })).toBeNull()
+    expect(styleImageBytes({ ...asian, styleImage: 'https://example.com/a.png' })).toBeNull()
+  })
+
+  it('clamps the style strength and defaults it', () => {
+    expect(styleStrength(asian)).toBe(DEFAULT_STYLE_STRENGTH)
+    expect(styleStrength({ ...asian, styleStrength: 3 })).toBe(1)
+    expect(styleStrength({ ...asian, styleStrength: -1 })).toBe(0)
   })
 })

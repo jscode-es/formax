@@ -408,7 +408,16 @@
       "guideNote": "El modelo de imagen solo lee el texto de estilo corto de arriba (unas 60 palabras). El director de arte y «Mejorar descripción» siguen esta guía completa.",
       "guidePreview": "Vista previa",
       "guideEdit": "Editar",
-      "guideEditHint": "Doble clic para editar"
+      "guideEditHint": "Doble clic para editar",
+      "image": "Imagen de estilo (opcional)",
+      "imageFiles": "Imágenes",
+      "imageFailed": "No se pudo leer esa imagen.",
+      "imagePick": "Elegir imagen",
+      "imageChange": "Cambiar",
+      "imageRemove": "Quitar",
+      "imageStrength": "Fuerza del estilo",
+      "imageNote": "Las imágenes que dibuje {{lite}} toman el aspecto de esta (paleta, acabado, trazo), no su contenido. Los demás modelos de imagen la ignoran.",
+      "imageIgnored": "{{model}} no usa la imagen de estilo; solo la lee {{lite}}. Elígelo en IA › Imagen para aplicarla."
     },
     "processing": "Procesando…",
     "busyGenerate": "Ya se está generando un modelo: espera a que termine.",

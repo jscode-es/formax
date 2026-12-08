@@ -23,11 +23,11 @@ import type { ManagedModelId } from '@shared/types/ai-models'
 import { GenerationPreviewController } from './preview-controller'
 import { exclusiveAiTask, type AiRefusal } from './busy'
 import { activeStyle, cloudFailure } from './generate'
-import { composeNegative, composePrompt } from '@/core/ai/style'
+import { composeNegative, composePrompt, styleImageBytes, styleStrength } from '@/core/ai/style'
 import { getProvider } from '@/ai/providers/registry'
 import { isRemoteTextureProvider } from '@shared/ai/remote-providers'
 import { MODEL_NAMES } from '@shared/ai/model-names'
-import { currentImageModel } from './image-model'
+import { currentImageModel, STYLE_IMAGE_MODEL } from './image-model'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`ai.${key}`] as T | undefined) ?? fallback
@@ -67,16 +67,26 @@ async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
  * Draws a reference image from a description with the local image model chosen in AI › Image
  * (ADR 0034), as a background job. Throws when that model is not installed.
  */
+/** Said once per session: the chosen image model does not read the style image. */
+let styleImageNoticeShown = false
+
 export async function drawReference(prompt: string, name: string, negative?: string, seed?: number): Promise<{ mime: string; data: Uint8Array } | null> {
   const api = window.formax
   if (!api) return null
   const models = await api.ai.models.list()
   useAiStore.setState({ models })
-  const model = currentImageModel(models)
+  const style = activeStyle()
+  const styleImage = styleImageBytes(style)
+  const model = currentImageModel(models, styleImage !== null)
   const entry = models.find((m) => m.info.id === model)
   if (entry?.status.state !== 'installed') {
     useDialogStore.getState().setModelsOpen(true)
     throw new Error(i18n.t(entry?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', { name: MODEL_NAMES[model].alias }))
+  }
+  const useStyle = styleImage !== null && model === STYLE_IMAGE_MODEL
+  if (styleImage && !useStyle && !styleImageNoticeShown) {
+    styleImageNoticeShown = true
+    toast.info(i18n.t('ai.style.imageIgnored', { model: MODEL_NAMES[model].alias, lite: MODEL_NAMES[STYLE_IMAGE_MODEL].alias }))
   }
   const jobId = `img_${Date.now().toString(36)}`
   const preview = new GenerationPreviewController(jobId, MODEL_NAMES[model].alias, { stages: ['preprocess', 'done'], stepProgress: false, intermediatePoints: [] }, { visualParticles: false })
@@ -97,7 +107,7 @@ export async function drawReference(prompt: string, name: string, negative?: str
         const onAbort = () => api.ai.cancel(jobId)
         signal.addEventListener('abort', onAbort, { once: true })
         try {
-          return await whileInferring(() => api.ai.image({ jobId, model, size: Number(opt('imageSize', '1024')) || 1024, prompt, ...(negative ? { negative } : {}), seed: seed ?? activeStyle()?.seed ?? opt('seed', 42) }))
+          return await whileInferring(() => api.ai.image({ jobId, model, size: Number(opt('imageSize', '1024')) || 1024, prompt, ...(negative ? { negative } : {}), ...(useStyle && styleImage ? { styleImage, styleStrength: styleStrength(style) } : {}), seed: seed ?? style?.seed ?? opt('seed', 42) }))
         } finally {
           off()
           signal.removeEventListener('abort', onAbort)

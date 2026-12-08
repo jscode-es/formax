@@ -423,7 +423,16 @@
       "guideNote": "Il modello di immagini legge solo il breve testo di stile qui sopra (circa 60 parole). L'art director e «Migliora descrizione» seguono tutta questa guida.",
       "guidePreview": "Anteprima",
       "guideEdit": "Modifica",
-      "guideEditHint": "Doppio clic per modificare"
+      "guideEditHint": "Doppio clic per modificare",
+      "image": "Immagine di stile (facoltativa)",
+      "imageFiles": "Immagini",
+      "imageFailed": "Impossibile leggere questa immagine.",
+      "imagePick": "Scegli immagine",
+      "imageChange": "Cambia",
+      "imageRemove": "Rimuovi",
+      "imageStrength": "Forza dello stile",
+      "imageNote": "Le immagini disegnate da {{lite}} prendono l'aspetto di questa (palette, finitura, tratto), non il suo contenuto. Gli altri modelli di immagine la ignorano.",
+      "imageIgnored": "{{model}} non usa l'immagine di stile; solo {{lite}} la legge. Sceglilo in IA › Immagine per applicarla."
     },
     "processing": "Elaborazione…",
     "busyGenerate": "È già in corso la generazione di un modello: attendi che finisca.",

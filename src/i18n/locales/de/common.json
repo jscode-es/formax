@@ -423,7 +423,16 @@
       "guideNote": "Das Bildmodell liest nur den kurzen Stiltext oben (etwa 60 Wörter). Der Art Director und „Beschreibung verbessern“ folgen dem ganzen Leitfaden.",
       "guidePreview": "Vorschau",
       "guideEdit": "Bearbeiten",
-      "guideEditHint": "Doppelklick zum Bearbeiten"
+      "guideEditHint": "Doppelklick zum Bearbeiten",
+      "image": "Stilbild (optional)",
+      "imageFiles": "Bilder",
+      "imageFailed": "Dieses Bild konnte nicht gelesen werden.",
+      "imagePick": "Bild wählen",
+      "imageChange": "Ändern",
+      "imageRemove": "Entfernen",
+      "imageStrength": "Stilstärke",
+      "imageNote": "Von {{lite}} gezeichnete Bilder übernehmen den Look dieses Bildes (Palette, Finish, Strich), nicht seinen Inhalt. Die anderen Bildmodelle ignorieren es.",
+      "imageIgnored": "{{model}} verwendet das Stilbild nicht; nur {{lite}} liest es. Wähle es unter KI › Bild, um es anzuwenden."
     },
     "processing": "Wird verarbeitet…",
     "busyGenerate": "Es wird bereits ein Modell generiert: Warte, bis es fertig ist.",

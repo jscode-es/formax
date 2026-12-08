@@ -60,6 +60,10 @@ export interface AiImageRequest {
   seed: number
   /** Side of the square image in pixels (multiple of 64; models that cannot change it ignore it). */
   size?: number
+  /** Look to borrow (a style's image, B6.7); only ForMax Image Lite reads it, the others ignore it. */
+  styleImage?: { mime: string; data: Uint8Array }
+  /** How much of the style image's look to take, 0..1 (default 0.6). */
+  styleStrength?: number
 }
 
 /** Texture an existing mesh with AI (B6.3): the mesh travels as GLB, the result comes back textured. */

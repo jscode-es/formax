@@ -41,7 +41,10 @@ Se puede hacer con los modelos actuales (Hunyuan3D-2 mini + HunyuanDiT).
 - «Texturizar el lote»: texturiza en serie todas las piezas seleccionadas, cada una con su referencia.
 - Opción «generar con textura» por defecto en el estilo.
 
-### Fase 3: estilo a partir de imágenes de referencia (investigación)
+### Fase 3: estilo a partir de imágenes de referencia
+
+> **Resuelta (2026-12-08):** la prueba técnica descartó el adaptador de HunyuanDiT; se implementó con ForMax Image Lite + IP-Adapter Plus de h94. Ver [ADR 0041](../decisions/0041-style-image-ip-adapter.md). Lo de abajo es la investigación original.
+
 Que el conjunto «se parezca a estas imágenes» (estilo, no contenido) necesita un adaptador de imagen en el dibujante.
 - **Candidato:** Tencent publica un IP-Adapter para HunyuanDiT (licencia Tencent Hunyuan Community, la misma que el modelo actual).
 - **Dudas que resolver con una prueba técnica corta, antes de construir nada:**

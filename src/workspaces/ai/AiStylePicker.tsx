@@ -1,19 +1,37 @@
 'use client'
 
 import { useState } from 'react'
-import { Eye, FileText, Pencil, Plus, Trash2, Wand2 } from 'lucide-react'
+import { Eye, FileText, ImagePlus, Pencil, Plus, Trash2, Wand2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icon, Input, Switch, Tabs, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icon, Input, Slider, Switch, Tabs, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
 import { Markdown } from '@/components/ui/Markdown'
 import { AppSelect } from '@/components/ui/AppSelect'
 import { IconButton } from '@/components/ui/IconButton'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { setAiStyle } from '@/core/commands/scene-commands'
-import { createStyle, guideToPrompt, MAX_GUIDE_CHARS, type AiStyle } from '@/core/ai/style'
+import { createStyle, DEFAULT_STYLE_STRENGTH, guideToPrompt, MAX_GUIDE_CHARS, STYLE_IMAGE_SIDE, type AiStyle } from '@/core/ai/style'
+import { MODEL_NAMES } from '@shared/ai/model-names'
 import { toast } from '@/lib/notify/toast'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
 import { useLibraryStore } from '@/stores/library-store'
+
+/** A picked image as a small data URL (longest side STYLE_IMAGE_SIDE, JPEG: only its look matters). */
+async function styleImageUrl(data: Uint8Array): Promise<string> {
+  const bitmap = await createImageBitmap(new Blob([data.slice()]))
+  const s = Math.min(1, STYLE_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height))
+  const w = Math.max(1, Math.round(bitmap.width * s))
+  const h = Math.max(1, Math.round(bitmap.height * s))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#ffffff' // transparent areas read as white, like the drawn references
+  ctx.fillRect(0, 0, w, h)
+  ctx.drawImage(bitmap, 0, 0, w, h)
+  bitmap.close()
+  return canvas.toDataURL('image/jpeg', 0.9)
+}
 
 const newStyleId = () => `style-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 
@@ -45,6 +63,19 @@ function StyleDialog({ draft, onClose }: { draft: AiStyle | null; onClose: () =>
     } catch (err) {
       console.error(err)
       toast.error(t('ai.style.guideFailed'))
+    }
+  }
+  /** Style image (phase 3): its look, not its content, goes into every drawn image. */
+  const loadImage = async () => {
+    const api = window.formax
+    if (!api || !style) return
+    const [file] = await api.fs.showOpenDialog({ title: t('ai.style.image'), multiple: false, filters: [{ name: t('ai.style.imageFiles'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }] })
+    if (!file) return
+    try {
+      patch({ styleImage: await styleImageUrl(await api.fs.readFile(file)) })
+    } catch (err) {
+      console.error(err)
+      toast.error(t('ai.style.imageFailed'))
     }
   }
   const save = () => {
@@ -101,6 +132,46 @@ function StyleDialog({ draft, onClose }: { draft: AiStyle | null; onClose: () =>
                     <NumberInput className="option-number" value={style.height} min={0.01} max={1000} step={0.1} unit="m" ariaLabel={t('ai.style.height')} onCommit={(v) => patch({ height: Math.max(0.01, v) })} />
                   </div>
                 )}
+                <div className="option-stack style-image">
+                  <span className="option-label">{t('ai.style.image')}</span>
+                  <div className="style-image-row">
+                    {style.styleImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a data URL, nothing to optimise
+                      <img className="style-image-thumb" src={style.styleImage} alt={t('ai.style.image')} />
+                    ) : (
+                      <div className="style-image-thumb style-image-empty" aria-hidden>
+                        <Icon icon={ImagePlus} size={18} />
+                      </div>
+                    )}
+                    <div className="style-image-actions">
+                      <Button type="button" variant="outline" size="sm" onClick={() => void loadImage()}>
+                        <Icon icon={ImagePlus} size={12} /> {t(style.styleImage ? 'ai.style.imageChange' : 'ai.style.imagePick')}
+                      </Button>
+                      {style.styleImage && (
+                        <Button type="button" variant="ghost" size="sm" onClick={() => patch({ styleImage: undefined })}>
+                          <Icon icon={X} size={12} /> {t('ai.style.imageRemove')}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  {style.styleImage && (
+                    <div className="option-stack">
+                      <div className="option-row">
+                        <span className="option-label">{t('ai.style.imageStrength')}</span>
+                        <span className="option-value">{Math.round((style.styleStrength ?? DEFAULT_STYLE_STRENGTH) * 100)}%</span>
+                      </div>
+                      <Slider
+                        value={[style.styleStrength ?? DEFAULT_STYLE_STRENGTH]}
+                        min={0.1}
+                        max={1}
+                        step={0.05}
+                        aria-label={t('ai.style.imageStrength')}
+                        onValueChange={(v) => patch({ styleStrength: v[0] ?? DEFAULT_STYLE_STRENGTH })}
+                      />
+                    </div>
+                  )}
+                  <p className="option-note">{t('ai.style.imageNote', { lite: MODEL_NAMES['sdxl-image'].alias })}</p>
+                </div>
                 <p className="option-note">{t('ai.style.note')}</p>
               </div>
               <div className="style-form-col">

@@ -408,7 +408,16 @@
       "guideNote": "The image model only reads the short style text above (about 60 words). The art director and “Improve description” follow this whole guide.",
       "guidePreview": "Preview",
       "guideEdit": "Edit",
-      "guideEditHint": "Double-click to edit"
+      "guideEditHint": "Double-click to edit",
+      "image": "Style image (optional)",
+      "imageFiles": "Images",
+      "imageFailed": "That image could not be read.",
+      "imagePick": "Choose image",
+      "imageChange": "Change",
+      "imageRemove": "Remove",
+      "imageStrength": "Style strength",
+      "imageNote": "Images drawn by {{lite}} take on this image's look (palette, finish, line work), not its content. The other image models ignore it.",
+      "imageIgnored": "{{model}} does not use the style image; only {{lite}} reads it. Choose it in AI › Image to apply it."
     },
     "processing": "Processing…",
     "busyGenerate": "A model is already being generated: wait for it to finish.",

@@ -423,7 +423,16 @@
       "guideNote": "Irudi-ereduak goiko estilo-testu laburra bakarrik irakurtzen du (60 hitz inguru). Arte-zuzendariak eta «Hobetu deskribapena»k gida osoa jarraitzen dute.",
       "guidePreview": "Aurrebista",
       "guideEdit": "Editatu",
-      "guideEditHint": "Klik bikoitza editatzeko"
+      "guideEditHint": "Klik bikoitza editatzeko",
+      "image": "Estilo-irudia (aukerakoa)",
+      "imageFiles": "Irudiak",
+      "imageFailed": "Ezin izan da irudi hori irakurri.",
+      "imagePick": "Aukeratu irudia",
+      "imageChange": "Aldatu",
+      "imageRemove": "Kendu",
+      "imageStrength": "Estiloaren indarra",
+      "imageNote": "{{lite}}-k marrazten dituen irudiek honen itxura hartzen dute (paleta, akabera, trazua), ez edukia. Beste irudi-ereduek ez diote jaramonik egiten.",
+      "imageIgnored": "{{model}}-k ez du estilo-irudia erabiltzen; {{lite}}-k bakarrik irakurtzen du. Aukeratu IA › Irudia atalean aplikatzeko."
     },
     "processing": "Prozesatzen…",
     "busyGenerate": "Eredu bat sortzen ari da dagoeneko: itxaron amaitu arte.",
