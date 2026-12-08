@@ -943,7 +943,9 @@
       "textureTint": "Tenyir amb els colors",
       "textureProjection": "Projecció",
       "textureRepeats": "Repeticions",
-      "textureRotation": "Rotació"
+      "textureRotation": "Rotació",
+      "paintRoughness": "Rugositat del pinzell",
+      "paintMetallic": "Metàl·lic del pinzell"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -1032,7 +1034,8 @@
       "paintMask_concave": "Cavitats (còncau)",
       "imageAuto": "Automàtic (el millor instal·lat)",
       "projTriplanar": "Triplanar (sense costures)",
-      "projUv": "UV del model"
+      "projUv": "UV del model",
+      "wholeMaterial": "Material complet"
     },
     "help": {
       "guidance": "Fins a quin punt el model segueix la referència. Més alt: més fidel, menys variat.",
@@ -1080,7 +1083,8 @@
       "paintColor2": "Les textures en gris es tenyeixen del segon color (zones fosques) al color del pinzell (zones clares).",
       "textureTint": "Tenyeix les textures en gris amb el color del pinzell i el segon color. Les textures en color es pinten amb els seus colors.",
       "textureProjection": "Triplanar: la textura va enganxada a l'objecte i no es noten les costures UV. UV: segueix el desplegat del model.",
-      "textureRepeats": "Quantes vegades es repeteix la textura al llarg de l'objecte (o del quadrat UV)."
+      "textureRepeats": "Quantes vegades es repeteix la textura al llarg de l'objecte (o del quadrat UV).",
+      "paintChannel": "«Material complet» pinta alhora el color, la rugositat i el metàl·lic amb el mateix traç."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",

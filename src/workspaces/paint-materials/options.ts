@@ -11,7 +11,8 @@ export const paintMaterialsOptions: OptionsDefinition = {
       id: 'paintBrush',
       fields: [
         { id: 'brushes', type: 'custom', component: 'brushes' },
-        { id: 'paintChannel', type: 'select', default: 'albedo', choices: ['albedo', 'roughness', 'metallic', 'emission'].map((c) => key(c, `options.choices.${c}`)) },
+        // "Whole material" (B8.5): one stroke paints colour, roughness and metallic together.
+        { id: 'paintChannel', type: 'select', default: 'albedo', choices: ['albedo', 'roughness', 'metallic', 'emission', 'material'].map((c) => key(c, `options.choices.${c === 'material' ? 'wholeMaterial' : c}`)), helpKey: 'options.help.paintChannel' },
         { id: 'paintColor', type: 'color', default: '#8b8fff' },
         // Paint with a texture (ADR 0036): repeating pattern or stamp, and how it is laid on the model.
         { id: 'paintTexture', type: 'custom', component: 'paintTexture' },
@@ -21,7 +22,9 @@ export const paintMaterialsOptions: OptionsDefinition = {
         { id: 'textureRepeats', type: 'slider', default: 4, min: 0.5, max: 32, step: 0.5, helpKey: 'options.help.textureRepeats', showIf: { field: 'paintSource', is: ['pattern'] } },
         { id: 'textureRotation', type: 'slider', default: 0, min: 0, max: 360, step: 1, unit: '°', showIf: { field: 'paintSource', is: ['pattern'] } },
         // Roughness / metallic are painted as a value (0 = smooth / dielectric).
-        { id: 'paintValue', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01 },
+        { id: 'paintValue', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01, showIf: { field: 'paintChannel', is: ['roughness', 'metallic'] } },
+        { id: 'paintRoughness', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.01, showIf: { field: 'paintChannel', is: ['material'] } },
+        { id: 'paintMetallic', type: 'slider', default: 0, min: 0, max: 1, step: 0.01, showIf: { field: 'paintChannel', is: ['material'] } },
         { id: 'brushSize', type: 'slider', default: 30, min: 1, max: 500, unit: 'px' },
         { id: 'brushHardness', type: 'slider', default: 0.5, min: 0, max: 1, step: 0.05 },
         { id: 'opacity', type: 'slider', default: 100, min: 0, max: 100, unit: '%' },

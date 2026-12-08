@@ -943,7 +943,9 @@
       "textureTint": "Tingi con i colori",
       "textureProjection": "Proiezione",
       "textureRepeats": "Ripetizioni",
-      "textureRotation": "Rotazione"
+      "textureRotation": "Rotazione",
+      "paintRoughness": "Rugosità del pennello",
+      "paintMetallic": "Metallicità del pennello"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -1032,7 +1034,8 @@
       "paintMask_concave": "Cavità (concavo)",
       "imageAuto": "Automatico (il migliore installato)",
       "projTriplanar": "Triplanare (senza cuciture)",
-      "projUv": "UV del modello"
+      "projUv": "UV del modello",
+      "wholeMaterial": "Materiale completo"
     },
     "help": {
       "guidance": "Quanto il modello segue il riferimento. Più alto: più fedele, meno vario.",
@@ -1080,7 +1083,8 @@
       "paintColor2": "Le texture grigie si tingono dal secondo colore (zone scure) al colore del pennello (zone chiare).",
       "textureTint": "Tinge le texture grigie con il colore del pennello e il secondo colore. Le texture a colori usano i loro colori.",
       "textureProjection": "Triplanare: la texture segue l'oggetto e le cuciture UV non si vedono. UV: segue lo svolgimento del modello.",
-      "textureRepeats": "Quante volte la texture si ripete sull'oggetto (o sul quadrato UV)."
+      "textureRepeats": "Quante volte la texture si ripete sull'oggetto (o sul quadrato UV).",
+      "paintChannel": "«Materiale completo» dipinge colore, rugosità e metallicità con lo stesso tratto."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",

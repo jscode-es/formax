@@ -942,7 +942,9 @@
       "textureTint": "色で着色",
       "textureProjection": "投影",
       "textureRepeats": "繰り返し",
-      "textureRotation": "回転"
+      "textureRotation": "回転",
+      "paintRoughness": "ブラシのラフネス",
+      "paintMetallic": "ブラシのメタリック"
     },
     "choices": {
       "local": "ローカル（このコンピューター）",
@@ -1031,7 +1033,8 @@
       "paintMask_concave": "くぼみ（凹）",
       "imageAuto": "自動（インストール済みの最良）",
       "projTriplanar": "トライプラナー（継ぎ目なし）",
-      "projUv": "モデルの UV"
+      "projUv": "モデルの UV",
+      "wholeMaterial": "マテリアル全体"
     },
     "help": {
       "guidance": "モデルが参照にどれだけ従うか。高いほど忠実で、バリエーションが減ります。",
@@ -1079,7 +1082,8 @@
       "paintColor2": "グレーのテクスチャは第2色（暗部）からブラシ色（明部）へ着色されます。",
       "textureTint": "グレーのテクスチャをブラシ色と第2色で着色します。カラーのテクスチャはそのままの色で塗ります。",
       "textureProjection": "トライプラナー：テクスチャがオブジェクトに固定され、UV の継ぎ目が目立ちません。UV：モデルの展開に従います。",
-      "textureRepeats": "オブジェクト（または UV 正方形）全体でテクスチャを繰り返す回数。"
+      "textureRepeats": "オブジェクト（または UV 正方形）全体でテクスチャを繰り返す回数。",
+      "paintChannel": "「マテリアル全体」は同じストロークで色・ラフネス・メタリックをまとめてペイントします。"
     },
     "notes": {
       "activeUvSource": "モデルをインポートまたは生成して UV を編集します。",

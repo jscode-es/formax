@@ -919,7 +919,9 @@
       "textureTint": "Tint with the colours",
       "textureProjection": "Projection",
       "textureRepeats": "Repeats",
-      "textureRotation": "Rotation"
+      "textureRotation": "Rotation",
+      "paintRoughness": "Brush roughness",
+      "paintMetallic": "Brush metallic"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1008,7 +1010,8 @@
       "paintMask_concave": "Cavities (concave)",
       "imageAuto": "Automatic (best installed)",
       "projTriplanar": "Triplanar (seamless)",
-      "projUv": "Model UVs"
+      "projUv": "Model UVs",
+      "wholeMaterial": "Whole material"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -1056,7 +1059,8 @@
       "paintColor2": "Grey textures are tinted from the second colour (dark areas) to the brush colour (light areas).",
       "textureTint": "Tints grey textures with the brush colour and the second colour. Colour textures are painted with their own colours.",
       "textureProjection": "Triplanar: the texture is locked to the object and UV seams do not show. UV: follows the model's unwrap.",
-      "textureRepeats": "How many times the texture repeats across the object (or the UV square)."
+      "textureRepeats": "How many times the texture repeats across the object (or the UV square).",
+      "paintChannel": "“Whole material” paints colour, roughness and metallic together with the same stroke."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",

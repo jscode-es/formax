@@ -943,7 +943,9 @@
       "textureTint": "Tinguir coas cores",
       "textureProjection": "Proxección",
       "textureRepeats": "Repeticións",
-      "textureRotation": "Rotación"
+      "textureRotation": "Rotación",
+      "paintRoughness": "Rugosidade do pincel",
+      "paintMetallic": "Metálico do pincel"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -1032,7 +1034,8 @@
       "paintMask_concave": "Cavidades (cóncavo)",
       "imageAuto": "Automático (o mellor instalado)",
       "projTriplanar": "Triplanar (sen costuras)",
-      "projUv": "UV do modelo"
+      "projUv": "UV do modelo",
+      "wholeMaterial": "Material completo"
     },
     "help": {
       "guidance": "Ata que punto o modelo segue a referencia. Máis alto: máis fiel, menos variado.",
@@ -1080,7 +1083,8 @@
       "paintColor2": "As texturas en gris tínguense da segunda cor (zonas escuras) á cor do pincel (zonas claras).",
       "textureTint": "Tingue as texturas en gris coa cor do pincel e a segunda cor. As texturas en cor píntanse coas súas cores.",
       "textureProjection": "Triplanar: a textura vai pegada ao obxecto e non se notan as costuras UV. UV: segue o despregado do modelo.",
-      "textureRepeats": "Cantas veces se repite a textura ao longo do obxecto (ou do cadrado UV)."
+      "textureRepeats": "Cantas veces se repite a textura ao longo do obxecto (ou do cadrado UV).",
+      "paintChannel": "«Material completo» pinta á vez a cor, a rugosidade e o metálico co mesmo trazo."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",

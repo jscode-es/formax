@@ -1,7 +1,7 @@
 'use client'
 
 import { ImageUp, X } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, Slider } from '@kivora/nextjs'
 import { NumberInput } from '@/components/ui/NumberInput'
@@ -14,11 +14,17 @@ const fmt = (n: number) => n.toFixed(2)
 
 /** Small preview of a texture asset (object URL freed on unmount / change). */
 function MapThumb({ asset }: { asset: TextureAsset }) {
-  const url = useMemo(() => URL.createObjectURL(new Blob([asset.data.slice()], { type: asset.mime })), [asset])
-  useEffect(() => () => URL.revokeObjectURL(url), [url])
+  // Created, set and freed in the same effect: with React's dev double-run of effects, a URL made
+  // in useMemo was revoked by the first cleanup and the image broke.
+  const img = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const u = URL.createObjectURL(new Blob([asset.data.slice()], { type: asset.mime }))
+    if (img.current) img.current.src = u
+    return () => URL.revokeObjectURL(u)
+  }, [asset])
   // Local object URL of document bytes: next/image optimisation does not apply.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="material-map-thumb" src={url} alt="" />
+  return <img ref={img} className="material-map-thumb" alt="" />
 }
 
 /** PBR material of the active mesh (Paint & materials › Material): values and texture maps. */

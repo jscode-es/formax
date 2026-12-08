@@ -943,7 +943,9 @@
       "textureTint": "Mit den Farben tönen",
       "textureProjection": "Projektion",
       "textureRepeats": "Wiederholungen",
-      "textureRotation": "Drehung"
+      "textureRotation": "Drehung",
+      "paintRoughness": "Pinsel-Rauheit",
+      "paintMetallic": "Pinsel-Metallic"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -1032,7 +1034,8 @@
       "paintMask_concave": "Vertiefungen (konkav)",
       "imageAuto": "Automatisch (bestes installiertes)",
       "projTriplanar": "Triplanar (nahtlos)",
-      "projUv": "UVs des Modells"
+      "projUv": "UVs des Modells",
+      "wholeMaterial": "Ganzes Material"
     },
     "help": {
       "guidance": "Wie stark das Modell der Referenz folgt. Höher: treuer, weniger Vielfalt.",
@@ -1080,7 +1083,8 @@
       "paintColor2": "Graue Texturen werden von der zweiten Farbe (dunkle Bereiche) zur Pinselfarbe (helle Bereiche) getönt.",
       "textureTint": "Tönt graue Texturen mit der Pinselfarbe und der zweiten Farbe. Farbige Texturen behalten ihre Farben.",
       "textureProjection": "Triplanar: Die Textur haftet am Objekt, UV-Nähte sind nicht zu sehen. UV: folgt der Abwicklung des Modells.",
-      "textureRepeats": "Wie oft sich die Textur über das Objekt (oder das UV-Quadrat) wiederholt."
+      "textureRepeats": "Wie oft sich die Textur über das Objekt (oder das UV-Quadrat) wiederholt.",
+      "paintChannel": "„Ganzes Material“ malt Farbe, Rauheit und Metallic mit demselben Strich."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",

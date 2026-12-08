@@ -943,7 +943,9 @@
       "textureTint": "Koloreekin tindatu",
       "textureProjection": "Proiekzioa",
       "textureRepeats": "Errepikapenak",
-      "textureRotation": "Biraketa"
+      "textureRotation": "Biraketa",
+      "paintRoughness": "Pintzelaren zimurtasuna",
+      "paintMetallic": "Pintzelaren metalikotasuna"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -1032,7 +1034,8 @@
       "paintMask_concave": "Barrunbeak (ahurra)",
       "imageAuto": "Automatikoa (instalatutako onena)",
       "projTriplanar": "Triplanarra (josturarik gabe)",
-      "projUv": "Ereduaren UVak"
+      "projUv": "Ereduaren UVak",
+      "wholeMaterial": "Material osoa"
     },
     "help": {
       "guidance": "Ereduak zenbateraino jarraitzen dion erreferentziari. Handiagoa: fidelagoa, aldakortasun txikiagoa.",
@@ -1080,7 +1083,8 @@
       "paintColor2": "Testura grisak bigarren koloretik (eremu ilunak) pintzelaren kolorera (eremu argiak) tindatzen dira.",
       "textureTint": "Testura grisak pintzelaren kolorearekin eta bigarren kolorearekin tindatzen ditu. Koloretako testurak beren koloreekin margotzen dira.",
       "textureProjection": "Triplanarra: testura objektuari itsatsita doa eta UV josturak ez dira nabaritzen. UV: ereduaren zabalkuntzari jarraitzen dio.",
-      "textureRepeats": "Zenbat aldiz errepikatzen den testura objektuan zehar (edo UV karratuan)."
+      "textureRepeats": "Zenbat aldiz errepikatzen den testura objektuan zehar (edo UV karratuan).",
+      "paintChannel": "«Material osoa» aukerak kolorea, zimurtasuna eta metalikotasuna trazu berarekin margotzen ditu."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",

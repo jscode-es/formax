@@ -942,7 +942,9 @@
       "textureTint": "用颜色着色",
       "textureProjection": "投射",
       "textureRepeats": "重复次数",
-      "textureRotation": "旋转"
+      "textureRotation": "旋转",
+      "paintRoughness": "画笔粗糙度",
+      "paintMetallic": "画笔金属度"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -1031,7 +1033,8 @@
       "paintMask_concave": "凹陷（凹）",
       "imageAuto": "自动（已安装的最佳）",
       "projTriplanar": "三平面（无缝）",
-      "projUv": "模型 UV"
+      "projUv": "模型 UV",
+      "wholeMaterial": "完整材质"
     },
     "help": {
       "guidance": "模型遵循参考的程度。越高：越忠实，变化越少。",
@@ -1079,7 +1082,8 @@
       "paintColor2": "灰度贴图从第二颜色（暗部）着色到画笔颜色（亮部）。",
       "textureTint": "用画笔颜色和第二颜色为灰度贴图着色。彩色贴图保留自身颜色。",
       "textureProjection": "三平面：贴图附着在物体上，看不到 UV 接缝。UV：沿模型展开。",
-      "textureRepeats": "贴图在物体（或 UV 方块）上重复的次数。"
+      "textureRepeats": "贴图在物体（或 UV 方块）上重复的次数。",
+      "paintChannel": "“完整材质”用同一笔同时绘制颜色、粗糙度和金属度。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",

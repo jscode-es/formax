@@ -10,7 +10,8 @@ import { primaryMesh } from '@/core/project/scene-ops'
 import type { PaintLayerDoc, PbrMaterial, TextureAsset } from '@/core/project/types'
 import type { PaintBinding, PaintBrushState } from '@/engine/viewport/paint-controller'
 import { BASE_LAYER, LayerStack, type BlendMode, type LayerInit, type PaintFocus } from '@/geometry/paint/layer-stack'
-import type { DirtyRect } from '@/geometry/paint/paint-session'
+import { MaterialTarget } from '@/geometry/paint/material-target'
+import { PaintSession, type DirtyRect } from '@/geometry/paint/paint-session'
 import { curvatureMask, vertexCurvature } from '@/geometry/analysis/curvature'
 import { brushDynamics } from './brushes'
 import { brushTexture } from './fills'
@@ -26,9 +27,15 @@ import { useWorkspaceStore } from '@/stores/workspace-store'
 import { commitPatch, initialTexels, PAINT_CHANNELS, type PaintChannel } from './paint-base'
 import { decodeTexture, encodePng, hexToRgb, rgbToHex } from './texture-io'
 
+/** Channels painted along with the colour in "Whole material" mode (B8.5). */
+const COMPANION_CHANNELS: PaintChannel[] = ['roughness', 'metallic']
+
 interface Active {
   nodeId: string
+  /** The channel the layer stack paints ('albedo' in whole-material mode). */
   channel: PaintChannel
+  /** Whole-material mode: the companions painted with the same strokes, and the target that drives both. */
+  whole: { target: MaterialTarget; companions: { channel: PaintChannel; session: PaintSession }[] } | null
   /** Material the session was built from, or the one our last commit produced. */
   material: PbrMaterial
   session: LayerStack
@@ -44,9 +51,19 @@ let warned: string | null = null
 const doc = () => useDocumentStore.getState()
 const opt = <T>(key: string, fallback: T): T => (useOptionsStore.getState().values[`paint-materials.${key}`] as T | undefined) ?? fallback
 
-function channel(): PaintChannel {
+type PaintModeChannel = PaintChannel | 'material'
+
+function channel(): PaintModeChannel {
   const c = opt<string>('paintChannel', 'albedo')
-  return (PAINT_CHANNELS as string[]).includes(c) ? (c as PaintChannel) : 'albedo'
+  return c === 'material' || (PAINT_CHANNELS as string[]).includes(c) ? (c as PaintModeChannel) : 'albedo'
+}
+
+const modeOf = (a: Active): PaintModeChannel => (a.whole ? 'material' : a.channel)
+
+/** Grey value a companion channel is painted with (Whole material: its own slider). */
+function companionColor(ch: PaintChannel): [number, number, number] {
+  const v = Math.round(opt(ch === 'roughness' ? 'paintRoughness' : 'paintMetallic', ch === 'roughness' ? 0.5 : 0) * 255)
+  return [v, v, v]
 }
 
 function target(): { nodeId: string; material: PbrMaterial } | null {
@@ -138,8 +155,14 @@ function commit(): void {
     })
     layers.push({ slot: ch, set: { base: base.id, layers: docs }, extraTextures: extra })
   }
+  const maps = [{ slot: ch, texture: flat }]
+  let patch = commitPatch(current.material, ch)
+  for (const c of current.whole?.companions ?? []) {
+    maps.push({ slot: c.channel, texture: createTexture(`${node.name} ${c.channel}.png`, 'image/png', encodePng(c.session.exportRgba(4), w, h)) })
+    patch = { ...patch, ...commitPatch(current.material, c.channel) }
+  }
   current.dirty = false
-  doc().execute(setMaterialMaps(nodeId, [{ slot: ch, texture: flat }], 'history.paint', commitPatch(current.material, ch), layers))
+  doc().execute(setMaterialMaps(nodeId, maps, 'history.paint', patch, layers))
   // Remember what we wrote, so the document change is not taken for an outside edit.
   const after = doc().history.present.scene
   const n = after.nodes[nodeId]
@@ -153,7 +176,8 @@ function stop(): void {
   usePaintStore.setState({ binding: null, loading: false, changed: null, layers: [], focus: { layer: BASE_LAYER, target: 'content' } })
 }
 
-async function start(nodeId: string, material: PbrMaterial, ch: PaintChannel): Promise<void> {
+async function start(nodeId: string, material: PbrMaterial, mode: PaintModeChannel): Promise<void> {
+  const ch: PaintChannel = mode === 'material' ? 'albedo' : mode
   const my = ++token
   const scene = doc().history.present.scene
   const node = scene.nodes[nodeId]
@@ -197,12 +221,29 @@ async function start(nodeId: string, material: PbrMaterial, ch: PaintChannel): P
         ...(mask ? { mask: (await decodeSquare(mask, size)).data } : {}),
       })
     }
+    // Whole material: the companion channels at the same size, from their maps or their values.
+    const companions: { channel: PaintChannel; session: PaintSession }[] = []
+    const paintMesh = { positions: mesh.positions, uvs: mesh.uvs, indices: mesh.indices }
+    if (mode === 'material') {
+      for (const c of COMPANION_CHANNELS) {
+        const asset = material.maps[c] ? scene.textures[material.maps[c]!] : undefined
+        const cmap = asset ? (await decodeSquare(asset, size)).data : undefined
+        companions.push({ channel: c, session: new PaintSession(paintMesh, size, size, initialTexels(material, c, { width: size, height: size }, cmap)) })
+      }
+    }
     if (my !== token) return
     const texels = initialTexels(material, ch, { width: size, height: size }, map)
-    const session = new LayerStack({ positions: mesh.positions, uvs: mesh.uvs, indices: mesh.indices }, size, size, texels, layerInits)
+    const session = new LayerStack(paintMesh, size, size, texels, layerInits)
+    const whole = mode === 'material'
+      ? {
+          // Masks of the colour layers are not material channels: companions only follow content strokes.
+          target: new MaterialTarget(session, companions.map((c) => ({ target: c.session, color: () => companionColor(c.channel) })), () => session.focus.target !== 'mask'),
+          companions,
+        }
+      : null
     const binding: PaintBinding = {
       nodeId,
-      session,
+      session: whole?.target ?? session,
       channel: ch,
       brush,
       onStroke: () => {
@@ -215,7 +256,7 @@ async function start(nodeId: string, material: PbrMaterial, ch: PaintChannel): P
         useToolStore.getState().setTool('paint-materials', 'brush')
       },
     }
-    active = { nodeId, channel: ch, material, session, binding, dirty: false }
+    active = { nodeId, channel: ch, whole, material, session, binding, dirty: false }
     usePaintStore.setState({ binding, loading: false, changed: null, layers: session.info(), focus: session.focus })
   } catch (err) {
     console.error(err)
@@ -245,7 +286,7 @@ function sync(): void {
     else token++ // cancel a pending decode
     return
   }
-  if (active && active.nodeId === t.nodeId && active.channel === ch) {
+  if (active && active.nodeId === t.nodeId && modeOf(active) === ch) {
     // The material changed without us (undo, material editor, agent): rebuild from it.
     if (t.material !== active.material) {
       commit()
@@ -261,8 +302,12 @@ function sync(): void {
   void start(t.nodeId, t.material, ch)
 }
 
+/** What strokes are undone on: the whole-material target (every channel a stroke touched) or the layer stack. */
+const undoTarget = () => active?.whole?.target ?? active?.session
+
 export function paintUndo(): void {
-  const rect = active?.session.canUndo ? active.session.undo() : null
+  const u = undoTarget()
+  const rect = u?.canUndo ? u.undo() : null
   if (rect && active) {
     active.dirty = true
     usePaintStore.setState((s) => ({ revision: s.revision + 1, changed: rect }))
@@ -273,7 +318,8 @@ export function paintUndo(): void {
 }
 
 export function paintRedo(): void {
-  const rect = active?.session.canRedo ? active.session.redo() : null
+  const u = undoTarget()
+  const rect = u?.canRedo ? u.redo() : null
   if (rect && active) {
     active.dirty = true
     usePaintStore.setState((s) => ({ revision: s.revision + 1, changed: rect }))
@@ -341,7 +387,7 @@ export function installPaintMode(): () => void {
     useOptionsStore.subscribe((s, prev) => {
       const keys = ['paint-materials.paintChannel', 'paint-materials.paintResolution']
       if (keys.some((k) => s.values[k] !== prev.values[k])) {
-        if (active && s.values['paint-materials.paintResolution'] !== prev.values['paint-materials.paintResolution'] && active.channel === channel()) {
+        if (active && s.values['paint-materials.paintResolution'] !== prev.values['paint-materials.paintResolution'] && modeOf(active) === channel()) {
           // New resolution for a channel without a map yet: restart (keeps what was painted only if committed).
           stop()
         }
