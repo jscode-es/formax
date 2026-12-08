@@ -945,7 +945,10 @@
       "textureRepeats": "Errepikapenak",
       "textureRotation": "Biraketa",
       "paintRoughness": "Pintzelaren zimurtasuna",
-      "paintMetallic": "Pintzelaren metalikotasuna"
+      "paintMetallic": "Pintzelaren metalikotasuna",
+      "videoMaxSeconds": "Bideoaren gehienezko iraupena",
+      "videoRootMotion": "Aldakak pertsonarekin mugitu",
+      "videoMotionButton": "Animazioa bideotik…"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -1084,7 +1087,9 @@
       "textureTint": "Testura grisak pintzelaren kolorearekin eta bigarren kolorearekin tindatzen ditu. Koloretako testurak beren koloreekin margotzen dira.",
       "textureProjection": "Triplanarra: testura objektuari itsatsita doa eta UV josturak ez dira nabaritzen. UV: ereduaren zabalkuntzari jarraitzen dio.",
       "textureRepeats": "Zenbat aldiz errepikatzen den testura objektuan zehar (edo UV karratuan).",
-      "paintChannel": "«Material osoa» aukerak kolorea, zimurtasuna eta metalikotasuna trazu berarekin margotzen ditu."
+      "paintChannel": "«Material osoa» aukerak kolorea, zimurtasuna eta metalikotasuna trazu berarekin margotzen ditu.",
+      "videoMaxSeconds": "Bideoaren hasieratik iraupen honetaraino irakurtzen da.",
+      "videoRootMotion": "Desaktibatu pertsonaia bere tokian gera dadin (adibidez, aurrera egin gabe korrika)."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1395,7 +1400,8 @@
       "hunyuan3d-2paint": "Lehendik dagoen eredu baten testura pintatzen du erreferentzia-irudi batetik.",
       "trellis2-texture": "Lehendik dagoen eredu bat PBR material osoekin pintatzen du (kolorea, zimurtasuna eta metalikotasuna) erreferentzia-irudi batetik.",
       "z-image-turbo": "Kalitate handiko irudiak marrazten ditu testu batetik, modelatzean erreferentzia gisa erabiltzeko. 8–12 GB bideo-memoriarekin konprimituta kargatzen da.",
-      "sdxl-image": "Irudiak marrazten ditu testu batetik, azkar eta memoria gutxirekin (6 GB). Fitxategiak partekatzen ditu ForMax Shape Pro-rekin."
+      "sdxl-image": "Irudiak marrazten ditu testu batetik, azkar eta memoria gutxirekin (6 GB). Fitxategiak partekatzen ditu ForMax Shape Pro-rekin.",
+      "rtmw3d-pose": "Bideo bateko pertsona baten mugimendua irakurri eta hezurdura humanoide bati aplikatzen dio. GPUarekin edo PUZarekin dabil."
     },
     "paused": "«{{name}}»-(r)en deskarga pausatuta. Egin klik Deskargatu botoian gelditu zen lekutik jarraitzeko.",
     "downloadDetail": "{{total}}-(e)tik {{received}} · {{speed}}/s · {{eta}} falta dira",
@@ -1452,7 +1458,8 @@
     "task": {
       "shape": "3D forma",
       "texture": "Testura",
-      "image": "Irudia"
+      "image": "Irudia",
+      "pose": "Mugimendua"
     },
     "license": {
       "label": "Lizentzia",
@@ -2123,6 +2130,15 @@
       "retargeted": "{{name}} hezurdurari aplikatu zaio: {{matched}} gorputz-atal, {{seconds}} s",
       "noMatch": "Hezurdurako hezurrik ez dator bat kapturarekin (aldaka, hankak, besoak…)",
       "files": "Animazioak (BVH, FBX, glTF)"
+    },
+    "video": {
+      "pick": "Aukeratu mugitzen ari den pertsona baten bideoa",
+      "files": "Bideoak",
+      "jobLabel": "{{name}}(r)en mugimendua irakurtzen",
+      "notInstalled": "Instalatu ForMax Motion AA › AA ereduak atalean bideo baten mugimendua irakurtzeko.",
+      "failed": "Ezin izan da {{name}}(r)en mugimendua irakurri: {{error}}",
+      "done": "{{name}}: mugimendua hezurdurari aplikatuta ({{seconds}} s, {{frames}} fotograma)",
+      "reading": "Bideoa irakurtzen"
     }
   },
   "render": {

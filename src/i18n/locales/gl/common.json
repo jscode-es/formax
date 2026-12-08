@@ -945,7 +945,10 @@
       "textureRepeats": "Repeticións",
       "textureRotation": "Rotación",
       "paintRoughness": "Rugosidade do pincel",
-      "paintMetallic": "Metálico do pincel"
+      "paintMetallic": "Metálico do pincel",
+      "videoMaxSeconds": "Duración máxima do vídeo",
+      "videoRootMotion": "Mover as cadeiras coa persoa",
+      "videoMotionButton": "Animación desde vídeo…"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -1084,7 +1087,9 @@
       "textureTint": "Tingue as texturas en gris coa cor do pincel e a segunda cor. As texturas en cor píntanse coas súas cores.",
       "textureProjection": "Triplanar: a textura vai pegada ao obxecto e non se notan as costuras UV. UV: segue o despregado do modelo.",
       "textureRepeats": "Cantas veces se repite a textura ao longo do obxecto (ou do cadrado UV).",
-      "paintChannel": "«Material completo» pinta á vez a cor, a rugosidade e o metálico co mesmo trazo."
+      "paintChannel": "«Material completo» pinta á vez a cor, a rugosidade e o metálico co mesmo trazo.",
+      "videoMaxSeconds": "Lese desde o principio do vídeo ata esta duración.",
+      "videoRootMotion": "Desactívao para que o personaxe quede no seu sitio (por exemplo, correr sen avanzar)."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",
@@ -1395,7 +1400,8 @@
       "hunyuan3d-2paint": "Pinta a textura dun modelo que xa existe a partir dunha imaxe de referencia.",
       "trellis2-texture": "Pinta un modelo que xa existe con materiais PBR completos (cor, rugosidade e metálico) a partir dunha imaxe de referencia.",
       "z-image-turbo": "Debuxa imaxes de alta calidade a partir dun texto, para usalas como referencia ao modelar. Con 8–12 GB de memoria de vídeo cárgase comprimido.",
-      "sdxl-image": "Debuxa imaxes a partir dun texto, rápido e con pouca memoria (6 GB). Comparte ficheiros con ForMax Shape Pro."
+      "sdxl-image": "Debuxa imaxes a partir dun texto, rápido e con pouca memoria (6 GB). Comparte ficheiros con ForMax Shape Pro.",
+      "rtmw3d-pose": "Le o movemento dunha persoa nun vídeo e aplícao a un esqueleto humanoide. Funciona con gráfica ou co procesador."
     },
     "paused": "Descarga de «{{name}}» en pausa. Fai clic en Descargar para continuala onde quedou.",
     "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · quedan {{eta}}",
@@ -1452,7 +1458,8 @@
     "task": {
       "shape": "Forma 3D",
       "texture": "Textura",
-      "image": "Imaxe"
+      "image": "Imaxe",
+      "pose": "Movemento"
     },
     "license": {
       "label": "Licenza",
@@ -2123,6 +2130,15 @@
       "retargeted": "{{name}} aplicado ao esqueleto: {{matched}} partes do corpo, {{seconds}} s",
       "noMatch": "Ningún óso do esqueleto coincide coa captura (cadeira, pernas, brazos…)",
       "files": "Animacións (BVH, FBX, glTF)"
+    },
+    "video": {
+      "pick": "Escolle un vídeo dunha persoa en movemento",
+      "files": "Vídeos",
+      "jobLabel": "Lendo o movemento de {{name}}",
+      "notInstalled": "Instala ForMax Motion en IA › Modelos de IA para ler o movemento dun vídeo.",
+      "failed": "Non se puido ler o movemento de {{name}}: {{error}}",
+      "done": "{{name}}: movemento aplicado ao esqueleto ({{seconds}} s, {{frames}} fotogramas)",
+      "reading": "Lendo o vídeo"
     }
   },
   "render": {

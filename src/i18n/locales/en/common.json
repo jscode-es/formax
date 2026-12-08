@@ -921,7 +921,10 @@
       "textureRepeats": "Repeats",
       "textureRotation": "Rotation",
       "paintRoughness": "Brush roughness",
-      "paintMetallic": "Brush metallic"
+      "paintMetallic": "Brush metallic",
+      "videoMaxSeconds": "Longest video stretch",
+      "videoRootMotion": "Move the hips with the person",
+      "videoMotionButton": "Animation from video…"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1060,7 +1063,9 @@
       "textureTint": "Tints grey textures with the brush colour and the second colour. Colour textures are painted with their own colours.",
       "textureProjection": "Triplanar: the texture is locked to the object and UV seams do not show. UV: follows the model's unwrap.",
       "textureRepeats": "How many times the texture repeats across the object (or the UV square).",
-      "paintChannel": "“Whole material” paints colour, roughness and metallic together with the same stroke."
+      "paintChannel": "“Whole material” paints colour, roughness and metallic together with the same stroke.",
+      "videoMaxSeconds": "The video is read from the start up to this length.",
+      "videoRootMotion": "Turn it off to keep the character in place (e.g. running on the spot)."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1359,7 +1364,8 @@
       "hunyuan3d-2paint": "Paints the texture of an existing model from a reference image.",
       "trellis2-texture": "Paints an existing model with full PBR materials (colour, roughness and metalness) from a reference image.",
       "z-image-turbo": "Draws high-quality images from a description, to use as references for modelling. With 8–12 GB of video memory it loads compressed.",
-      "sdxl-image": "Draws images from a description, fast and with little memory (6 GB). Shares files with ForMax Shape Pro."
+      "sdxl-image": "Draws images from a description, fast and with little memory (6 GB). Shares files with ForMax Shape Pro.",
+      "rtmw3d-pose": "Reads a person's movement in a video and applies it to a humanoid skeleton. Runs on the GPU or the CPU."
     },
     "paused": "Download of \"{{name}}\" paused. Click Download to continue where it stopped.",
     "downloadDetail": "{{received}} of {{total}} · {{speed}}/s · {{eta}} left",
@@ -1413,7 +1419,8 @@
     "task": {
       "shape": "3D shape",
       "texture": "Texture",
-      "image": "Image"
+      "image": "Image",
+      "pose": "Motion"
     },
     "license": {
       "label": "License",
@@ -2042,6 +2049,15 @@
       "retargeted": "{{name}} applied to the armature: {{matched}} body parts, {{seconds}} s",
       "noMatch": "No bone of the armature matches the capture (hips, legs, arms…)",
       "files": "Animations (BVH, FBX, glTF)"
+    },
+    "video": {
+      "pick": "Choose a video of a person moving",
+      "files": "Videos",
+      "jobLabel": "Reading the motion of {{name}}",
+      "notInstalled": "Install ForMax Motion in AI › AI models to read motion from a video.",
+      "failed": "Could not read the motion of {{name}}: {{error}}",
+      "done": "{{name}}: motion applied to the skeleton ({{seconds}} s, {{frames}} frames)",
+      "reading": "Reading the video"
     }
   },
   "render": {

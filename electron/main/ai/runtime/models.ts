@@ -42,6 +42,10 @@ export interface Recipe {
   skipRequirements?: boolean
   /** Extra pip packages after requirements.txt. */
   extraPackages: string[]
+  /** Extra pip packages for one backend only (e.g. onnxruntime-gpu on CUDA). */
+  backendPackages?: Partial<Record<TorchBackend, string[]>>
+  /** Packages installed without their dependencies (when they pin something that clashes, e.g. the CPU onnxruntime). */
+  noDepsPackages?: string[]
   /**
    * Git submodules of the source (a GitHub archive leaves them empty): archive URL pinned to the
    * commit the parent points at, unpacked into `path` (relative to the source dir) before patches.
@@ -56,8 +60,8 @@ export interface Recipe {
    * when `replace` is already there; logged (not fatal) when `find` is missing (upstream changed).
    */
   patches?: { file: string; find: string; replace: string; why: string }[]
-  /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders], or explicit file patterns. */
-  weights: { repo: string; subfolders: string[]; patterns?: string[] }[]
+  /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders], or explicit file patterns; `dataset` for dataset repos. */
+  weights: { repo: string; subfolders: string[]; patterns?: string[]; repoType?: 'dataset' }[]
   /** ForMax engine script (resources/ai-engines, stdio protocol), its arguments and environment. Runs with cwd = source dir. */
   start: (weightsDir: string, backend: TorchBackend) => { script: string; args: string[]; env: Record<string, string> }
 }
@@ -526,6 +530,53 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         '--device', torchDevice(backend),
       ],
       env: backend === 'mps' ? { PYTORCH_ENABLE_MPS_FALLBACK: '1' } : ({} as Record<string, string>),
+    }),
+  },
+  // Motion from video (B12.3, ADR 0040): a person detector and a 3D whole-body pose model on ONNX.
+  'rtmw3d-pose': {
+    info: {
+      id: 'rtmw3d-pose',
+      provider: 'pose',
+      task: 'pose',
+      name: MODEL_NAMES['rtmw3d-pose'].alias,
+      upstream: MODEL_NAMES['rtmw3d-pose'].upstream,
+      // RTMW3D-x (~370 MB) + YOLOX-m (~100 MB), plus torch (its CUDA libraries serve onnxruntime-gpu).
+      diskGb: 6,
+      vramGb: 2,
+      experimental: true,
+      // rtmlib, RTMW3D and YOLOX: Apache-2.0. Part of RTMW3D's training data (Human3.6M) is for research.
+      license: { ...MODEL_NAMES['rtmw3d-pose'].license, restrictions: [] },
+      requirements: {
+        backends: ['cuda', 'cpu'],
+        platforms: ['win32', 'linux', 'darwin'],
+        // Runs on the CPU too (slower): the GPU memory is a recommendation, not a requirement.
+        minGpuMemoryMb: 2 * 1024,
+        minRamMb: 8 * 1024,
+        diskMb: 6 * 1024,
+      },
+    },
+    python: '3.11',
+    sourceDir: 'pose',
+    revision: 1,
+    torchExtras: {},
+    extraPackages: ['huggingface_hub', 'numpy', 'opencv-python-headless', 'tqdm'],
+    backendPackages: { cuda: ['onnxruntime-gpu>=1.20'], cpu: ['onnxruntime>=1.20'], mps: ['onnxruntime>=1.20'], rocm: ['onnxruntime>=1.20'] },
+    // rtmlib pins the CPU onnxruntime and opencv with GUI: its own code needs neither.
+    noDepsPackages: ['rtmlib>=0.0.16'],
+    editable: false,
+    weights: [
+      { repo: 'Soykaf/RTMW3D-x', subfolders: [], patterns: ['onnx/rtmw3d-x_8xb64_cocktail14-384x288-b0a0eab7_20240626.onnx'] },
+      // OpenMMLab's download servers closed in June 2026: the rtmlib models mirror (YOLOX itself is Apache-2.0).
+      { repo: 'DavidPagnon/rtmlib_models', repoType: 'dataset', subfolders: [], patterns: ['YOLOX/yolox_m.onnx'] },
+    ],
+    start: (weightsDir, backend) => ({
+      script: 'pose_engine.py',
+      args: [
+        '--det', path.join(weightsDir, 'DavidPagnon', 'rtmlib_models', 'YOLOX', 'yolox_m.onnx'),
+        '--pose', path.join(weightsDir, 'Soykaf', 'RTMW3D-x', 'onnx', 'rtmw3d-x_8xb64_cocktail14-384x288-b0a0eab7_20240626.onnx'),
+        '--device', backend === 'cuda' ? 'cuda' : 'cpu',
+      ],
+      env: {},
     }),
   },
 }

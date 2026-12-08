@@ -25,6 +25,10 @@ export const animationOptions: OptionsDefinition = {
       fields: [
         { id: 'mocapToSelected', type: 'switch', default: true, helpKey: 'options.help.mocapToSelected' },
         { id: 'importMocapButton', type: 'button', command: 'animation.importMocap', variant: 'outline' },
+        // Motion from video (B12.3, ADR 0040): ForMax Motion reads the actor's joints, applied to the selected armature.
+        { id: 'videoMaxSeconds', type: 'number', default: 30, min: 1, max: 120, step: 1, unit: 's', helpKey: 'options.help.videoMaxSeconds' },
+        { id: 'videoRootMotion', type: 'switch', default: true, helpKey: 'options.help.videoRootMotion' },
+        { id: 'videoMotionButton', type: 'button', command: 'animation.videoMotion', variant: 'outline' },
       ],
     },
     {

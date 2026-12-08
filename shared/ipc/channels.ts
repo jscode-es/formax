@@ -49,6 +49,7 @@ export const IpcChannels = {
   aiModelsRequired: 'ai-models:required',
   aiGenerate: 'ai:generate',
   aiImage: 'ai:image',
+  aiPose: 'ai:pose',
   aiCancel: 'ai:cancel',
   aiTexture: 'ai:texture',
   aiKeysStatus: 'ai-keys:status',

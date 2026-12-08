@@ -123,6 +123,7 @@
     "clearRecent": "最近の一覧をクリア",
     "packFilter": "ライブラリ付き ForMax プロジェクト",
     "packExported": "「{{name}}」をライブラリのモデル {{count}} 件と一緒に書き出しました",
+    "packExported_one": "「{{name}}」をライブラリのモデル 1 件と一緒に書き出しました",
     "packExportError": "ライブラリ付きでプロジェクトを書き出せませんでした",
     "packOpened": "「{{name}}」をライブラリ付きで開きました。このコンピューターに残すには保存してください。"
   },
@@ -944,7 +945,10 @@
       "textureRepeats": "繰り返し",
       "textureRotation": "回転",
       "paintRoughness": "ブラシのラフネス",
-      "paintMetallic": "ブラシのメタリック"
+      "paintMetallic": "ブラシのメタリック",
+      "videoMaxSeconds": "動画の最大の長さ",
+      "videoRootMotion": "人物に合わせて腰を動かす",
+      "videoMotionButton": "動画からアニメーション…"
     },
     "choices": {
       "local": "ローカル（このコンピューター）",
@@ -1083,7 +1087,9 @@
       "textureTint": "グレーのテクスチャをブラシ色と第2色で着色します。カラーのテクスチャはそのままの色で塗ります。",
       "textureProjection": "トライプラナー：テクスチャがオブジェクトに固定され、UV の継ぎ目が目立ちません。UV：モデルの展開に従います。",
       "textureRepeats": "オブジェクト（または UV 正方形）全体でテクスチャを繰り返す回数。",
-      "paintChannel": "「マテリアル全体」は同じストロークで色・ラフネス・メタリックをまとめてペイントします。"
+      "paintChannel": "「マテリアル全体」は同じストロークで色・ラフネス・メタリックをまとめてペイントします。",
+      "videoMaxSeconds": "動画の先頭からこの長さまで読み取ります。",
+      "videoRootMotion": "オフにするとキャラクターはその場にとどまります（その場で走るなど）。"
     },
     "notes": {
       "activeUvSource": "モデルをインポートまたは生成して UV を編集します。",
@@ -1394,7 +1400,8 @@
       "hunyuan3d-2paint": "参照画像をもとに既存モデルのテクスチャをペイントします。",
       "trellis2-texture": "参照画像をもとに既存モデルを完全な PBR マテリアル（色、粗さ、金属度）でペイントします。",
       "z-image-turbo": "説明から高品質な画像を描き、モデリングの参照に使えます。ビデオメモリが 8–12 GB の場合は圧縮して読み込みます。",
-      "sdxl-image": "説明から画像を描きます。高速で少ないメモリ（6 GB）で動作します。ForMax Shape Pro とファイルを共有します。"
+      "sdxl-image": "説明から画像を描きます。高速で少ないメモリ（6 GB）で動作します。ForMax Shape Pro とファイルを共有します。",
+      "rtmw3d-pose": "動画の人物の動きを読み取り、ヒューマノイドのスケルトンに適用します。GPU でも CPU でも動作します。"
     },
     "paused": "「{{name}}」のダウンロードを一時停止しました。ダウンロードをクリックすると中断した所から再開します。",
     "downloadDetail": "{{total}} 中 {{received}} · {{speed}}/s · 残り {{eta}}",
@@ -1451,7 +1458,8 @@
     "task": {
       "shape": "3D 形状",
       "texture": "テクスチャ",
-      "image": "画像"
+      "image": "画像",
+      "pose": "モーション"
     },
     "license": {
       "label": "ライセンス",
@@ -2122,6 +2130,15 @@
       "retargeted": "{{name}} をアーマチュアに適用しました: 体の部位 {{matched}} 箇所、{{seconds}} 秒",
       "noMatch": "キャプチャに一致するアーマチュアのボーンがありません（腰、脚、腕…）",
       "files": "アニメーション（BVH、FBX、glTF）"
+    },
+    "video": {
+      "pick": "動いている人物の動画を選択",
+      "files": "動画",
+      "jobLabel": "{{name}} の動きを読み取り中",
+      "notInstalled": "動画から動きを読み取るには、AI › AI モデルで ForMax Motion をインストールしてください。",
+      "failed": "{{name}} の動きを読み取れませんでした: {{error}}",
+      "done": "{{name}}: 動きをスケルトンに適用しました（{{seconds}} 秒、{{frames}} フレーム）",
+      "reading": "動画を読み取り中"
     }
   },
   "render": {

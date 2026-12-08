@@ -202,7 +202,7 @@ const CYCLE: Record<MotionKind, number> = { walk: 1.1, run: 0.7, idle: 4, jump: 
 const LOOPING: Record<MotionKind, boolean> = { walk: true, run: true, idle: true, jump: false, wave: true, dance: true, nod: true, shake: true }
 
 /** Character axes from the rest skeleton: side (to its left), up, forward. */
-function characterFrame(world: Map<string, { pos: Vec3; rot: Quat }>, byName: Map<string, string>): { s: Vec3; u: Vec3; f: Vec3 } {
+export function characterFrame(world: Map<string, { pos: Vec3; rot: Quat }>, byName: Map<string, string>): { s: Vec3; u: Vec3; f: Vec3 } {
   const at = (n: string) => world.get(byName.get(n) ?? '')?.pos
   const hipL = at('UpperLeg.L'), hipR = at('UpperLeg.R'), hips = at('Hips'), head = at('Head') ?? at('Neck') ?? at('Chest')
   let u: Vec3 = hips && head ? norm(sub(head, hips)) : [0, 1, 0]

@@ -32,7 +32,7 @@ export function targetArmature(scene: Scene, ids: readonly string[]): string | n
   return all.length === 1 ? all[0]!.id : null
 }
 
-function bonesOf(scene: Scene, armatureId: string): MotionBone[] {
+export function bonesOf(scene: Scene, armatureId: string): MotionBone[] {
   const out: MotionBone[] = []
   const walk = (id: string, parent: string | null) => {
     for (const c of scene.nodes[id]?.children ?? []) {

@@ -41,6 +41,15 @@ export interface AiProgress {
 }
 
 /** Draws an image from a description with a local image model (ADR 0034). */
+/** Motion from video (B12.3): body joints per frame of a video file, read by ForMax Motion. */
+export interface AiPoseRequest {
+  jobId: string
+  /** Absolute path of the video the user picked. */
+  video: string
+  /** Longest stretch read from the start of the video, in seconds. */
+  maxSeconds?: number
+}
+
 export interface AiImageRequest {
   jobId: string
   /** Model that draws it (default: ForMax Shape Medium's HunyuanDiT, the one installed first). */

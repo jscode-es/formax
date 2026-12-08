@@ -48,6 +48,7 @@ import { clearSeams, projectSelectionFromView, seamsFromUvIslands, unwrapBySeams
 import { toggleKeyAtCurrent, transformCommand } from '@/lib/animation/animation-mode'
 import { generateArmatureMotion } from '@/lib/animation/motion'
 import { importMocap } from '@/lib/animation/mocap'
+import { importVideoMotion } from '@/lib/animation/video-motion'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile, renderSpriteSheet, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
 import { addIkTargetToSelection, applyIk, removeIkTargetFromSelection } from '@/lib/rig/ik'
@@ -449,4 +450,5 @@ registerCommand('uv-textures.bakeMaps', () => void bakeSelection())
 registerCommand('uv-textures.bakeCurvature', () => void bakeCurvatureMap())
 registerCommand('animation.aiAnimation', generateArmatureMotion)
 registerCommand('animation.importMocap', () => void importMocap())
+registerCommand('animation.videoMotion', () => void importVideoMotion())
 registerCommand('retopology.quadRemesh', () => void quadRemeshSelection())

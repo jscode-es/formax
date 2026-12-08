@@ -945,7 +945,10 @@
       "textureRepeats": "Ripetizioni",
       "textureRotation": "Rotazione",
       "paintRoughness": "Rugosità del pennello",
-      "paintMetallic": "Metallicità del pennello"
+      "paintMetallic": "Metallicità del pennello",
+      "videoMaxSeconds": "Durata massima del video",
+      "videoRootMotion": "Muovi i fianchi con la persona",
+      "videoMotionButton": "Animazione da video…"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -1084,7 +1087,9 @@
       "textureTint": "Tinge le texture grigie con il colore del pennello e il secondo colore. Le texture a colori usano i loro colori.",
       "textureProjection": "Triplanare: la texture segue l'oggetto e le cuciture UV non si vedono. UV: segue lo svolgimento del modello.",
       "textureRepeats": "Quante volte la texture si ripete sull'oggetto (o sul quadrato UV).",
-      "paintChannel": "«Materiale completo» dipinge colore, rugosità e metallicità con lo stesso tratto."
+      "paintChannel": "«Materiale completo» dipinge colore, rugosità e metallicità con lo stesso tratto.",
+      "videoMaxSeconds": "Il video viene letto dall’inizio fino a questa durata.",
+      "videoRootMotion": "Disattivalo per tenere il personaggio sul posto (ad esempio, correre sul posto)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -1395,7 +1400,8 @@
       "hunyuan3d-2paint": "Dipinge la texture di un modello esistente a partire da un'immagine di riferimento.",
       "trellis2-texture": "Dipinge un modello esistente con materiali PBR completi (colore, rugosità e metallicità) a partire da un'immagine di riferimento.",
       "z-image-turbo": "Disegna immagini di alta qualità da una descrizione, da usare come riferimento per modellare. Con 8–12 GB di memoria video si carica compresso.",
-      "sdxl-image": "Disegna immagini da una descrizione, veloce e con poca memoria (6 GB). Condivide i file con ForMax Shape Pro."
+      "sdxl-image": "Disegna immagini da una descrizione, veloce e con poca memoria (6 GB). Condivide i file con ForMax Shape Pro.",
+      "rtmw3d-pose": "Legge il movimento di una persona in un video e lo applica a uno scheletro umanoide. Funziona su GPU o CPU."
     },
     "paused": "Download di «{{name}}» in pausa. Fai clic su Scarica per riprendere da dove si era fermato.",
     "downloadDetail": "{{received}} di {{total}} · {{speed}}/s · mancano {{eta}}",
@@ -1452,7 +1458,8 @@
     "task": {
       "shape": "Forma 3D",
       "texture": "Texture",
-      "image": "Immagine"
+      "image": "Immagine",
+      "pose": "Movimento"
     },
     "license": {
       "label": "Licenza",
@@ -2123,6 +2130,15 @@
       "retargeted": "{{name}} applicato all'armatura: {{matched}} parti del corpo, {{seconds}} s",
       "noMatch": "Nessun osso dell'armatura corrisponde alla cattura (anche, gambe, braccia…)",
       "files": "Animazioni (BVH, FBX, glTF)"
+    },
+    "video": {
+      "pick": "Scegli un video di una persona in movimento",
+      "files": "Video",
+      "jobLabel": "Lettura del movimento di {{name}}",
+      "notInstalled": "Installa ForMax Motion in IA › Modelli di IA per leggere il movimento da un video.",
+      "failed": "Impossibile leggere il movimento di {{name}}: {{error}}",
+      "done": "{{name}}: movimento applicato allo scheletro ({{seconds}} s, {{frames}} fotogrammi)",
+      "reading": "Lettura del video"
     }
   },
   "render": {

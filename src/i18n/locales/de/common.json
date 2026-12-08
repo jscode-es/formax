@@ -945,7 +945,10 @@
       "textureRepeats": "Wiederholungen",
       "textureRotation": "Drehung",
       "paintRoughness": "Pinsel-Rauheit",
-      "paintMetallic": "Pinsel-Metallic"
+      "paintMetallic": "Pinsel-Metallic",
+      "videoMaxSeconds": "Maximale Videolänge",
+      "videoRootMotion": "Hüften mit der Person bewegen",
+      "videoMotionButton": "Animation aus Video…"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -1084,7 +1087,9 @@
       "textureTint": "Tönt graue Texturen mit der Pinselfarbe und der zweiten Farbe. Farbige Texturen behalten ihre Farben.",
       "textureProjection": "Triplanar: Die Textur haftet am Objekt, UV-Nähte sind nicht zu sehen. UV: folgt der Abwicklung des Modells.",
       "textureRepeats": "Wie oft sich die Textur über das Objekt (oder das UV-Quadrat) wiederholt.",
-      "paintChannel": "„Ganzes Material“ malt Farbe, Rauheit und Metallic mit demselben Strich."
+      "paintChannel": "„Ganzes Material“ malt Farbe, Rauheit und Metallic mit demselben Strich.",
+      "videoMaxSeconds": "Das Video wird vom Anfang bis zu dieser Länge gelesen.",
+      "videoRootMotion": "Ausschalten, damit die Figur auf der Stelle bleibt (z. B. Laufen auf der Stelle)."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -1395,7 +1400,8 @@
       "hunyuan3d-2paint": "Malt die Textur eines vorhandenen Modells anhand eines Referenzbildes.",
       "trellis2-texture": "Malt ein vorhandenes Modell mit vollständigen PBR-Materialien (Farbe, Rauheit und Metallizität) anhand eines Referenzbildes.",
       "z-image-turbo": "Zeichnet hochwertige Bilder aus einer Beschreibung als Referenz zum Modellieren. Mit 8–12 GB Grafikspeicher wird es komprimiert geladen.",
-      "sdxl-image": "Zeichnet Bilder aus einer Beschreibung, schnell und mit wenig Speicher (6 GB). Teilt Dateien mit ForMax Shape Pro."
+      "sdxl-image": "Zeichnet Bilder aus einer Beschreibung, schnell und mit wenig Speicher (6 GB). Teilt Dateien mit ForMax Shape Pro.",
+      "rtmw3d-pose": "Liest die Bewegung einer Person aus einem Video und überträgt sie auf ein humanoides Skelett. Läuft auf GPU oder CPU."
     },
     "paused": "Download von „{{name}}“ pausiert. Klicke auf Herunterladen, um dort fortzufahren, wo er stehen blieb.",
     "downloadDetail": "{{received}} von {{total}} · {{speed}}/s · noch {{eta}}",
@@ -1452,7 +1458,8 @@
     "task": {
       "shape": "3D-Form",
       "texture": "Textur",
-      "image": "Bild"
+      "image": "Bild",
+      "pose": "Bewegung"
     },
     "license": {
       "label": "Lizenz",
@@ -2123,6 +2130,15 @@
       "retargeted": "{{name}} auf die Armatur angewendet: {{matched}} Körperteile, {{seconds}} s",
       "noMatch": "Kein Knochen der Armatur passt zur Aufnahme (Hüfte, Beine, Arme…)",
       "files": "Animationen (BVH, FBX, glTF)"
+    },
+    "video": {
+      "pick": "Wähle ein Video einer Person in Bewegung",
+      "files": "Videos",
+      "jobLabel": "Bewegung von {{name}} wird gelesen",
+      "notInstalled": "Installiere ForMax Motion unter KI › KI-Modelle, um Bewegung aus Videos zu lesen.",
+      "failed": "Die Bewegung von {{name}} konnte nicht gelesen werden: {{error}}",
+      "done": "{{name}}: Bewegung auf das Skelett übertragen ({{seconds}} s, {{frames}} Bilder)",
+      "reading": "Video wird gelesen"
     }
   },
   "render": {

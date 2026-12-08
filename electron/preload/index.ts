@@ -118,6 +118,7 @@ const api: FormaxApi = {
     generate: (request) => ipcRenderer.invoke('ai:generate', request),
     texture: (request) => ipcRenderer.invoke('ai:texture', request),
     image: (request) => ipcRenderer.invoke('ai:image', request),
+    pose: (request) => ipcRenderer.invoke('ai:pose', request),
     cancel: (jobId) => ipcRenderer.send('ai:cancel', jobId),
     keys: {
       status: () => ipcRenderer.invoke('ai-keys:status'),

@@ -4,7 +4,7 @@ import { createWriteStream, promises as fsp, type WriteStream } from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
 import { decodeBytes, parseEngineLine, toGenerationEvent, type GenerationEvent } from '../../../../shared/ai/engine-protocol'
-import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../../../shared/types/ai'
+import type { AiGenerateRequest, AiImageRequest, AiPoseRequest, AiTextureRequest } from '../../../../shared/types/ai'
 import type { ManagedModelId } from '../../../../shared/types/ai-models'
 import { aiRoot, installedVariant, isInstalled, pythonOf, srcDir, weightsDir } from './installer'
 import { RECIPES } from './models'
@@ -226,6 +226,11 @@ export function generateWithEngine(id: ManagedModelId, request: AiGenerateReques
 /** Draws a reference image (PNG) from a description (task "image", Hunyuan3D-2 engine). */
 export function imageWithEngine(id: ManagedModelId, request: AiImageRequest, onEvent: (event: GenerationEvent) => void, signal: AbortSignal) {
   return runEngineJob(id, request.jobId, { task: 'image', prompt: request.prompt, negative: request.negative, params: { seed: request.seed, ...(request.size ? { size: request.size } : {}) } }, onEvent, signal)
+}
+
+/** Reads an actor's joints from a video file (task "pose"): JSON bytes (ForMax Motion). */
+export function poseWithEngine(id: ManagedModelId, request: AiPoseRequest, onEvent: (event: GenerationEvent) => void, signal: AbortSignal) {
+  return runEngineJob(id, request.jobId, { task: 'pose', video: request.video, params: { maxSeconds: request.maxSeconds ?? 30 } }, onEvent, signal)
 }
 
 /** Textures an existing mesh (GLB) from a reference image (task "texture"). */

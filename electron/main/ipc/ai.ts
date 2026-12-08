@@ -1,9 +1,11 @@
 import { ipcMain } from 'electron'
+import { promises as fsp } from 'node:fs'
+import path from 'node:path'
 import { z } from 'zod'
 import { IpcChannels } from '../../../shared/ipc/channels'
-import type { AiGenerateRequest, AiImageRequest, AiTextureRequest } from '../../../shared/types/ai'
+import type { AiGenerateRequest, AiImageRequest, AiPoseRequest, AiTextureRequest } from '../../../shared/types/ai'
 import { IMAGE_MODEL_IDS, type ImageModelId, type ManagedModelId } from '../../../shared/types/ai-models'
-import { generateWithEngine, imageWithEngine, isRunning, stopEngine, textureWithEngine } from '../ai/runtime/engine'
+import { generateWithEngine, imageWithEngine, isRunning, poseWithEngine, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel, requiredModels } from '../ai/runtime/installer'
 import { MANAGED_MODELS, RECIPES } from '../ai/runtime/models'
 import { isRemoteProvider, REMOTE_PROVIDERS, REMOTE_TEXTURE_PROVIDERS, type RemoteAiProviderId } from '../../../shared/ai/remote-providers'
@@ -129,6 +131,33 @@ export function registerAiHandlers(): void {
         (event) => {
           send(IpcChannels.aiEvent, event)
           if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: `ai.stages.${event.stage}`, progress: event.progress })
+        },
+        controller.signal,
+      )
+    } finally {
+      running.delete(req.jobId)
+    }
+  })
+
+  // Motion from video: the path comes from the open dialog; only video files that exist are read.
+  const poseSchema = z.object({
+    jobId: z.string().min(1).max(100),
+    video: z.string().min(1).max(4096).regex(/\.(mp4|mov|m4v|avi|mkv|webm)$/i),
+    maxSeconds: z.number().min(1).max(120).optional(),
+  })
+  ipcMain.handle(IpcChannels.aiPose, async (e, raw: unknown) => {
+    const req = poseSchema.parse(raw) as AiPoseRequest
+    if (!path.isAbsolute(req.video) || !(await fsp.stat(req.video).then((s) => s.isFile(), () => false))) throw new Error('The video file cannot be read')
+    const controller = new AbortController()
+    running.set(req.jobId, controller)
+    const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
+    try {
+      send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      return await poseWithEngine(
+        'rtmw3d-pose',
+        req,
+        (event) => {
+          if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'animation.video.reading', progress: event.progress })
         },
         controller.signal,
       )

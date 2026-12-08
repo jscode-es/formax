@@ -334,7 +334,9 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     if (!recipe.skipRequirements && (await exists(req))) await run(id, uv, ['pip', 'install', '--python', py, '-r', req], { env: uvEnv, cwd: srcDir(id) }, log)
 
     begin('packages')
-    if (recipe.extraPackages.length) await run(id, uv, ['pip', 'install', '--python', py, ...recipe.extraPackages], { env: uvEnv }, log)
+    const packages = [...recipe.extraPackages, ...(recipe.backendPackages?.[variant.backend] ?? [])]
+    if (packages.length) await run(id, uv, ['pip', 'install', '--python', py, ...packages], { env: uvEnv }, log)
+    if (recipe.noDepsPackages?.length) await run(id, uv, ['pip', 'install', '--no-deps', '--python', py, ...recipe.noDepsPackages], { env: uvEnv }, log)
     if (recipe.editable) await run(id, uv, ['pip', 'install', '--python', py, '-e', srcDir(id)], { env: uvEnv, cwd: srcDir(id) }, log)
 
     begin('build')
@@ -378,6 +380,7 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
       const script = [
         'from huggingface_hub import snapshot_download',
         `snapshot_download(repo_id=${JSON.stringify(w.repo)}, local_dir=${JSON.stringify(path.join(weightsDir(), w.repo))}` +
+          (w.repoType ? `, repo_type=${JSON.stringify(w.repoType)}` : '') +
           ((w.patterns?.length ?? 0) || w.subfolders.length ? `, allow_patterns=${JSON.stringify([...(w.patterns ?? []), ...w.subfolders.map((s) => `${s}/*`)])}` : '') +
           ')',
       ].join('\n')

@@ -27,6 +27,7 @@ export const MODEL_NAMES: Record<ManagedModelId, ModelNaming> = {
   'hunyuan3d-2paint': { alias: 'ForMax Paint Pro', cdnId: 'paint-pro', upstream: 'Hunyuan3D-2 Paint (Tencent)', license: { name: HUNYUAN_LICENSE, url: 'https://huggingface.co/tencent/Hunyuan3D-2/blob/main/LICENSE' } },
   'z-image-turbo': { alias: 'ForMax Image Pro', cdnId: 'image-pro', upstream: 'Z-Image Turbo (Tongyi-MAI, Alibaba)', license: { name: 'Apache-2.0', url: 'https://huggingface.co/Tongyi-MAI/Z-Image-Turbo' } },
   'sdxl-image': { alias: 'ForMax Image Lite', cdnId: 'image-lite', upstream: 'Stable Diffusion XL base 1.0 (Stability AI)', license: { name: 'CreativeML Open RAIL++-M', url: 'https://github.com/Stability-AI/generative-models/blob/main/model_licenses/LICENSE-SDXL1.0' } },
+  'rtmw3d-pose': { alias: 'ForMax Motion', cdnId: 'motion', upstream: 'RTMW3D (Shanghai AI Laboratory) + YOLOX (Megvii), via rtmlib', license: { name: 'Apache-2.0', url: 'https://github.com/Tau-J/rtmlib/blob/main/LICENSE' } },
   'trellis2-texture': { alias: 'ForMax Paint Max', cdnId: 'paint-max', upstream: 'TRELLIS.2 (Microsoft) + DINOv3 (Meta)', license: { name: 'MIT (+ DINOv3 License)', url: 'https://github.com/microsoft/TRELLIS.2/blob/main/LICENSE' } },
 }
 

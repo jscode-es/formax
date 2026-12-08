@@ -123,6 +123,7 @@
     "clearRecent": "清除最近列表",
     "packFilter": "包含资源库的 ForMax 项目",
     "packExported": "已导出“{{name}}”及其资源库中的 {{count}} 个模型",
+    "packExported_one": "已导出“{{name}}”及其资源库中的 1 个模型",
     "packExportError": "无法导出项目及其资源库",
     "packOpened": "已打开“{{name}}”及其资源库。请保存以保留在此电脑上。"
   },
@@ -944,7 +945,10 @@
       "textureRepeats": "重复次数",
       "textureRotation": "旋转",
       "paintRoughness": "画笔粗糙度",
-      "paintMetallic": "画笔金属度"
+      "paintMetallic": "画笔金属度",
+      "videoMaxSeconds": "视频最长时长",
+      "videoRootMotion": "让臀部随人物移动",
+      "videoMotionButton": "从视频生成动画…"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -1083,7 +1087,9 @@
       "textureTint": "用画笔颜色和第二颜色为灰度贴图着色。彩色贴图保留自身颜色。",
       "textureProjection": "三平面：贴图附着在物体上，看不到 UV 接缝。UV：沿模型展开。",
       "textureRepeats": "贴图在物体（或 UV 方块）上重复的次数。",
-      "paintChannel": "“完整材质”用同一笔同时绘制颜色、粗糙度和金属度。"
+      "paintChannel": "“完整材质”用同一笔同时绘制颜色、粗糙度和金属度。",
+      "videoMaxSeconds": "从视频开头读取到此时长。",
+      "videoRootMotion": "关闭后角色会留在原地（例如原地跑步）。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1394,7 +1400,8 @@
       "hunyuan3d-2paint": "根据参考图为现有模型绘制纹理。",
       "trellis2-texture": "根据参考图为现有模型绘制完整的 PBR 材质（颜色、粗糙度和金属度）。",
       "z-image-turbo": "根据描述绘制高质量图像，用作建模参考。显存为 8–12 GB 时以压缩方式加载。",
-      "sdxl-image": "根据描述绘制图像，速度快、显存占用少（6 GB）。与 ForMax Shape Pro 共享文件。"
+      "sdxl-image": "根据描述绘制图像，速度快、显存占用少（6 GB）。与 ForMax Shape Pro 共享文件。",
+      "rtmw3d-pose": "读取视频中人物的动作并应用到人形骨架上。可在 GPU 或 CPU 上运行。"
     },
     "paused": "“{{name}}”的下载已暂停。点击下载可从中断处继续。",
     "downloadDetail": "{{received}} / {{total}} · {{speed}}/s · 剩余 {{eta}}",
@@ -1451,7 +1458,8 @@
     "task": {
       "shape": "3D 形状",
       "texture": "纹理",
-      "image": "图像"
+      "image": "图像",
+      "pose": "动作"
     },
     "license": {
       "label": "许可证",
@@ -2122,6 +2130,15 @@
       "retargeted": "已将 {{name}} 应用到骨架：{{matched}} 个身体部位，{{seconds}} 秒",
       "noMatch": "骨架中没有与动作捕捉匹配的骨骼（髋部、腿、手臂…）",
       "files": "动画（BVH、FBX、glTF）"
+    },
+    "video": {
+      "pick": "选择一段人物运动的视频",
+      "files": "视频",
+      "jobLabel": "正在读取 {{name}} 的动作",
+      "notInstalled": "请在 AI › AI 模型中安装 ForMax Motion 以从视频读取动作。",
+      "failed": "无法读取 {{name}} 的动作：{{error}}",
+      "done": "{{name}}：动作已应用到骨架（{{seconds}} 秒，{{frames}} 帧）",
+      "reading": "正在读取视频"
     }
   },
   "render": {

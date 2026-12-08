@@ -17,7 +17,7 @@ export interface AppInfo {
   versions: { electron: string; chrome: string; node: string }
 }
 
-import type { AiGenerateRequest, AiImageRequest, AiProgress, AiTextureRequest, RemoteAiProviderId } from './ai'
+import type { AiGenerateRequest, AiImageRequest, AiPoseRequest, AiProgress, AiTextureRequest, RemoteAiProviderId } from './ai'
 import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress, RequiredModelInfo } from './ai-models'
 
 export interface FileFilter {
@@ -174,6 +174,8 @@ export interface FormaxApi {
     texture: (request: AiTextureRequest) => Promise<Uint8Array>
     /** PNG drawn from the description by the local Hunyuan3D-2 engine. */
     image: (request: AiImageRequest) => Promise<Uint8Array>
+    /** JSON (UTF-8) of the actor's joints per frame: { fps, frames: { joint: [x, y, z] }[] }. */
+    pose: (request: AiPoseRequest) => Promise<Uint8Array>
     cancel: (jobId: string) => void
     /** API keys of the optional cloud services: encrypted in the main process, never readable here. */
     keys: {

@@ -945,7 +945,10 @@
       "textureRepeats": "Repeticions",
       "textureRotation": "Rotació",
       "paintRoughness": "Rugositat del pinzell",
-      "paintMetallic": "Metàl·lic del pinzell"
+      "paintMetallic": "Metàl·lic del pinzell",
+      "videoMaxSeconds": "Durada màxima del vídeo",
+      "videoRootMotion": "Moure els malucs amb la persona",
+      "videoMotionButton": "Animació des de vídeo…"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -1084,7 +1087,9 @@
       "textureTint": "Tenyeix les textures en gris amb el color del pinzell i el segon color. Les textures en color es pinten amb els seus colors.",
       "textureProjection": "Triplanar: la textura va enganxada a l'objecte i no es noten les costures UV. UV: segueix el desplegat del model.",
       "textureRepeats": "Quantes vegades es repeteix la textura al llarg de l'objecte (o del quadrat UV).",
-      "paintChannel": "«Material complet» pinta alhora el color, la rugositat i el metàl·lic amb el mateix traç."
+      "paintChannel": "«Material complet» pinta alhora el color, la rugositat i el metàl·lic amb el mateix traç.",
+      "videoMaxSeconds": "Es llegeix des del principi del vídeo fins a aquesta durada.",
+      "videoRootMotion": "Desactiva-ho perquè el personatge es quedi al seu lloc (per exemple, córrer sense avançar)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -1395,7 +1400,8 @@
       "hunyuan3d-2paint": "Pinta la textura d'un model que ja existeix a partir d'una imatge de referència.",
       "trellis2-texture": "Pinta un model que ja existeix amb materials PBR complets (color, rugositat i metàl·lic) a partir d'una imatge de referència.",
       "z-image-turbo": "Dibuixa imatges d'alta qualitat a partir d'un text, per fer-les servir com a referència en modelar. Amb 8–12 GB de memòria de vídeo es carrega comprimit.",
-      "sdxl-image": "Dibuixa imatges a partir d'un text, ràpid i amb poca memòria (6 GB). Comparteix fitxers amb ForMax Shape Pro."
+      "sdxl-image": "Dibuixa imatges a partir d'un text, ràpid i amb poca memòria (6 GB). Comparteix fitxers amb ForMax Shape Pro.",
+      "rtmw3d-pose": "Llegeix el moviment d'una persona en un vídeo i l'aplica a un esquelet humanoide. Funciona amb gràfica o amb el processador."
     },
     "paused": "Baixada de «{{name}}» en pausa. Fes clic a Baixa per continuar-la on es va quedar.",
     "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · en queden {{eta}}",
@@ -1452,7 +1458,8 @@
     "task": {
       "shape": "Forma 3D",
       "texture": "Textura",
-      "image": "Imatge"
+      "image": "Imatge",
+      "pose": "Moviment"
     },
     "license": {
       "label": "Llicència",
@@ -2123,6 +2130,15 @@
       "retargeted": "{{name}} aplicat a l'esquelet: {{matched}} parts del cos, {{seconds}} s",
       "noMatch": "Cap os de l'esquelet coincideix amb la captura (maluc, cames, braços…)",
       "files": "Animacions (BVH, FBX, glTF)"
+    },
+    "video": {
+      "pick": "Tria un vídeo d'una persona en moviment",
+      "files": "Vídeos",
+      "jobLabel": "Llegint el moviment de {{name}}",
+      "notInstalled": "Instal·la ForMax Motion a IA › Models d'IA per llegir el moviment d'un vídeo.",
+      "failed": "No s'ha pogut llegir el moviment de {{name}}: {{error}}",
+      "done": "{{name}}: moviment aplicat a l'esquelet ({{seconds}} s, {{frames}} fotogrames)",
+      "reading": "Llegint el vídeo"
     }
   },
   "render": {
