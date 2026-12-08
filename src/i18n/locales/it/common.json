@@ -960,7 +960,9 @@
       "videoRootMotion": "Muovi i fianchi con la persona",
       "videoMotionButton": "Animazione da video…",
       "separateGroup": "Tieni insieme i pezzi che si toccano",
-      "separateGap": "Distanza per restare insieme"
+      "separateGap": "Distanza per restare insieme",
+      "autoSeparate": "Separa i pezzi alla generazione",
+      "separateNow": "Separa i pezzi del modello selezionato"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -1103,7 +1105,8 @@
       "videoMaxSeconds": "Il video viene letto dall’inizio fino a questa durata.",
       "videoRootMotion": "Disattivalo per tenere il personaggio sul posto (ad esempio, correre sul posto).",
       "separateGroup": "Durante la separazione, le parti di uno stesso oggetto (suola, lacci, ornamenti) restano insieme se i loro riquadri si toccano, e i frammenti sciolti restano con il pezzo più vicino. Disattivalo perché ogni parte staccata diventi un oggetto.",
-      "separateGap": "I pezzi con riquadri più vicini di così contano come lo stesso oggetto."
+      "separateGap": "I pezzi con riquadri più vicini di così contano come lo stesso oggetto.",
+      "autoSeparate": "Se il modello generato contiene più oggetti staccati (ad esempio «due scarpe»), ognuno diventa un oggetto selezionabile separatamente. Condividono materiale e texture."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",

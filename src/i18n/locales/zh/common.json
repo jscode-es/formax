@@ -960,7 +960,9 @@
       "videoRootMotion": "让臀部随人物移动",
       "videoMotionButton": "从视频生成动画…",
       "separateGroup": "保持相互接触的部件在一起",
-      "separateGap": "保持在一起的距离"
+      "separateGap": "保持在一起的距离",
+      "autoSeparate": "生成时分离部件",
+      "separateNow": "分离所选模型的部件"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -1103,7 +1105,8 @@
       "videoMaxSeconds": "从视频开头读取到此时长。",
       "videoRootMotion": "关闭后角色会留在原地（例如原地跑步）。",
       "separateGroup": "分离时，同一物体的各部分（鞋底、鞋带、装饰）若包围盒相接触则保持在一起，零散碎片归入最近的部件。关闭后每个松散部分都成为独立物体。",
-      "separateGap": "包围盒距离小于此值的部件视为同一物体。"
+      "separateGap": "包围盒距离小于此值的部件视为同一物体。",
+      "autoSeparate": "如果生成的模型包含多个松散物体（例如“两只鞋”），每个都会成为可单独选择的物体。它们共用材质和纹理。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",

@@ -1,6 +1,7 @@
 import { cloudAiEnabled } from './cloud-switch'
 import { log } from '@/lib/logging/logger'
 import { notifyDesktop } from '@/lib/notify/desktop'
+import { separateObject } from '@/lib/modeling/separate'
 import { toast } from '@/lib/notify/toast'
 import { clayUntextured, contentBounds, deleteNodes, importContent, placeContent, scaleContentAxes, sceneBounds, setTransform, withAiReference, type ImportedContent } from '@/core/commands/scene-commands'
 import { hasNotes, notesScale, parseNotes } from '@/core/ai/notes'
@@ -448,6 +449,8 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
     void (async () => {
       if (opt('autoDecimate', false)) await decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, ids)
       if (opt('autoHardSurface', false)) await hardSurfaceSelection({ planeAngle: opt('hardSurfaceAngle', 12) }, ids)
+      // AI › Postprocess › Separate pieces: "two shoes" come as one mesh; each item becomes its own object.
+      if (opt('autoSeparate', false)) for (const id of ids) separateObject(id, false)
     })()
     return { bounds: placed.bounds, rootIds: content.rootIds }
   } catch (err) {

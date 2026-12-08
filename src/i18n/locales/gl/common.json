@@ -960,7 +960,9 @@
       "videoRootMotion": "Mover as cadeiras coa persoa",
       "videoMotionButton": "Animación desde vídeo…",
       "separateGroup": "Manter xuntas as pezas que se tocan",
-      "separateGap": "Distancia para seguir xuntas"
+      "separateGap": "Distancia para seguir xuntas",
+      "autoSeparate": "Separar pezas ao xerar",
+      "separateNow": "Separar as pezas do modelo seleccionado"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -1103,7 +1105,8 @@
       "videoMaxSeconds": "Lese desde o principio do vídeo ata esta duración.",
       "videoRootMotion": "Desactívao para que o personaxe quede no seu sitio (por exemplo, correr sen avanzar).",
       "separateGroup": "Ao separar, as partes dun mesmo obxecto (sola, cordóns, adornos) seguen xuntas se as súas caixas se tocan, e as motas soltas quedan coa peza máis próxima. Desactívao para que cada parte solta sexa un obxecto.",
-      "separateGap": "As pezas con caixas máis próximas ca isto considéranse o mesmo obxecto."
+      "separateGap": "As pezas con caixas máis próximas ca isto considéranse o mesmo obxecto.",
+      "autoSeparate": "Se o modelo xerado ten varios obxectos soltos (por exemplo, «dous zapatos»), cada un pasa a ser un obxecto que se selecciona por separado. Comparten material e textura."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",

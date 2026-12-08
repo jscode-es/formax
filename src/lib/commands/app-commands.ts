@@ -1,5 +1,5 @@
 import { exportProjectWithLibrary } from '@/lib/project/project-pack'
-import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes, countPieces, joinMeshNodes, separateMeshNode } from '@/core/commands/scene-commands'
+import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes, joinMeshNodes } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { groundPositions } from '@/core/project/ground'
 import type { PrimitiveKind } from '@/geometry/primitives'
@@ -18,6 +18,7 @@ import { improvePromptWithAgent, reviewSelectionWithAgent } from '@/lib/ai/art-d
 import { exportUvTemplate } from '@/lib/uv/uv-template'
 import { deleteActiveAnimationClip, newAnimationClip, renameActiveAnimationClip, selectClip } from '@/lib/animation/clips'
 import { useLibraryStore } from '@/stores/library-store'
+import { separateObject } from '@/lib/modeling/separate'
 import { toast } from '@/lib/notify/toast'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useOptionsStore } from '@/stores/options-store'
@@ -265,22 +266,7 @@ registerCommand('modeling.join', () => {
   toast.success(i18n.t('modeling.joined', { n: meshes.length - skinned.length, name: scene.nodes[active]!.name }))
 })
 // A mesh made of loose pieces (a generated pair of shoes) becomes one object per piece.
-registerCommand('modeling.separate', () => {
-  const doc = useDocumentStore.getState()
-  const scene = doc.history.present.scene
-  const id = doc.selection.activeId
-  const node = id ? scene.nodes[id] : undefined
-  if (!id || node?.kind !== 'mesh') return void toast.info(i18n.t('modeling.separateSelect'))
-  if (node.skinId) return void toast.info(i18n.t('modeling.separateSkinned'))
-  const group = optValue<boolean>('modeling.separateGroup', true)
-  const triangles = (scene.meshes[node.meshId]?.indices.length ?? 0) / 3
-  // Together: shells whose boxes touch, and specks (under 0.5 % of the mesh) go with their neighbour.
-  const options = group ? { gap: Math.max(0, Number(optValue('modeling.separateGap', 0.002)) || 0), minTriangles: Math.max(8, Math.round(triangles * 0.005)) } : {}
-  const pieces = countPieces(scene, id, options)
-  if (pieces < 2) return void toast.info(i18n.t(group ? 'modeling.separateOneGrouped' : 'modeling.separateOne', { name: node.name }))
-  doc.execute(separateMeshNode(id, options))
-  toast.success(i18n.t('modeling.separated', { n: pieces, name: node.name }))
-})
+registerCommand('modeling.separate', () => void separateObject(useDocumentStore.getState().selection.activeId, true))
 registerCommand('modeling.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
 registerCommand('ai.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
 for (const op of ['union', 'difference', 'intersect'] as const) registerCommand(`modeling.${op}`, () => void runBoolean(op))

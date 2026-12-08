@@ -76,6 +76,8 @@ export const aiOptions: OptionsDefinition = {
         { id: 'autoHardSurface', type: 'switch', default: false, helpKey: 'options.help.autoHardSurface' },
         { id: 'hardSurfaceAngle', type: 'number', default: 12, min: 2, max: 30, step: 1, helpKey: 'options.help.hardSurfaceAngle' },
         { id: 'hardSurfaceNow', type: 'button', command: 'ai.hardSurface', variant: 'outline' },
+        { id: 'autoSeparate', type: 'switch', default: false, helpKey: 'options.help.autoSeparate' },
+        { id: 'separateNow', type: 'button', command: 'modeling.separate', variant: 'outline' },
       ],
     },
   ],

@@ -936,7 +936,9 @@
       "videoRootMotion": "Move the hips with the person",
       "videoMotionButton": "Animation from video…",
       "separateGroup": "Keep touching pieces together",
-      "separateGap": "Distance to stay together"
+      "separateGap": "Distance to stay together",
+      "autoSeparate": "Separate pieces when generating",
+      "separateNow": "Separate the selected model's pieces"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1079,7 +1081,8 @@
       "videoMaxSeconds": "The video is read from the start up to this length.",
       "videoRootMotion": "Turn it off to keep the character in place (e.g. running on the spot).",
       "separateGroup": "When separating, the parts of one object (sole, laces, trims) stay together if their boxes touch, and loose specks stay with the nearest piece. Turn it off to make every loose part its own object.",
-      "separateGap": "Pieces whose boxes are closer than this count as the same object."
+      "separateGap": "Pieces whose boxes are closer than this count as the same object.",
+      "autoSeparate": "If the generated model has several loose items (for example, “two shoes”), each becomes an object you can select on its own. They share material and texture."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",

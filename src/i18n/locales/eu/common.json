@@ -960,7 +960,9 @@
       "videoRootMotion": "Aldakak pertsonarekin mugitu",
       "videoMotionButton": "Animazioa bideotik…",
       "separateGroup": "Mantendu elkarrekin ukitzen diren piezak",
-      "separateGap": "Elkarrekin jarraitzeko distantzia"
+      "separateGap": "Elkarrekin jarraitzeko distantzia",
+      "autoSeparate": "Banandu piezak sortzean",
+      "separateNow": "Banandu hautatutako ereduaren piezak"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -1103,7 +1105,8 @@
       "videoMaxSeconds": "Bideoaren hasieratik iraupen honetaraino irakurtzen da.",
       "videoRootMotion": "Desaktibatu pertsonaia bere tokian gera dadin (adibidez, aurrera egin gabe korrika).",
       "separateGroup": "Banantzean, objektu beraren zatiak (zola, lokarriak, apaingarriak) elkarrekin geratzen dira haien kutxek elkar ukitzen badute, eta zati txiki solteak gertuen dagoen piezarekin. Desaktibatu zati solte bakoitza objektu bat izan dadin.",
-      "separateGap": "Kutxak hau baino gertuago dituzten piezak objektu beratzat hartzen dira."
+      "separateGap": "Kutxak hau baino gertuago dituzten piezak objektu beratzat hartzen dira.",
+      "autoSeparate": "Sortutako ereduak hainbat objektu solte baditu (adibidez, «bi zapata»), bakoitza bere aldetik hauta daitekeen objektu bihurtzen da. Materiala eta testura partekatzen dituzte."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",

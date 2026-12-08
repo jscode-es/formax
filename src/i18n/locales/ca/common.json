@@ -960,7 +960,9 @@
       "videoRootMotion": "Moure els malucs amb la persona",
       "videoMotionButton": "Animació des de vídeo…",
       "separateGroup": "Mantén juntes les peces que es toquen",
-      "separateGap": "Distància per seguir juntes"
+      "separateGap": "Distància per seguir juntes",
+      "autoSeparate": "Separa les peces en generar",
+      "separateNow": "Separa les peces del model seleccionat"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -1103,7 +1105,8 @@
       "videoMaxSeconds": "Es llegeix des del principi del vídeo fins a aquesta durada.",
       "videoRootMotion": "Desactiva-ho perquè el personatge es quedi al seu lloc (per exemple, córrer sense avançar).",
       "separateGroup": "En separar, les parts d'un mateix objecte (sola, cordons, adorns) segueixen juntes si les seves caixes es toquen, i les motes soltes es queden amb la peça més propera. Desactiva-ho perquè cada part solta sigui un objecte.",
-      "separateGap": "Les peces amb caixes més properes que això es consideren el mateix objecte."
+      "separateGap": "Les peces amb caixes més properes que això es consideren el mateix objecte.",
+      "autoSeparate": "Si el model generat té diversos objectes solts (per exemple, «dues sabates»), cadascun passa a ser un objecte que se selecciona per separat. Comparteixen material i textura."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",

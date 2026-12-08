@@ -960,7 +960,9 @@
       "videoRootMotion": "Hüften mit der Person bewegen",
       "videoMotionButton": "Animation aus Video…",
       "separateGroup": "Sich berührende Teile zusammenhalten",
-      "separateGap": "Abstand zum Zusammenbleiben"
+      "separateGap": "Abstand zum Zusammenbleiben",
+      "autoSeparate": "Teile beim Generieren trennen",
+      "separateNow": "Teile des gewählten Modells trennen"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -1103,7 +1105,8 @@
       "videoMaxSeconds": "Das Video wird vom Anfang bis zu dieser Länge gelesen.",
       "videoRootMotion": "Ausschalten, damit die Figur auf der Stelle bleibt (z. B. Laufen auf der Stelle).",
       "separateGroup": "Beim Trennen bleiben die Teile eines Objekts (Sohle, Schnürsenkel, Verzierungen) zusammen, wenn sich ihre Boxen berühren, und lose Splitter bleiben beim nächsten Teil. Ausschalten, damit jedes lose Teil ein eigenes Objekt wird.",
-      "separateGap": "Teile, deren Boxen näher als dieser Wert liegen, gelten als dasselbe Objekt."
+      "separateGap": "Teile, deren Boxen näher als dieser Wert liegen, gelten als dasselbe Objekt.",
+      "autoSeparate": "Enthält das generierte Modell mehrere lose Objekte (zum Beispiel „zwei Schuhe“), wird jedes zu einem einzeln auswählbaren Objekt. Sie teilen Material und Textur."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",

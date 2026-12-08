@@ -960,7 +960,9 @@
       "videoRootMotion": "Déplacer les hanches avec la personne",
       "videoMotionButton": "Animation depuis une vidéo…",
       "separateGroup": "Garder ensemble les pièces qui se touchent",
-      "separateGap": "Distance pour rester ensemble"
+      "separateGap": "Distance pour rester ensemble",
+      "autoSeparate": "Séparer les pièces à la génération",
+      "separateNow": "Séparer les pièces du modèle sélectionné"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -1103,7 +1105,8 @@
       "videoMaxSeconds": "La vidéo est lue depuis le début jusqu’à cette durée.",
       "videoRootMotion": "Désactivez-le pour garder le personnage sur place (par exemple, courir sur place).",
       "separateGroup": "Lors de la séparation, les parties d'un même objet (semelle, lacets, ornements) restent ensemble si leurs boîtes se touchent, et les petits fragments restent avec la pièce la plus proche. Désactivez-le pour que chaque partie détachée devienne un objet.",
-      "separateGap": "Les pièces dont les boîtes sont plus proches que cela comptent comme le même objet."
+      "separateGap": "Les pièces dont les boîtes sont plus proches que cela comptent comme le même objet.",
+      "autoSeparate": "Si le modèle généré contient plusieurs éléments détachés (par exemple « deux chaussures »), chacun devient un objet sélectionnable séparément. Ils partagent matériau et texture."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",
