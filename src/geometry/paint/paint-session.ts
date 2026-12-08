@@ -12,6 +12,7 @@
  */
 import { TriangleBVH } from '../spatial/bvh'
 import { sampleTip, type BrushTip } from './brush-tips'
+import { sampleFill, type PaintFill } from './paint-fill'
 
 export const TILE = 64
 
@@ -49,6 +50,8 @@ export interface DabParams {
    */
   tip?: BrushTip
   frame?: { u: [number, number, number]; v: [number, number, number] }
+  /** Paint a texture (pattern or stamp) instead of `color` (ADR 0036). */
+  fill?: PaintFill
 }
 
 export interface PaintHit {
@@ -90,7 +93,7 @@ export interface PaintTarget {
   beginStroke(): void
   dab(p: DabParams): DirtyRect | null
   endStroke(): boolean | void
-  fill(color: [number, number, number], opacity?: number): DirtyRect | null
+  fill(color: [number, number, number], opacity?: number, pattern?: PaintFill): DirtyRect | null
 }
 
 export class PaintSession implements PaintTarget {
@@ -113,6 +116,18 @@ export class PaintSession implements PaintTarget {
   private readonly sharedCoverage: (() => Uint8Array) | null
   /** True once anything was painted since the session started (or since markSaved). */
   changed = false
+  /** Scratch RGBA for texture fills. */
+  private readonly fillColor: number[] = [0, 0, 0, 0]
+
+  /** Unit normal of the triangle with vertex offsets a, b, c (×3) in the positions. */
+  private faceNormal(a: number, b: number, c: number): [number, number, number] {
+    const p = this.mesh.positions
+    const ux = p[b]! - p[a]!, uy = p[b + 1]! - p[a + 1]!, uz = p[b + 2]! - p[a + 2]!
+    const vx = p[c]! - p[a]!, vy = p[c + 1]! - p[a + 1]!, vz = p[c + 2]! - p[a + 2]!
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx
+    const l = Math.hypot(nx, ny, nz) || 1
+    return [nx / l, ny / l, nz / l]
+  }
 
   constructor(
     mesh: PaintMeshInput,
@@ -277,10 +292,12 @@ export class PaintSession implements PaintTarget {
     const mask = p.mask && p.mask.length * 3 === positions.length ? p.mask : null
     const tip = p.tip ?? null
     const frame = p.frame ?? null
+    const fill = p.fill ?? null
     for (const t of tris) {
       const a = indices[t * 3]! * 3, b = indices[t * 3 + 1]! * 3, c = indices[t * 3 + 2]! * 3
       const ma = mask ? mask[a / 3]! : 1, mb = mask ? mask[b / 3]! : 1, mc = mask ? mask[c / 3]! : 1
       if (mask && ma <= 0 && mb <= 0 && mc <= 0) continue
+      const n = fill ? this.faceNormal(a, b, c) : null
       this.rasterTri(t, (i, x, y, w0, w1, w2) => {
         const px = w0 * positions[a]! + w1 * positions[b]! + w2 * positions[c]!
         const py = w0 * positions[a + 1]! + w1 * positions[b + 1]! + w2 * positions[c + 1]!
@@ -299,12 +316,19 @@ export class PaintSession implements PaintTarget {
           if (d >= 1) return
           shape = d <= hard ? 1 : 1 - smoothstep((d - hard) / (1 - hard))
         }
-        const f = shape * (mask ? w0 * ma + w1 * mb + w2 * mc : 1)
+        let f = shape * (mask ? w0 * ma + w1 * mb + w2 * mc : 1)
+        let color: readonly number[] = p.color
+        if (fill && !p.erase) {
+          sampleFill(fill, [px, py, pz], n!, [(x + 0.5) / this.width, (y + 0.5) / this.height], this.fillColor)
+          f *= this.fillColor[3]! / 255
+          if (f <= 0) return
+          color = this.fillColor
+        }
         const alpha = Math.round(opacity * f * 255)
         if (alpha <= this.strokeAlpha[i]!) return
         this.touch(x, y)
         this.strokeAlpha[i] = alpha
-        this.blend(i, alpha / 255, p.color, !!p.erase)
+        this.blend(i, alpha / 255, color, !!p.erase)
         rect = rect ? { x0: Math.min(rect.x0, x), y0: Math.min(rect.y0, y), x1: Math.max(rect.x1, x + 1), y1: Math.max(rect.y1, y + 1) } : { x0: x, y0: y, x1: x + 1, y1: y + 1 }
       })
     }
@@ -385,10 +409,35 @@ export class PaintSession implements PaintTarget {
   }
 
   /** Fills every texel the mesh uses with a color (one undo step). */
-  fill(color: [number, number, number], opacity = 1): DirtyRect | null {
+  fill(color: [number, number, number], opacity = 1, pattern?: PaintFill): DirtyRect | null {
     this.beginStroke()
-    const mask = this.coverageMask()
     const k = Math.min(1, Math.max(0, opacity))
+    if (pattern) {
+      // Every texel takes the pattern at its own 3D point: rasterize every triangle once.
+      const { positions, indices } = this.mesh
+      const seen = new Uint8Array(this.width * this.height)
+      let painted = false
+      for (let t = 0; t < indices.length / 3; t++) {
+        const a = indices[t * 3]! * 3, b = indices[t * 3 + 1]! * 3, c = indices[t * 3 + 2]! * 3
+        const n = this.faceNormal(a, b, c)
+        this.rasterTri(t, (i, x, y, w0, w1, w2) => {
+          if (seen[i]) return
+          seen[i] = 1
+          const P: [number, number, number] = [0, 1, 2].map((q) => w0 * positions[a + q]! + w1 * positions[b + q]! + w2 * positions[c + q]!) as [number, number, number]
+          sampleFill(pattern, P, n, [(x + 0.5) / this.width, (y + 0.5) / this.height], this.fillColor)
+          const f = k * (this.fillColor[3]! / 255)
+          if (f <= 0) return
+          this.touch(x, y)
+          this.blend(i, f, this.fillColor, false)
+          painted = true
+        })
+      }
+      this.endStroke()
+      if (!painted) return null
+      this.changed = true
+      return { x0: 0, y0: 0, x1: this.width, y1: this.height }
+    }
+    const mask = this.coverageMask()
     let any = false
     for (let i = 0; i < mask.length; i++) {
       if (!mask[i]) continue

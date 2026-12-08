@@ -11,6 +11,7 @@ import { GALLERY_DRAG_TYPE, useImageDrop } from '@/components/ai/useImageDrop'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { planBatch } from '@/core/ai/style'
 import { effectiveTab, pickReference, pickReferences, supportedTabs } from '@/lib/ai/generate'
+import { MULTIVIEW_MODEL, selectInputTab } from '@/lib/ai/multiview-switch'
 import { AiStylePicker } from './AiStylePicker'
 import { AiImageStudio } from './AiImageStudio'
 import { imageReport } from '@/lib/ai/image-prep'
@@ -96,16 +97,23 @@ function IssueMark({ image }: { image?: ReferenceImage | null }) {
 /** "References" block of the AI workspace: text, single image or multiview input. */
 export function AiReferences() {
   const { t } = useTranslation()
-  const { tab: chosenTab, prompt, single, views, setTab, setPrompt, setSingle, setView, batchMode, setBatchMode, variants, setVariants, images, addImages, removeImage, clearImages, studio, setStudio } = useAiStore()
+  const { tab: chosenTab, prompt, single, views, setPrompt, setSingle, setView, batchMode, setBatchMode, variants, setVariants, images, addImages, removeImage, clearImages, studio, setStudio } = useAiStore()
   // The inputs follow the selected model: a tab it can't use is disabled and falls back.
   const provider = getProvider(useOptionsStore((s) => (s.values['ai.aiShapeModel'] as string | undefined) ?? 'hunyuan3d'))
   const tabs = supportedTabs(provider)
   const tab = effectiveTab(chosenTab, provider)
-  const trigger = (value: AiInputTab, label: string) => (
-    <TabsTrigger value={value} size="sm" disabled={!tabs.includes(value)} title={tabs.includes(value) ? undefined : t('ai.inputUnsupported', { name: provider.name })}>
-      {label}
-    </TabsTrigger>
-  )
+  // Multiview is always clickable: with a model that can't take several views it switches to
+  // the multiview model, and the other tabs switch back (lib/ai/multiview-switch).
+  const trigger = (value: AiInputTab, label: string) => {
+    const switches = value === 'multiview' && !tabs.includes(value)
+    const enabled = tabs.includes(value) || switches
+    const title = switches ? t('ai.multiviewSwitchHint', { name: getProvider(MULTIVIEW_MODEL).name }) : enabled ? undefined : t('ai.inputUnsupported', { name: provider.name })
+    return (
+      <TabsTrigger value={value} size="sm" disabled={!enabled} title={title}>
+        {label}
+      </TabsTrigger>
+    )
+  }
 
   const batchCount = tab === 'text' && batchMode ? planBatch(prompt, variants, null, 0).length : tab === 'batch' ? images.length : 0
   const batchDrop = useImageDrop((imgs) => addImages(imgs))
@@ -139,7 +147,7 @@ export function AiReferences() {
         <AiImageStudio />
       ) : (
         <>
-      <Tabs value={tab} onValueChange={(v) => setTab(v as AiInputTab)}>
+      <Tabs value={tab} onValueChange={(v) => selectInputTab(v as AiInputTab)}>
         <TabsList fullWidth size="sm">
           {trigger('text', t('ai.fromText'))}
           {trigger('single', t('ai.singleView'))}

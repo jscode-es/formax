@@ -13,6 +13,7 @@ import { BASE_LAYER, LayerStack, type BlendMode, type LayerInit, type PaintFocus
 import type { DirtyRect } from '@/geometry/paint/paint-session'
 import { curvatureMask, vertexCurvature } from '@/geometry/analysis/curvature'
 import { brushDynamics } from './brushes'
+import { brushTexture } from './fills'
 import type { MeshData } from '@/geometry/mesh/mesh-data'
 import i18n from '@/i18n'
 import { registerPendingFlush } from '@/lib/document/pending-edits'
@@ -72,10 +73,17 @@ function brush(mods: { shift: boolean; ctrl: boolean }): PaintBrushState | null 
   const v = Math.round(opt('paintValue', 0.5) * 255)
   // On a mask the brush hides (black); the eraser shows again (back to white).
   const onMask = active.session.focus.target === 'mask'
+  const color: [number, number, number] = onMask ? [0, 0, 0] : gray ? [v, v, v] : hexToRgb(opt('paintColor', '#8b8fff'))
+  const scene = doc().history.present.scene
+  const node = scene.nodes[active.nodeId]
+  const positions = node?.kind === 'mesh' ? (scene.meshes[node.meshId]?.positions ?? null) : null
   return {
     tool,
     radiusPx: opt('brushSize', 30),
-    color: onMask ? [0, 0, 0] : gray ? [v, v, v] : hexToRgb(opt('paintColor', '#8b8fff')),
+    color,
+    // Masks are painted in black and white: the texture is for colour and material channels.
+    // Grey channels (roughness, metallic) go from 0 to the chosen value.
+    texture: onMask ? null : brushTexture(positions, { primary: color, ...(gray ? { secondary: [0, 0, 0] as [number, number, number] } : {}) }),
     opacity: opt('opacity', 100) / 100,
     hardness: opt('brushHardness', 0.5),
     mask: paintMask(),

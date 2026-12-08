@@ -134,16 +134,47 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         minGpuMemoryMb: 16 * 1024,
         minRamMb: 16 * 1024,
         diskMb: 26 * 1024,
+        // nvdiffrast and diff-gaussian-rasterization are compiled on install (to_glb bakes the texture with them).
+        needsToolchain: { cxx: true, nvcc: true },
       },
     },
     python: '3.10',
     sourceZip: githubArchive('microsoft/TRELLIS', '193e0502b5cb3eb5997ec457d5340e95d09b158e'),
     sourceDir: 'TRELLIS-main',
-    // 4: text → 3D (TRELLIS-text-large + CLIP weights).
-    revision: 4,
+    // 4: text → 3D (TRELLIS-text-large + CLIP weights). 5: the packages of setup.sh (--basic, spconv,
+    // nvdiffrast, mip-splatting): TRELLIS has no requirements.txt, so only torch was installed and the
+    // engine failed on `import easydict`.
+    revision: 5,
     torchExtras: { cuda: ['xformers'] },
-    extraPackages: ['huggingface_hub', 'transformers>=4.46,<5'],
+    extraPackages: [
+      'pip', 'setuptools', 'wheel', 'ninja', 'huggingface_hub', 'transformers>=4.46,<5',
+      // setup.sh --basic, without what only training or the Gradio demo uses (open3d, tensorboard…).
+      'pillow', 'imageio', 'imageio-ffmpeg', 'tqdm', 'easydict', 'opencv-python-headless', 'scipy', 'rembg', 'onnxruntime',
+      'trimesh', 'xatlas', 'pyvista', 'pymeshfix', 'igraph', 'plyfile',
+      'utils3d @ git+https://github.com/EasternJournalist/utils3d.git@9a4eb15e4021b67b12c460c7057d642626897ec8',
+      // Sparse convolutions (SPCONV_ALGO=native): prebuilt wheels for Windows and Linux; the newest CUDA
+      // build runs with the cu128 torch (spconv ships its own kernels).
+      'spconv-cu126',
+    ],
     editable: false,
+    // Native CUDA extensions of setup.sh, built with pip inside the Visual Studio environment (needs git).
+    buildSteps: [
+      { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/NVlabs/nvdiffrast.git@v0.4.0'] },
+      // Gaussian rasterizer (mip-splatting's, with the kernel_size TRELLIS passes), pinned. Inria license:
+      // non-commercial (already flagged by nonCommercialDependency). <torch/extension.h> in CUDA files fails
+      // with nvcc + MSVC (C2872 'std' ambiguous), as in o-voxel and Hunyuan Paint.
+      {
+        cwd: '.',
+        args: [
+          '{scripts}/build_git_extension.py', 'https://github.com/autonomousvision/mip-splatting.git', 'dda02ab5ecf45d6edb8c540d9bb65c7e451345a9', '_ext/mip-splatting',
+          '--sub', 'submodules/diff-gaussian-rasterization',
+          ...['submodules/diff-gaussian-rasterization/rasterize_points.cu', 'submodules/diff-gaussian-rasterization/rasterize_points.h'].flatMap((f) => [
+            '--fix',
+            `${f}::#include <torch/extension.h>::#ifdef __CUDACC__\\n#include <torch/types.h>\\n#else\\n#include <torch/extension.h>\\n#endif`,
+          ]),
+        ],
+      },
+    ],
     weights: [
       { repo: 'microsoft/TRELLIS-image-large', subfolders: [] },
       { repo: 'microsoft/TRELLIS-text-large', subfolders: [] },

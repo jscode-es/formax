@@ -2,6 +2,7 @@ import { isGizmoPress } from './gizmo-press'
 import * as THREE from 'three'
 import type { TextureSlot } from '@/core/project/types'
 import type { BrushTip } from '@/geometry/paint/brush-tips'
+import type { FillImage, PaintFill } from '@/geometry/paint/paint-fill'
 import type { DirtyRect, PaintHit, PaintTarget } from '@/geometry/paint/paint-session'
 import { ORIGINAL_MATERIAL } from '../scene/scene-sync'
 
@@ -28,6 +29,21 @@ export interface PaintBrushState {
   angleJitter?: number
   opacityJitter?: number
   pressureSize?: boolean
+  /** Paint a texture instead of `color` (ADR 0036). */
+  texture?: BrushTexture | null
+}
+
+/** Texture the brush paints with: repeated without end (pattern) or laid once per click (stamp). */
+export interface BrushTexture {
+  mode: 'pattern' | 'stamp'
+  image: FillImage
+  projection: 'triplanar' | 'uv'
+  /** Triplanar: object units per tile; UV: tiles across the UV square. */
+  scale: number
+  /** Degrees. */
+  rotation: number
+  /** Grey images tinted from the first colour (black) to the second (white). */
+  tint: [[number, number, number], [number, number, number]] | null
 }
 
 /** What the app hands the viewport while painting (lib/paint/paint-mode). */
@@ -76,7 +92,7 @@ export class PaintController {
   private gpu: THREE.DataTexture | null = null
   private src: THREE.DataTexture | null = null
   private dirty: DirtyRect | null = null
-  private stroke: { last: THREE.Vector3; radius: number; normal: THREE.Vector3; dir: THREE.Vector3 | null } | null = null
+  private stroke: { last: THREE.Vector3; radius: number; normal: THREE.Vector3; dir: THREE.Vector3 | null; stamped?: boolean } | null = null
   private strokeHappened = false
   private readonly cursor: THREE.Mesh
   private readonly ray = new THREE.Ray()
@@ -245,7 +261,33 @@ export class PaintController {
     this.cursor.scale.setScalar(radiusWorld)
   }
 
+  /** The pattern fill of a brush texture (none for stamps and plain colour). */
+  private patternFill(state: PaintBrushState): PaintFill | undefined {
+    const tx = state.texture
+    if (!tx || tx.mode !== 'pattern') return undefined
+    return { kind: 'pattern', image: tx.image, projection: tx.projection, scale: tx.scale, rotation: (tx.rotation * Math.PI) / 180, tint: tx.tint }
+  }
+
+  /** A stamp: the whole image once, where the stroke starts, facing the camera, as big as the brush. */
+  private stampDab(e: PointerEvent, center: THREE.Vector3, radius: number, state: PaintBrushState): void {
+    const tx = state.texture!
+    const { u, v } = this.tipFrame(state)
+    const pressure = e.pointerType === 'pen' ? Math.max(0.05, e.pressure) : 1
+    const half = radius * (state.pressureSize ? pressure : 1)
+    const fill: PaintFill = { kind: 'stamp', image: tx.image, center: [center.x, center.y, center.z], u: u.toArray() as [number, number, number], v: v.toArray() as [number, number, number], half, tint: tx.tint }
+    // Round dab around the square (√2 reaches its corners); the stamp limits it to the image.
+    const rect = this.binding!.session.dab({ center: fill.center, radius: half * 1.42, color: state.color, opacity: state.opacity * pressure, hardness: 1, fill, ...(state.mask ? { mask: state.mask } : {}) })
+    this.markDirty(rect)
+  }
+
   private dab(e: PointerEvent, center: THREE.Vector3, radius: number, state: PaintBrushState): void {
+    if (state.texture?.mode === 'stamp' && state.tool !== 'eraser') {
+      // One stamp per click: the rest of the drag does not smear it.
+      if (this.stroke?.stamped) return
+      if (this.stroke) this.stroke.stamped = true
+      this.stampDab(e, center, radius, state)
+      return
+    }
     const pressure = e.pointerType === 'pen' ? Math.max(0.05, e.pressure) : 1
     let r = radius * (state.pressureSize ? pressure : 1)
     if (state.sizeJitter) r *= 1 - Math.random() * Math.min(1, state.sizeJitter)
@@ -266,6 +308,7 @@ export class PaintController {
       erase: state.tool === 'eraser',
       ...(state.mask ? { mask: state.mask } : {}),
       ...(state.tip && frame ? { tip: state.tip, frame } : {}),
+      ...(this.patternFill(state) ? { fill: this.patternFill(state)! } : {}),
     })
     this.markDirty(rect)
   }
@@ -309,7 +352,7 @@ export class PaintController {
       return
     }
     if (state.tool === 'fill') {
-      this.markDirty(b.session.fill(state.color, state.opacity))
+      this.markDirty(b.session.fill(state.color, state.opacity, this.patternFill(state)))
       b.onStroke()
       return
     }

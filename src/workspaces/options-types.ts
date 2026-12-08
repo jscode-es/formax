@@ -44,7 +44,7 @@ export type OptionField =
   | (FieldBase & { type: 'button'; command: string; variant?: 'primary' | 'outline'; /** AI task it starts: disabled while one runs, shows progress. */ aiTask?: AiTask })
   | (FieldBase & { type: 'note' })
   /** Field rendered by a dedicated component (see CUSTOM_FIELDS in OptionControl). */
-  | (FieldBase & { type: 'custom'; component: 'modifiers' | 'pointCloud' | 'meshReport' | 'material' | 'paintLayers' | 'brushes' | 'lightCamera' | 'layers2d' | 'bone' | 'weightPaint' | 'environment' | 'compare' })
+  | (FieldBase & { type: 'custom'; component: 'modifiers' | 'pointCloud' | 'meshReport' | 'material' | 'paintLayers' | 'brushes' | 'paintTexture' | 'lightCamera' | 'layers2d' | 'bone' | 'weightPaint' | 'environment' | 'compare' })
 
 /** Transform property of the active document node a vector field can edit. */
 export type TransformBinding = 'position' | 'rotation' | 'scale' | 'dimensions'

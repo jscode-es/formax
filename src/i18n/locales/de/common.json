@@ -424,6 +424,9 @@
     "busyTexture": "Es wird bereits ein Modell texturiert: Warte, bis es fertig ist.",
     "textNote": "ForMax Shape Medium zeichnet die Beschreibung zuerst als Bild und erstellt daraus das Modell.",
     "inputUnsupported": "{{name}} unterstützt diese Eingabe nicht.",
+    "multiviewSwitched": "Mehrfachansicht: {{name}} wird verwendet, da es mehrere Ansichten unterstützt.",
+    "multiviewRestored": "Zurück zu {{name}}.",
+    "multiviewSwitchHint": "Wechselt zu {{name}}, das mehrere Ansichten unterstützt",
     "needInput": "Füge vor dem Generieren ein Bild (oder einen Text) hinzu.",
     "providerPending": "{{name}} ist noch nicht implementiert. Verwende einen lokalen Anbieter.",
     "textNotSupported": "{{name}} kann nicht aus Text generieren. Verwende ein Bild.",
@@ -911,7 +914,13 @@
       "brushOpacityJitter": "Deckkraft-Jitter",
       "brushPressureSize": "Druck ändert die Größe",
       "aiImageModel": "Bildmodell",
-      "imageSize": "Bildgröße"
+      "imageSize": "Bildgröße",
+      "paintTexture": "Malen mit",
+      "paintColor2": "Zweite Farbe",
+      "textureTint": "Mit den Farben tönen",
+      "textureProjection": "Projektion",
+      "textureRepeats": "Wiederholungen",
+      "textureRotation": "Drehung"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -998,7 +1007,9 @@
       "paintMask_none": "Keine",
       "paintMask_convex": "Kanten (konvex)",
       "paintMask_concave": "Vertiefungen (konkav)",
-      "imageAuto": "Automatisch (bestes installiertes)"
+      "imageAuto": "Automatisch (bestes installiertes)",
+      "projTriplanar": "Triplanar (nahtlos)",
+      "projUv": "UVs des Modells"
     },
     "help": {
       "guidance": "Wie stark das Modell der Referenz folgt. Höher: treuer, weniger Vielfalt.",
@@ -1044,7 +1055,11 @@
       "brushFollow": "Dreht die Spitze in Malrichtung (Borsten, Flachpinsel).",
       "brushPressureSize": "Mit einem Stift wird der Pinsel bei stärkerem Druck größer (die Deckkraft folgt immer dem Druck).",
       "aiImageModel": "Welches lokale Modell die Bilder des Bildstudios und die Referenzen zum Texturieren zeichnet. Automatisch nimmt das beste installierte: ForMax Image Pro, dann Image Lite, dann ForMax Shape Medium.",
-      "imageSize": "Seitenlänge des quadratischen Bildes. 1024 px ist die Trainingsgröße der Modelle; größer dauert länger und braucht mehr Grafikspeicher. ForMax Shape Medium ignoriert sie."
+      "imageSize": "Seitenlänge des quadratischen Bildes. 1024 px ist die Trainingsgröße der Modelle; größer dauert länger und braucht mehr Grafikspeicher. ForMax Shape Medium ignoriert sie.",
+      "paintColor2": "Graue Texturen werden von der zweiten Farbe (dunkle Bereiche) zur Pinselfarbe (helle Bereiche) getönt.",
+      "textureTint": "Tönt graue Texturen mit der Pinselfarbe und der zweiten Farbe. Farbige Texturen behalten ihre Farben.",
+      "textureProjection": "Triplanar: Die Textur haftet am Objekt, UV-Nähte sind nicht zu sehen. UV: folgt der Abwicklung des Modells.",
+      "textureRepeats": "Wie oft sich die Textur über das Objekt (oder das UV-Quadrat) wiederholt."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -2013,6 +2028,46 @@
         "grass": "Gras",
         "leaf": "Blätter"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "Ziegel",
+        "wood": "Holz",
+        "stone": "Stein",
+        "noise": "Rauschen",
+        "fabric": "Stoff",
+        "scales": "Schuppen",
+        "hexagons": "Sechsecke",
+        "stripes": "Streifen",
+        "dots": "Punkte",
+        "checker": "Schachbrett",
+        "tiles": "Fliesen",
+        "bark": "Rinde"
+      },
+      "source": {
+        "color": "Farbe",
+        "pattern": "Textur",
+        "stamp": "Stempel"
+      },
+      "sourceHint": {
+        "color": "Mit einer Volltonfarbe malen",
+        "pattern": "Mit einer Textur malen, die sich endlos wiederholt (nahtlos)",
+        "stamp": "Ein Bild pro Klick einmal stempeln, zur Kamera ausgerichtet und so groß wie der Pinsel"
+      },
+      "title": "Texturen",
+      "importTitle": "Textur importieren",
+      "imported": "Textur „{{name}}“ hinzugefügt.",
+      "importFailed": "Das Bild konnte nicht gelesen werden.",
+      "promptPlaceholder": "Beschreibe eine Textur: Moos, Leder, Lava…",
+      "generate": "Erzeugen",
+      "generateHint": "Zeichnet mit dem lokalen Bildmodell eine nahtlose Textur aus dem Text",
+      "needPrompt": "Beschreibe die Textur, die du erzeugen möchtest.",
+      "generated": "Textur „{{name}}“ erzeugt.",
+      "generateFailed": "Die Textur konnte nicht erzeugt werden: {{error}}",
+      "seamlessHint": "Nahtlos machen (wiederholt sich ohne Schnitte)",
+      "madeSeamless": "„{{name}}“ wiederholt sich jetzt nahtlos.",
+      "deleteTitle": "Textur „{{name}}“ löschen?",
+      "import": "Importieren"
     }
   },
   "animation": {

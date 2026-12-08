@@ -424,6 +424,9 @@
     "busyTexture": "すでにモデルにテクスチャを適用中です。完了までお待ちください。",
     "textNote": "ForMax Shape Medium は、まず説明を画像として描き、それからモデルを作成します。",
     "inputUnsupported": "{{name}} はこの入力に対応していません。",
+    "multiviewSwitched": "マルチビュー: 複数のビューに対応する {{name}} に切り替えました。",
+    "multiviewRestored": "{{name}} に戻しました。",
+    "multiviewSwitchHint": "複数のビューに対応する {{name}} に切り替えます",
     "needInput": "生成する前に画像（またはテキスト）を追加してください。",
     "providerPending": "{{name}} はまだ実装されていません。ローカルのプロバイダーを使用してください。",
     "textNotSupported": "{{name}} はテキストから生成できません。画像を使用してください。",
@@ -911,7 +914,13 @@
       "brushOpacityJitter": "不透明度のジッター",
       "brushPressureSize": "筆圧でサイズを変える",
       "aiImageModel": "画像モデル",
-      "imageSize": "画像サイズ"
+      "imageSize": "画像サイズ",
+      "paintTexture": "描画方法",
+      "paintColor2": "第2色",
+      "textureTint": "色で着色",
+      "textureProjection": "投影",
+      "textureRepeats": "繰り返し",
+      "textureRotation": "回転"
     },
     "choices": {
       "local": "ローカル（このコンピューター）",
@@ -998,7 +1007,9 @@
       "paintMask_none": "なし",
       "paintMask_convex": "エッジ（凸）",
       "paintMask_concave": "くぼみ（凹）",
-      "imageAuto": "自動（インストール済みの最良）"
+      "imageAuto": "自動（インストール済みの最良）",
+      "projTriplanar": "トライプラナー（継ぎ目なし）",
+      "projUv": "モデルの UV"
     },
     "help": {
       "guidance": "モデルが参照にどれだけ従うか。高いほど忠実で、バリエーションが減ります。",
@@ -1044,7 +1055,11 @@
       "brushFollow": "描く方向に先端を回転させます（毛筆・平筆）。",
       "brushPressureSize": "ペンで強く押すとブラシが大きくなります（不透明度は常に筆圧に従います）。",
       "aiImageModel": "画像スタジオの画像とテクスチャ用の参照を描くローカルモデル。自動はインストール済みで最良のものを使います：ForMax Image Pro、次に Image Lite、最後に ForMax Shape Medium。",
-      "imageSize": "正方形の画像の一辺。モデルは 1024 px で学習されています。大きくすると時間とビデオメモリが増えます。ForMax Shape Medium は無視します。"
+      "imageSize": "正方形の画像の一辺。モデルは 1024 px で学習されています。大きくすると時間とビデオメモリが増えます。ForMax Shape Medium は無視します。",
+      "paintColor2": "グレーのテクスチャは第2色（暗部）からブラシ色（明部）へ着色されます。",
+      "textureTint": "グレーのテクスチャをブラシ色と第2色で着色します。カラーのテクスチャはそのままの色で塗ります。",
+      "textureProjection": "トライプラナー：テクスチャがオブジェクトに固定され、UV の継ぎ目が目立ちません。UV：モデルの展開に従います。",
+      "textureRepeats": "オブジェクト（または UV 正方形）全体でテクスチャを繰り返す回数。"
     },
     "notes": {
       "activeUvSource": "モデルをインポートまたは生成して UV を編集します。",
@@ -2013,6 +2028,46 @@
         "grass": "草",
         "leaf": "葉"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "レンガ",
+        "wood": "木材",
+        "stone": "石",
+        "noise": "ノイズ",
+        "fabric": "布",
+        "scales": "鱗",
+        "hexagons": "六角形",
+        "stripes": "ストライプ",
+        "dots": "ドット",
+        "checker": "市松",
+        "tiles": "タイル",
+        "bark": "樹皮"
+      },
+      "source": {
+        "color": "カラー",
+        "pattern": "テクスチャ",
+        "stamp": "スタンプ"
+      },
+      "sourceHint": {
+        "color": "単色で塗る",
+        "pattern": "継ぎ目なく無限に繰り返すテクスチャで塗る",
+        "stamp": "クリックごとに画像を 1 回スタンプ（カメラ向き、ブラシの大きさ）"
+      },
+      "title": "テクスチャ",
+      "importTitle": "テクスチャを読み込む",
+      "imported": "テクスチャ「{{name}}」を追加しました。",
+      "importFailed": "画像を読み込めませんでした。",
+      "promptPlaceholder": "テクスチャを説明：苔、革、溶岩…",
+      "generate": "生成",
+      "generateHint": "ローカル画像モデルでテキストから継ぎ目のないテクスチャを描きます",
+      "needPrompt": "生成したいテクスチャを説明してください。",
+      "generated": "テクスチャ「{{name}}」を生成しました。",
+      "generateFailed": "テクスチャを生成できませんでした：{{error}}",
+      "seamlessHint": "継ぎ目なしにする（切れ目なく繰り返す）",
+      "madeSeamless": "「{{name}}」は継ぎ目なく繰り返されます。",
+      "deleteTitle": "テクスチャ「{{name}}」を削除しますか？",
+      "import": "読み込み"
     }
   },
   "animation": {

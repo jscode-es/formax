@@ -424,6 +424,9 @@
     "busyTexture": "Eredu bati testura ematen ari zaio dagoeneko: itxaron amaitu arte.",
     "textNote": "ForMax Shape Medium-ek lehenik deskribapena irudi gisa marrazten du eta, ondoren, eredua sortzen du hartatik.",
     "inputUnsupported": "{{name}}-(e)k ez du sarrera hau onartzen.",
+    "multiviewSwitched": "Ikuspegi anitz: {{name}} erabiltzen da, hainbat ikuspegi onartzen baititu.",
+    "multiviewRestored": "{{name}} berriro erabiltzen da.",
+    "multiviewSwitchHint": "{{name}} erabiltzera aldatzen da, hainbat ikuspegi onartzen baititu",
     "needInput": "Gehitu irudi bat (edo testu bat) sortu aurretik.",
     "providerPending": "{{name}} oraindik inplementatu gabe dago. Erabili hornitzaile lokal bat.",
     "textNotSupported": "{{name}}-(e)k ezin du testutik sortu. Erabili irudi bat.",
@@ -911,7 +914,13 @@
       "brushOpacityJitter": "Opakutasunaren aldakuntza",
       "brushPressureSize": "Presioak tamaina aldatzen du",
       "aiImageModel": "Irudi-eredua",
-      "imageSize": "Irudiaren tamaina"
+      "imageSize": "Irudiaren tamaina",
+      "paintTexture": "Honekin margotu",
+      "paintColor2": "Bigarren kolorea",
+      "textureTint": "Koloreekin tindatu",
+      "textureProjection": "Proiekzioa",
+      "textureRepeats": "Errepikapenak",
+      "textureRotation": "Biraketa"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -998,7 +1007,9 @@
       "paintMask_none": "Bat ere ez",
       "paintMask_convex": "Ertzak (ganbila)",
       "paintMask_concave": "Barrunbeak (ahurra)",
-      "imageAuto": "Automatikoa (instalatutako onena)"
+      "imageAuto": "Automatikoa (instalatutako onena)",
+      "projTriplanar": "Triplanarra (josturarik gabe)",
+      "projUv": "Ereduaren UVak"
     },
     "help": {
       "guidance": "Ereduak zenbateraino jarraitzen dion erreferentziari. Handiagoa: fidelagoa, aldakortasun txikiagoa.",
@@ -1044,7 +1055,11 @@
       "brushFollow": "Punta margotzen duzun norabidean biratzen du (zurdak, pintzel lauak).",
       "brushPressureSize": "Arkatz batekin, gehiago sakatzean pintzela handitzen da (opakutasunak beti jarraitzen dio presioari).",
       "aiImageModel": "Zein eredu lokalek marrazten dituen irudi-estudioko irudiak eta testuratzeko erreferentziak. Automatikoak instalatutako onena erabiltzen du: ForMax Image Pro, gero Image Lite eta azkenik ForMax Shape Medium.",
-      "imageSize": "Irudi karratuaren aldea. 1024 px da ereduak entrenatu ziren tamaina; handiagoak denbora eta bideo-memoria gehiago behar ditu. ForMax Shape Medium-ek ez du kontuan hartzen."
+      "imageSize": "Irudi karratuaren aldea. 1024 px da ereduak entrenatu ziren tamaina; handiagoak denbora eta bideo-memoria gehiago behar ditu. ForMax Shape Medium-ek ez du kontuan hartzen.",
+      "paintColor2": "Testura grisak bigarren koloretik (eremu ilunak) pintzelaren kolorera (eremu argiak) tindatzen dira.",
+      "textureTint": "Testura grisak pintzelaren kolorearekin eta bigarren kolorearekin tindatzen ditu. Koloretako testurak beren koloreekin margotzen dira.",
+      "textureProjection": "Triplanarra: testura objektuari itsatsita doa eta UV josturak ez dira nabaritzen. UV: ereduaren zabalkuntzari jarraitzen dio.",
+      "textureRepeats": "Zenbat aldiz errepikatzen den testura objektuan zehar (edo UV karratuan)."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -2013,6 +2028,46 @@
         "grass": "Belarra",
         "leaf": "Hostoak"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "Adreilua",
+        "wood": "Egurra",
+        "stone": "Harria",
+        "noise": "Zarata",
+        "fabric": "Ehuna",
+        "scales": "Ezkatak",
+        "hexagons": "Hexagonoak",
+        "stripes": "Marrak",
+        "dots": "Puntuak",
+        "checker": "Laukiak",
+        "tiles": "Baldosak",
+        "bark": "Azala"
+      },
+      "source": {
+        "color": "Kolorea",
+        "pattern": "Testura",
+        "stamp": "Zigilua"
+      },
+      "sourceHint": {
+        "color": "Kolore lau batekin margotu",
+        "pattern": "Amaierarik gabe errepikatzen den testura batekin margotu (josturarik gabe)",
+        "stamp": "Irudi bat zigilatu klik bakoitzeko, kamerara begira eta pintzelaren tamainakoa"
+      },
+      "title": "Testurak",
+      "importTitle": "Testura inportatu",
+      "imported": "«{{name}}» testura gehitu da.",
+      "importFailed": "Ezin izan da irudia irakurri.",
+      "promptPlaceholder": "Deskribatu testura bat: goroldioa, larrua, laba…",
+      "generate": "Sortu",
+      "generateHint": "Testuko deskribapenetik josturarik gabeko testura bat marrazten du irudi-eredu lokalarekin",
+      "needPrompt": "Deskribatu sortu nahi duzun testura.",
+      "generated": "«{{name}}» testura sortu da.",
+      "generateFailed": "Ezin izan da testura sortu: {{error}}",
+      "seamlessHint": "Josturarik gabe egin (etenik gabe errepikatzeko)",
+      "madeSeamless": "«{{name}}» josturarik gabe errepikatzen da orain.",
+      "deleteTitle": "«{{name}}» testura ezabatu?",
+      "import": "Inportatu"
     }
   },
   "animation": {

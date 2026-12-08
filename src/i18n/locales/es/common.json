@@ -409,6 +409,9 @@
     "busyTexture": "Ya se está texturizando un modelo: espera a que termine.",
     "textNote": "ForMax Shape Medium primero dibuja la descripción como imagen y luego crea el modelo a partir de ella.",
     "inputUnsupported": "{{name}} no admite este tipo de entrada.",
+    "multiviewSwitched": "Multivista: se usa {{name}}, que admite varias vistas.",
+    "multiviewRestored": "Se vuelve a {{name}}.",
+    "multiviewSwitchHint": "Cambia a {{name}}, que admite varias vistas",
     "needInput": "Añade una imagen (o un texto) antes de generar.",
     "providerPending": "{{name}} está pendiente de implementación. Usa un proveedor local.",
     "textNotSupported": "{{name}} no genera desde texto. Usa una imagen.",
@@ -887,7 +890,13 @@
       "brushOpacityJitter": "Variación de opacidad",
       "brushPressureSize": "La presión cambia el tamaño",
       "aiImageModel": "Modelo de imagen",
-      "imageSize": "Tamaño de imagen"
+      "imageSize": "Tamaño de imagen",
+      "paintTexture": "Pintar con",
+      "paintColor2": "Segundo color",
+      "textureTint": "Teñir con los colores",
+      "textureProjection": "Proyección",
+      "textureRepeats": "Repeticiones",
+      "textureRotation": "Rotación"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -974,7 +983,9 @@
       "paintMask_none": "Ninguna",
       "paintMask_convex": "Bordes (convexo)",
       "paintMask_concave": "Cavidades (cóncavo)",
-      "imageAuto": "Automático (el mejor instalado)"
+      "imageAuto": "Automático (el mejor instalado)",
+      "projTriplanar": "Triplanar (sin costuras)",
+      "projUv": "UV del modelo"
     },
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
@@ -1020,7 +1031,11 @@
       "brushFollow": "Gira la punta en la dirección en que pintas (cerdas, pinceles planos).",
       "brushPressureSize": "Con un lápiz, al apretar más el pincel crece (la opacidad siempre sigue a la presión).",
       "aiImageModel": "Qué modelo local dibuja las imágenes del estudio de imagen y las referencias para texturizar. Automático usa el mejor instalado: ForMax Image Pro, después Image Lite y por último ForMax Shape Medium.",
-      "imageSize": "Lado de la imagen cuadrada. 1024 px es el tamaño para el que se entrenaron los modelos; más grande tarda más y usa más memoria de vídeo. ForMax Shape Medium lo ignora."
+      "imageSize": "Lado de la imagen cuadrada. 1024 px es el tamaño para el que se entrenaron los modelos; más grande tarda más y usa más memoria de vídeo. ForMax Shape Medium lo ignora.",
+      "paintColor2": "Las texturas en gris se tiñen del segundo color (zonas oscuras) al color del pincel (zonas claras).",
+      "textureTint": "Tiñe las texturas en gris con el color del pincel y el segundo color. Las texturas en color se pintan con sus propios colores.",
+      "textureProjection": "Triplanar: la textura va pegada al objeto y no se notan las costuras UV. UV: sigue el desplegado del modelo.",
+      "textureRepeats": "Cuántas veces se repite la textura a lo largo del objeto (o del cuadrado UV)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1932,6 +1947,46 @@
         "grass": "Hierba",
         "leaf": "Hojas"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "Ladrillo",
+        "wood": "Madera",
+        "stone": "Piedra",
+        "noise": "Ruido",
+        "fabric": "Tela",
+        "scales": "Escamas",
+        "hexagons": "Hexágonos",
+        "stripes": "Rayas",
+        "dots": "Puntos",
+        "checker": "Cuadros",
+        "tiles": "Baldosas",
+        "bark": "Corteza"
+      },
+      "source": {
+        "color": "Color",
+        "pattern": "Textura",
+        "stamp": "Sello"
+      },
+      "sourceHint": {
+        "color": "Pinta con un color plano",
+        "pattern": "Pinta con una textura que se repite sin fin (sin costuras)",
+        "stamp": "Estampa una imagen una vez por clic, orientada a la cámara y del tamaño del pincel"
+      },
+      "title": "Texturas",
+      "importTitle": "Importar textura",
+      "imported": "Textura «{{name}}» añadida.",
+      "importFailed": "No se pudo leer la imagen.",
+      "promptPlaceholder": "Describe una textura: musgo, cuero, lava…",
+      "generate": "Generar",
+      "generateHint": "Dibuja con el modelo de imagen local una textura sin costuras a partir del texto",
+      "needPrompt": "Describe la textura que quieres generar.",
+      "generated": "Textura «{{name}}» generada.",
+      "generateFailed": "No se pudo generar la textura: {{error}}",
+      "seamlessHint": "Hacerla sin costuras (que se repita sin cortes)",
+      "madeSeamless": "«{{name}}» ya se repite sin costuras.",
+      "deleteTitle": "¿Eliminar la textura «{{name}}»?",
+      "import": "Importar"
     }
   },
   "animation": {

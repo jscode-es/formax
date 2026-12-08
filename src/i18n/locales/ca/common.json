@@ -424,6 +424,9 @@
     "busyTexture": "Ja s'està texturitzant un model: espera que acabi.",
     "textNote": "ForMax Shape Medium primer dibuixa la descripció com una imatge i després crea el model a partir d'ella.",
     "inputUnsupported": "{{name}} no admet aquesta entrada.",
+    "multiviewSwitched": "Multivista: s'utilitza {{name}}, que admet diverses vistes.",
+    "multiviewRestored": "Es torna a {{name}}.",
+    "multiviewSwitchHint": "Canvia a {{name}}, que admet diverses vistes",
     "needInput": "Afegeix una imatge (o un text) abans de generar.",
     "providerPending": "{{name}} encara no està implementat. Fes servir un proveïdor local.",
     "textNotSupported": "{{name}} no pot generar des de text. Fes servir una imatge.",
@@ -911,7 +914,13 @@
       "brushOpacityJitter": "Variació d'opacitat",
       "brushPressureSize": "La pressió canvia la mida",
       "aiImageModel": "Model d'imatge",
-      "imageSize": "Mida de la imatge"
+      "imageSize": "Mida de la imatge",
+      "paintTexture": "Pintar amb",
+      "paintColor2": "Segon color",
+      "textureTint": "Tenyir amb els colors",
+      "textureProjection": "Projecció",
+      "textureRepeats": "Repeticions",
+      "textureRotation": "Rotació"
     },
     "choices": {
       "local": "Local (aquest equip)",
@@ -998,7 +1007,9 @@
       "paintMask_none": "Cap",
       "paintMask_convex": "Vores (convex)",
       "paintMask_concave": "Cavitats (còncau)",
-      "imageAuto": "Automàtic (el millor instal·lat)"
+      "imageAuto": "Automàtic (el millor instal·lat)",
+      "projTriplanar": "Triplanar (sense costures)",
+      "projUv": "UV del model"
     },
     "help": {
       "guidance": "Fins a quin punt el model segueix la referència. Més alt: més fidel, menys variat.",
@@ -1044,7 +1055,11 @@
       "brushFollow": "Gira la punta en la direcció en què pintes (truges, pinzells plans).",
       "brushPressureSize": "Amb un llapis, en prémer més el pinzell creix (l'opacitat sempre segueix la pressió).",
       "aiImageModel": "Quin model local dibuixa les imatges de l'estudi d'imatge i les referències per texturitzar. Automàtic fa servir el millor instal·lat: ForMax Image Pro, després Image Lite i finalment ForMax Shape Medium.",
-      "imageSize": "Costat de la imatge quadrada. 1024 px és la mida amb què es van entrenar els models; més gran triga més i fa servir més memòria de vídeo. ForMax Shape Medium l'ignora."
+      "imageSize": "Costat de la imatge quadrada. 1024 px és la mida amb què es van entrenar els models; més gran triga més i fa servir més memòria de vídeo. ForMax Shape Medium l'ignora.",
+      "paintColor2": "Les textures en gris es tenyeixen del segon color (zones fosques) al color del pinzell (zones clares).",
+      "textureTint": "Tenyeix les textures en gris amb el color del pinzell i el segon color. Les textures en color es pinten amb els seus colors.",
+      "textureProjection": "Triplanar: la textura va enganxada a l'objecte i no es noten les costures UV. UV: segueix el desplegat del model.",
+      "textureRepeats": "Quantes vegades es repeteix la textura al llarg de l'objecte (o del quadrat UV)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un model per editar-ne les UV.",
@@ -2013,6 +2028,46 @@
         "grass": "Herba",
         "leaf": "Fulles"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "Maó",
+        "wood": "Fusta",
+        "stone": "Pedra",
+        "noise": "Soroll",
+        "fabric": "Tela",
+        "scales": "Escates",
+        "hexagons": "Hexàgons",
+        "stripes": "Ratlles",
+        "dots": "Punts",
+        "checker": "Quadres",
+        "tiles": "Rajoles",
+        "bark": "Escorça"
+      },
+      "source": {
+        "color": "Color",
+        "pattern": "Textura",
+        "stamp": "Segell"
+      },
+      "sourceHint": {
+        "color": "Pinta amb un color pla",
+        "pattern": "Pinta amb una textura que es repeteix sense fi (sense costures)",
+        "stamp": "Estampa una imatge un cop per clic, orientada a la càmera i de la mida del pinzell"
+      },
+      "title": "Textures",
+      "importTitle": "Importar textura",
+      "imported": "Textura «{{name}}» afegida.",
+      "importFailed": "No s'ha pogut llegir la imatge.",
+      "promptPlaceholder": "Descriu una textura: molsa, cuir, lava…",
+      "generate": "Generar",
+      "generateHint": "Dibuixa amb el model d'imatge local una textura sense costures a partir del text",
+      "needPrompt": "Descriu la textura que vols generar.",
+      "generated": "Textura «{{name}}» generada.",
+      "generateFailed": "No s'ha pogut generar la textura: {{error}}",
+      "seamlessHint": "Fer-la sense costures (que es repeteixi sense talls)",
+      "madeSeamless": "«{{name}}» ja es repeteix sense costures.",
+      "deleteTitle": "Vols eliminar la textura «{{name}}»?",
+      "import": "Importar"
     }
   },
   "animation": {

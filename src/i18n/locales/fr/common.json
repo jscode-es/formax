@@ -424,6 +424,9 @@
     "busyTexture": "Un modèle est déjà en cours de texturation : attendez qu'il se termine.",
     "textNote": "ForMax Shape Medium dessine d'abord la description sous forme d'image, puis crée le modèle à partir de celle-ci.",
     "inputUnsupported": "{{name}} ne prend pas en charge cette entrée.",
+    "multiviewSwitched": "Multivue : {{name}} est utilisé, car il accepte plusieurs vues.",
+    "multiviewRestored": "Retour à {{name}}.",
+    "multiviewSwitchHint": "Passe à {{name}}, qui accepte plusieurs vues",
     "needInput": "Ajoutez une image (ou un texte) avant de générer.",
     "providerPending": "{{name}} n'est pas encore implémenté. Utilisez un fournisseur local.",
     "textNotSupported": "{{name}} ne peut pas générer à partir d'un texte. Utilisez une image.",
@@ -911,7 +914,13 @@
       "brushOpacityJitter": "Variation d'opacité",
       "brushPressureSize": "La pression change la taille",
       "aiImageModel": "Modèle d'image",
-      "imageSize": "Taille de l'image"
+      "imageSize": "Taille de l'image",
+      "paintTexture": "Peindre avec",
+      "paintColor2": "Deuxième couleur",
+      "textureTint": "Teinter avec les couleurs",
+      "textureProjection": "Projection",
+      "textureRepeats": "Répétitions",
+      "textureRotation": "Rotation"
     },
     "choices": {
       "local": "Local (cet ordinateur)",
@@ -998,7 +1007,9 @@
       "paintMask_none": "Aucun",
       "paintMask_convex": "Arêtes (convexe)",
       "paintMask_concave": "Cavités (concave)",
-      "imageAuto": "Automatique (le meilleur installé)"
+      "imageAuto": "Automatique (le meilleur installé)",
+      "projTriplanar": "Triplanaire (sans couture)",
+      "projUv": "UV du modèle"
     },
     "help": {
       "guidance": "Fidélité du modèle à la référence. Plus élevé : plus fidèle, moins varié.",
@@ -1044,7 +1055,11 @@
       "brushFollow": "Oriente la forme dans la direction du tracé (poils, pinceaux plats).",
       "brushPressureSize": "Avec un stylet, appuyer plus fort agrandit le pinceau (l'opacité suit toujours la pression).",
       "aiImageModel": "Le modèle local qui dessine les images du studio d'image et les références pour texturer. Automatique utilise le meilleur installé : ForMax Image Pro, puis Image Lite, puis ForMax Shape Medium.",
-      "imageSize": "Côté de l'image carrée. 1024 px est la taille d'entraînement des modèles ; plus grand prend plus de temps et de mémoire vidéo. ForMax Shape Medium l'ignore."
+      "imageSize": "Côté de l'image carrée. 1024 px est la taille d'entraînement des modèles ; plus grand prend plus de temps et de mémoire vidéo. ForMax Shape Medium l'ignore.",
+      "paintColor2": "Les textures grises sont teintées de la deuxième couleur (zones sombres) à la couleur du pinceau (zones claires).",
+      "textureTint": "Teinte les textures grises avec la couleur du pinceau et la deuxième couleur. Les textures en couleur gardent leurs couleurs.",
+      "textureProjection": "Triplanaire : la texture suit l'objet et les coutures UV ne se voient pas. UV : suit le dépliage du modèle.",
+      "textureRepeats": "Nombre de répétitions de la texture sur l'objet (ou sur le carré UV)."
     },
     "notes": {
       "activeUvSource": "Importez ou générez un modèle pour modifier ses UV.",
@@ -2013,6 +2028,46 @@
         "grass": "Herbe",
         "leaf": "Feuilles"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "Briques",
+        "wood": "Bois",
+        "stone": "Pierre",
+        "noise": "Bruit",
+        "fabric": "Tissu",
+        "scales": "Écailles",
+        "hexagons": "Hexagones",
+        "stripes": "Rayures",
+        "dots": "Points",
+        "checker": "Damier",
+        "tiles": "Carreaux",
+        "bark": "Écorce"
+      },
+      "source": {
+        "color": "Couleur",
+        "pattern": "Texture",
+        "stamp": "Tampon"
+      },
+      "sourceHint": {
+        "color": "Peindre une couleur unie",
+        "pattern": "Peindre une texture qui se répète sans fin (sans couture)",
+        "stamp": "Tamponner une image une fois par clic, face à la caméra, de la taille du pinceau"
+      },
+      "title": "Textures",
+      "importTitle": "Importer une texture",
+      "imported": "Texture « {{name}} » ajoutée.",
+      "importFailed": "Impossible de lire l'image.",
+      "promptPlaceholder": "Décrivez une texture : mousse, cuir, lave…",
+      "generate": "Générer",
+      "generateHint": "Dessine une texture sans couture à partir du texte avec le modèle d'image local",
+      "needPrompt": "Décrivez la texture à générer.",
+      "generated": "Texture « {{name}} » générée.",
+      "generateFailed": "Impossible de générer la texture : {{error}}",
+      "seamlessHint": "La rendre sans couture (répétition sans coupure)",
+      "madeSeamless": "« {{name}} » se répète maintenant sans couture.",
+      "deleteTitle": "Supprimer la texture « {{name}} » ?",
+      "import": "Importer"
     }
   },
   "animation": {

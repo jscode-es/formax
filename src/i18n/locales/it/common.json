@@ -424,6 +424,9 @@
     "busyTexture": "È già in corso la texturizzazione di un modello: attendi che finisca.",
     "textNote": "ForMax Shape Medium disegna prima la descrizione come immagine e poi crea il modello a partire da essa.",
     "inputUnsupported": "{{name}} non supporta questo input.",
+    "multiviewSwitched": "Multivista: viene usato {{name}}, che accetta più viste.",
+    "multiviewRestored": "Si torna a {{name}}.",
+    "multiviewSwitchHint": "Passa a {{name}}, che accetta più viste",
     "needInput": "Aggiungi un'immagine (o un testo) prima di generare.",
     "providerPending": "{{name}} non è ancora implementato. Usa un provider locale.",
     "textNotSupported": "{{name}} non può generare da testo. Usa un'immagine.",
@@ -911,7 +914,13 @@
       "brushOpacityJitter": "Variazione opacità",
       "brushPressureSize": "La pressione cambia la dimensione",
       "aiImageModel": "Modello di immagine",
-      "imageSize": "Dimensione immagine"
+      "imageSize": "Dimensione immagine",
+      "paintTexture": "Dipingi con",
+      "paintColor2": "Secondo colore",
+      "textureTint": "Tingi con i colori",
+      "textureProjection": "Proiezione",
+      "textureRepeats": "Ripetizioni",
+      "textureRotation": "Rotazione"
     },
     "choices": {
       "local": "Locale (questo computer)",
@@ -998,7 +1007,9 @@
       "paintMask_none": "Nessuna",
       "paintMask_convex": "Spigoli (convesso)",
       "paintMask_concave": "Cavità (concavo)",
-      "imageAuto": "Automatico (il migliore installato)"
+      "imageAuto": "Automatico (il migliore installato)",
+      "projTriplanar": "Triplanare (senza cuciture)",
+      "projUv": "UV del modello"
     },
     "help": {
       "guidance": "Quanto il modello segue il riferimento. Più alto: più fedele, meno vario.",
@@ -1044,7 +1055,11 @@
       "brushFollow": "Ruota la punta nella direzione in cui dipingi (setole, pennelli piatti).",
       "brushPressureSize": "Con una penna, premendo di più il pennello si ingrandisce (l'opacità segue sempre la pressione).",
       "aiImageModel": "Quale modello locale disegna le immagini dello studio immagini e i riferimenti per texturizzare. Automatico usa il migliore installato: ForMax Image Pro, poi Image Lite, infine ForMax Shape Medium.",
-      "imageSize": "Lato dell'immagine quadrata. 1024 px è la dimensione di addestramento dei modelli; più grande richiede più tempo e memoria video. ForMax Shape Medium la ignora."
+      "imageSize": "Lato dell'immagine quadrata. 1024 px è la dimensione di addestramento dei modelli; più grande richiede più tempo e memoria video. ForMax Shape Medium la ignora.",
+      "paintColor2": "Le texture grigie si tingono dal secondo colore (zone scure) al colore del pennello (zone chiare).",
+      "textureTint": "Tinge le texture grigie con il colore del pennello e il secondo colore. Le texture a colori usano i loro colori.",
+      "textureProjection": "Triplanare: la texture segue l'oggetto e le cuciture UV non si vedono. UV: segue lo svolgimento del modello.",
+      "textureRepeats": "Quante volte la texture si ripete sull'oggetto (o sul quadrato UV)."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modello per modificarne le UV.",
@@ -2013,6 +2028,46 @@
         "grass": "Erba",
         "leaf": "Foglie"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "Mattoni",
+        "wood": "Legno",
+        "stone": "Pietra",
+        "noise": "Rumore",
+        "fabric": "Tessuto",
+        "scales": "Squame",
+        "hexagons": "Esagoni",
+        "stripes": "Strisce",
+        "dots": "Punti",
+        "checker": "Scacchi",
+        "tiles": "Piastrelle",
+        "bark": "Corteccia"
+      },
+      "source": {
+        "color": "Colore",
+        "pattern": "Texture",
+        "stamp": "Timbro"
+      },
+      "sourceHint": {
+        "color": "Dipingi con un colore piatto",
+        "pattern": "Dipingi con una texture che si ripete all'infinito (senza cuciture)",
+        "stamp": "Timbra un'immagine una volta per clic, rivolta alla camera e grande quanto il pennello"
+      },
+      "title": "Texture",
+      "importTitle": "Importa texture",
+      "imported": "Texture «{{name}}» aggiunta.",
+      "importFailed": "Impossibile leggere l'immagine.",
+      "promptPlaceholder": "Descrivi una texture: muschio, cuoio, lava…",
+      "generate": "Genera",
+      "generateHint": "Disegna una texture senza cuciture dal testo con il modello di immagini locale",
+      "needPrompt": "Descrivi la texture da generare.",
+      "generated": "Texture «{{name}}» generata.",
+      "generateFailed": "Impossibile generare la texture: {{error}}",
+      "seamlessHint": "Rendila senza cuciture (si ripete senza tagli)",
+      "madeSeamless": "«{{name}}» ora si ripete senza cuciture.",
+      "deleteTitle": "Eliminare la texture «{{name}}»?",
+      "import": "Importa"
     }
   },
   "animation": {

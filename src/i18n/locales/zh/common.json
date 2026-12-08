@@ -424,6 +424,9 @@
     "busyTexture": "已有模型正在贴图：请等待其完成。",
     "textNote": "ForMax Shape Medium 会先将描述绘制成图像，再据此创建模型。",
     "inputUnsupported": "{{name}} 不支持此输入。",
+    "multiviewSwitched": "多视图：已切换到支持多个视图的 {{name}}。",
+    "multiviewRestored": "已切回 {{name}}。",
+    "multiviewSwitchHint": "切换到支持多个视图的 {{name}}",
     "needInput": "生成前请添加图像（或文本）。",
     "providerPending": "{{name}} 尚未实现。请使用本地提供方。",
     "textNotSupported": "{{name}} 无法从文本生成。请使用图像。",
@@ -911,7 +914,13 @@
       "brushOpacityJitter": "不透明度抖动",
       "brushPressureSize": "压力改变大小",
       "aiImageModel": "图像模型",
-      "imageSize": "图像尺寸"
+      "imageSize": "图像尺寸",
+      "paintTexture": "绘制方式",
+      "paintColor2": "第二颜色",
+      "textureTint": "用颜色着色",
+      "textureProjection": "投射",
+      "textureRepeats": "重复次数",
+      "textureRotation": "旋转"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -998,7 +1007,9 @@
       "paintMask_none": "无",
       "paintMask_convex": "边缘（凸）",
       "paintMask_concave": "凹陷（凹）",
-      "imageAuto": "自动（已安装的最佳）"
+      "imageAuto": "自动（已安装的最佳）",
+      "projTriplanar": "三平面（无缝）",
+      "projUv": "模型 UV"
     },
     "help": {
       "guidance": "模型遵循参考的程度。越高：越忠实，变化越少。",
@@ -1044,7 +1055,11 @@
       "brushFollow": "让笔尖沿绘制方向旋转（鬃毛、平头刷）。",
       "brushPressureSize": "使用数位笔时，按得越重画笔越大（不透明度始终跟随压力）。",
       "aiImageModel": "由哪个本地模型绘制图像工作室的图片和贴图参考。自动会使用已安装的最佳模型：ForMax Image Pro，其次 Image Lite，最后 ForMax Shape Medium。",
-      "imageSize": "正方形图像的边长。模型按 1024 px 训练；更大会更慢并占用更多显存。ForMax Shape Medium 会忽略它。"
+      "imageSize": "正方形图像的边长。模型按 1024 px 训练；更大会更慢并占用更多显存。ForMax Shape Medium 会忽略它。",
+      "paintColor2": "灰度贴图从第二颜色（暗部）着色到画笔颜色（亮部）。",
+      "textureTint": "用画笔颜色和第二颜色为灰度贴图着色。彩色贴图保留自身颜色。",
+      "textureProjection": "三平面：贴图附着在物体上，看不到 UV 接缝。UV：沿模型展开。",
+      "textureRepeats": "贴图在物体（或 UV 方块）上重复的次数。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -2013,6 +2028,46 @@
         "grass": "草",
         "leaf": "树叶"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "砖块",
+        "wood": "木纹",
+        "stone": "石头",
+        "noise": "噪点",
+        "fabric": "布料",
+        "scales": "鳞片",
+        "hexagons": "六边形",
+        "stripes": "条纹",
+        "dots": "圆点",
+        "checker": "棋盘",
+        "tiles": "瓷砖",
+        "bark": "树皮"
+      },
+      "source": {
+        "color": "颜色",
+        "pattern": "贴图",
+        "stamp": "印章"
+      },
+      "sourceHint": {
+        "color": "用纯色绘制",
+        "pattern": "用无限重复的无缝贴图绘制",
+        "stamp": "每次点击印一次图像，朝向相机，大小与画笔相同"
+      },
+      "title": "贴图",
+      "importTitle": "导入贴图",
+      "imported": "已添加贴图“{{name}}”。",
+      "importFailed": "无法读取图像。",
+      "promptPlaceholder": "描述一种贴图：苔藓、皮革、熔岩…",
+      "generate": "生成",
+      "generateHint": "用本地图像模型根据文字绘制无缝贴图",
+      "needPrompt": "请描述要生成的贴图。",
+      "generated": "已生成贴图“{{name}}”。",
+      "generateFailed": "无法生成贴图：{{error}}",
+      "seamlessHint": "使其无缝（无断痕重复）",
+      "madeSeamless": "“{{name}}”现在可以无缝重复。",
+      "deleteTitle": "删除贴图“{{name}}”？",
+      "import": "导入"
     }
   },
   "animation": {

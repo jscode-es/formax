@@ -255,10 +255,10 @@ export class LayerStack implements PaintTarget {
     }
   }
 
-  fill(color: [number, number, number], opacity = 1): DirtyRect | null {
+  fill(color: [number, number, number], opacity = 1, pattern?: import('./paint-fill').PaintFill): DirtyRect | null {
     if (this.stroking) this.endStroke()
     const s = this.focused()
-    const r = s.fill(color, opacity)
+    const r = s.fill(color, opacity, pattern)
     if (r) {
       this.undoOrder.push(s)
       this.redoOrder = []

@@ -409,6 +409,9 @@
     "busyTexture": "A model is already being textured: wait for it to finish.",
     "textNote": "ForMax Shape Medium first draws the prompt as an image and then builds the model from it.",
     "inputUnsupported": "{{name}} doesn't support this input.",
+    "multiviewSwitched": "Multiview: switched to {{name}}, which takes several views.",
+    "multiviewRestored": "Back to {{name}}.",
+    "multiviewSwitchHint": "Switches to {{name}}, which takes several views",
     "needInput": "Add an image (or text) before generating.",
     "providerPending": "{{name}} is pending implementation. Use a local provider.",
     "textNotSupported": "{{name}} can't generate from text. Use an image.",
@@ -887,7 +890,13 @@
       "brushOpacityJitter": "Opacity jitter",
       "brushPressureSize": "Pressure changes size",
       "aiImageModel": "Image model",
-      "imageSize": "Image size"
+      "imageSize": "Image size",
+      "paintTexture": "Paint with",
+      "paintColor2": "Second colour",
+      "textureTint": "Tint with the colours",
+      "textureProjection": "Projection",
+      "textureRepeats": "Repeats",
+      "textureRotation": "Rotation"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -974,7 +983,9 @@
       "paintMask_none": "None",
       "paintMask_convex": "Edges (convex)",
       "paintMask_concave": "Cavities (concave)",
-      "imageAuto": "Automatic (best installed)"
+      "imageAuto": "Automatic (best installed)",
+      "projTriplanar": "Triplanar (seamless)",
+      "projUv": "Model UVs"
     },
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
@@ -1020,7 +1031,11 @@
       "brushFollow": "Turns the tip along the direction you paint (bristles, flat brushes).",
       "brushPressureSize": "With a pen, pressing harder makes the brush bigger (opacity always follows pressure).",
       "aiImageModel": "Which local model draws the image studio's pictures and the references for texturing. Automatic uses the best one installed: ForMax Image Pro, then Image Lite, then ForMax Shape Medium.",
-      "imageSize": "Side of the square image. 1024 px is what the models were trained for; larger takes longer and uses more video memory. ForMax Shape Medium ignores it."
+      "imageSize": "Side of the square image. 1024 px is what the models were trained for; larger takes longer and uses more video memory. ForMax Shape Medium ignores it.",
+      "paintColor2": "Grey textures are tinted from the second colour (dark areas) to the brush colour (light areas).",
+      "textureTint": "Tints grey textures with the brush colour and the second colour. Colour textures are painted with their own colours.",
+      "textureProjection": "Triplanar: the texture is locked to the object and UV seams do not show. UV: follows the model's unwrap.",
+      "textureRepeats": "How many times the texture repeats across the object (or the UV square)."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1932,6 +1947,46 @@
         "grass": "Grass",
         "leaf": "Leaves"
       }
+    },
+    "textures": {
+      "names": {
+        "bricks": "Bricks",
+        "wood": "Wood",
+        "stone": "Stone",
+        "noise": "Noise",
+        "fabric": "Fabric",
+        "scales": "Scales",
+        "hexagons": "Hexagons",
+        "stripes": "Stripes",
+        "dots": "Dots",
+        "checker": "Checker",
+        "tiles": "Tiles",
+        "bark": "Bark"
+      },
+      "source": {
+        "color": "Colour",
+        "pattern": "Texture",
+        "stamp": "Stamp"
+      },
+      "sourceHint": {
+        "color": "Paint a flat colour",
+        "pattern": "Paint a texture that repeats without end (seamless)",
+        "stamp": "Stamp an image once per click, facing the camera, as big as the brush"
+      },
+      "title": "Textures",
+      "importTitle": "Import texture",
+      "imported": "Texture “{{name}}” added.",
+      "importFailed": "The image could not be read.",
+      "promptPlaceholder": "Describe a texture: moss, leather, lava…",
+      "generate": "Generate",
+      "generateHint": "Draws a seamless texture from the text with the local image model",
+      "needPrompt": "Describe the texture you want to generate.",
+      "generated": "Texture “{{name}}” generated.",
+      "generateFailed": "The texture could not be generated: {{error}}",
+      "seamlessHint": "Make it seamless (repeats without cuts)",
+      "madeSeamless": "“{{name}}” now repeats seamlessly.",
+      "deleteTitle": "Delete the texture “{{name}}”?",
+      "import": "Import"
     }
   },
   "animation": {
