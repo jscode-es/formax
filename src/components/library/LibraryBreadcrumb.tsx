@@ -29,8 +29,8 @@ function Crumb({ id, label, current }: { id: string | null; label: React.ReactNo
         e.preventDefault()
         setOver(false)
         const drop = readDrop(e)
-        if (drop?.kind === 'asset') moveAsset(drop.id, id)
-        if (drop?.kind === 'collection') moveCollection(drop.id, id)
+        if (drop?.kind === 'asset') drop.ids.forEach((a) => moveAsset(a, id))
+        if (drop?.kind === 'collection') moveCollection(drop.ids[0]!, id)
       }}
     >
       {label}

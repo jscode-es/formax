@@ -106,7 +106,8 @@
     "logs": "Activity log",
     "welcome": "Welcome",
     "reportBug": "Report a Bug…",
-    "requestFeature": "Suggest a Feature…"
+    "requestFeature": "Suggest a Feature…",
+    "exportPack": "Export project with library…"
   },
   "project": {
     "untitled": "Untitled",
@@ -119,7 +120,11 @@
     "saved": "Project “{{name}}” saved",
     "saveError": "Couldn't save the project.",
     "noRecent": "No recent projects",
-    "clearRecent": "Clear recent list"
+    "clearRecent": "Clear recent list",
+    "packFilter": "ForMax project with library",
+    "packExported": "“{{name}}” exported with {{count}} models from its library",
+    "packExportError": "Couldn't export the project with its library",
+    "packOpened": "“{{name}}” opened with its library. Save it to keep it on this computer."
   },
   "status": {
     "workspace": "Workspace",
@@ -469,7 +474,6 @@
       "noObject": "The object cannot be told apart from the background",
       "tooSmall": "The object takes up little of the image"
     },
-    "prepOk": "Image ready",
     "busyImage": "An image is already being drawn: wait for it to finish.",
     "studio": {
       "model": "3D model",
@@ -573,7 +577,11 @@
       "export": "Export…",
       "delete": "Delete",
       "moveTo": "Move to…",
-      "applyMaterial": "Apply to selection"
+      "applyMaterial": "Apply to selection",
+      "openMany": "Add {{count}} to the scene",
+      "deleteMany": "Delete {{count}}",
+      "copyToGeneral": "Copy to General",
+      "copyToProject": "Copy to project"
     },
     "noResults": "No results",
     "noResultsHint": "Try another search or clear the filters.",
@@ -619,7 +627,20 @@
       "environments": "Environments",
       "vehicles": "Vehicles",
       "print": "3D printing"
-    }
+    },
+    "selected": "{{count}} selected",
+    "clearSelection": "Clear selection",
+    "deleteManyTitle": "Delete {{count}} models from the library?",
+    "deleteManyDescription": "Their files will be deleted. This can't be undone.",
+    "deletedMany": "{{count}} models deleted",
+    "scope": {
+      "project": "Project",
+      "general": "General",
+      "projectHint": "Models of this project",
+      "generalHint": "Shared by every project: models, materials and styles"
+    },
+    "copiedToGeneral": "{{count}} copied to General",
+    "copiedToProject": "{{count}} copied to the project"
   },
   "options": {
     "activeObject": "Active object",
@@ -1149,7 +1170,8 @@
     "addIkTarget": "IK target",
     "removeIkTarget": "Remove IK target",
     "textureTransfer": "Transfer texture",
-    "textureKeep": "Keep texture"
+    "textureKeep": "Keep texture",
+    "libraryInsert": "Add {{count}} from the library"
   },
   "outliner": {
     "title": "Scene",

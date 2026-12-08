@@ -36,6 +36,7 @@ export const IpcChannels = {
   llmRemove: 'llm:remove',
   fsWriteFile: 'fs:write-file',
   fsDelete: 'fs:delete',
+  fsListDir: 'fs:list-dir',
   appGetPaths: 'app:get-paths',
   appGetHardware: 'app:get-hardware',
   appSystemStats: 'app:system-stats',

@@ -116,6 +116,18 @@ export function serializeProject(project: Project): Uint8Array {
 
 export class FormaxFormatError extends Error {}
 
+/** Project id from a .formax file's header only (cheap: no meshes or textures decoded); null if not a project. */
+export function readProjectId(bytes: Uint8Array): string | null {
+  try {
+    if (bytes.byteLength < 8 || new TextDecoder().decode(bytes.subarray(0, 4)) !== MAGIC) return null
+    const jsonLen = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, true)
+    const head = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + jsonLen))) as { id?: unknown }
+    return typeof head.id === 'string' ? head.id : null
+  } catch {
+    return null
+  }
+}
+
 export function parseProject(bytes: Uint8Array): Project {
   if (bytes.byteLength < 8 || new TextDecoder().decode(bytes.subarray(0, 4)) !== MAGIC) {
     throw new FormaxFormatError('Not a .formax file')

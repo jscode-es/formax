@@ -106,7 +106,8 @@
     "logs": "Jarduera-erregistroa",
     "welcome": "Ongi etorri",
     "reportBug": "Jakinarazi errore bat…",
-    "requestFeature": "Iradoki hobekuntza bat…"
+    "requestFeature": "Iradoki hobekuntza bat…",
+    "exportPack": "Esportatu proiektua liburutegiarekin…"
   },
   "project": {
     "untitled": "Izenik gabe",
@@ -119,7 +120,11 @@
     "saved": "«{{name}}» proiektua gorde da",
     "saveError": "Ezin izan da proiektua gorde.",
     "noRecent": "Ez dago azken proiekturik",
-    "clearRecent": "Garbitu azkenen zerrenda"
+    "clearRecent": "Garbitu azkenen zerrenda",
+    "packFilter": "ForMax proiektua liburutegiarekin",
+    "packExported": "«{{name}}» esportatuta bere liburutegiko {{count}} ereduekin",
+    "packExportError": "Ezin izan da proiektua bere liburutegiarekin esportatu",
+    "packOpened": "«{{name}}» bere liburutegiarekin irekita. Gorde ezazu ordenagailu honetan gordetzeko."
   },
   "status": {
     "workspace": "Lan-eremua",
@@ -484,7 +489,6 @@
       "noObject": "Objektua ezin da atzealdetik bereizi",
       "tooSmall": "Objektuak irudiaren zati txiki bat hartzen du"
     },
-    "prepOk": "Irudia prest",
     "busyImage": "Dagoeneko irudi bat marrazten ari da: itxaron amaitu arte.",
     "studio": {
       "model": "3D eredua",
@@ -588,7 +592,11 @@
       "export": "Esportatu…",
       "delete": "Ezabatu",
       "moveTo": "Eraman hona…",
-      "applyMaterial": "Aplikatu hautapenari"
+      "applyMaterial": "Aplikatu hautapenari",
+      "openMany": "Gehitu {{count}} eszenara",
+      "deleteMany": "Ezabatu {{count}}",
+      "copyToGeneral": "Kopiatu Orokorrera",
+      "copyToProject": "Kopiatu proiektura"
     },
     "noResults": "Emaitzarik ez",
     "noResultsHint": "Probatu beste bilaketa bat edo kendu iragazkiak.",
@@ -643,7 +651,20 @@
       "environments": "Inguruneak",
       "vehicles": "Ibilgailuak",
       "print": "3D inprimaketa"
-    }
+    },
+    "selected": "{{count}} hautatuta",
+    "clearSelection": "Kendu hautapena",
+    "deleteManyTitle": "{{count}} eredu ezabatu liburutegitik?",
+    "deleteManyDescription": "Haien fitxategiak ezabatuko dira. Ezin da desegin.",
+    "deletedMany": "{{count}} eredu ezabatuta",
+    "scope": {
+      "project": "Proiektua",
+      "general": "Orokorra",
+      "projectHint": "Proiektu honetako ereduak",
+      "generalHint": "Proiektu guztiek partekatua: ereduak, materialak eta estiloak"
+    },
+    "copiedToGeneral": "{{count}} Orokorrera kopiatuta",
+    "copiedToProject": "{{count}} proiektura kopiatuta"
   },
   "options": {
     "activeObject": "Objektu aktiboa",
@@ -1179,7 +1200,8 @@
     "addIkTarget": "Gehitu IK helburua",
     "removeIkTarget": "Kendu IK helburua",
     "textureTransfer": "Testura transferitu",
-    "textureKeep": "Testura mantendu"
+    "textureKeep": "Testura mantendu",
+    "libraryInsert": "Gehitu {{count}} liburutegitik"
   },
   "outliner": {
     "title": "Eszena",

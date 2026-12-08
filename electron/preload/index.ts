@@ -99,6 +99,7 @@ const api: FormaxApi = {
     readFileIfExists: (path) => ipcRenderer.invoke('fs:read-file-optional', path),
     writeFile: (path, data) => ipcRenderer.invoke('fs:write-file', path, data),
     deleteFile: (path) => ipcRenderer.invoke('fs:delete', path),
+    listDirs: (path) => ipcRenderer.invoke('fs:list-dir', path),
   },
   ai: {
     models: {

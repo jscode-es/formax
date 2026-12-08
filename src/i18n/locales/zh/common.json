@@ -106,7 +106,8 @@
     "logs": "活动日志",
     "welcome": "欢迎",
     "reportBug": "报告问题…",
-    "requestFeature": "建议改进…"
+    "requestFeature": "建议改进…",
+    "exportPack": "导出项目及资源库…"
   },
   "project": {
     "untitled": "未命名",
@@ -119,7 +120,11 @@
     "saved": "已保存项目“{{name}}”",
     "saveError": "无法保存项目。",
     "noRecent": "没有最近的项目",
-    "clearRecent": "清除最近列表"
+    "clearRecent": "清除最近列表",
+    "packFilter": "包含资源库的 ForMax 项目",
+    "packExported": "已导出“{{name}}”及其资源库中的 {{count}} 个模型",
+    "packExportError": "无法导出项目及其资源库",
+    "packOpened": "已打开“{{name}}”及其资源库。请保存以保留在此电脑上。"
   },
   "status": {
     "workspace": "工作区",
@@ -484,7 +489,6 @@
       "noObject": "无法区分物体与背景",
       "tooSmall": "物体只占图像的一小部分"
     },
-    "prepOk": "图像就绪",
     "busyImage": "正在绘制图像：请等待完成。",
     "studio": {
       "model": "3D 模型",
@@ -588,7 +592,11 @@
       "export": "导出…",
       "delete": "删除",
       "moveTo": "移动到…",
-      "applyMaterial": "应用到所选"
+      "applyMaterial": "应用到所选",
+      "openMany": "将 {{count}} 个添加到场景",
+      "deleteMany": "删除 {{count}} 个",
+      "copyToGeneral": "复制到通用",
+      "copyToProject": "复制到项目"
     },
     "noResults": "无结果",
     "noResultsHint": "请尝试其他搜索或移除筛选条件。",
@@ -643,7 +651,20 @@
       "environments": "环境",
       "vehicles": "载具",
       "print": "3D 打印"
-    }
+    },
+    "selected": "已选 {{count}} 个",
+    "clearSelection": "取消选择",
+    "deleteManyTitle": "从资源库删除 {{count}} 个模型？",
+    "deleteManyDescription": "其文件将被删除，此操作无法撤销。",
+    "deletedMany": "已删除 {{count}} 个模型",
+    "scope": {
+      "project": "项目",
+      "general": "通用",
+      "projectHint": "此项目的模型",
+      "generalHint": "所有项目共享：模型、材质和风格"
+    },
+    "copiedToGeneral": "已复制 {{count}} 个到通用",
+    "copiedToProject": "已复制 {{count}} 个到项目"
   },
   "options": {
     "activeObject": "活动物体",
@@ -1179,7 +1200,8 @@
     "addIkTarget": "添加 IK 目标",
     "removeIkTarget": "移除 IK 目标",
     "textureTransfer": "转移贴图",
-    "textureKeep": "保留贴图"
+    "textureKeep": "保留贴图",
+    "libraryInsert": "从资源库添加 {{count}} 个"
   },
   "outliner": {
     "title": "场景",

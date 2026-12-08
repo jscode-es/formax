@@ -106,7 +106,8 @@
     "logs": "Registro de actividad",
     "welcome": "Bienvenida",
     "reportBug": "Reportar un fallo…",
-    "requestFeature": "Sugerir una mejora…"
+    "requestFeature": "Sugerir una mejora…",
+    "exportPack": "Exportar proyecto con biblioteca…"
   },
   "project": {
     "untitled": "Sin título",
@@ -119,7 +120,11 @@
     "saved": "Proyecto «{{name}}» guardado",
     "saveError": "No se pudo guardar el proyecto.",
     "noRecent": "No hay proyectos recientes",
-    "clearRecent": "Borrar lista de recientes"
+    "clearRecent": "Borrar lista de recientes",
+    "packFilter": "Proyecto ForMax con biblioteca",
+    "packExported": "«{{name}}» exportado con {{count}} modelos de su biblioteca",
+    "packExportError": "No se pudo exportar el proyecto con su biblioteca",
+    "packOpened": "«{{name}}» abierto con su biblioteca. Guárdalo para conservarlo en este equipo."
   },
   "status": {
     "workspace": "Espacio de trabajo",
@@ -469,7 +474,6 @@
       "noObject": "No se distingue el objeto del fondo",
       "tooSmall": "El objeto ocupa poco de la imagen"
     },
-    "prepOk": "Imagen lista",
     "busyImage": "Ya se está dibujando una imagen: espera a que termine.",
     "studio": {
       "model": "Modelo 3D",
@@ -573,7 +577,11 @@
       "export": "Exportar…",
       "delete": "Eliminar",
       "moveTo": "Mover a…",
-      "applyMaterial": "Aplicar a la selección"
+      "applyMaterial": "Aplicar a la selección",
+      "openMany": "Añadir {{count}} a la escena",
+      "deleteMany": "Eliminar {{count}}",
+      "copyToGeneral": "Copiar a General",
+      "copyToProject": "Copiar al proyecto"
     },
     "noResults": "Sin resultados",
     "noResultsHint": "Prueba con otra búsqueda o quita los filtros.",
@@ -619,7 +627,20 @@
       "environments": "Entornos",
       "vehicles": "Vehículos",
       "print": "Impresión 3D"
-    }
+    },
+    "selected": "{{count}} seleccionados",
+    "clearSelection": "Quitar la selección",
+    "deleteManyTitle": "¿Eliminar {{count}} modelos de la biblioteca?",
+    "deleteManyDescription": "Se borrarán sus archivos. Esta acción no se puede deshacer.",
+    "deletedMany": "{{count}} modelos eliminados",
+    "scope": {
+      "project": "Proyecto",
+      "general": "General",
+      "projectHint": "Modelos de este proyecto",
+      "generalHint": "Compartida por todos los proyectos: modelos, materiales y estilos"
+    },
+    "copiedToGeneral": "{{count}} copiados a General",
+    "copiedToProject": "{{count}} copiados al proyecto"
   },
   "options": {
     "activeObject": "Objeto activo",
@@ -1149,7 +1170,8 @@
     "addIkTarget": "Añadir objetivo IK",
     "removeIkTarget": "Quitar objetivo IK",
     "textureTransfer": "Transferir textura",
-    "textureKeep": "Mantener textura"
+    "textureKeep": "Mantener textura",
+    "libraryInsert": "Añadir {{count}} de la biblioteca"
   },
   "outliner": {
     "title": "Escena",

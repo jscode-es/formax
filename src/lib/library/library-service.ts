@@ -1,10 +1,11 @@
 import { toast } from '@/lib/notify/toast'
-import { applyLibraryMaterial, cloneMaterialWithTextures, importContent, sceneToContent } from '@/core/commands/scene-commands'
+import { applyLibraryMaterial, cloneMaterialWithTextures, contentBounds, importContent, sceneToContent, type ImportedContent } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { createMeshNode, createProject, newId } from '@/core/project/factory'
 import { addNode, extractSubscene, putMaterial, putMesh, putTexture, sceneStats } from '@/core/project/scene-ops'
 import { createPrimitive } from '@/geometry/primitives'
 import type { Scene } from '@/core/project/types'
+import type { CommandGroup } from '@/core/commands/command'
 import { renderThumbnailAsync } from '@/engine/thumbnails/render-thumbnail'
 import i18n from '@/i18n'
 import { deleteAssetFile, hasLibraryStorage, readAsset, writeAsset } from '@/library/storage'
@@ -12,9 +13,20 @@ import type { AssetOrigin, LibraryAsset } from '@/library/types'
 import { useDialogStore } from '@/stores/dialog-store'
 import { useDocumentStore } from '@/stores/document-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
-import { useLibraryStore } from '@/stores/library-store'
+import { scopeOf, storageOf, useLibraryStore } from '@/stores/library-store'
+import { ensureProjectLibrary } from './project-library'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
+
+/** Where an asset's file lives (its library, for the open project). */
+const where = (asset: LibraryAsset) => storageOf(scopeOf(asset), useLibraryStore.getState().projectId)
+
+/** Copies assets to the other library ("Copy to General" / "Copy to project"). */
+export async function copyAssetsTo(ids: readonly string[], target: 'project' | 'general'): Promise<void> {
+  if (!ensureStorage()) return
+  const count = await useLibraryStore.getState().copyAssets(ids, target)
+  if (count) toast.success(t(target === 'general' ? 'library.copiedToGeneral' : 'library.copiedToProject', { count }))
+}
 
 function ensureStorage(): boolean {
   if (hasLibraryStorage()) return true
@@ -22,11 +34,19 @@ function ensureStorage(): boolean {
   return false
 }
 
-/** Stores a scene as a library asset (file + thumbnail + metadata) in the current collection. */
+/**
+ * Stores a scene as a library asset (file + thumbnail + metadata). Models go to the open project's
+ * library (or `extra.scope`), materials to the general one (ADR 0037); in the open folder when the
+ * panel shows that library.
+ */
 export async function addSceneToLibrary(scene: Scene, name: string, origin: AssetOrigin, extra: Partial<LibraryAsset> = {}): Promise<LibraryAsset | null> {
   if (!ensureStorage()) return null
   const id = extra.id ?? newId('asset')
   const stats = sceneStats(scene)
+  const scope = extra.kind === 'material' ? 'general' : (extra.scope ?? 'project')
+  // Never lose an asset because the project library is not loaded yet (or was reloaded).
+  if (scope === 'project') await ensureProjectLibrary()
+  const lib = useLibraryStore.getState()
   const asset: LibraryAsset = {
     id,
     name,
@@ -39,10 +59,11 @@ export async function addSceneToLibrary(scene: Scene, name: string, origin: Asse
     animated: false,
     createdAt: new Date().toISOString(),
     thumbnail: await renderThumbnailAsync(scene),
-    collectionId: useLibraryStore.getState().currentId,
+    collectionId: lib.view === scope ? lib.currentId : null,
     ...extra,
+    scope,
   }
-  await writeAsset(id, { ...createProject(name), scene })
+  await writeAsset(storageOf(scope, lib.projectId), id, { ...createProject(name), scene })
   useLibraryStore.getState().addAsset(asset)
   return asset
 }
@@ -68,7 +89,7 @@ async function loadAssetScene(id: string): Promise<{ asset: LibraryAsset; scene:
   const asset = useLibraryStore.getState().assets.find((a) => a.id === id)
   if (!asset || !ensureStorage()) return null
   try {
-    return { asset, scene: (await readAsset(id)).scene }
+    return { asset, scene: (await readAsset(where(asset), id)).scene }
   } catch (err) {
     console.error(err)
     toast.error(t('library.readError', { name: asset.name }))
@@ -110,23 +131,86 @@ export async function openAsset(id: string): Promise<void> {
   if (!loaded) return
   // From Design 2D the model would land behind the canvas: show the 3D view first.
   useWorkspaceStore.getState().revealViewport()
-  if (loaded.asset.kind === 'material') {
-    const doc = useDocumentStore.getState()
-    const targets = doc.selection.ids.filter((n) => doc.history.present.scene.nodes[n]?.kind === 'mesh')
-    const material = Object.values(loaded.scene.materials)[0]
-    if (targets.length && material) {
-      doc.execute(applyLibraryMaterial(material, loaded.scene.textures, targets))
-      toast.success(t('library.materialApplied', { name: loaded.asset.name, count: targets.length }))
-      return
-    }
+  const roots = insertLoaded(id, loaded, null)
+  if (roots.length) coreEvents.emit('viewport:frame', { nodeIds: roots })
+}
+
+/**
+ * Several assets at once (library multi-selection): the models go into the scene side by side
+ * along X (a row centred on the origin, so they don't overlap) as one undo step, all selected
+ * and framed. Materials go onto the meshes that were selected before, as with one.
+ */
+export async function openAssets(ids: readonly string[]): Promise<void> {
+  if (ids.length <= 1) return ids[0] ? openAsset(ids[0]) : undefined
+  useWorkspaceStore.getState().revealViewport()
+  const group: CommandGroup = { key: newId('lib'), labelKey: 'history.libraryInsert', labelParams: { count: ids.length } }
+  const doc = useDocumentStore.getState()
+  const targets = doc.selection.ids.filter((n) => doc.history.present.scene.nodes[n]?.kind === 'mesh')
+  const models: { name: string; content: ImportedContent; min: number; width: number }[] = []
+  for (const id of ids) {
+    const loaded = await loadAssetScene(id)
+    if (!loaded) continue
+    if (applyMaterialAsset(loaded, targets, group)) continue
+    const content = assetContent(id, loaded)
+    const b = contentBounds(content)
+    models.push({ name: loaded.asset.name, content, min: b ? b.min[0] : 0, width: b ? b.max[0] - b.min[0] : 0 })
   }
-  let content = sceneToContent(loaded.scene)
-  // Models generated before the description was kept in the scene: take it from the asset. The
-  // roots remember the asset, so AI texturing them later updates it.
+  if (!models.length) return
+  const gap = Math.max(0.2, 0.25 * Math.max(...models.map((m) => m.width)))
+  const total = models.reduce((sum, m) => sum + m.width, 0) + gap * (models.length - 1)
+  let x = -total / 2
+  const roots: string[] = []
+  for (const m of models) {
+    const content = shiftRoots(m.content, x - m.min)
+    x += m.width + gap
+    useDocumentStore.getState().execute({ ...importContent(content, m.name), group })
+    roots.push(...content.rootIds)
+  }
+  useDocumentStore.getState().selectMany(roots, 'replace')
+  coreEvents.emit('viewport:frame', { nodeIds: roots })
+}
+
+/** Puts a loaded asset in the document; returns the new root nodes (none for a material applied to the selection). */
+function insertLoaded(id: string, loaded: LoadedAsset, group: CommandGroup | null): string[] {
+  const doc = useDocumentStore.getState()
+  const targets = doc.selection.ids.filter((n) => doc.history.present.scene.nodes[n]?.kind === 'mesh')
+  if (applyMaterialAsset(loaded, targets, group)) return []
+  const content = assetContent(id, loaded)
+  doc.execute({ ...importContent(content, loaded.asset.name), ...(group ? { group } : {}) })
+  return content.rootIds
+}
+
+type LoadedAsset = { asset: LibraryAsset; scene: Scene }
+
+/** A material asset onto the given meshes; false when it is not a material or there are none (it then comes in on its sphere). */
+function applyMaterialAsset(loaded: LoadedAsset, targets: string[], group: CommandGroup | null): boolean {
+  if (loaded.asset.kind !== 'material' || !targets.length) return false
+  const material = Object.values(loaded.scene.materials)[0]
+  if (!material) return false
+  useDocumentStore.getState().execute({ ...applyLibraryMaterial(material, loaded.scene.textures, targets), ...(group ? { group } : {}) })
+  toast.success(t('library.materialApplied', { name: loaded.asset.name, count: targets.length }))
+  return true
+}
+
+/** The asset's scene as content to insert; the roots remember the asset (AI texturing them later updates it). */
+function assetContent(id: string, loaded: LoadedAsset): ImportedContent {
+  const content = sceneToContent(loaded.scene)
+  // Models generated before the description was kept in the scene: take it from the asset.
   const prompt = loaded.asset.prompt
-  content = { ...content, nodes: content.nodes.map((n) => (content.rootIds.includes(n.id) ? { ...n, libraryAssetId: id, ...(prompt && !n.aiPrompt ? { aiPrompt: prompt } : {}) } : n)) }
-  useDocumentStore.getState().execute(importContent(content, loaded.asset.name))
-  coreEvents.emit('viewport:frame', { nodeIds: content.rootIds })
+  return { ...content, nodes: content.nodes.map((n) => (content.rootIds.includes(n.id) ? { ...n, libraryAssetId: id, ...(prompt && !n.aiPrompt ? { aiPrompt: prompt } : {}) } : n)) }
+}
+
+/** Moves the content's root nodes along X. */
+function shiftRoots(content: ImportedContent, dx: number): ImportedContent {
+  if (!dx) return content
+  return {
+    ...content,
+    nodes: content.nodes.map((n) => {
+      if (!content.rootIds.includes(n.id)) return n
+      const [px, py, pz] = n.transform.position
+      return { ...n, transform: { ...n.transform, position: [px + dx, py, pz] } }
+    }),
+  }
 }
 
 export async function duplicateAsset(id: string): Promise<void> {
@@ -163,7 +247,26 @@ export async function deleteAsset(id: string): Promise<void> {
   })
   if (!ok) return
   useLibraryStore.getState().removeAsset(id)
-  if (hasLibraryStorage()) await deleteAssetFile(id).catch((err) => console.error('[library] delete failed', err))
+  if (hasLibraryStorage()) await deleteAssetFile(where(asset), id).catch((err) => console.error('[library] delete failed', err))
+}
+
+/** Deletes several assets after one confirmation (library multi-selection). */
+export async function deleteAssets(ids: readonly string[]): Promise<void> {
+  if (ids.length <= 1) return ids[0] ? deleteAsset(ids[0]) : undefined
+  const assets = useLibraryStore.getState().assets.filter((a) => ids.includes(a.id))
+  if (!assets.length) return
+  const ok = await useDialogStore.getState().askConfirm({
+    title: t('library.deleteManyTitle', { count: assets.length }),
+    description: t('library.deleteManyDescription'),
+    confirmLabel: t('library.actions.delete'),
+    danger: true,
+  })
+  if (!ok) return
+  for (const asset of assets) {
+    useLibraryStore.getState().removeAsset(asset.id)
+    if (hasLibraryStorage()) await deleteAssetFile(where(asset), asset.id).catch((err) => console.error('[library] delete failed', err))
+  }
+  toast.success(t('library.deletedMany', { count: assets.length }))
 }
 
 /** Scene of an asset, for exporting it without inserting it in the document. */
@@ -195,7 +298,7 @@ export async function refreshLibraryAssetFor(nodeId: string): Promise<void> {
   try {
     const sub = extractSubscene(scene, [link.rootId])
     const stats = sceneStats(sub)
-    await writeAsset(asset.id, { ...createProject(asset.name), scene: sub })
+    await writeAsset(where(asset), asset.id, { ...createProject(asset.name), scene: sub })
     useLibraryStore.getState().updateAsset(asset.id, { vertices: stats.vertices, triangles: stats.triangles, textures: Object.keys(sub.textures).length, thumbnail: await renderThumbnailAsync(sub) })
   } catch (err) {
     console.error('[library] could not update the asset after texturing', err)

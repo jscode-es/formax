@@ -106,7 +106,8 @@
     "logs": "アクティビティログ",
     "welcome": "ようこそ",
     "reportBug": "バグを報告…",
-    "requestFeature": "改善を提案…"
+    "requestFeature": "改善を提案…",
+    "exportPack": "ライブラリ付きでプロジェクトを書き出し…"
   },
   "project": {
     "untitled": "無題",
@@ -119,7 +120,11 @@
     "saved": "プロジェクト「{{name}}」を保存しました",
     "saveError": "プロジェクトを保存できませんでした。",
     "noRecent": "最近のプロジェクトはありません",
-    "clearRecent": "最近の一覧をクリア"
+    "clearRecent": "最近の一覧をクリア",
+    "packFilter": "ライブラリ付き ForMax プロジェクト",
+    "packExported": "「{{name}}」をライブラリのモデル {{count}} 件と一緒に書き出しました",
+    "packExportError": "ライブラリ付きでプロジェクトを書き出せませんでした",
+    "packOpened": "「{{name}}」をライブラリ付きで開きました。このコンピューターに残すには保存してください。"
   },
   "status": {
     "workspace": "ワークスペース",
@@ -484,7 +489,6 @@
       "noObject": "物体と背景の区別がつきません",
       "tooSmall": "物体が画像のごく一部しか占めていません"
     },
-    "prepOk": "画像の準備完了",
     "busyImage": "すでに画像を描いています：終わるまでお待ちください。",
     "studio": {
       "model": "3Dモデル",
@@ -588,7 +592,11 @@
       "export": "エクスポート…",
       "delete": "削除",
       "moveTo": "移動先…",
-      "applyMaterial": "選択に適用"
+      "applyMaterial": "選択に適用",
+      "openMany": "{{count}} 件をシーンに追加",
+      "deleteMany": "{{count}} 件を削除",
+      "copyToGeneral": "共通にコピー",
+      "copyToProject": "プロジェクトにコピー"
     },
     "noResults": "結果なし",
     "noResultsHint": "別の検索を試すか、フィルターを解除してください。",
@@ -643,7 +651,20 @@
       "environments": "環境",
       "vehicles": "乗り物",
       "print": "3D プリント"
-    }
+    },
+    "selected": "{{count}} 件選択",
+    "clearSelection": "選択を解除",
+    "deleteManyTitle": "ライブラリから {{count}} 件のモデルを削除しますか？",
+    "deleteManyDescription": "ファイルが削除されます。元に戻せません。",
+    "deletedMany": "{{count}} 件のモデルを削除しました",
+    "scope": {
+      "project": "プロジェクト",
+      "general": "共通",
+      "projectHint": "このプロジェクトのモデル",
+      "generalHint": "すべてのプロジェクトで共有：モデル、マテリアル、スタイル"
+    },
+    "copiedToGeneral": "{{count}} 件を共通にコピーしました",
+    "copiedToProject": "{{count}} 件をプロジェクトにコピーしました"
   },
   "options": {
     "activeObject": "アクティブオブジェクト",
@@ -1179,7 +1200,8 @@
     "addIkTarget": "IK ターゲットを追加",
     "removeIkTarget": "IK ターゲットを削除",
     "textureTransfer": "テクスチャを転送",
-    "textureKeep": "テクスチャを維持"
+    "textureKeep": "テクスチャを維持",
+    "libraryInsert": "ライブラリから {{count}} 件を追加"
   },
   "outliner": {
     "title": "シーン",

@@ -235,7 +235,7 @@ async function runPieces(items: BatchItem[], style: AiStyle | null, inputsOf: (i
   const library = useLibraryStore.getState()
   const collectionId =
     items.length > 1
-      ? library.createCollection({ name: t('ai.batchCollection', { style: style?.name ?? t('ai.noStyle'), time: new Date().toLocaleTimeString() }) }, library.currentId)
+      ? library.createCollection({ name: t('ai.batchCollection', { style: style?.name ?? t('ai.noStyle'), time: new Date().toLocaleTimeString() }) }, library.view === 'project' ? library.currentId : null, 'project')
       : null
   const placed: string[] = []
   let cursor: number | null = null
@@ -404,6 +404,9 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
       format: 'glb',
       ...(prompt ? { prompt } : {}),
       ...(spec.collectionId !== undefined ? { collectionId: spec.collectionId } : {}),
+    }).catch((err) => {
+      console.error('[library] could not keep the generated model', err)
+      toast.error(t('library.addError'))
     })
     if (spec.frame) {
       toast.success(t('ai.generated', { name }))

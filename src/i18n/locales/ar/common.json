@@ -106,7 +106,8 @@
     "logs": "سجل النشاط",
     "welcome": "مرحبًا",
     "reportBug": "الإبلاغ عن خطأ…",
-    "requestFeature": "اقتراح تحسين…"
+    "requestFeature": "اقتراح تحسين…",
+    "exportPack": "تصدير المشروع مع المكتبة…"
   },
   "project": {
     "untitled": "بلا عنوان",
@@ -119,7 +120,11 @@
     "saved": "تم حفظ المشروع «{{name}}»",
     "saveError": "تعذّر حفظ المشروع.",
     "noRecent": "لا توجد مشاريع حديثة",
-    "clearRecent": "مسح قائمة الحديثة"
+    "clearRecent": "مسح قائمة الحديثة",
+    "packFilter": "مشروع ForMax مع المكتبة",
+    "packExported": "تم تصدير «{{name}}» مع {{count}} من نماذج مكتبته",
+    "packExportError": "تعذّر تصدير المشروع مع مكتبته",
+    "packOpened": "تم فتح «{{name}}» مع مكتبته. احفظه للاحتفاظ به على هذا الحاسوب."
   },
   "status": {
     "workspace": "مساحة العمل",
@@ -484,7 +489,6 @@
       "noObject": "لا يمكن تمييز الكائن عن الخلفية",
       "tooSmall": "الكائن يشغل جزءًا صغيرًا من الصورة"
     },
-    "prepOk": "الصورة جاهزة",
     "busyImage": "يجري رسم صورة بالفعل: انتظر حتى تنتهي.",
     "studio": {
       "model": "نموذج ثلاثي الأبعاد",
@@ -588,7 +592,11 @@
       "export": "تصدير…",
       "delete": "حذف",
       "moveTo": "نقل إلى…",
-      "applyMaterial": "تطبيق على التحديد"
+      "applyMaterial": "تطبيق على التحديد",
+      "openMany": "إضافة {{count}} إلى المشهد",
+      "deleteMany": "حذف {{count}}",
+      "copyToGeneral": "نسخ إلى العامة",
+      "copyToProject": "نسخ إلى المشروع"
     },
     "noResults": "لا نتائج",
     "noResultsHint": "جرّب بحثًا آخر أو أزل عوامل التصفية.",
@@ -643,7 +651,20 @@
       "environments": "البيئات",
       "vehicles": "المركبات",
       "print": "الطباعة ثلاثية الأبعاد"
-    }
+    },
+    "selected": "تم تحديد {{count}}",
+    "clearSelection": "إلغاء التحديد",
+    "deleteManyTitle": "حذف {{count}} من النماذج من المكتبة؟",
+    "deleteManyDescription": "سيتم حذف ملفاتها. لا يمكن التراجع عن ذلك.",
+    "deletedMany": "تم حذف {{count}} من النماذج",
+    "scope": {
+      "project": "المشروع",
+      "general": "عامة",
+      "projectHint": "نماذج هذا المشروع",
+      "generalHint": "مشتركة بين كل المشاريع: النماذج والمواد والأنماط"
+    },
+    "copiedToGeneral": "تم نسخ {{count}} إلى العامة",
+    "copiedToProject": "تم نسخ {{count}} إلى المشروع"
   },
   "options": {
     "activeObject": "الكائن النشط",
@@ -1179,7 +1200,8 @@
     "addIkTarget": "إضافة هدف IK",
     "removeIkTarget": "إزالة هدف IK",
     "textureTransfer": "نقل الإكساء",
-    "textureKeep": "الإبقاء على الإكساء"
+    "textureKeep": "الإبقاء على الإكساء",
+    "libraryInsert": "إضافة {{count}} من المكتبة"
   },
   "outliner": {
     "title": "المشهد",

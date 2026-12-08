@@ -7,6 +7,7 @@ import { loadSettings } from '@/lib/settings/persistence'
 import { installUiLogging } from '@/lib/logging/logger'
 import { loadUiState } from '@/lib/layout/ui-state'
 import { useLibraryStore } from '@/stores/library-store'
+import { cleanOrphanProjects, startProjectLibrary } from '@/lib/library/project-library'
 import { useOptionsStore } from '@/stores/options-store'
 
 export interface BootStep {
@@ -60,7 +61,12 @@ export const BOOT_STEPS: BootStep[] = [
   {
     id: 'library',
     labelKey: 'boot.library',
-    run: () => useLibraryStore.getState().load(),
+    // General library, then the open project's own (ADR 0037).
+    run: async () => {
+      await useLibraryStore.getState().load()
+      startProjectLibrary()
+      void cleanOrphanProjects().catch((err) => console.error('[library] orphan cleanup failed', err))
+    },
   },
   {
     id: 'ai',

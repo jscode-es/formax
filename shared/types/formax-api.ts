@@ -152,6 +152,8 @@ export interface FormaxApi {
     writeFile: (path: string, data: Uint8Array) => Promise<void>
     /** Deletes a file inside the app data folder only. */
     deleteFile: (path: string) => Promise<void>
+    /** Folders inside a folder of the app data folder (empty when it does not exist). */
+    listDirs: (path: string) => Promise<string[]>
   }
   /** Local AI: models downloaded and run by the app (Hunyuan3D-2, TRELLIS). */
   ai: {

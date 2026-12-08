@@ -1,10 +1,11 @@
+import { exportProjectWithLibrary } from '@/lib/project/project-pack'
 import { addPrimitive, assignNewMaterials, deleteNodes, duplicateNodes, joinMeshNodes } from '@/core/commands/scene-commands'
 import { coreEvents } from '@/core/events/emitter'
 import { groundPositions } from '@/core/project/ground'
 import type { PrimitiveKind } from '@/geometry/primitives'
 import i18n from '@/i18n'
 import { generateImages } from '@/lib/ai/image-studio'
-import { addMaterialToLibrary, addSelectionToLibrary, assetScene, deleteAsset, duplicateAsset, openAsset, renameAsset } from '@/lib/library/library-service'
+import { addMaterialToLibrary, addSelectionToLibrary, assetScene, deleteAsset, deleteAssets, duplicateAsset, openAsset, openAssets, renameAsset } from '@/lib/library/library-service'
 import {
   deleteSelection as deleteEditSelection, bevel, extrude, inset, knife, loopCutSelected, selectAllElements, selectElement, setSelectMode,
   toggleEditMode,
@@ -162,6 +163,7 @@ registerCommand('project.new', () => void newProject())
 registerCommand('project.open', () => void openProject())
 registerCommand('project.save', () => void saveProject())
 registerCommand('project.saveAs', () => void saveProjectAs())
+registerCommand('project.exportPack', () => void exportProjectWithLibrary())
 registerCommand('project.versions', () => useDialogStore.getState().setVersionsOpen(true))
 registerCommand('io.import', () => void importModels())
 registerCommand('io.export', () => void exportModels())
@@ -302,6 +304,8 @@ registerArgCommand('library.open', (id) => void openAsset(id))
 registerArgCommand('library.duplicate', (id) => void duplicateAsset(id))
 registerArgCommand('library.rename', (id) => void renameAsset(id))
 registerArgCommand('library.delete', (id) => void deleteAsset(id))
+registerCommand('library.openSelected', () => void openAssets(useLibraryStore.getState().selectedIds))
+registerCommand('library.deleteSelected', () => void deleteAssets(useLibraryStore.getState().selectedIds))
 registerArgCommand('library.export', (id) => void assetScene(id).then((src) => src && exportModels(src)))
 registerCommand('edit.undo', () => doc().undo())
 registerCommand('edit.redo', () => doc().redo())

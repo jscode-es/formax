@@ -30,6 +30,11 @@ interface DocumentState {
   load: (project: Project, filePath: string | null) => void
   /** After a successful save: remember the file and clear the dirty flag. */
   markSaved: (filePath: string, name: string) => void
+  /**
+   * Gives the project a new id everywhere (present, saved and every undo step), keeping undo and
+   * the dirty flag: "Save as" makes a separate project with its own library (ADR 0037).
+   */
+  reassignId: (id: string) => void
 
   select: (id: string | null, mode?: SelectMode) => void
   selectMany: (ids: readonly string[], mode?: 'replace' | 'add') => void
@@ -84,6 +89,14 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       // Renaming keeps undo history: the name is project metadata, not a scene edit.
       const present = { ...s.history.present, name }
       return { history: { ...s.history, present }, saved: present, filePath }
+    }),
+
+  reassignId: (id) =>
+    set((s) => {
+      const present = { ...s.history.present, id }
+      const saved = s.saved === s.history.present ? present : { ...s.saved, id }
+      const remap = (entries: typeof s.history.past) => entries.map((e) => ({ ...e, project: { ...e.project, id } }))
+      return { history: { present, past: remap(s.history.past), future: remap(s.history.future) }, saved }
     }),
 
   select: (id, mode) => set((s) => ({ selection: selectOp(s.selection, id, mode) })),

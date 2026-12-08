@@ -112,7 +112,22 @@ export function registerFsHandlers(): void {
     const file = normalize(pathSchema.parse(rawPath))
     // Deleting is only allowed inside the app data folder, never on user-chosen paths.
     if (!isInside(file, app.getPath('userData'))) throw new Error('Access denied: can only delete app data')
+    // Folders only inside userData/projects (a project's own data, e.g. its library: ADR 0037).
+    const stat = await fsp.stat(file).catch(() => null)
+    if (stat?.isDirectory()) {
+      if (!isInside(file, path.join(app.getPath('userData'), 'projects'))) throw new Error('Access denied: can only delete project data folders')
+      await fsp.rm(file, { recursive: true, force: true })
+      return
+    }
     await fsp.rm(file, { force: true })
+  })
+
+  // Folder names only, and only inside the app data folder (e.g. userData/projects, ADR 0037).
+  ipcMain.handle(IpcChannels.fsListDir, async (_e, rawPath: unknown) => {
+    const dir = normalize(pathSchema.parse(rawPath))
+    if (!isInside(dir, app.getPath('userData'))) throw new Error('Access denied: can only list app data')
+    const entries = await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])
+    return entries.filter((e) => e.isDirectory()).map((e) => e.name)
   })
 
   ipcMain.handle(IpcChannels.appGetPaths, () => ({ userData: app.getPath('userData') }))

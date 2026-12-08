@@ -267,6 +267,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .library-grid { display: grid; gap: 8px; padding-top: 2px; }
 .library-grid.sm { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 .library-grid.lg { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.library-selection-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; padding: 3px 6px 3px 12px; border-top: 1px solid var(--panel-border); background: var(--accent-soft); font-size: 11px; }
+.library-selection-bar > span { flex: 1; color: var(--text); }
 .library-footer { flex: 0 0 26px; display: flex; align-items: center; padding: 0 12px; border-top: 1px solid var(--panel-border); font-size: 11px; color: var(--muted); }
 
 .asset-card {
@@ -1122,8 +1124,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 
 /* Reference image checks (AI › prepare image) */
 .image-checks { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 0; padding: 0; list-style: none; font-size: 11px; color: var(--warn); }
-.image-checks li, .image-checks.ok { display: flex; align-items: center; gap: 5px; }
-.image-checks.ok { color: var(--ok); }
+.image-checks li { display: flex; align-items: center; gap: 5px; }
 .image-issue-mark { position: absolute; left: 4px; top: 4px; display: inline-flex; padding: 2px; border-radius: 999px; color: var(--warn); background: color-mix(in srgb, var(--bg) 80%, transparent); }
 
 /* Help › Report an issue (ADR 0028) */

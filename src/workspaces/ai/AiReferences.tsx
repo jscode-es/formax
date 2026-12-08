@@ -1,6 +1,6 @@
 'use client'
 
-import { CircleAlert, CircleCheck, ImagePlus, Sparkles, X } from 'lucide-react'
+import { CircleAlert, ImagePlus, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, Switch, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@kivora/nextjs'
@@ -63,13 +63,8 @@ function useImageIssues(image?: ReferenceImage | null): PrepIssue[] | null {
 function ImageChecks({ image }: { image: ReferenceImage | null }) {
   const { t } = useTranslation()
   const issues = useImageIssues(image)
-  if (!image || !issues) return null
-  if (!issues.length)
-    return (
-      <p className="image-checks ok">
-        <Icon icon={CircleCheck} size={13} /> {t('ai.prepOk')}
-      </p>
-    )
+  // Only problems are shown: an image without issues needs no message.
+  if (!image || !issues?.length) return null
   return (
     <ul className="image-checks">
       {issues.map((i) => (

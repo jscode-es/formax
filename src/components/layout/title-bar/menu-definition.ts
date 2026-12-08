@@ -25,6 +25,7 @@ export const MENUS: MenuDefinition[] = [
       item('menu.save', 'project.save', 'Ctrl+S'),
       item('menu.saveAs', 'project.saveAs', 'Ctrl+Shift+S'),
       item('menu.versions', 'project.versions'),
+      item('menu.exportPack', 'project.exportPack'),
       sep,
       item('menu.import', 'io.import', 'Ctrl+I'),
       item('menu.export', 'io.export', 'Ctrl+E'),

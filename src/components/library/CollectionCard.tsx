@@ -43,8 +43,8 @@ export function CollectionCard({ collection }: { collection: LibraryCollection }
               e.preventDefault()
               setDragOver(false)
               const drop = readDrop(e)
-              if (drop?.kind === 'asset') moveAsset(drop.id, collection.id)
-              if (drop?.kind === 'collection' && drop.id !== collection.id) moveCollection(drop.id, collection.id)
+              if (drop?.kind === 'asset') drop.ids.forEach((a) => moveAsset(a, collection.id))
+              if (drop?.kind === 'collection' && drop.ids[0] !== collection.id) moveCollection(drop.ids[0]!, collection.id)
             }}
           >
             <span className="collection-card-icon">

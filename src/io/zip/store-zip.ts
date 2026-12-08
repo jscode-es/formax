@@ -79,3 +79,42 @@ export function createZip(entries: ZipEntry[]): Uint8Array {
   }
   return out
 }
+
+/**
+ * Reads a ZIP written with STORE (no compression), such as createZip's: entries from the central
+ * directory, CRC-checked. Compressed entries are rejected (ForMax never writes them).
+ */
+export function readZip(bytes: Uint8Array): ZipEntry[] {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  // End of central directory: last 22 bytes, or earlier when there is a comment.
+  let eocd = -1
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 0xffff); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i
+      break
+    }
+  }
+  if (eocd < 0) throw new Error('Not a ZIP file')
+  const count = view.getUint16(eocd + 10, true)
+  let p = view.getUint32(eocd + 16, true)
+  const dec = new TextDecoder()
+  const out: ZipEntry[] = []
+  for (let n = 0; n < count; n++) {
+    if (view.getUint32(p, true) !== 0x02014b50) throw new Error('Corrupt ZIP central directory')
+    const method = view.getUint16(p + 10, true)
+    const crc = view.getUint32(p + 16, true)
+    const size = view.getUint32(p + 20, true)
+    const nameLen = view.getUint16(p + 28, true)
+    const extraLen = view.getUint16(p + 30, true)
+    const commentLen = view.getUint16(p + 32, true)
+    const local = view.getUint32(p + 42, true)
+    const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen))
+    if (method !== 0) throw new Error(`Compressed ZIP entries are not supported: ${name}`)
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true)
+    const data = bytes.slice(start, start + size)
+    if (crc32(data) !== crc) throw new Error(`Corrupt ZIP entry: ${name}`)
+    out.push({ name, data })
+    p += 46 + nameLen + extraLen + commentLen
+  }
+  return out
+}

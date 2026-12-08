@@ -106,7 +106,8 @@
     "logs": "Aktivitätsprotokoll",
     "welcome": "Willkommen",
     "reportBug": "Fehler melden…",
-    "requestFeature": "Verbesserung vorschlagen…"
+    "requestFeature": "Verbesserung vorschlagen…",
+    "exportPack": "Projekt mit Bibliothek exportieren…"
   },
   "project": {
     "untitled": "Unbenannt",
@@ -119,7 +120,11 @@
     "saved": "Projekt „{{name}}“ gespeichert",
     "saveError": "Das Projekt konnte nicht gespeichert werden.",
     "noRecent": "Keine zuletzt geöffneten Projekte",
-    "clearRecent": "Liste leeren"
+    "clearRecent": "Liste leeren",
+    "packFilter": "ForMax-Projekt mit Bibliothek",
+    "packExported": "„{{name}}“ mit {{count}} Modellen seiner Bibliothek exportiert",
+    "packExportError": "Das Projekt konnte nicht mit seiner Bibliothek exportiert werden",
+    "packOpened": "„{{name}}“ mit seiner Bibliothek geöffnet. Speichere es, um es auf diesem Computer zu behalten."
   },
   "status": {
     "workspace": "Arbeitsbereich",
@@ -484,7 +489,6 @@
       "noObject": "Objekt und Hintergrund sind nicht unterscheidbar",
       "tooSmall": "Das Objekt nimmt nur einen kleinen Teil des Bildes ein"
     },
-    "prepOk": "Bild bereit",
     "busyImage": "Es wird bereits ein Bild gezeichnet: warte, bis es fertig ist.",
     "studio": {
       "model": "3D-Modell",
@@ -588,7 +592,11 @@
       "export": "Exportieren…",
       "delete": "Löschen",
       "moveTo": "Verschieben nach…",
-      "applyMaterial": "Auf Auswahl anwenden"
+      "applyMaterial": "Auf Auswahl anwenden",
+      "openMany": "{{count}} zur Szene hinzufügen",
+      "deleteMany": "{{count}} löschen",
+      "copyToGeneral": "Nach Allgemein kopieren",
+      "copyToProject": "Ins Projekt kopieren"
     },
     "noResults": "Keine Ergebnisse",
     "noResultsHint": "Versuche eine andere Suche oder entferne Filter.",
@@ -643,7 +651,20 @@
       "environments": "Umgebungen",
       "vehicles": "Fahrzeuge",
       "print": "3D-Druck"
-    }
+    },
+    "selected": "{{count}} ausgewählt",
+    "clearSelection": "Auswahl aufheben",
+    "deleteManyTitle": "{{count}} Modelle aus der Bibliothek löschen?",
+    "deleteManyDescription": "Ihre Dateien werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    "deletedMany": "{{count}} Modelle gelöscht",
+    "scope": {
+      "project": "Projekt",
+      "general": "Allgemein",
+      "projectHint": "Modelle dieses Projekts",
+      "generalHint": "Von allen Projekten geteilt: Modelle, Materialien und Stile"
+    },
+    "copiedToGeneral": "{{count}} nach Allgemein kopiert",
+    "copiedToProject": "{{count}} ins Projekt kopiert"
   },
   "options": {
     "activeObject": "Aktives Objekt",
@@ -1179,7 +1200,8 @@
     "addIkTarget": "IK-Ziel hinzufügen",
     "removeIkTarget": "IK-Ziel entfernen",
     "textureTransfer": "Textur übertragen",
-    "textureKeep": "Textur behalten"
+    "textureKeep": "Textur behalten",
+    "libraryInsert": "{{count}} aus der Bibliothek hinzufügen"
   },
   "outliner": {
     "title": "Szene",

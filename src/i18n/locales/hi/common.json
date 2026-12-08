@@ -106,7 +106,8 @@
     "logs": "गतिविधि लॉग",
     "welcome": "स्वागत",
     "reportBug": "बग रिपोर्ट करें…",
-    "requestFeature": "सुधार सुझाएँ…"
+    "requestFeature": "सुधार सुझाएँ…",
+    "exportPack": "लाइब्रेरी के साथ प्रोजेक्ट एक्सपोर्ट करें…"
   },
   "project": {
     "untitled": "बिना शीर्षक",
@@ -119,7 +120,11 @@
     "saved": "प्रोजेक्ट “{{name}}” सहेजा गया",
     "saveError": "प्रोजेक्ट सहेजा नहीं जा सका।",
     "noRecent": "कोई हाल का प्रोजेक्ट नहीं",
-    "clearRecent": "हाल की सूची साफ़ करें"
+    "clearRecent": "हाल की सूची साफ़ करें",
+    "packFilter": "लाइब्रेरी सहित ForMax प्रोजेक्ट",
+    "packExported": "“{{name}}” अपनी लाइब्रेरी के {{count}} मॉडल के साथ एक्सपोर्ट हुआ",
+    "packExportError": "प्रोजेक्ट को उसकी लाइब्रेरी के साथ एक्सपोर्ट नहीं किया जा सका",
+    "packOpened": "“{{name}}” अपनी लाइब्रेरी के साथ खुला। इसे इस कंप्यूटर पर रखने के लिए सेव करें।"
   },
   "status": {
     "workspace": "वर्कस्पेस",
@@ -484,7 +489,6 @@
       "noObject": "वस्तु पृष्ठभूमि से अलग नहीं दिखती",
       "tooSmall": "वस्तु इमेज का छोटा हिस्सा घेरती है"
     },
-    "prepOk": "इमेज तैयार",
     "busyImage": "एक छवि पहले से बन रही है: पूरा होने तक प्रतीक्षा करें।",
     "studio": {
       "model": "3D मॉडल",
@@ -588,7 +592,11 @@
       "export": "एक्सपोर्ट…",
       "delete": "हटाएँ",
       "moveTo": "यहाँ ले जाएँ…",
-      "applyMaterial": "चयन पर लागू करें"
+      "applyMaterial": "चयन पर लागू करें",
+      "openMany": "{{count}} को सीन में जोड़ें",
+      "deleteMany": "{{count}} हटाएँ",
+      "copyToGeneral": "सामान्य में कॉपी करें",
+      "copyToProject": "प्रोजेक्ट में कॉपी करें"
     },
     "noResults": "कोई परिणाम नहीं",
     "noResultsHint": "दूसरी खोज आज़माएँ या फ़िल्टर हटाएँ।",
@@ -643,7 +651,20 @@
       "environments": "परिवेश",
       "vehicles": "वाहन",
       "print": "3D प्रिंटिंग"
-    }
+    },
+    "selected": "{{count}} चुने गए",
+    "clearSelection": "चयन हटाएँ",
+    "deleteManyTitle": "लाइब्रेरी से {{count}} मॉडल हटाएँ?",
+    "deleteManyDescription": "उनकी फ़ाइलें हटा दी जाएँगी। इसे पूर्ववत नहीं किया जा सकता।",
+    "deletedMany": "{{count}} मॉडल हटाए गए",
+    "scope": {
+      "project": "प्रोजेक्ट",
+      "general": "सामान्य",
+      "projectHint": "इस प्रोजेक्ट के मॉडल",
+      "generalHint": "सभी प्रोजेक्ट में साझा: मॉडल, मटीरियल और स्टाइल"
+    },
+    "copiedToGeneral": "{{count}} सामान्य में कॉपी किए गए",
+    "copiedToProject": "{{count}} प्रोजेक्ट में कॉपी किए गए"
   },
   "options": {
     "activeObject": "सक्रिय ऑब्जेक्ट",
@@ -1179,7 +1200,8 @@
     "addIkTarget": "IK लक्ष्य जोड़ें",
     "removeIkTarget": "IK लक्ष्य हटाएँ",
     "textureTransfer": "टेक्सचर स्थानांतरित करें",
-    "textureKeep": "टेक्सचर रखें"
+    "textureKeep": "टेक्सचर रखें",
+    "libraryInsert": "लाइब्रेरी से {{count}} जोड़ें"
   },
   "outliner": {
     "title": "दृश्य",

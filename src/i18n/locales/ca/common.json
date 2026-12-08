@@ -106,7 +106,8 @@
     "logs": "Registre d'activitat",
     "welcome": "Benvinguda",
     "reportBug": "Informa d'un error…",
-    "requestFeature": "Suggereix una millora…"
+    "requestFeature": "Suggereix una millora…",
+    "exportPack": "Exporta el projecte amb biblioteca…"
   },
   "project": {
     "untitled": "Sense títol",
@@ -119,7 +120,11 @@
     "saved": "Projecte «{{name}}» desat",
     "saveError": "No s'ha pogut desar el projecte.",
     "noRecent": "No hi ha projectes recents",
-    "clearRecent": "Esborra la llista de recents"
+    "clearRecent": "Esborra la llista de recents",
+    "packFilter": "Projecte ForMax amb biblioteca",
+    "packExported": "«{{name}}» exportat amb {{count}} models de la seva biblioteca",
+    "packExportError": "No s'ha pogut exportar el projecte amb la seva biblioteca",
+    "packOpened": "«{{name}}» obert amb la seva biblioteca. Desa'l per conservar-lo en aquest equip."
   },
   "status": {
     "workspace": "Espai de treball",
@@ -484,7 +489,6 @@
       "noObject": "No es distingeix l'objecte del fons",
       "tooSmall": "L'objecte ocupa poc de la imatge"
     },
-    "prepOk": "Imatge a punt",
     "busyImage": "Ja s'està dibuixant una imatge: espera que acabi.",
     "studio": {
       "model": "Model 3D",
@@ -588,7 +592,11 @@
       "export": "Exporta…",
       "delete": "Elimina",
       "moveTo": "Mou a…",
-      "applyMaterial": "Aplica a la selecció"
+      "applyMaterial": "Aplica a la selecció",
+      "openMany": "Afegeix {{count}} a l'escena",
+      "deleteMany": "Elimina {{count}}",
+      "copyToGeneral": "Copia a General",
+      "copyToProject": "Copia al projecte"
     },
     "noResults": "Cap resultat",
     "noResultsHint": "Prova una altra cerca o treu els filtres.",
@@ -643,7 +651,20 @@
       "environments": "Entorns",
       "vehicles": "Vehicles",
       "print": "Impressió 3D"
-    }
+    },
+    "selected": "{{count}} seleccionats",
+    "clearSelection": "Treu la selecció",
+    "deleteManyTitle": "Vols eliminar {{count}} models de la biblioteca?",
+    "deleteManyDescription": "S'esborraran els seus fitxers. Aquesta acció no es pot desfer.",
+    "deletedMany": "{{count}} models eliminats",
+    "scope": {
+      "project": "Projecte",
+      "general": "General",
+      "projectHint": "Models d'aquest projecte",
+      "generalHint": "Compartida per tots els projectes: models, materials i estils"
+    },
+    "copiedToGeneral": "{{count}} copiats a General",
+    "copiedToProject": "{{count}} copiats al projecte"
   },
   "options": {
     "activeObject": "Objecte actiu",
@@ -1179,7 +1200,8 @@
     "addIkTarget": "Afegeix objectiu IK",
     "removeIkTarget": "Treu l'objectiu IK",
     "textureTransfer": "Transferir textura",
-    "textureKeep": "Mantenir textura"
+    "textureKeep": "Mantenir textura",
+    "libraryInsert": "Afegir {{count}} de la biblioteca"
   },
   "outliner": {
     "title": "Escena",
