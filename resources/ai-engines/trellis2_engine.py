@@ -87,25 +87,42 @@ def to_glb_space(xyz: np.ndarray) -> np.ndarray:
 AABB = [[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]]
 
 
-def remesh(vertices, faces, resolution: int, band: float = 1):
-    """Dual-contouring remesh, as o_voxel.postprocess.to_glb(remesh=True, remesh_band=1, remesh_project=0) does it."""
+def remesh(vertices, faces, resolution: int, budget: int, band: float = 1):
+    """
+    Dual-contouring remesh, as o_voxel.postprocess.to_glb(remesh=True, remesh_band=1, remesh_project=0)
+    does it, then a first simplification to 3x the budget, as its remesh path does with no BVH. The
+    raw remesh at 1024 has millions of faces: handing it whole to to_glb(remesh=False) builds a BVH
+    on it and can fill a 12 GB card, after which the driver spills to system RAM and the job crawls.
+    """
     import cumesh
 
+    t0 = time.time()
     m = cumesh.CuMesh()
     m.init(vertices.cuda(), faces.cuda())
     m.fill_holes(max_hole_perimeter=3e-2)
     v, f = m.read()
     aabb = torch.tensor(AABB, dtype=torch.float32, device=v.device)
     scale = (aabb[1] - aabb[0]).max().item()
-    return cumesh.remeshing.remesh_narrow_band_dc(
+    bvh = cumesh.cuBVH(v, f)
+    v, f = cumesh.remeshing.remesh_narrow_band_dc(
         v, f,
         center=aabb.mean(dim=0),
         scale=(resolution + 3 * band) / resolution * scale,
         resolution=resolution,
         band=band,
         project_back=0,
-        bvh=cumesh.cuBVH(v, f),
+        bvh=bvh,
     )
+    del bvh
+    raw = len(f)
+    m.init(v, f)
+    del v, f
+    m.simplify(budget * 3)
+    v, f = m.read()
+    del m
+    torch.cuda.empty_cache()
+    log(f"TRELLIS.2 remesh: {raw} → {len(f)} faces in {time.time() - t0:.1f} s")
+    return v, f
 
 
 def generate(job):
@@ -170,7 +187,8 @@ def generate(job):
     finally:
         _progress["report"] = None
     job.check()
-    vertices, mesh_faces = remesh(mesh.vertices, mesh.faces, res)
+    vertices, mesh_faces = remesh(mesh.vertices, mesh.faces, res, faces)
+    t_glb = time.time()
     # Decimate + UV + bake from the voxel attributes. remesh=False takes to_glb's staged path
     # (simplify, repair, fill holes, simplify, unify orientations): its remesh path simplifies in one
     # go with no cleanup, which tears the surface apart at app budgets (40 k faces, not 1 M).
@@ -186,9 +204,11 @@ def generate(job):
         texture_size=texture_size,
         remesh=False,
     )
+    log(f"TRELLIS.2 to_glb (clean, UV, bake): {time.time() - t_glb:.1f} s")
+    t_fill = time.time()
     filled = formax_trellis2.fix_texture_coverage(glb.visual.material)
     if filled:
-        log(f"TRELLIS.2: {filled} texels outside the voxel attributes inpainted")
+        log(f"TRELLIS.2: {filled} texels outside the voxel attributes inpainted in {time.time() - t_fill:.1f} s")
     peak = torch.cuda.max_memory_allocated() / 2**30
     log(f"BENCH trellis2 image: {time.time() - t0:.1f} s, peak VRAM {peak:.2f} GB, resolution {res}, steps {steps}, faces {len(glb.faces)}")
     job.check()
