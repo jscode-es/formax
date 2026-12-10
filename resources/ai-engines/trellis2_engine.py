@@ -102,7 +102,7 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     """
     Mesh, UVs and PBR textures from the decoded TRELLIS.2 output; o_voxel.postprocess.to_glb's steps,
     rearranged:
-    - dual-contouring remesh with project_back 0.9 (snapped onto the decoded surface);
+    - dual-contouring remesh (no project_back: it costs VRAM, and half a voxel at 1024 is invisible);
     - simplified in stages (10x, 3x, budget) with cleanup after each: one big step escalates
       cumesh's error threshold and folds the surface;
     - textures sampled on the decoded mesh, not on the simplified one, which is what to_glb does
@@ -116,7 +116,13 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     from flex_gemm.ops.grid_sample import grid_sample_3d
     from PIL import Image
 
+    def vram() -> str:
+        free, total = torch.cuda.mem_get_info()
+        return f"card VRAM {(total - free) / 2**30:.1f} GB"
+
     t0 = time.time()
+    torch.cuda.empty_cache()
+    log(f"TRELLIS.2 mesh: decoded {len(decoded.faces)} faces, {vram()}")
     aabb = torch.tensor(AABB, dtype=torch.float32, device="cuda")
     m = cumesh.CuMesh()
     m.init(decoded.vertices.cuda(), decoded.faces.cuda())
@@ -129,19 +135,22 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
         scale=(resolution + 3 * band) / resolution * (aabb[1] - aabb[0]).max().item(),
         resolution=resolution,
         band=band,
-        project_back=0.9,
+        project_back=0,
         bvh=ref_bvh,
     )
+    # The BVH is rebuilt for the bake: keeping it through the simplification of the raw remesh
+    # (millions of faces) is what pushes a 12 GB card over.
+    del ref_bvh
     raw = len(f)
     m.init(v, f)
     del v, f
-    free, total = torch.cuda.mem_get_info()
-    vram_used = (total - free) / 2**30
+    torch.cuda.empty_cache()
+    log(f"TRELLIS.2 mesh: remesh {raw} faces in {time.time() - t0:.1f} s, {vram()}")
     for target in (budget * 10, budget * 3, budget):
         m.simplify(target)
         _cleanup(m)
     m.unify_face_orientations()
-    log(f"TRELLIS.2 mesh: {raw} → {m.num_faces} faces in {time.time() - t0:.1f} s, card VRAM after remesh {vram_used:.1f} GB")
+    log(f"TRELLIS.2 mesh: {m.num_faces} faces in {time.time() - t0:.1f} s, {vram()}")
 
     t1 = time.time()
     out_v, out_f, out_uv, vmaps = m.uv_unwrap(
@@ -153,6 +162,7 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     out_n = m.read_vertex_normals()[vmaps]
     del m
     torch.cuda.empty_cache()
+    ref_bvh = cumesh.cuBVH(ref_v, ref_f)
 
     size = texture_size
     ctx = dr.RasterizeCudaContext()
@@ -204,7 +214,7 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     verts[:, 1], verts[:, 2] = verts[:, 2], -verts[:, 1].copy()
     normals[:, 1], normals[:, 2] = normals[:, 2], -normals[:, 1].copy()
     uv[:, 1] = 1 - uv[:, 1]
-    log(f"TRELLIS.2 UV + bake {size}px: {time.time() - t1:.1f} s, {filled} texels inpainted")
+    log(f"TRELLIS.2 UV + bake {size}px: {time.time() - t1:.1f} s, {filled} texels inpainted, {vram()}")
     return trimesh.Trimesh(
         vertices=verts,
         faces=out_f.cpu().numpy(),
