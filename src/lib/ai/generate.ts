@@ -406,7 +406,9 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
       octreeResolution: Number(opt('octree', '384')),
       texture: bakeDetail ? false : wantTexture,
       faceCount: bakeDetail ? BAKE_DETAIL_FACES : opt('faceLimit', 40000),
-      textureSize: Number(opt('atlasResolution', '1024')),
+      // Shape Max 2 bakes from a 1024³ voxel volume: a 1024 px atlas throws that detail away, and
+      // 2048 px costs it well under 1 GB of VRAM.
+      textureSize: provider.id === 'trellis2' ? Math.max(2048, Number(opt('atlasResolution', '1024'))) : Number(opt('atlasResolution', '1024')),
       // FlashVDM (ADR 0043): only ForMax Shape Medium reads it.
       ...(provider.id === 'hunyuan3d' ? { fast: opt('fastShape', true) } : {}),
       // ForMax Shape Max 2 (TRELLIS.2, ADR 0046): its own resolution and steps (12 by default, per sampler).

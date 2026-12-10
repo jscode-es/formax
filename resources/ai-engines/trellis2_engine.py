@@ -87,42 +87,131 @@ def to_glb_space(xyz: np.ndarray) -> np.ndarray:
 AABB = [[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]]
 
 
-def remesh(vertices, faces, resolution: int, budget: int, band: float = 1):
+def _cleanup(m) -> None:
+    m.remove_duplicate_faces()
+    m.remove_degenerate_faces()
+    # Deleting the extra faces of a non-manifold edge keeps the surface closed; cumesh's
+    # repair_non_manifold_edges splits vertices instead, which leaves cracks in the shading.
+    m.remove_non_manifold_faces()
+    m.remove_small_connected_components(1e-5)
+    m.fill_holes(max_hole_perimeter=3e-2)
+    m.remove_unreferenced_vertices()
+
+
+def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: int, band: float = 1):
     """
-    Dual-contouring remesh, as o_voxel.postprocess.to_glb(remesh=True, remesh_band=1, remesh_project=0)
-    does it, then a first simplification to 3x the budget, as its remesh path does with no BVH. The
-    raw remesh at 1024 has millions of faces: handing it whole to to_glb(remesh=False) builds a BVH
-    on it and can fill a 12 GB card, after which the driver spills to system RAM and the job crawls.
+    Mesh, UVs and PBR textures from the decoded TRELLIS.2 output; o_voxel.postprocess.to_glb's steps,
+    rearranged:
+    - dual-contouring remesh with project_back 0.9 (snapped onto the decoded surface);
+    - simplified in stages (10x, 3x, budget) with cleanup after each: one big step escalates
+      cumesh's error threshold and folds the surface;
+    - textures sampled on the decoded mesh, not on the simplified one, which is what to_glb does
+      with the mesh it is given.
     """
+    import cv2
     import cumesh
+    import nvdiffrast.torch as dr
+    import trimesh
+    import trimesh.visual
+    from flex_gemm.ops.grid_sample import grid_sample_3d
+    from PIL import Image
 
     t0 = time.time()
+    aabb = torch.tensor(AABB, dtype=torch.float32, device="cuda")
     m = cumesh.CuMesh()
-    m.init(vertices.cuda(), faces.cuda())
+    m.init(decoded.vertices.cuda(), decoded.faces.cuda())
     m.fill_holes(max_hole_perimeter=3e-2)
-    v, f = m.read()
-    aabb = torch.tensor(AABB, dtype=torch.float32, device=v.device)
-    scale = (aabb[1] - aabb[0]).max().item()
-    bvh = cumesh.cuBVH(v, f)
+    ref_v, ref_f = m.read()
+    ref_bvh = cumesh.cuBVH(ref_v, ref_f)
     v, f = cumesh.remeshing.remesh_narrow_band_dc(
-        v, f,
+        ref_v, ref_f,
         center=aabb.mean(dim=0),
-        scale=(resolution + 3 * band) / resolution * scale,
+        scale=(resolution + 3 * band) / resolution * (aabb[1] - aabb[0]).max().item(),
         resolution=resolution,
         band=band,
-        project_back=0,
-        bvh=bvh,
+        project_back=0.9,
+        bvh=ref_bvh,
     )
-    del bvh
     raw = len(f)
     m.init(v, f)
     del v, f
-    m.simplify(budget * 3)
-    v, f = m.read()
+    free, total = torch.cuda.mem_get_info()
+    vram_used = (total - free) / 2**30
+    for target in (budget * 10, budget * 3, budget):
+        m.simplify(target)
+        _cleanup(m)
+    m.unify_face_orientations()
+    log(f"TRELLIS.2 mesh: {raw} → {m.num_faces} faces in {time.time() - t0:.1f} s, card VRAM after remesh {vram_used:.1f} GB")
+
+    t1 = time.time()
+    out_v, out_f, out_uv, vmaps = m.uv_unwrap(
+        compute_charts_kwargs={"threshold_cone_half_angle_rad": np.radians(90.0), "refine_iterations": 0, "global_iterations": 1, "smooth_strength": 1},
+        return_vmaps=True,
+    )
+    out_v, out_f, out_uv, vmaps = out_v.cuda(), out_f.cuda(), out_uv.cuda(), vmaps.cuda()
+    m.compute_vertex_normals()
+    out_n = m.read_vertex_normals()[vmaps]
     del m
     torch.cuda.empty_cache()
-    log(f"TRELLIS.2 remesh: {raw} → {len(f)} faces in {time.time() - t0:.1f} s")
-    return v, f
+
+    size = texture_size
+    ctx = dr.RasterizeCudaContext()
+    uvs = torch.cat([out_uv * 2 - 1, torch.zeros_like(out_uv[:, :1]), torch.ones_like(out_uv[:, :1])], dim=-1).unsqueeze(0)
+    rast = torch.zeros((1, size, size, 4), device="cuda", dtype=torch.float32)
+    for i in range(0, out_f.shape[0], 100_000):
+        chunk, _ = dr.rasterize(ctx, uvs, out_f[i:i + 100_000], resolution=[size, size])
+        hit = chunk[..., 3:4] > 0
+        chunk[..., 3:4] += i
+        rast = torch.where(hit, chunk, rast)
+    mask = rast[0, ..., 3] > 0
+    pos = dr.interpolate(out_v.unsqueeze(0), rast, out_f)[0][0][mask]
+    _, face_id, uvw = ref_bvh.unsigned_distance(pos, return_uvw=True)
+    pos = (ref_v[ref_f[face_id.long()]] * uvw.unsqueeze(-1)).sum(dim=1)
+    coords = decoded.coords
+    channels = decoded.attrs.shape[1]
+    attrs = torch.zeros(size, size, channels, device="cuda")
+    attrs[mask] = grid_sample_3d(
+        decoded.attrs,
+        torch.cat([torch.zeros_like(coords[:, :1]), coords], dim=-1),
+        shape=torch.Size([1, channels, resolution, resolution, resolution]),
+        grid=((pos - aabb[0]) * resolution).reshape(1, -1, 3),
+        mode="trilinear",
+    )
+    del ref_bvh, ref_v, ref_f, rast, pos
+
+    def channel(name):
+        return np.clip(attrs[..., attr_layout[name]].cpu().numpy() * 255, 0, 255).astype(np.uint8)
+
+    outside = (~mask).cpu().numpy().astype(np.uint8)
+    base_color = cv2.inpaint(channel("base_color"), outside, 3, cv2.INPAINT_TELEA)
+    metallic = cv2.inpaint(channel("metallic"), outside, 1, cv2.INPAINT_TELEA)[..., None]
+    roughness = cv2.inpaint(channel("roughness"), outside, 1, cv2.INPAINT_TELEA)[..., None]
+    alpha = cv2.inpaint(channel("alpha"), outside, 1, cv2.INPAINT_TELEA)[..., None]
+    material = trimesh.visual.material.PBRMaterial(
+        baseColorTexture=Image.fromarray(np.concatenate([base_color, alpha], axis=-1)),
+        baseColorFactor=np.array([255, 255, 255, 255], dtype=np.uint8),
+        metallicRoughnessTexture=Image.fromarray(np.concatenate([np.zeros_like(metallic), roughness, metallic], axis=-1)),
+        metallicFactor=1.0,
+        roughnessFactor=1.0,
+        alphaMode="OPAQUE",
+        doubleSided=True,
+    )
+    filled = formax_trellis2.fix_texture_coverage(material)
+
+    verts = out_v.cpu().numpy()
+    normals = out_n.cpu().numpy()
+    uv = out_uv.cpu().numpy()
+    verts[:, 1], verts[:, 2] = verts[:, 2], -verts[:, 1].copy()
+    normals[:, 1], normals[:, 2] = normals[:, 2], -normals[:, 1].copy()
+    uv[:, 1] = 1 - uv[:, 1]
+    log(f"TRELLIS.2 UV + bake {size}px: {time.time() - t1:.1f} s, {filled} texels inpainted")
+    return trimesh.Trimesh(
+        vertices=verts,
+        faces=out_f.cpu().numpy(),
+        vertex_normals=normals,
+        process=False,
+        visual=trimesh.visual.TextureVisuals(uv=uv, material=material),
+    )
 
 
 def generate(job):
@@ -187,28 +276,7 @@ def generate(job):
     finally:
         _progress["report"] = None
     job.check()
-    vertices, mesh_faces = remesh(mesh.vertices, mesh.faces, res, faces)
-    t_glb = time.time()
-    # Decimate + UV + bake from the voxel attributes. remesh=False takes to_glb's staged path
-    # (simplify, repair, fill holes, simplify, unify orientations): its remesh path simplifies in one
-    # go with no cleanup, which tears the surface apart at app budgets (40 k faces, not 1 M).
-    glb = o_voxel.postprocess.to_glb(
-        vertices=vertices,
-        faces=mesh_faces,
-        attr_volume=mesh.attrs,
-        coords=mesh.coords,
-        attr_layout=pipeline.pbr_attr_layout,
-        grid_size=res,
-        aabb=AABB,
-        decimation_target=faces,
-        texture_size=texture_size,
-        remesh=False,
-    )
-    log(f"TRELLIS.2 to_glb (clean, UV, bake): {time.time() - t_glb:.1f} s")
-    t_fill = time.time()
-    filled = formax_trellis2.fix_texture_coverage(glb.visual.material)
-    if filled:
-        log(f"TRELLIS.2: {filled} texels outside the voxel attributes inpainted in {time.time() - t_fill:.1f} s")
+    glb = build_glb(mesh, pipeline.pbr_attr_layout, res, faces, texture_size)
     peak = torch.cuda.max_memory_allocated() / 2**30
     log(f"BENCH trellis2 image: {time.time() - t0:.1f} s, peak VRAM {peak:.2f} GB, resolution {res}, steps {steps}, faces {len(glb.faces)}")
     job.check()
