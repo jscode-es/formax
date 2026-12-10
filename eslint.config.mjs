@@ -16,5 +16,5 @@ export default defineConfig([
     files: ['src/lib/notify/toast.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'dist-electron/**', 'release/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'dist-electron/**', 'release/**', 'next-env.d.ts', 'public/draco/**']),
 ])

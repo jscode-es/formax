@@ -27,3 +27,11 @@ cdn-out/
 
 # Translation staging (scripts/i18n/build-locale.py)
 .i18n-tmp/
+
+# Local AI agent config and outputs (Codex CLI, Claude sessions)
+.codex/
+Claude outputs/
+
+# Python virtual environments
+.venv/
+venv/
