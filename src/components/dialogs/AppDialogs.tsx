@@ -6,6 +6,7 @@ import { useDialogStore } from '@/stores/dialog-store'
 import { CommandPalette } from './CommandPalette'
 import { UnsavedChangesDialog } from './UnsavedChangesDialog'
 import { ModelsDialog } from './ModelsDialog'
+import { CompareSettingsDialog } from './CompareSettingsDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { VersionsDialog } from './VersionsDialog'
 import { AboutDialog } from './AboutDialog'
@@ -91,6 +92,7 @@ export function AppDialogs() {
       <PromptDialog />
       <VersionsDialog />
       <ModelsDialog />
+      <CompareSettingsDialog />
       <SettingsDialog />
       <DocsDialog />
       <ShortcutsDialog />

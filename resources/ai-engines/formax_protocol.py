@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import threading
+import time
 import queue
 
 GENERATION_STAGES = ("preprocess", "condition", "structure", "latent", "decode", "mesh", "texture", "done")
@@ -88,6 +89,29 @@ class Job:
         return [Image.open(BytesIO(base64.b64decode(i["data"]))).convert("RGBA") for i in imgs]
 
 
+def _reset_peak_vram() -> None:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+    except Exception:  # noqa: BLE001 — engines without torch or CUDA report no memory
+        pass
+
+
+def _peak_vram_gb():
+    """Peak memory PyTorch allocated on any GPU during the job (GB), or None without CUDA."""
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return None
+        peak = max(torch.cuda.max_memory_allocated(i) for i in range(torch.cuda.device_count()))
+        return round(peak / 1024**3, 2)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def serve(generate) -> None:
     """Main loop: `generate(job) -> bytes (GLB)`. Requests run one at a time; cancel is read concurrently."""
     jobs: "queue.Queue[Job]" = queue.Queue()
@@ -118,8 +142,12 @@ def serve(generate) -> None:
         job = jobs.get()
         try:
             job.check()
+            started = time.time()
+            _reset_peak_vram()
             glb = generate(job)
             job.check()
+            # Time and peak GPU memory of the job (AI › Compare settings, B19.0.3); never blocks the result.
+            send({"type": "stats", "jobId": job.id, "seconds": round(time.time() - started, 2), "peakVramGb": _peak_vram_gb()})
             send({"type": "stage", "jobId": job.id, "stage": "done", "progress": None})
             send({"type": "result", "jobId": job.id, "glb": base64.b64encode(glb).decode("ascii")})
         except Cancelled:

@@ -864,6 +864,7 @@
       "modifierStack": "Aldatzaileen pila",
       "generateTexture": "Sortu testura",
       "manageModels": "Kudeatu ereduak…",
+      "compareSettings": "Konparatu ezarpenak…",
       "bevelWidth": "Alakaren zabalera",
       "angleLimit": "Angelu-muga",
       "symmetryX": "X ardatza",
@@ -2747,5 +2748,35 @@
     "noSource": "Ez dago transferitzeko UVdun testura-maparik.",
     "jobLabel": "{{name}}-ren testura transferitu",
     "transferred": "Testura «{{name}}»-ren sare berrira transferitu da."
+  },
+  "aiBench": {
+    "title": "Konparatu ezarpenak",
+    "description": "Irudi bera sortzen du ezarpen bakoitzarekin, bata bestearen atzetik, eszenan errenkadan. Eredu bakoitza GLB gisa gordetzen da aukeratzen duzun karpetan, ezarpenak, denbora eta memoria jasotzen dituen runs.json batekin.",
+    "imageFrom": "Irudia: {{name}}",
+    "needImage": "Gehitu lehenik irudi bat Ikuspegi bakarra edo Ikuspegi anitza fitxan: konparazioak hura erabiltzen du.",
+    "pickOne": "Aukeratu ezarpen bat gutxienez.",
+    "pickFolder": "Konparaziorako karpeta",
+    "configsLabel": "Konparatzeko ezarpenak",
+    "notInstalled": "{{name}} ez dago instalatuta",
+    "painter": "Testura",
+    "painters": {
+      "none": "Bat ere ez",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "Pasaldi bakoitzak IA panelaren hazia eta irudi-prestaketa erabiltzen ditu. Hainbat minutu iraun dezake ezarpen bakoitzeko; lanen paneletik ezeztatzen da.",
+    "start": "Konparatu ({{count}})",
+    "collection": "Konparazioa {{time}}",
+    "done": "Konparazioa amaituta: {{done}}/{{total}} ezarpen. Hemen gordeta: {{folder}}",
+    "textureCancelled": "Ez da testura aplikatu",
+    "configs": {
+      "medium-fast": "Shape Medium · azkarra",
+      "medium-quality": "Shape Medium · 50 urrats, octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 urrats, CFG 7",
+      "ultra": "Shape Ultra · 50 urrats, octree 512"
+    }
   }
 }

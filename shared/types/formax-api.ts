@@ -30,6 +30,8 @@ export interface OpenDialogOptions {
   title?: string
   filters?: FileFilter[]
   multiple?: boolean
+  /** Pick a folder instead of files: the app may then write files inside it (AI › Compare settings). */
+  directory?: boolean
 }
 
 export interface SaveDialogOptions {

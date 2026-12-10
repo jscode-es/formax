@@ -864,6 +864,7 @@
       "modifierStack": "मॉडिफ़ायर स्टैक",
       "generateTexture": "टेक्सचर जनरेट करें",
       "manageModels": "मॉडल प्रबंधित करें…",
+      "compareSettings": "सेटिंग्स की तुलना करें…",
       "bevelWidth": "बेवेल चौड़ाई",
       "angleLimit": "कोण सीमा",
       "symmetryX": "X अक्ष",
@@ -2747,5 +2748,35 @@
     "noSource": "स्थानांतरित करने के लिए UV वाले टेक्सचर नहीं हैं।",
     "jobLabel": "{{name}} का टेक्सचर स्थानांतरित करें",
     "transferred": "टेक्सचर “{{name}}” के नए मेश पर स्थानांतरित हुआ।"
+  },
+  "aiBench": {
+    "title": "सेटिंग्स की तुलना करें",
+    "description": "एक ही छवि को हर सेटिंग के साथ एक के बाद एक बनाता है और दृश्य में एक पंक्ति में रखता है। हर मॉडल आपके चुने फ़ोल्डर में GLB के रूप में सहेजा जाता है, साथ में एक runs.json जिसमें उसकी सेटिंग्स, समय और मेमोरी दर्ज होती है।",
+    "imageFrom": "छवि: {{name}}",
+    "needImage": "पहले \"एक दृश्य\" या \"बहु-दृश्य\" में एक छवि जोड़ें: तुलना उसी का उपयोग करती है।",
+    "pickOne": "कम से कम एक सेटिंग चुनें।",
+    "pickFolder": "तुलना के लिए फ़ोल्डर",
+    "configsLabel": "तुलना की जाने वाली सेटिंग्स",
+    "notInstalled": "{{name}} इंस्टॉल नहीं है",
+    "painter": "टेक्सचर",
+    "painters": {
+      "none": "कोई नहीं",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "हर रन AI पैनल का सीड और छवि की तैयारी उपयोग करता है। हर सेटिंग में कई मिनट लग सकते हैं; इसे जॉब पैनल से रद्द किया जा सकता है।",
+    "start": "तुलना करें ({{count}})",
+    "collection": "तुलना {{time}}",
+    "done": "तुलना पूरी हुई: {{total}} में से {{done}} सेटिंग्स। {{folder}} में सहेजी गई",
+    "textureCancelled": "टेक्सचर लागू नहीं हुआ",
+    "configs": {
+      "medium-fast": "Shape Medium · तेज़",
+      "medium-quality": "Shape Medium · 50 चरण, octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 चरण, CFG 7",
+      "ultra": "Shape Ultra · 50 चरण, octree 512"
+    }
   }
 }

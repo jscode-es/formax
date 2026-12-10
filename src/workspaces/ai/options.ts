@@ -28,6 +28,8 @@ export const aiOptions: OptionsDefinition = {
         { id: 'shapeResolution', type: 'select', default: '1024', choices: [lit('512'), lit('1024'), lit('1536')], helpKey: 'options.help.shapeResolution', showIf: { field: 'aiShapeModel', is: ['trellis2'] } },
         { id: 'trellis2Steps', type: 'number', default: 12, min: 4, max: 50, helpKey: 'options.help.trellis2Steps', showIf: { field: 'aiShapeModel', is: ['trellis2'] } },
         { id: 'seed', type: 'number', default: 42, min: 0 },
+        // B19.0.3: the same image with several settings, to compare models, steps and painters.
+        { id: 'compareSettings', type: 'button', command: 'ai.compare', variant: 'outline' },
       ],
     },
     {

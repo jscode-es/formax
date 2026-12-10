@@ -7,6 +7,9 @@ import { z } from 'zod'
  *
  *   app → engine:  { "type": "generate", "jobId", ...request }  |  { "type": "cancel", "jobId" }
  *   engine → app:  { "type": "ready" } | GenerationEvent (with jobId)
+ *
+ * Just before its result, an engine may send { "type": "stats", "jobId", "seconds", "peakVramGb" }:
+ * time inside the engine and peak GPU memory of the job (AI › Compare settings, B19.0.3).
  */
 export const GENERATION_STAGES = ['preprocess', 'condition', 'structure', 'latent', 'decode', 'mesh', 'texture', 'done'] as const
 export type GenerationStage = (typeof GENERATION_STAGES)[number]
@@ -31,12 +34,14 @@ const imageEvent = z.object({
   mime: z.enum(['image/png', 'image/jpeg']),
   data: z.string().max(60_000_000),
 })
+/** Time spent inside the engine on one job and the peak GPU memory PyTorch used (null without CUDA). */
+const statsEvent = z.object({ type: z.literal('stats'), jobId: z.string(), seconds: z.number().min(0), peakVramGb: z.number().min(0).nullable() })
 const resultEvent = z.object({ type: z.literal('result'), jobId: z.string(), glb: z.string().max(400_000_000) })
 const errorEvent = z.object({ type: z.literal('error'), jobId: z.string(), message: z.string().max(4000) })
 const readyEvent = z.object({ type: z.literal('ready') })
 const logEvent = z.object({ type: z.literal('log'), message: z.string().max(4000) })
 
-export const engineMessageSchema = z.discriminatedUnion('type', [stageEvent, pointsEvent, imageEvent, resultEvent, errorEvent, readyEvent, logEvent])
+export const engineMessageSchema = z.discriminatedUnion('type', [stageEvent, pointsEvent, imageEvent, statsEvent, resultEvent, errorEvent, readyEvent, logEvent])
 export type EngineMessage = z.infer<typeof engineMessageSchema>
 
 /** Decoded events forwarded to the renderer (binary as typed arrays). */
@@ -44,6 +49,7 @@ export type GenerationEvent =
   | { type: 'stage'; jobId: string; stage: GenerationStage; progress: number | null }
   | { type: 'points'; jobId: string; source: 'voxels' | 'gaussians' | 'surface'; positions: Float32Array; colors?: Float32Array; resolution?: number }
   | { type: 'image'; jobId: string; role: 'reference'; mime: 'image/png' | 'image/jpeg'; data: Uint8Array }
+  | { type: 'stats'; jobId: string; seconds: number; peakVramGb: number | null }
 
 /** Parses one stdout line. Returns null for blank / non-JSON lines (library noise), throws on invalid protocol messages. */
 export function parseEngineLine(line: string): EngineMessage | null {
@@ -73,7 +79,7 @@ export function decodeBytes(b64: string): Uint8Array {
 
 /** Converts a validated protocol message into a renderer event (or null if it is not one). */
 export function toGenerationEvent(msg: EngineMessage): GenerationEvent | null {
-  if (msg.type === 'stage') return msg
+  if (msg.type === 'stage' || msg.type === 'stats') return msg
   if (msg.type === 'image') return { type: 'image', jobId: msg.jobId, role: msg.role, mime: msg.mime, data: decodeBytes(msg.data) }
   if (msg.type === 'points') {
     const positions = decodeF32(msg.positions)

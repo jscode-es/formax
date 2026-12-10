@@ -12,6 +12,8 @@ import type { RecentProject } from '../../../shared/types/formax-api'
  *  - the app data folder (userData).
  */
 const granted = new Set<string>()
+/** Folders the user chose in a folder dialog: files inside them may be read and written. */
+const grantedDirs = new Set<string>()
 const normalize = (p: string) => path.resolve(p)
 const grant = (p: string) => granted.add(normalize(p))
 const isInside = (child: string, parent: string) => {
@@ -21,7 +23,7 @@ const isInside = (child: string, parent: string) => {
 
 function assertAllowed(p: string): string {
   const abs = normalize(p)
-  if (granted.has(abs) || isInside(abs, app.getPath('userData'))) return abs
+  if (granted.has(abs) || isInside(abs, app.getPath('userData')) || [...grantedDirs].some((dir) => isInside(abs, dir))) return abs
   throw new Error('Access denied: path was not chosen by the user')
 }
 
@@ -43,7 +45,7 @@ async function writeRecent(list: RecentProject[]): Promise<void> {
 }
 
 const filtersSchema = z.array(z.object({ name: z.string().max(100), extensions: z.array(z.string().max(20)).max(30) })).max(20).optional()
-const openSchema = z.object({ title: z.string().max(200).optional(), filters: filtersSchema, multiple: z.boolean().optional() })
+const openSchema = z.object({ title: z.string().max(200).optional(), filters: filtersSchema, multiple: z.boolean().optional(), directory: z.boolean().optional() })
 const saveSchema = z.object({
   title: z.string().max(200).optional(),
   defaultPath: z.string().max(1000).optional(),
@@ -59,14 +61,13 @@ export function registerFsHandlers(): void {
   ipcMain.handle(IpcChannels.fsOpenDialog, async (e, raw: unknown) => {
     const opts = openSchema.parse(raw)
     const win = windowOf(e)
-    const dialogOptions = {
-      title: opts.title,
-      filters: opts.filters,
-      properties: (opts.multiple ? ['openFile', 'multiSelections'] : ['openFile']) as ('openFile' | 'multiSelections')[],
-    }
+    type Property = 'openFile' | 'openDirectory' | 'createDirectory' | 'multiSelections'
+    const properties: Property[] = opts.directory ? ['openDirectory', 'createDirectory'] : opts.multiple ? ['openFile', 'multiSelections'] : ['openFile']
+    const dialogOptions = { title: opts.title, ...(opts.directory ? {} : { filters: opts.filters }), properties }
     const result = win ? await dialog.showOpenDialog(win, dialogOptions) : await dialog.showOpenDialog(dialogOptions)
     if (result.canceled) return []
-    result.filePaths.forEach(grant)
+    if (opts.directory) result.filePaths.forEach((dir) => grantedDirs.add(normalize(dir)))
+    else result.filePaths.forEach(grant)
     return result.filePaths
   })
 

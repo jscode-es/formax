@@ -840,6 +840,7 @@
       "modifierStack": "Modifier stack",
       "generateTexture": "Generate texture",
       "manageModels": "Manage models…",
+      "compareSettings": "Compare settings…",
       "bevelWidth": "Bevel width",
       "angleLimit": "Angle limit",
       "symmetryX": "X axis",
@@ -2651,5 +2652,35 @@
     "noSource": "There are no texture maps with UVs to transfer.",
     "jobLabel": "Transfer texture of {{name}}",
     "transferred": "Texture transferred to the new mesh of “{{name}}”."
+  },
+  "aiBench": {
+    "title": "Compare settings",
+    "description": "Generates the same image with each setting, one after another, in a row in the scene. Each model is saved as a GLB in a folder you choose, with a runs.json that records its settings, time and memory.",
+    "imageFrom": "Image: {{name}}",
+    "needImage": "Add an image in One view or Multiview first: the comparison uses it.",
+    "pickOne": "Pick at least one setting.",
+    "pickFolder": "Folder for the comparison",
+    "configsLabel": "Settings to compare",
+    "notInstalled": "{{name}} is not installed",
+    "painter": "Texture",
+    "painters": {
+      "none": "None",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "Each run uses the seed and the image preparation of the AI panel. It can take several minutes per setting; you can cancel it in the jobs panel.",
+    "start": "Compare ({{count}})",
+    "collection": "Comparison {{time}}",
+    "done": "Comparison finished: {{done}} of {{total}} settings. Saved in {{folder}}",
+    "textureCancelled": "Texture not applied",
+    "configs": {
+      "medium-fast": "Shape Medium · fast",
+      "medium-quality": "Shape Medium · 50 steps, octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 steps, CFG 7",
+      "ultra": "Shape Ultra · 50 steps, octree 512"
+    }
   }
 }

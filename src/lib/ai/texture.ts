@@ -133,6 +133,8 @@ export interface TextureOptions {
   redraw?: boolean
   /** A person clicked: dialogs and notices. False for agent tools. */
   interactive: boolean
+  /** Painter to use instead of AI › Texture model (AI › Compare settings). */
+  painter?: string
 }
 
 /** AI › Texture: textures the active mesh with the reference image (Hunyuan3D-2 Paint). */
@@ -192,7 +194,7 @@ export async function textureNode(opts: TextureOptions): Promise<TextureOutcome>
     return { key: m?.status.state === 'outdated' ? 'aiModels.needsUpdate' : 'aiModels.installFirst', params: { name: m?.info.name ?? fallback } }
   }
   // Who paints: the local Hunyuan3D-2 Paint, or a cloud service with the user's key (ADR 0023).
-  const choice = opt<string>('aiTextureModel', TEXTURE_MODEL)
+  const choice = opts.painter ?? opt<string>('aiTextureModel', TEXTURE_MODEL)
   const cloud = isRemoteTextureProvider(choice) ? { id: choice, name: getProvider(choice).name } : null
   const localPainter: LocalPainter = choice in LOCAL_PAINTERS ? (choice as LocalPainter) : 'trellis2-texture'
   let painterName: string

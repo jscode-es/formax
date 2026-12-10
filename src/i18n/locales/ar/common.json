@@ -864,6 +864,7 @@
       "modifierStack": "مكدس المعدِّلات",
       "generateTexture": "توليد خامة",
       "manageModels": "إدارة النماذج…",
+      "compareSettings": "مقارنة الإعدادات…",
       "bevelWidth": "عرض الشطف",
       "angleLimit": "حد الزاوية",
       "symmetryX": "المحور X",
@@ -2747,5 +2748,35 @@
     "noSource": "لا توجد خرائط إكساء ذات UV لنقلها.",
     "jobLabel": "نقل إكساء {{name}}",
     "transferred": "نُقل الإكساء إلى الشبكة الجديدة لـ«{{name}}»."
+  },
+  "aiBench": {
+    "title": "مقارنة الإعدادات",
+    "description": "ينشئ الصورة نفسها بكل إعداد، واحدًا تلو الآخر، في صف داخل المشهد. يُحفظ كل نموذج بصيغة GLB في المجلد الذي تختاره، مع ملف runs.json يسجّل إعداداته والوقت والذاكرة.",
+    "imageFrom": "الصورة: {{name}}",
+    "needImage": "أضف أولًا صورة في «منظر واحد» أو «عدة مناظر»: تستخدمها المقارنة.",
+    "pickOne": "اختر إعدادًا واحدًا على الأقل.",
+    "pickFolder": "مجلد المقارنة",
+    "configsLabel": "الإعدادات المراد مقارنتها",
+    "notInstalled": "{{name}} غير مثبّت",
+    "painter": "الخامة",
+    "painters": {
+      "none": "بلا",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "يستخدم كل تشغيل البذرة وتحضير الصورة من لوحة الذكاء الاصطناعي. قد يستغرق عدة دقائق لكل إعداد، ويمكن إلغاؤه من لوحة المهام.",
+    "start": "مقارنة ({{count}})",
+    "collection": "مقارنة {{time}}",
+    "done": "اكتملت المقارنة: {{done}} من {{total}} إعدادات. حُفظت في {{folder}}",
+    "textureCancelled": "لم تُطبَّق الخامة",
+    "configs": {
+      "medium-fast": "Shape Medium · سريع",
+      "medium-quality": "Shape Medium · 50 خطوة، octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 خطوة, CFG 7",
+      "ultra": "Shape Ultra · 50 خطوة, octree 512"
+    }
   }
 }

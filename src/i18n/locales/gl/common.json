@@ -864,6 +864,7 @@
       "modifierStack": "Pila de modificadores",
       "generateTexture": "Xerar a textura",
       "manageModels": "Xestionar modelos…",
+      "compareSettings": "Comparar configuracións…",
       "bevelWidth": "Largura do bisel",
       "angleLimit": "Límite de ángulo",
       "symmetryX": "Eixe X",
@@ -2747,5 +2748,35 @@
     "noSource": "Non hai mapas de textura con UV que transferir.",
     "jobLabel": "Transferir a textura de {{name}}",
     "transferred": "Textura transferida á malla nova de «{{name}}»."
+  },
+  "aiBench": {
+    "title": "Comparar configuracións",
+    "description": "Xera a mesma imaxe con cada configuración, unha tras outra, en fila na escena. Cada modelo gárdase como GLB no cartafol que escollas, cun runs.json que anota os seus axustes, o tempo e a memoria.",
+    "imageFrom": "Imaxe: {{name}}",
+    "needImage": "Engade antes unha imaxe en Unha vista ou Multivista: a comparación usa esa.",
+    "pickOne": "Escolle polo menos unha configuración.",
+    "pickFolder": "Cartafol para a comparación",
+    "configsLabel": "Configuracións que comparar",
+    "notInstalled": "{{name}} non está instalado",
+    "painter": "Textura",
+    "painters": {
+      "none": "Ningunha",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "Cada pasada usa a semente e a preparación de imaxe do panel de IA. Pode tardar varios minutos por configuración; cancélase desde o panel de traballos.",
+    "start": "Comparar ({{count}})",
+    "collection": "Comparación {{time}}",
+    "done": "Comparación rematada: {{done}} de {{total}} configuracións. Gardada en {{folder}}",
+    "textureCancelled": "Non se aplicou a textura",
+    "configs": {
+      "medium-fast": "Shape Medium · rápido",
+      "medium-quality": "Shape Medium · 50 pasos, octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 pasos, CFG 7",
+      "ultra": "Shape Ultra · 50 pasos, octree 512"
+    }
   }
 }

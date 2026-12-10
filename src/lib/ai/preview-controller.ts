@@ -41,6 +41,7 @@ export class GenerationPreviewController {
       return
     }
     if (event.type === 'image') return // the reference image is kept by the caller (generate.ts)
+    if (event.type === 'stats') return // read by AI › Compare settings (lib/ai/bench.ts)
     // Real points (voxels / gaussians / surface samples).
     if (!this.hasGeometry) {
       this.hasGeometry = true

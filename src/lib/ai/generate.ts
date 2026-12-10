@@ -26,7 +26,7 @@ import { useDialogStore } from '@/stores/dialog-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { useLibraryStore } from '@/stores/library-store'
 import { useOptionsStore } from '@/stores/options-store'
-import type { AiGenerateRequest, AiImageInput, LocalAiProviderId, RemoteAiProviderId } from '@shared/types/ai'
+import type { AiGenerateParams, AiGenerateRequest, AiImageInput, LocalAiProviderId, RemoteAiProviderId } from '@shared/types/ai'
 import type { ManagedModelId } from '@shared/types/ai-models'
 
 const t = (key: string, opts: Record<string, unknown> = {}) => i18n.t(key, opts)
@@ -176,9 +176,21 @@ interface PieceSpec {
   minX: number | null
   collectionId?: string | null
   frame: boolean
+  /** Settings that win over the AI options (AI › Compare settings). */
+  params?: Partial<AiGenerateParams>
+  /** Name of the model in the scene and the library (default: the description or the provider and time). */
+  name?: string
+  /** Run AI › Postprocess after importing (default true; a comparison keeps the raw model). */
+  postprocess?: boolean
 }
 
-type PieceResult = { bounds: { min: Vec3; max: Vec3 } | null; rootIds: string[] } | null
+/** Time and peak GPU memory the engine reported for the job (local models only). */
+export interface PieceStats {
+  seconds: number
+  peakVramGb: number | null
+}
+
+type PieceResult = { bounds: { min: Vec3; max: Vec3 } | null; rootIds: string[]; stats: PieceStats | null } | null
 
 async function runGeneration(): Promise<void> {
   const api = window.formax
@@ -342,6 +354,27 @@ function applyNotes(content: ImportedContent, parsed: ReturnType<typeof parseNot
   return out
 }
 
+/**
+ * One run of AI › Compare settings (lib/ai/bench.ts): the reference image with the given settings,
+ * placed in the row at `minX`, without postprocess. The caller holds the AI lock.
+ */
+export function generateBenchPiece(
+  provider: AiProviderInfo,
+  spec: { images: AiImageInput[]; seed: number; params: Partial<AiGenerateParams>; name: string; minX: number | null; collectionId: string | null },
+): Promise<PieceResult> {
+  return generatePiece(provider, {
+    inputs: { mode: spec.images.length > 1 ? 'multiview' : 'single', images: spec.images },
+    seed: spec.seed,
+    height: null,
+    minX: spec.minX,
+    collectionId: spec.collectionId,
+    frame: false,
+    params: spec.params,
+    name: spec.name,
+    postprocess: false,
+  })
+}
+
 /** Runs one generation as a background job and puts the result in the scene. Null if it did not finish. */
 async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise<PieceResult> {
   const api = window.formax
@@ -372,6 +405,7 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
       ...(provider.id === 'hunyuan3d' ? { fast: opt('fastShape', true) } : {}),
       // ForMax Shape Max 2 (TRELLIS.2, ADR 0046): its own resolution and steps (12 by default, per sampler).
       ...(provider.id === 'trellis2' ? { resolution: shapeResolution(opt('shapeResolution', '1024')), steps: opt('trellis2Steps', 12) } : {}),
+      ...spec.params,
     },
   }
 
@@ -379,9 +413,11 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
   const preview = new GenerationPreviewController(jobId, provider.name, provider.generation, { place: { height: spec.height, minX: spec.minX } })
   // The image the model is built from: the user's reference, or the one drawn from the prompt.
   let reference: { mime: string; data: Uint8Array } | null = inputs.images[0] ? { mime: inputs.images[0].mime, data: inputs.images[0].data } : null
+  let stats: PieceStats | null = null
   // The preview is a pure observer: any failure inside it must never affect the job.
   const offEvents = api.ai.onEvent((ev) => {
     if (ev.type === 'image' && ev.jobId === jobId) reference = { mime: ev.mime, data: ev.data }
+    if (ev.type === 'stats' && ev.jobId === jobId) stats = { seconds: ev.seconds, peakVramGb: ev.peakVramGb }
     try {
       preview.handle(ev)
     } catch (err) {
@@ -422,7 +458,7 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
   }
 
   try {
-    const name = description ? description.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`
+    const name = spec.name ?? (description ? description.slice(0, 40) : `${provider.name} ${new Date().toLocaleTimeString()}`)
     // Rest the model on the grid (generators centre it on the origin), at the style's height and row place.
     const imported = applyNotes(clayUntextured(await importModel(glb, `${name}.glb`)), parsedNotes, notes, provider)
     // Sizes in the notes win over the style's common height.
@@ -451,13 +487,13 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
     // AI › Postprocess › Reduce polygons: generated meshes are often far denser than needed.
     // AI › Postprocess › Hard surface: flat faces and sharp edges for box-like objects (after any reduction).
     const ids = importedMeshIds()
-    void (async () => {
+    if (spec.postprocess !== false) void (async () => {
       if (opt('autoDecimate', false)) await decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, ids)
       if (opt('autoHardSurface', false)) await hardSurfaceSelection({ planeAngle: opt('hardSurfaceAngle', 12) }, ids)
       // AI › Postprocess › Separate pieces: "two shoes" come as one mesh; each item becomes its own object.
       if (opt('autoSeparate', false)) for (const id of ids) separateObject(id, false)
     })()
-    return { bounds: placed.bounds, rootIds: content.rootIds }
+    return { bounds: placed.bounds, rootIds: content.rootIds, stats }
   } catch (err) {
     console.error(err)
     preview.end()

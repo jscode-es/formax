@@ -864,6 +864,7 @@
       "modifierStack": "修改器堆栈",
       "generateTexture": "生成纹理",
       "manageModels": "管理模型…",
+      "compareSettings": "比较设置…",
       "bevelWidth": "倒角宽度",
       "angleLimit": "角度限制",
       "symmetryX": "X 轴",
@@ -2747,5 +2748,35 @@
     "noSource": "没有可转移的带 UV 贴图。",
     "jobLabel": "转移 {{name}} 的贴图",
     "transferred": "贴图已转移到“{{name}}”的新网格。"
+  },
+  "aiBench": {
+    "title": "比较设置",
+    "description": "用每种设置依次生成同一张图片，并在场景中排成一行。每个模型都以 GLB 保存到你选择的文件夹，并附带记录设置、时间和显存的 runs.json。",
+    "imageFrom": "图片：{{name}}",
+    "needImage": "请先在“单视图”或“多视图”中添加一张图片：比较会使用它。",
+    "pickOne": "请至少选择一种设置。",
+    "pickFolder": "比较结果的文件夹",
+    "configsLabel": "要比较的设置",
+    "notInstalled": "{{name}} 未安装",
+    "painter": "纹理",
+    "painters": {
+      "none": "无",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "每次运行都使用 AI 面板中的种子和图片预处理。每种设置可能需要几分钟；可在任务面板中取消。",
+    "start": "比较（{{count}}）",
+    "collection": "比较 {{time}}",
+    "done": "比较完成：{{total}} 种设置中完成 {{done}} 种。已保存到 {{folder}}",
+    "textureCancelled": "未应用纹理",
+    "configs": {
+      "medium-fast": "Shape Medium · 快速",
+      "medium-quality": "Shape Medium · 50 步，octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 步, CFG 7",
+      "ultra": "Shape Ultra · 50 步, octree 512"
+    }
   }
 }

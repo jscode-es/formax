@@ -15,6 +15,13 @@ describe('engine protocol', () => {
     expect(parseEngineLine('{"type":"stage","jobId":"j","stage":"decode","progress":null}')?.type).toBe('stage')
   })
 
+  it('passes job stats (time and peak VRAM) through to the renderer', () => {
+    const msg = parseEngineLine('{"type":"stats","jobId":"j","seconds":12.5,"peakVramGb":6.21}')!
+    expect(toGenerationEvent(msg)).toEqual({ type: 'stats', jobId: 'j', seconds: 12.5, peakVramGb: 6.21 })
+    expect(toGenerationEvent(parseEngineLine('{"type":"stats","jobId":"j","seconds":3,"peakVramGb":null}')!)).toMatchObject({ peakVramGb: null })
+    expect(() => parseEngineLine('{"type":"stats","jobId":"j","seconds":-1,"peakVramGb":null}')).toThrow()
+  })
+
   it('rejects invalid protocol messages', () => {
     expect(() => parseEngineLine('{"type":"stage","jobId":"j","stage":"magic","progress":0}')).toThrow()
     expect(() => parseEngineLine('{"type":"stage","jobId":"j","stage":"latent","progress":7}')).toThrow()

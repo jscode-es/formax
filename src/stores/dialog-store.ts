@@ -32,6 +32,9 @@ interface DialogState {
   settingsSection: string | null
   setSettingsOpen: (open: boolean, section?: string | null) => void
   setModelsOpen: (open: boolean) => void
+  /** AI › Compare settings (B19.0.3). */
+  compareOpen: boolean
+  setCompareOpen: (open: boolean) => void
   /** Open Help modal, if any (only one at a time). */
   help: HelpDialog | null
   /** Documentation topic to show when opening the docs (e.g. the active workspace). */
@@ -62,6 +65,8 @@ export const useDialogStore = create<DialogState>((set, get) => ({
   settingsSection: null,
   setSettingsOpen: (settingsOpen, settingsSection = null) => set({ settingsOpen, settingsSection }),
   setModelsOpen: (modelsOpen) => set({ modelsOpen }),
+  compareOpen: false,
+  setCompareOpen: (compareOpen) => set({ compareOpen }),
   help: null,
   helpTopic: null,
   openHelp: (help, helpTopic = null) => set({ help, helpTopic }),

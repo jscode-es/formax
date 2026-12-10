@@ -864,6 +864,7 @@
       "modifierStack": "Pila de modificadors",
       "generateTexture": "Genera la textura",
       "manageModels": "Gestiona els models…",
+      "compareSettings": "Comparar configuracions…",
       "bevelWidth": "Amplada del bisell",
       "angleLimit": "Límit d'angle",
       "symmetryX": "Eix X",
@@ -2747,5 +2748,35 @@
     "noSource": "No hi ha mapes de textura amb UV per transferir.",
     "jobLabel": "Transferir la textura de {{name}}",
     "transferred": "Textura transferida a la malla nova de «{{name}}»."
+  },
+  "aiBench": {
+    "title": "Comparar configuracions",
+    "description": "Genera la mateixa imatge amb cada configuració, una darrere l'altra, en fila a l'escena. Cada model es desa com a GLB a la carpeta que triïs, amb un runs.json que anota els ajustos, el temps i la memòria.",
+    "imageFrom": "Imatge: {{name}}",
+    "needImage": "Afegeix abans una imatge a Una vista o Multivista: la comparació fa servir aquesta.",
+    "pickOne": "Tria almenys una configuració.",
+    "pickFolder": "Carpeta per a la comparació",
+    "configsLabel": "Configuracions que es comparen",
+    "notInstalled": "{{name}} no està instal·lat",
+    "painter": "Textura",
+    "painters": {
+      "none": "Cap",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "Cada passada fa servir la llavor i la preparació d'imatge del panell d'IA. Pot trigar uns quants minuts per configuració; es cancel·la des del panell de treballs.",
+    "start": "Comparar ({{count}})",
+    "collection": "Comparació {{time}}",
+    "done": "Comparació acabada: {{done}} de {{total}} configuracions. Desada a {{folder}}",
+    "textureCancelled": "No s'ha aplicat la textura",
+    "configs": {
+      "medium-fast": "Shape Medium · ràpid",
+      "medium-quality": "Shape Medium · 50 passos, octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 passos, CFG 7",
+      "ultra": "Shape Ultra · 50 passos, octree 512"
+    }
   }
 }

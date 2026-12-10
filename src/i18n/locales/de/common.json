@@ -864,6 +864,7 @@
       "modifierStack": "Modifikatorstapel",
       "generateTexture": "Textur generieren",
       "manageModels": "Modelle verwalten…",
+      "compareSettings": "Einstellungen vergleichen…",
       "bevelWidth": "Abschrägungsbreite",
       "angleLimit": "Winkelgrenze",
       "symmetryX": "X-Achse",
@@ -2747,5 +2748,35 @@
     "noSource": "Keine Texturen mit UVs zum Übertragen.",
     "jobLabel": "Textur von {{name}} übertragen",
     "transferred": "Textur auf das neue Mesh von „{{name}}“ übertragen."
+  },
+  "aiBench": {
+    "title": "Einstellungen vergleichen",
+    "description": "Erzeugt dasselbe Bild mit jeder Einstellung nacheinander, in einer Reihe in der Szene. Jedes Modell wird als GLB im gewählten Ordner gespeichert, mit einer runs.json, die Einstellungen, Zeit und Speicher festhält.",
+    "imageFrom": "Bild: {{name}}",
+    "needImage": "Füge zuerst ein Bild in Eine Ansicht oder Mehrfachansicht hinzu: Der Vergleich verwendet es.",
+    "pickOne": "Wähle mindestens eine Einstellung.",
+    "pickFolder": "Ordner für den Vergleich",
+    "configsLabel": "Zu vergleichende Einstellungen",
+    "notInstalled": "{{name}} ist nicht installiert",
+    "painter": "Textur",
+    "painters": {
+      "none": "Keine",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "Jeder Durchlauf nutzt den Seed und die Bildvorbereitung des KI-Bereichs. Er kann pro Einstellung mehrere Minuten dauern; abbrechen lässt er sich im Aufgabenbereich.",
+    "start": "Vergleichen ({{count}})",
+    "collection": "Vergleich {{time}}",
+    "done": "Vergleich fertig: {{done}} von {{total}} Einstellungen. Gespeichert in {{folder}}",
+    "textureCancelled": "Textur nicht angewendet",
+    "configs": {
+      "medium-fast": "Shape Medium · schnell",
+      "medium-quality": "Shape Medium · 50 Schritte, Octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 Schritte, CFG 7",
+      "ultra": "Shape Ultra · 50 Schritte, octree 512"
+    }
   }
 }

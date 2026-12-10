@@ -224,6 +224,8 @@ registerCommand('ai.models', () => {
   useDialogStore.getState().setModelsOpen(true)
   void checkAiHealth()
 })
+// AI › Compare settings (B19.0.3): the same image with several settings, exported with times and VRAM.
+registerCommand('ai.compare', () => useDialogStore.getState().setCompareOpen(true))
 
 // ── Library ────────────────────────────────────────────────────────────────
 registerCommand('jobs.open', () => useJobsStore.getState().setPanelOpen(true))

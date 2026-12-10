@@ -864,6 +864,7 @@
       "modifierStack": "モディファイアースタック",
       "generateTexture": "テクスチャを生成",
       "manageModels": "モデルを管理…",
+      "compareSettings": "設定を比較…",
       "bevelWidth": "ベベル幅",
       "angleLimit": "角度の上限",
       "symmetryX": "X 軸",
@@ -2747,5 +2748,35 @@
     "noSource": "転送できる UV 付きテクスチャがありません。",
     "jobLabel": "{{name}} のテクスチャを転送",
     "transferred": "「{{name}}」の新しいメッシュにテクスチャを転送しました。"
+  },
+  "aiBench": {
+    "title": "設定を比較",
+    "description": "同じ画像を設定ごとに順番に生成し、シーンに一列に並べます。各モデルは選んだフォルダーに GLB として保存され、設定・時間・メモリを記録した runs.json も作成されます。",
+    "imageFrom": "画像：{{name}}",
+    "needImage": "先に「単一ビュー」または「マルチビュー」に画像を追加してください。比較ではその画像を使います。",
+    "pickOne": "設定を 1 つ以上選んでください。",
+    "pickFolder": "比較結果のフォルダー",
+    "configsLabel": "比較する設定",
+    "notInstalled": "{{name}} はインストールされていません",
+    "painter": "テクスチャ",
+    "painters": {
+      "none": "なし",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "各実行では AI パネルのシードと画像の前処理を使います。設定ごとに数分かかることがあり、ジョブパネルからキャンセルできます。",
+    "start": "比較（{{count}}）",
+    "collection": "比較 {{time}}",
+    "done": "比較が完了しました：{{total}} 件中 {{done}} 件。保存先：{{folder}}",
+    "textureCancelled": "テクスチャは適用されませんでした",
+    "configs": {
+      "medium-fast": "Shape Medium · 高速",
+      "medium-quality": "Shape Medium · 50 ステップ、octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 ステップ, CFG 7",
+      "ultra": "Shape Ultra · 50 ステップ, octree 512"
+    }
   }
 }

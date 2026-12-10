@@ -864,6 +864,7 @@
       "modifierStack": "Стек модификаторов",
       "generateTexture": "Сгенерировать текстуру",
       "manageModels": "Управление моделями…",
+      "compareSettings": "Сравнить настройки…",
       "bevelWidth": "Ширина фаски",
       "angleLimit": "Предельный угол",
       "symmetryX": "Ось X",
@@ -2747,5 +2748,35 @@
     "noSource": "Нет текстур с UV для переноса.",
     "jobLabel": "Перенос текстуры {{name}}",
     "transferred": "Текстура перенесена на новую сетку «{{name}}»."
+  },
+  "aiBench": {
+    "title": "Сравнить настройки",
+    "description": "Создаёт одно и то же изображение с каждой настройкой по очереди, в ряд на сцене. Каждая модель сохраняется как GLB в выбранную папку вместе с runs.json, где записаны настройки, время и память.",
+    "imageFrom": "Изображение: {{name}}",
+    "needImage": "Сначала добавьте изображение во вкладке «Один вид» или «Несколько видов»: сравнение использует его.",
+    "pickOne": "Выберите хотя бы одну настройку.",
+    "pickFolder": "Папка для сравнения",
+    "configsLabel": "Настройки для сравнения",
+    "notInstalled": "{{name}} не установлена",
+    "painter": "Текстура",
+    "painters": {
+      "none": "Нет",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "Каждый проход использует сид и подготовку изображения из панели ИИ. На каждую настройку может уйти несколько минут; отменить можно в панели задач.",
+    "start": "Сравнить ({{count}})",
+    "collection": "Сравнение {{time}}",
+    "done": "Сравнение завершено: {{done}} из {{total}} настроек. Сохранено в {{folder}}",
+    "textureCancelled": "Текстура не применена",
+    "configs": {
+      "medium-fast": "Shape Medium · быстро",
+      "medium-quality": "Shape Medium · 50 шагов, octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 шагов, CFG 7",
+      "ultra": "Shape Ultra · 50 шагов, octree 512"
+    }
   }
 }

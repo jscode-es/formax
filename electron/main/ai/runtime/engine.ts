@@ -136,6 +136,10 @@ export async function ensureEngine(id: ManagedModelId): Promise<Engine> {
         appLog(msg.message === 'cancelled' ? 'info' : 'error', 'ai', `${id}: job ${msg.jobId} ${msg.message === 'cancelled' ? 'cancelled' : `failed: ${msg.message}`}`)
         break
       }
+      case 'stats':
+        appLog('info', 'ai', `${id}: job ${msg.jobId} took ${msg.seconds.toFixed(1)} s in the engine${msg.peakVramGb === null ? '' : `, peak VRAM ${msg.peakVramGb.toFixed(2)} GB`}`)
+        pending.get(msg.jobId)?.onEvent(msg)
+        break
       default: {
         const job = pending.get(msg.jobId)
         if (!job) break

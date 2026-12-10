@@ -864,6 +864,7 @@
       "modifierStack": "Pila di modificatori",
       "generateTexture": "Genera texture",
       "manageModels": "Gestisci modelli…",
+      "compareSettings": "Confronta impostazioni…",
       "bevelWidth": "Larghezza della smussatura",
       "angleLimit": "Limite d'angolo",
       "symmetryX": "Asse X",
@@ -2747,5 +2748,35 @@
     "noSource": "Non ci sono texture con UV da trasferire.",
     "jobLabel": "Trasferisci la texture di {{name}}",
     "transferred": "Texture trasferita sulla nuova mesh di «{{name}}»."
+  },
+  "aiBench": {
+    "title": "Confronta impostazioni",
+    "description": "Genera la stessa immagine con ogni impostazione, una dopo l'altra, in fila nella scena. Ogni modello viene salvato come GLB nella cartella scelta, con un runs.json che registra impostazioni, tempo e memoria.",
+    "imageFrom": "Immagine: {{name}}",
+    "needImage": "Aggiungi prima un'immagine in Una vista o Multivista: il confronto usa quella.",
+    "pickOne": "Scegli almeno un’impostazione.",
+    "pickFolder": "Cartella per il confronto",
+    "configsLabel": "Impostazioni da confrontare",
+    "notInstalled": "{{name}} non è installato",
+    "painter": "Texture",
+    "painters": {
+      "none": "Nessuna",
+      "hunyuan3d-2paint": "ForMax Paint Pro",
+      "trellis2-texture": "ForMax Paint Max"
+    },
+    "note": "Ogni passata usa il seme e la preparazione dell'immagine del pannello IA. Può richiedere diversi minuti per impostazione; si annulla dal pannello dei lavori.",
+    "start": "Confronta ({{count}})",
+    "collection": "Confronto {{time}}",
+    "done": "Confronto terminato: {{done}} di {{total}} impostazioni. Salvato in {{folder}}",
+    "textureCancelled": "Texture non applicata",
+    "configs": {
+      "medium-fast": "Shape Medium · veloce",
+      "medium-quality": "Shape Medium · 50 passi, octree 512",
+      "max": "Shape Max",
+      "max2-1024": "Shape Max 2 · 1024",
+      "max2-1536": "Shape Max 2 · 1536",
+      "pro": "Shape Pro · 50 passi, CFG 7",
+      "ultra": "Shape Ultra · 50 passi, octree 512"
+    }
   }
 }
