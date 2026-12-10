@@ -84,6 +84,30 @@ def to_glb_space(xyz: np.ndarray) -> np.ndarray:
     return np.stack([xyz[:, 0], xyz[:, 2], -xyz[:, 1]], axis=1)
 
 
+AABB = [[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]]
+
+
+def remesh(vertices, faces, resolution: int, band: float = 1):
+    """Dual-contouring remesh, as o_voxel.postprocess.to_glb(remesh=True, remesh_band=1, remesh_project=0) does it."""
+    import cumesh
+
+    m = cumesh.CuMesh()
+    m.init(vertices.cuda(), faces.cuda())
+    m.fill_holes(max_hole_perimeter=3e-2)
+    v, f = m.read()
+    aabb = torch.tensor(AABB, dtype=torch.float32, device=v.device)
+    scale = (aabb[1] - aabb[0]).max().item()
+    return cumesh.remeshing.remesh_narrow_band_dc(
+        v, f,
+        center=aabb.mean(dim=0),
+        scale=(resolution + 3 * band) / resolution * scale,
+        resolution=resolution,
+        band=band,
+        project_back=0,
+        bvh=cumesh.cuBVH(v, f),
+    )
+
+
 def generate(job):
     req = job.request
     if req.get("task", "shape") != "shape" or req.get("mode") == "text":
@@ -146,20 +170,21 @@ def generate(job):
     finally:
         _progress["report"] = None
     job.check()
-    # Remesh (dual contouring) + decimate + UV + bake from the voxel attributes. Needs autograd off only.
+    vertices, mesh_faces = remesh(mesh.vertices, mesh.faces, res)
+    # Decimate + UV + bake from the voxel attributes. remesh=False takes to_glb's staged path
+    # (simplify, repair, fill holes, simplify, unify orientations): its remesh path simplifies in one
+    # go with no cleanup, which tears the surface apart at app budgets (40 k faces, not 1 M).
     glb = o_voxel.postprocess.to_glb(
-        vertices=mesh.vertices,
-        faces=mesh.faces,
+        vertices=vertices,
+        faces=mesh_faces,
         attr_volume=mesh.attrs,
         coords=mesh.coords,
         attr_layout=pipeline.pbr_attr_layout,
         grid_size=res,
-        aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]],
+        aabb=AABB,
         decimation_target=faces,
         texture_size=texture_size,
-        remesh=True,
-        remesh_band=1,
-        remesh_project=0,
+        remesh=False,
     )
     peak = torch.cuda.max_memory_allocated() / 2**30
     log(f"BENCH trellis2 image: {time.time() - t0:.1f} s, peak VRAM {peak:.2f} GB, resolution {res}, steps {steps}, faces {len(glb.faces)}")
