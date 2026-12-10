@@ -560,6 +560,10 @@
       "divided": "{{name}} in {{n}} Teile zerlegt",
       "groupName": "{{name}} (Teile)",
       "completed": "Teile von {{name}} vervollständigt"
+    },
+    "bakeDetail": {
+      "done": "Details auf {{name}} gebacken",
+      "failed": "Die Details konnten nicht gebacken werden (siehe Protokoll)."
     }
   },
   "timeline": {
@@ -767,6 +771,8 @@
       "removeBackground": "Hintergrund der Referenz entfernen",
       "autoDecimate": "Nach Abschluss dezimieren",
       "targetTriangles": "Ziel-Dreiecke",
+      "bakeDetail": "Details backen",
+      "bakeDetailSize": "Back-Auflösung",
       "location": "Position",
       "rotation": "Rotation",
       "scaleVec": "Skalierung",
@@ -1076,6 +1082,8 @@
     "help": {
       "guidance": "Wie stark das Modell der Referenz folgt. Höher: treuer, weniger Vielfalt.",
       "faceLimit": "Das Modell wird vor dem Texturieren auf diese Flächenzahl vereinfacht. 0 behält alle.",
+      "bakeDetail": "Erzeugt das Modell sehr detailliert, reduziert es auf „Ziel-Dreiecke“ und holt die verlorenen Details als Normal- und Ambient-Occlusion-Maps (AO) zurück. Mit „Textur erzeugen“ wird das reduzierte Modell bemalt. Nur lokale Modelle; dauert etwas länger.",
+      "bakeDetailSize": "Größe der Normal- und AO-Maps.",
       "paintResolution": "Texturgröße, wenn der Kanal noch keine Map hat. Hat er eine, verwendet das Malen deren Größe.",
       "delight": "Entfernt Schatten und Glanzlichter aus dem Referenzbild für eine saubere Grundfarbe.",
       "dyntopo": "Nach jedem Strich wird der berührte Bereich unterteilt, bis seine Kanten kürzer als die Detailgröße sind (in Pixeln, relativ zum Pinselradius). Gemessene Pause: ~0,5 s bei 100k Dreiecken, ~1,4 s bei 1M. Fügt nur Detail hinzu; nutze Remesh, um das ganze Mesh zu vereinheitlichen.",

@@ -560,6 +560,10 @@
       "divided": "{{name}} dividido en {{n}} partes",
       "groupName": "{{name}} (partes)",
       "completed": "Partes de {{name}} completadas"
+    },
+    "bakeDetail": {
+      "done": "Detalle cocido en {{name}}",
+      "failed": "Non se puido cocer o detalle (consulta o rexistro)."
     }
   },
   "timeline": {
@@ -767,6 +771,8 @@
       "removeBackground": "Quitar o fondo da referencia",
       "autoDecimate": "Diezmar ao rematar",
       "targetTriangles": "Triángulos obxectivo",
+      "bakeDetail": "Cocer o detalle",
+      "bakeDetailSize": "Resolución da cocción",
       "location": "Posición",
       "rotation": "Rotación",
       "scaleVec": "Escala",
@@ -1076,6 +1082,8 @@
     "help": {
       "guidance": "Ata que punto o modelo segue a referencia. Máis alto: máis fiel, menos variado.",
       "faceLimit": "O modelo simplifícase a este número de caras antes de texturizar. 0 consérvaas todas.",
+      "bakeDetail": "Xera o modelo con moito detalle, redúceo a «Triángulos obxectivo» e recupera o detalle perdido como mapas de normais e de oclusión (AO). Se «Xerar a textura» está activo, pinta o modelo xa reducido. Só modelos locais; tarda algo máis.",
+      "bakeDetailSize": "Tamaño dos mapas de normais e AO.",
       "paintResolution": "Tamaño da textura cando a canle aínda non ten mapa. Se ten, a pintura usa o seu tamaño.",
       "delight": "Quita sombras e brillos da imaxe de referencia para obter unha cor base limpa.",
       "dyntopo": "Despois de cada trazo, subdivide a zona tocada ata que as súas arestas sexan máis curtas que o Tamaño do detalle (en píxeles, relativo ao radio do pincel). Pausa medida: ~0,5 s con 100k triángulos, ~1,4 s con 1M. Só engade detalle; usa Remallado para igualar toda a malla.",

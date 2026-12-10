@@ -560,6 +560,10 @@
       "divided": "{{name}} {{n}} ataletan zatituta",
       "groupName": "{{name}} (atalak)",
       "completed": "{{name}}(r)en atalak osatuta"
+    },
+    "bakeDetail": {
+      "done": "Xehetasuna labeatuta: {{name}}",
+      "failed": "Ezin izan da xehetasuna labeatu (ikus erregistroa)."
     }
   },
   "timeline": {
@@ -767,6 +771,8 @@
       "removeBackground": "Kendu erreferentziaren atzealdea",
       "autoDecimate": "Dezimatu amaitzean",
       "targetTriangles": "Helburuko triangeluak",
+      "bakeDetail": "Labeatu xehetasuna",
+      "bakeDetailSize": "Labeaketaren bereizmena",
       "location": "Kokapena",
       "rotation": "Biraketa",
       "scaleVec": "Eskala",
@@ -1076,6 +1082,8 @@
     "help": {
       "guidance": "Ereduak zenbateraino jarraitzen dion erreferentziari. Handiagoa: fidelagoa, aldakortasun txikiagoa.",
       "faceLimit": "Eredua aurpegi kopuru honetara sinplifikatzen da testura eman aurretik. 0k guztiak gordetzen ditu.",
+      "bakeDetail": "Eredua xehetasun handiz sortzen du, «Helburuko triangeluak» kopurura murrizten du eta galdutako xehetasuna normal- eta oklusio-mapa (AO) gisa berreskuratzen du. «Sortu testura» aktibo badago, murriztutako eredua margotzen du. Eredu lokalak soilik; pixka bat gehiago behar du.",
+      "bakeDetailSize": "Normal- eta AO-mapen tamaina.",
       "paintResolution": "Testuraren tamaina kanalak oraindik maparik ez duenean. Badu, pinturak haren tamaina erabiltzen du.",
       "delight": "Erreferentzia-iruditik itzalak eta distirak kentzen ditu oinarrizko kolore garbia lortzeko.",
       "dyntopo": "Trazu bakoitzaren ondoren, ukitutako eremua azpizatitzen du haren ertzak Xehetasunaren tamaina baino laburragoak izan arte (pixeletan, pintzelaren erradioarekiko). Neurtutako etena: ~0,5 s 100k triangeluekin, ~1,4 s 1Mrekin. Xehetasuna bakarrik gehitzen du; erabili Birsaretzea sare osoa berdintzeko.",

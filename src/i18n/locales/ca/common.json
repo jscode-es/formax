@@ -560,6 +560,10 @@
       "divided": "{{name}} dividit en {{n}} parts",
       "groupName": "{{name}} (parts)",
       "completed": "Parts de {{name}} completades"
+    },
+    "bakeDetail": {
+      "done": "Detall cuit a {{name}}",
+      "failed": "No s'ha pogut coure el detall (vegeu el registre)."
     }
   },
   "timeline": {
@@ -767,6 +771,8 @@
       "removeBackground": "Treu el fons de la referència",
       "autoDecimate": "Delma en acabar",
       "targetTriangles": "Triangles objectiu",
+      "bakeDetail": "Coure el detall",
+      "bakeDetailSize": "Resolució de la cocció",
       "location": "Posició",
       "rotation": "Rotació",
       "scaleVec": "Escala",
@@ -1076,6 +1082,8 @@
     "help": {
       "guidance": "Fins a quin punt el model segueix la referència. Més alt: més fidel, menys variat.",
       "faceLimit": "El model se simplifica a aquest nombre de cares abans de texturitzar. 0 les conserva totes.",
+      "bakeDetail": "Genera el model amb molt de detall, el redueix a «Triangles objectiu» i recupera el detall perdut com a mapes de normals i d'oclusió (AO). Si «Genera la textura» és actiu, pinta el model ja reduït. Només models locals; triga una mica més.",
+      "bakeDetailSize": "Mida dels mapes de normals i AO.",
       "paintResolution": "Mida de la textura quan el canal encara no té mapa. Si en té, la pintura en fa servir la mida.",
       "delight": "Treu ombres i reflexos de la imatge de referència per obtenir un color base net.",
       "dyntopo": "Després de cada traç, subdivideix la zona tocada fins que les seves arestes siguin més curtes que Mida del detall (en píxels, relativa al radi del pinzell). Pausa mesurada: ~0,5 s amb 100k triangles, ~1,4 s amb 1M. Només afegeix detall; fes servir Remallat per igualar tota la malla.",

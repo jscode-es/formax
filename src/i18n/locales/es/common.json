@@ -545,6 +545,10 @@
       "divided": "{{name}} dividido en {{n}} partes",
       "groupName": "{{name}} (partes)",
       "completed": "Partes de {{name}} completadas"
+    },
+    "bakeDetail": {
+      "done": "Detalle horneado en {{name}}",
+      "failed": "No se ha podido hornear el detalle (ver el registro)."
     }
   },
   "timeline": {
@@ -743,6 +747,8 @@
       "removeBackground": "Quitar fondo de la referencia",
       "autoDecimate": "Reducir polígonos al terminar",
       "targetTriangles": "Triángulos objetivo",
+      "bakeDetail": "Hornear detalle",
+      "bakeDetailSize": "Resolución del horneado",
       "location": "Posición",
       "rotation": "Rotación",
       "scaleVec": "Escala",
@@ -1052,6 +1058,8 @@
     "help": {
       "guidance": "Cuánto se ciñe el modelo a la referencia. Valores altos: más fiel, menos variado.",
       "faceLimit": "El modelo se simplifica a este número de caras antes de texturizar. 0 conserva todas.",
+      "bakeDetail": "Genera el modelo con mucho detalle, lo reduce a «Triángulos objetivo» y recupera el detalle perdido como mapas de normales y de oclusión (AO). Si «Generar textura» está activo, pinta el modelo ya reducido. Solo modelos locales; tarda algo más.",
+      "bakeDetailSize": "Tamaño de los mapas de normales y AO.",
       "paintResolution": "Tamaño de la textura cuando el canal aún no tiene mapa. Si ya lo tiene, se pinta a su tamaño.",
       "delight": "Elimina sombras y reflejos de la imagen de referencia para obtener un color base limpio.",
       "dyntopo": "Tras cada trazo subdivide la zona tocada hasta que sus aristas midan menos que «Tamaño de detalle» (en píxeles, respecto al radio del pincel). Pausa medida: ~0,5 s con 100 k triángulos y ~1,4 s con 1 M. Solo añade detalle; para igualar toda la malla usa Remallar.",

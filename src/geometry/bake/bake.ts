@@ -1,6 +1,6 @@
 /**
  * Texture baking (B7.3): projects a detailed mesh onto a simpler one with UVs.
- * - normal: the high mesh's normal in the low mesh's tangent space (OpenGL convention, +Y up);
+ * - normal: the high mesh's normal in the low mesh's tangent space (glTF convention: +Y up in the image);
  * - ao: ambient occlusion from cosine-weighted hemisphere rays against the high mesh;
  * - height: how far the high surface is above (or below) the low one along its normal.
  * For each texel of the low mesh's UV layout a ray runs along its normal (from `cage` outside to
@@ -69,7 +69,7 @@ export function bakeMaps(low: MeshData, high: MeshData, options: BakeOptions, on
 
   for (let t = 0; t < tris; t++) {
     const ia = li[t * 3]!, ib = li[t * 3 + 1]!, ic = li[t * 3 + 2]!
-    // UV → pixel space (row 0 = top = v 1).
+    // UV → pixel space (glTF UVs: row 0 = top = v 0).
     const ax = uv[ia * 2]! * N, ay = uv[ia * 2 + 1]! * N
     const bx = uv[ib * 2]! * N, by = uv[ib * 2 + 1]! * N
     const cx = uv[ic * 2]! * N, cy = uv[ic * 2 + 1]! * N
@@ -130,7 +130,8 @@ export function bakeMaps(low: MeshData, high: MeshData, options: BakeOptions, on
           const ty = Hn[0]! * B[0]! + Hn[1]! * B[1]! + Hn[2]! * B[2]!
           const tz = Hn[0]! * Nn[0]! + Hn[1]! * Nn[1]! + Hn[2]! * Nn[2]!
           normal[pix * 4] = (tx * 0.5 + 0.5) * 255
-          normal[pix * 4 + 1] = (ty * 0.5 + 0.5) * 255
+          // glTF: green is "up" in the image, which is -v with glTF UVs (v grows downwards).
+          normal[pix * 4 + 1] = (-ty * 0.5 + 0.5) * 255
           normal[pix * 4 + 2] = (Math.max(0, tz) * 0.5 + 0.5) * 255
           normal[pix * 4 + 3] = 255
         }

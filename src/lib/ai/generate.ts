@@ -6,6 +6,8 @@ import { toast } from '@/lib/notify/toast'
 import { clayUntextured, contentBounds, deleteNodes, importContent, placeContent, scaleContentAxes, sceneBounds, setTransform, withAiReference, type ImportedContent } from '@/core/commands/scene-commands'
 import { hasNotes, notesScale, parseNotes } from '@/core/ai/notes'
 import { shapeResolution } from '@/core/ai/shape-resolution'
+import { BAKE_DETAIL_FACES } from '@/core/ai/baked-detail'
+import { bakeGeneratedDetail } from './baked-detail'
 import { composeNegative, composePrompt, planBatch, planImageBatch, rowGap, type AiStyle, type BatchItem } from '@/core/ai/style'
 import type { Vec3 } from '@/core/project/types'
 import { coreEvents } from '@/core/events/emitter'
@@ -387,6 +389,10 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
   const notes = inputs.mode === 'text' ? '' : useAiStore.getState().notes.trim()
   const parsedNotes = notes ? parseNotes(notes) : null
   const label = description ? description.slice(0, 40) : inputs.images.length > 1 ? t('ai.multiview') : t('ai.singleView')
+  // AI › Postprocess › Bake detail (local models): a dense shape without texture; it is reduced,
+  // painted and baked after the import.
+  const bakeDetail = spec.postprocess !== false && provider.kind === 'local' && opt('bakeDetail', false)
+  const wantTexture = opt('generateTexture', false)
   const request: AiGenerateRequest = {
     jobId,
     provider: provider.id as AiGenerateRequest['provider'],
@@ -398,8 +404,8 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
       steps: opt('steps', 30),
       guidance: opt('guidance', 5),
       octreeResolution: Number(opt('octree', '384')),
-      texture: opt('generateTexture', false),
-      faceCount: opt('faceLimit', 40000),
+      texture: bakeDetail ? false : wantTexture,
+      faceCount: bakeDetail ? BAKE_DETAIL_FACES : opt('faceLimit', 40000),
       textureSize: Number(opt('atlasResolution', '1024')),
       // FlashVDM (ADR 0043): only ForMax Shape Medium reads it.
       ...(provider.id === 'hunyuan3d' ? { fast: opt('fastShape', true) } : {}),
@@ -487,12 +493,23 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
     // AI › Postprocess › Reduce polygons: generated meshes are often far denser than needed.
     // AI › Postprocess › Hard surface: flat faces and sharp edges for box-like objects (after any reduction).
     const ids = importedMeshIds()
-    if (spec.postprocess !== false) void (async () => {
-      if (opt('autoDecimate', false)) await decimateSelection({ targetTriangles: opt('targetTriangles', 20000), preserveUv: true, lockBorder: false }, ids)
+    const postprocess = async () => {
+      const targetTriangles = opt('targetTriangles', 20000)
+      if (bakeDetail) {
+        const size = Number(opt('bakeDetailSize', '1024'))
+        for (const id of ids) await bakeGeneratedDetail(id, { targetTriangles, size, texture: wantTexture })
+      } else if (opt('autoDecimate', false)) await decimateSelection({ targetTriangles, preserveUv: true, lockBorder: false }, ids)
       if (opt('autoHardSurface', false)) await hardSurfaceSelection({ planeAngle: opt('hardSurfaceAngle', 12) }, ids)
       // AI › Postprocess › Separate pieces: "two shoes" come as one mesh; each item becomes its own object.
       if (opt('autoSeparate', false)) for (const id of ids) separateObject(id, false)
-    })()
+    }
+    // Baking may texture the model, which needs the AI lock this generation still holds: wait for it.
+    if (bakeDetail) {
+      await postprocess().catch((err: unknown) => {
+        log('error', 'ai', 'Bake detail failed', err instanceof Error ? err.message : String(err))
+        toast.error(t('ai.bakeDetail.failed'))
+      })
+    } else if (spec.postprocess !== false) void postprocess()
     return { bounds: placed.bounds, rootIds: content.rootIds, stats }
   } catch (err) {
     console.error(err)

@@ -51,6 +51,54 @@ async function encodePng(rgba: Uint8ClampedArray, size: number): Promise<Uint8Ar
   return new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer())
 }
 
+/** Bakes `high` onto `low` (same space, `low` with UVs) as a background job, in bands of rows in parallel workers. */
+export async function runBakeJob(low: MeshData, high: MeshData, name: string, options: Omit<BakeOptions, 'rows'>): Promise<BakeResult | null> {
+  const { size } = options
+  const bands = Math.max(1, setting('workers') || Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 4) - 1)))
+  const rowsPer = Math.ceil(size / bands)
+  return runJob({
+    labelKey: 'bake.jobLabel',
+    labelParams: { name, size },
+    run: async ({ signal, setProgress }) => {
+      const progress = new Array<number>(bands).fill(0)
+      const parts = await Promise.all(
+        Array.from({ length: bands }, (_, b) => {
+          const rows: [number, number] = [b * rowsPer, Math.min(size, (b + 1) * rowsPer)]
+          // Each band gets its own copies (structured clone): the document meshes are never transferred.
+          return runInWorker('bake.maps', { low, high, options: { ...options, rows } }, {
+            signal,
+            onProgress: (p) => {
+              progress[b] = p
+              setProgress(progress.reduce((x, y) => x + y, 0) / bands * 0.9)
+            },
+          })
+        }),
+      )
+      const merged: BakeResult = { ...parts[0]!, rows: [0, size], mask: new Uint8Array(size * size), hits: 0, texels: 0, normal: options.normal ? new Uint8ClampedArray(size * size * 4) : undefined, ao: options.ao ? new Uint8ClampedArray(size * size * 4) : undefined, ...(options.height ? { height: new Float32Array(size * size) } : {}) }
+      for (const p of parts) mergeBake(merged, p)
+      const pad = Math.max(2, Math.round(size / 128))
+      if (merged.normal) dilate(merged.normal, merged.mask, size, pad, [128, 128, 255])
+      if (merged.ao) dilate(merged.ao, merged.mask, size, pad, [255, 255, 255])
+      setProgress(0.95)
+      return merged
+    },
+  })
+}
+
+/** The baked maps as PNG textures for setMaterialMaps. */
+export async function bakedTextures(result: BakeResult, name: string): Promise<Parameters<typeof setMaterialMaps>[1]> {
+  const { size } = result
+  const maps: Parameters<typeof setMaterialMaps>[1] = []
+  if (result.normal) maps.push({ slot: 'normal', texture: createTexture(`${name} normal`, 'image/png', await encodePng(result.normal, size)) })
+  if (result.ao) maps.push({ slot: 'ao', texture: createTexture(`${name} AO`, 'image/png', await encodePng(result.ao, size)) })
+  if (result.height) {
+    const { rgba } = heightToRgba(result.height, result.mask)
+    dilate(rgba, result.mask, size, Math.max(2, Math.round(size / 128)), [128, 128, 128])
+    maps.push({ slot: 'height', texture: createTexture(`${name} height`, 'image/png', await encodePng(rgba, size)) })
+  }
+  return maps
+}
+
 export async function bakeSelection(): Promise<void> {
   flushPendingEdits()
   const { history, selection } = useDocumentStore.getState()
@@ -80,45 +128,9 @@ export async function bakeSelection(): Promise<void> {
     aoSamples: Math.max(1, Math.round(opt('aoSamples', 16))),
     aoDistance: Math.max(1e-4, opt('aoDistance', 0.5)),
   }
-  const bands = Math.max(1, setting('workers') || Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 4) - 1)))
-  const rowsPer = Math.ceil(size / bands)
-
-  const result = await runJob({
-    labelKey: 'bake.jobLabel',
-    labelParams: { name: target.name, size },
-    run: async ({ signal, setProgress }) => {
-      const progress = new Array<number>(bands).fill(0)
-      const parts = await Promise.all(
-        Array.from({ length: bands }, (_, b) => {
-          const rows: [number, number] = [b * rowsPer, Math.min(size, (b + 1) * rowsPer)]
-          // Each band gets its own copies (structured clone): the document meshes are never transferred.
-          return runInWorker('bake.maps', { low, high, options: { ...options, rows } }, {
-            signal,
-            onProgress: (p) => {
-              progress[b] = p
-              setProgress(progress.reduce((x, y) => x + y, 0) / bands * 0.9)
-            },
-          })
-        }),
-      )
-      const merged: BakeResult = { ...parts[0]!, rows: [0, size], mask: new Uint8Array(size * size), hits: 0, texels: 0, normal: wantNormal ? new Uint8ClampedArray(size * size * 4) : undefined, ao: wantAo ? new Uint8ClampedArray(size * size * 4) : undefined, ...(wantHeight ? { height: new Float32Array(size * size) } : {}) }
-      for (const p of parts) mergeBake(merged, p)
-      const pad = Math.max(2, Math.round(size / 128))
-      if (merged.normal) dilate(merged.normal, merged.mask, size, pad, [128, 128, 255])
-      if (merged.ao) dilate(merged.ao, merged.mask, size, pad, [255, 255, 255])
-      setProgress(0.95)
-      return merged
-    },
-  })
+  const result = await runBakeJob(low, high, target.name, options)
   if (!result) return
-  const maps: Parameters<typeof setMaterialMaps>[1] = []
-  if (result.normal) maps.push({ slot: 'normal', texture: createTexture(`${target.name} normal`, 'image/png', await encodePng(result.normal, size)) })
-  if (result.ao) maps.push({ slot: 'ao', texture: createTexture(`${target.name} AO`, 'image/png', await encodePng(result.ao, size)) })
-  if (result.height) {
-    const { rgba } = heightToRgba(result.height, result.mask)
-    dilate(rgba, result.mask, size, Math.max(2, Math.round(size / 128)), [128, 128, 128])
-    maps.push({ slot: 'height', texture: createTexture(`${target.name} height`, 'image/png', await encodePng(rgba, size)) })
-  }
+  const maps = await bakedTextures(result, target.name)
   useDocumentStore.getState().execute(setMaterialMaps(targetId, maps))
   const coverage = result.texels ? Math.round((result.hits / result.texels) * 100) : 0
   if (!fromSelf && coverage < 90) toast.warning(i18n.t('bake.lowCoverage', { coverage }))

@@ -1,6 +1,7 @@
 import { AI_PROVIDERS } from '@/ai/providers/registry'
 import { key, lit, type OptionsDefinition } from '../options-types'
 import { MODEL_NAMES } from '@shared/ai/model-names'
+import { BAKE_DETAIL_SIZES } from '@/core/ai/baked-detail'
 
 /** Every shape model except ForMax Shape Max 2, which has its own resolution and steps. */
 const NOT_TRELLIS2 = AI_PROVIDERS.map((p) => p.id).filter((id) => id !== 'trellis2')
@@ -84,6 +85,8 @@ export const aiOptions: OptionsDefinition = {
         { id: 'removeBackground', type: 'switch', default: true },
         { id: 'autoDecimate', type: 'switch', default: false },
         { id: 'targetTriangles', type: 'number', default: 20000, min: 100, step: 1000 },
+        { id: 'bakeDetail', type: 'switch', default: false, helpKey: 'options.help.bakeDetail' },
+        { id: 'bakeDetailSize', type: 'select', default: '1024', choices: BAKE_DETAIL_SIZES.map((s) => lit(s, `${s} px`)), helpKey: 'options.help.bakeDetailSize' },
         { id: 'autoHardSurface', type: 'switch', default: false, helpKey: 'options.help.autoHardSurface' },
         { id: 'hardSurfaceAngle', type: 'number', default: 12, min: 2, max: 30, step: 1, helpKey: 'options.help.hardSurfaceAngle' },
         { id: 'hardSurfaceNow', type: 'button', command: 'ai.hardSurface', variant: 'outline' },

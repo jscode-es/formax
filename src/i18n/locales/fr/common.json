@@ -560,6 +560,10 @@
       "divided": "{{name}} divisé en {{n}} parties",
       "groupName": "{{name}} (parties)",
       "completed": "Parties de {{name}} complétées"
+    },
+    "bakeDetail": {
+      "done": "Détail cuit sur {{name}}",
+      "failed": "Impossible de cuire le détail (voir le journal)."
     }
   },
   "timeline": {
@@ -767,6 +771,8 @@
       "removeBackground": "Retirer l'arrière-plan de la référence",
       "autoDecimate": "Décimer à la fin",
       "targetTriangles": "Triangles visés",
+      "bakeDetail": "Cuire le détail",
+      "bakeDetailSize": "Résolution de la cuisson",
       "location": "Position",
       "rotation": "Rotation",
       "scaleVec": "Échelle",
@@ -1076,6 +1082,8 @@
     "help": {
       "guidance": "Fidélité du modèle à la référence. Plus élevé : plus fidèle, moins varié.",
       "faceLimit": "Le modèle est simplifié à ce nombre de faces avant la texturation. 0 les conserve toutes.",
+      "bakeDetail": "Génère le modèle avec beaucoup de détail, le réduit à « Triangles visés » et récupère le détail perdu sous forme de cartes de normales et d'occlusion ambiante (AO). Si « Générer la texture » est activé, le modèle réduit est peint. Modèles locaux uniquement ; un peu plus long.",
+      "bakeDetailSize": "Taille des cartes de normales et d'AO.",
       "paintResolution": "Taille de la texture lorsque le canal n'a pas encore de map. S'il en a une, la peinture utilise sa taille.",
       "delight": "Retire les ombres et les reflets de l'image de référence pour obtenir une couleur de base propre.",
       "dyntopo": "Après chaque trait, subdivise la zone touchée jusqu'à ce que ses arêtes soient plus courtes que la Taille du détail (en pixels, par rapport au rayon du pinceau). Pause mesurée : ~0,5 s à 100k triangles, ~1,4 s à 1M. N'ajoute que du détail ; utilisez Remaillage pour uniformiser tout le maillage.",

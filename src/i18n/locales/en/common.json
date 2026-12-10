@@ -545,6 +545,10 @@
       "divided": "{{name}} divided into {{n}} parts",
       "groupName": "{{name}} (parts)",
       "completed": "Parts of {{name}} completed"
+    },
+    "bakeDetail": {
+      "done": "Detail baked on {{name}}",
+      "failed": "The detail could not be baked (see the log)."
     }
   },
   "timeline": {
@@ -743,6 +747,8 @@
       "removeBackground": "Remove reference background",
       "autoDecimate": "Decimate when done",
       "targetTriangles": "Target triangles",
+      "bakeDetail": "Bake detail",
+      "bakeDetailSize": "Bake resolution",
       "location": "Location",
       "rotation": "Rotation",
       "scaleVec": "Scale",
@@ -1052,6 +1058,8 @@
     "help": {
       "guidance": "How closely the model follows the reference. Higher: more faithful, less varied.",
       "faceLimit": "The model is simplified to this face count before texturing. 0 keeps all.",
+      "bakeDetail": "Generates the model with a lot of detail, reduces it to \"Target triangles\" and brings the lost detail back as normal and ambient occlusion (AO) maps. With \"Generate texture\" on, the reduced model is painted. Local models only; it takes a little longer.",
+      "bakeDetailSize": "Size of the normal and AO maps.",
       "paintResolution": "Texture size when the channel has no map yet. If it has one, painting uses its size.",
       "delight": "Removes shadows and highlights from the reference image for a clean base color.",
       "dyntopo": "After each stroke, subdivides the touched area until its edges are shorter than Detail size (in pixels, relative to the brush radius). Measured pause: ~0.5 s at 100k triangles, ~1.4 s at 1M. It only adds detail; use Remesh to even out the whole mesh.",

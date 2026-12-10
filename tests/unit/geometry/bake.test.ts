@@ -82,6 +82,31 @@ describe('bakeMaps', () => {
     expect(sum / n).toBeLessThan(60)
   })
 
+  it('green points up the image (glTF), red to the right', () => {
+    // Quad facing +Z with glTF UVs: v = 0 at the top (y = +1), u = 0 on the left (x = -1).
+    const low = {
+      positions: new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]),
+      uvs: new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]),
+      indices: new Uint32Array([0, 1, 2, 0, 2, 3]),
+    }
+    // Same quad with z = -0.2·(dx·x + dy·y): its normal leans towards (dx, dy).
+    const tilted = (dx: number, dy: number) => ({
+      positions: low.positions.map((v, i, p) => (i % 3 === 2 ? -0.2 * (dx * p[i - 2]! + dy * p[i - 1]!) : v)),
+      indices: low.indices,
+    })
+    const mean = (high: { positions: Float32Array; indices: Uint32Array }, channel: number) => {
+      const r = bakeMaps(low, high, { size: 16, normal: true, ao: false, cage: 0.5, aoSamples: 1, aoDistance: 0.1 })
+      let sum = 0
+      let n = 0
+      for (let i = 0; i < 16 * 16; i++) if (r.mask[i]) (sum += r.normal![i * 4 + channel]!), n++
+      return sum / n
+    }
+    expect(mean(tilted(0, 1), 1)).toBeGreaterThan(148)
+    expect(mean(tilted(0, 1), 0)).toBeCloseTo(128, -1)
+    expect(mean(tilted(1, 0), 0)).toBeGreaterThan(148)
+    expect(mean(tilted(1, 0), 1)).toBeCloseTo(128, -1)
+  })
+
   it('dilation fills the gaps around islands', () => {
     const rgba = new Uint8ClampedArray(4 * 4 * 4)
     const mask = new Uint8Array(16)

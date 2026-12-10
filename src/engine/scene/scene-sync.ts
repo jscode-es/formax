@@ -401,6 +401,9 @@ export class SceneSync {
         const asset = source.maps[slot] ? scene.textures[source.maps[slot]] : undefined
         material[prop] = asset ? this.textureFor(asset, COLOR_SLOTS.has(slot)) : null
       }
+      // Without tangents three.js reads green along +v; glTF normal maps point it up the image (-v),
+      // as GLTFLoader does for the same case.
+      material.normalScale.set(1, -1)
       // Height: shown as a bump map, only without a normal map (both would add the same relief twice).
       const height = source.maps.height ? scene.textures[source.maps.height] : undefined
       material.bumpMap = height && !material.normalMap ? this.textureFor(height, false) : null

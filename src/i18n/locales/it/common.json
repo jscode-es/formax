@@ -560,6 +560,10 @@
       "divided": "{{name}} diviso in {{n}} parti",
       "groupName": "{{name}} (parti)",
       "completed": "Parti di {{name}} completate"
+    },
+    "bakeDetail": {
+      "done": "Dettaglio cotto su {{name}}",
+      "failed": "Impossibile cuocere il dettaglio (vedi il registro)."
     }
   },
   "timeline": {
@@ -767,6 +771,8 @@
       "removeBackground": "Rimuovi lo sfondo del riferimento",
       "autoDecimate": "Decima al termine",
       "targetTriangles": "Triangoli obiettivo",
+      "bakeDetail": "Cuoci il dettaglio",
+      "bakeDetailSize": "Risoluzione della cottura",
       "location": "Posizione",
       "rotation": "Rotazione",
       "scaleVec": "Scala",
@@ -1076,6 +1082,8 @@
     "help": {
       "guidance": "Quanto il modello segue il riferimento. Più alto: più fedele, meno vario.",
       "faceLimit": "Il modello viene semplificato a questo numero di facce prima della texturizzazione. 0 le mantiene tutte.",
+      "bakeDetail": "Genera il modello con molto dettaglio, lo riduce a «Triangoli obiettivo» e recupera il dettaglio perso come mappe delle normali e di occlusione ambientale (AO). Con «Genera texture» attivo, il modello ridotto viene dipinto. Solo modelli locali; richiede un po' più di tempo.",
+      "bakeDetailSize": "Dimensione delle mappe delle normali e AO.",
       "paintResolution": "Dimensione della texture quando il canale non ha ancora una mappa. Se ce l'ha, la pittura ne usa la dimensione.",
       "delight": "Rimuove ombre e riflessi dall'immagine di riferimento per ottenere un colore base pulito.",
       "dyntopo": "Dopo ogni tratto, suddivide l'area toccata finché i suoi spigoli non sono più corti della Dimensione del dettaglio (in pixel, rispetto al raggio del pennello). Pausa misurata: ~0,5 s con 100k triangoli, ~1,4 s con 1M. Aggiunge solo dettaglio; usa Remesh per uniformare tutta la mesh.",
