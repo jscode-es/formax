@@ -24,6 +24,7 @@
     "cdn:manifest": "node scripts/cdn/build-manifest.mjs --staged cdn-out",
     "cdn:upload": "node scripts/cdn/upload-staged.mjs",
     "cdn:upload:prune": "node scripts/cdn/upload-staged.mjs --prune",
+    "cdn:publish": "node scripts/cdn/publish-one-by-one.mjs",
     "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
