@@ -86,7 +86,7 @@ def to_glb_space(xyz: np.ndarray) -> np.ndarray:
 
 def generate(job):
     req = job.request
-    if req.get("task", "generate") != "generate" or req.get("mode") == "text":
+    if req.get("task", "shape") != "shape" or req.get("mode") == "text":
         raise ValueError("ForMax Shape Max 2 builds models from an image")
     images = job.images()
     if not images:
