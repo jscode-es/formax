@@ -87,6 +87,14 @@ def to_glb_space(xyz: np.ndarray) -> np.ndarray:
 AABB = [[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]]
 
 
+def _sync(stage: str) -> None:
+    # CUDA reports a failed kernel at the next sync, often steps later: name the step it came from.
+    try:
+        torch.cuda.synchronize()
+    except Exception as e:
+        raise RuntimeError(f"CUDA failed by '{stage}': {e}") from e
+
+
 def _cleanup(m) -> None:
     m.remove_duplicate_faces()
     m.remove_degenerate_faces()
@@ -113,7 +121,6 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     import nvdiffrast.torch as dr
     import trimesh
     import trimesh.visual
-    from flex_gemm.ops.grid_sample import grid_sample_3d
     from PIL import Image
 
     def vram() -> str:
@@ -121,6 +128,7 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
         return f"card VRAM {(total - free) / 2**30:.1f} GB"
 
     t0 = time.time()
+    _sync("decode")
     torch.cuda.empty_cache()
     log(f"TRELLIS.2 mesh: decoded {len(decoded.faces)} faces, {vram()}")
     aabb = torch.tensor(AABB, dtype=torch.float32, device="cuda")
@@ -141,6 +149,7 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     # The BVH is rebuilt for the bake: keeping it through the simplification of the raw remesh
     # (millions of faces) is what pushes a 12 GB card over.
     del ref_bvh
+    _sync("remesh")
     raw = len(f)
     m.init(v, f)
     del v, f
@@ -149,7 +158,9 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     for target in (budget * 10, budget * 3, budget):
         m.simplify(target)
         _cleanup(m)
+        _sync(f"simplify to {target}")
     m.unify_face_orientations()
+    _sync("unify orientations")
     log(f"TRELLIS.2 mesh: {m.num_faces} faces in {time.time() - t0:.1f} s, {vram()}")
 
     t1 = time.time()
@@ -161,6 +172,7 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
     m.compute_vertex_normals()
     out_n = m.read_vertex_normals()[vmaps]
     del m
+    _sync("uv unwrap")
     torch.cuda.empty_cache()
     ref_bvh = cumesh.cuBVH(ref_v, ref_f)
 
@@ -175,18 +187,16 @@ def build_glb(decoded, attr_layout, resolution: int, budget: int, texture_size: 
         rast = torch.where(hit, chunk, rast)
     mask = rast[0, ..., 3] > 0
     pos = dr.interpolate(out_v.unsqueeze(0), rast, out_f)[0][0][mask]
+    _sync("rasterize")
     _, face_id, uvw = ref_bvh.unsigned_distance(pos, return_uvw=True)
     pos = (ref_v[ref_f[face_id.long()]] * uvw.unsqueeze(-1)).sum(dim=1)
-    coords = decoded.coords
-    channels = decoded.attrs.shape[1]
-    attrs = torch.zeros(size, size, channels, device="cuda")
-    attrs[mask] = grid_sample_3d(
-        decoded.attrs,
-        torch.cat([torch.zeros_like(coords[:, :1]), coords], dim=-1),
-        shape=torch.Size([1, channels, resolution, resolution, resolution]),
-        grid=((pos - aabb[0]) * resolution).reshape(1, -1, 3),
-        mode="trilinear",
-    )
+    _sync("closest point")
+    # The decoded mesh's own query (its voxel shape and origin), in chunks.
+    chunk = 1 << 20
+    sampled = torch.cat([decoded.query_attrs(pos[i:i + chunk]) for i in range(0, len(pos), chunk)])
+    attrs = torch.zeros(size, size, sampled.shape[-1], device="cuda")
+    attrs[mask] = sampled.float()
+    _sync("sample attributes")
     del ref_bvh, ref_v, ref_f, rast, pos
 
     def channel(name):
