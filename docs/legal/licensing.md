@@ -90,6 +90,15 @@ Servir pesos desde `cdn.formax3d.app` es **distribuirlos a terceros**, aunque so
 | **Stable Diffusion XL base 1.0** (lo usan ForMax Shape Pro con texto y ForMax Image Lite) | CreativeML Open RAIL++-M | **Sí, por decisión del propietario (2026-12-07)** | Permite redistribuir entregando una copia de la licencia (incluida como `LICENSE.md` junto a los pesos) y trasladando sus restricciones de uso a los usuarios |
 | **Z-Image Turbo** + codificador **Qwen3-4B** (ForMax Image Pro) | Apache-2.0 | **Sí** | Incluir la licencia Apache-2.0 (y el NOTICE, si lo publica) como `LICENSE.md` junto a los pesos, en la carpeta que se sube |
 | **CLIP ViT-L/14** (lo usa ForMax Shape Max con texto) | MIT en el repositorio `openai/CLIP`; la ficha de los pesos en Hugging Face no declara licencia | **Sí, por decisión del propietario (2026-12-07)** | Se incluye la licencia MIT del repositorio junto a los pesos. Sigue pendiente confirmar que cubre también los pesos (ver la fila de TRELLIS text en la sección 2) |
+| **Hunyuan3D-2.1** (ForMax Shape Ultra), **Hunyuan3D-Part** (ForMax Parts), **HY-Motion 1.0** (ForMax Motion Text) (Tencent) | Tencent Hunyuan 3D 2.1 / 3D-Part / HY-Motion 1.0 Community License | **Sí, por decisión del propietario (2026-12-10, B20.7)**, con el mismo riesgo que Hunyuan3D-2 | Mismas condiciones que la fila de Hunyuan3D-2: no se aplican en la UE, el Reino Unido ni Corea del Sur y solo permiten distribuir dentro de su «Territorio». Se suben con su `LICENSE`/`LICENSE.txt` y su `Notice.txt`/`NOTICE.txt`. Sigue pendiente el bloqueo geográfico y la consulta con un abogado |
+| **Sonata** (Meta; codificador de nubes de puntos de ForMax Parts) | Apache-2.0 en el repositorio oficial `facebookresearch/sonata`; la ficha de los pesos en Hugging Face no declara licencia | **Sí (2026-12-10)** | Se incluye la Apache-2.0 del repositorio oficial como `LICENSE.md`. Pendiente confirmar que cubre también los pesos |
+| **IP-Adapter** (h94; ForMax Image Lite 1.1.0) | Apache-2.0 | Sí | `LICENSE.md` con el texto Apache-2.0 junto a los pesos |
+| **Qwen3-8B** (codificador de texto de ForMax Motion Text) y **CLIP ViT-L/14** | Apache-2.0 / MIT (ver fila de CLIP) | Sí | Se suben con su `LICENSE` |
+| **RTMW3D-x** (OpenMMLab, réplica de Soykaf) y **YOLOX-m** (Megvii, réplica `rtmlib_models`) (ForMax Motion) | Apache-2.0 (la ficha de `rtmlib_models` declara BSD-3-Clause) | Sí | `LICENSE.md` con el texto Apache-2.0 junto a cada carpeta |
+| **Qwen3.5 2B / 4B / 9B GGUF** (unsloth) y **Qwen4-35B-A3B GGUF** (ggml-org) (asistente: Lite, normal, Pro, Max) | Apache-2.0 | Sí | `LICENSE.md` con el texto Apache-2.0 junto a cada GGUF |
+| **HunyuanImage 3.0** (ForMax Image Max) | Tencent Hunyuan Community License | **No se aloja** (decisión del propietario, 2026-12-09): `source: "origin"`, se baja de su origen público | — |
+
+**Pendiente (2026-12-10):** las condiciones de DINOv3 (copia del acuerdo junto a los pesos ya incluida; falta mostrar «Built with DINOv3») siguen sin revisar del todo, también ahora que lo usa ForMax Shape Max 2.
 
 Lo que se aloja está en `cdn/models.config.json`. Añadir una carpeta ahí exige añadir antes su fila a esta tabla.
 
