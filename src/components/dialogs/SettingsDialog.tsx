@@ -5,12 +5,12 @@ import {
 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Switch } from '@kivora/nextjs'
+import { Button, Dialog, DialogContent, DialogTitle, Icon, Input, ScrollArea, Switch, Tabs, TabsList, TabsTrigger } from '@kivora/nextjs'
 import { AppSelect } from '@/components/ui/AppSelect'
 import { toast } from '@/lib/notify/toast'
 import { NumberInput } from '@/components/ui/NumberInput'
 import { refreshAgents } from '@/lib/agent/agent-session'
-import { downloadLocalLlm, refreshLocalLlm } from '@/lib/ai/local-llm'
+import { downloadLocalLlm, llmUsable, refreshLocalLlm } from '@/lib/ai/local-llm'
 import { isPaidModel, setCloudAiEnabled } from '@/lib/ai/cloud-switch'
 import { executeCommand } from '@/lib/commands/app-commands'
 import { commandLabels } from '@/lib/commands/palette'
@@ -27,8 +27,6 @@ import { HardwareSummary } from './HardwareSummary'
 import { AI_PROVIDERS } from '@/ai/providers/registry'
 import { PluginsCatalog, PluginsFolderControl, PluginsList } from './PluginsSettings'
 import { AgentModelPicker } from '@/components/assistant/AgentModelPicker'
-import { useCloudKeys } from '@/hooks/use-cloud-keys'
-import { CloudKeyForm } from './CloudKeyForm'
 import { SystemMonitor } from '@/components/settings/SystemMonitor'
 import { LANGUAGES } from '@shared/i18n/languages'
 
@@ -40,6 +38,8 @@ interface Row {
   control?: ReactNode
   /** Full-width content instead of a label/control row (tables). */
   block?: ReactNode
+  /** Tab of its section it is shown in (sections with `tabs`). */
+  tab?: string
 }
 
 
@@ -48,6 +48,8 @@ interface Section {
   icon: LucideIcon
   group: number
   rows: Row[]
+  /** Horizontal tabs inside the section (labels: settings.tabs.<id>); rows pick one with `tab`. */
+  tabs?: string[]
 }
 
 /** Controls bound to one setting. */
@@ -114,6 +116,40 @@ function LocalLlmControl() {
           {t('settings.llm.remove')}
         </Button>
       )}
+    </div>
+  )
+}
+
+/** Settings › AI: which assistant model (ADR 0044). Unsupported tiers are listed but disabled. */
+function LocalLlmModelSelect() {
+  const { t } = useTranslation()
+  const [value, set] = useSetting('localLlmModel')
+  const llm = useAssistantStore((s) => s.llm)
+  const gb = (b: number) => (b / 1e9).toFixed(1)
+  const autoName = value === 'auto' ? llm?.model.name : undefined
+  const options = [
+    { value: 'auto' as const, label: autoName ? `${t('settings.llm.auto')} · ${autoName}` : t('settings.llm.auto') },
+    ...(llm?.options ?? []).map((o) => ({
+      value: o.tier,
+      label: [o.name, `${gb(o.sizeBytes)} GB`, o.vision ? t('settings.llm.vision') : null, o.installed ? t('settings.llm.ready') : null, o.fit.reason ? t(`settings.llm.fit.${o.fit.reason}`) : null].filter(Boolean).join(' · '),
+      isDisabled: o.fit.level === 'unsupported' && value !== o.tier,
+    })),
+  ]
+  const change = async (next: (typeof options)[number]['value']) => {
+    set(next)
+    const status = await refreshLocalLlm()
+    if (status && !llmUsable(status) && status.state !== 'downloading') {
+      const ok = await useDialogStore.getState().askConfirm({
+        title: t('settings.llm.download'),
+        description: t('settings.llm.downloadConfirm', { name: status.model.name, size: gb(status.model.sizeBytes) }),
+        confirmLabel: t('settings.llm.download'),
+      })
+      if (ok) void downloadLocalLlm()
+    }
+  }
+  return (
+    <div className="settings-select">
+      <AppSelect isSearchable={false} options={options} value={options.find((o) => o.value === value) ?? null} onChange={(o) => o && void change(o.value)} menuPlacement="auto" />
     </div>
   )
 }
@@ -264,6 +300,9 @@ export function SettingsDialog() {
     void api?.app.getPaths().then((p) => setDataPath(p.userData))
   }, [open])
 
+  // Tab open in each tabbed section (AI and agents: models | assistant).
+  const [sectionTab, setSectionTab] = useState<Record<string, string>>({})
+
   const changeOpen = (next: boolean) => {
     if (next) {
       setActive(initial ?? 'general')
@@ -285,6 +324,7 @@ export function SettingsDialog() {
     if (ok) resetSettings()
   }
 
+  const withTab = (tab: string, row: Row): Row => ({ ...row, tab })
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4
   const r = (id: string, control?: ReactNode, withDesc = true): Row => ({
     id,
@@ -344,8 +384,10 @@ export function SettingsDialog() {
       id: 'ai',
       icon: Sparkles,
       group: 1,
+      // What makes 3D and images (models) apart from what talks to you (assistant, CLI agents).
+      tabs: ['models', 'assistant'],
       rows: [
-        r(
+        withTab('models', r(
           'shapeModel',
           <div className="settings-select">
             <AppSelect
@@ -356,21 +398,23 @@ export function SettingsDialog() {
               menuPlacement="auto"
             />
           </div>,
-        ),
+        )),
         {
+          tab: 'assistant',
           ...r('localLlm', <LocalLlmControl />),
-          description: llmInfo ? `${llmInfo.model.name} · ${(llmInfo.model.sizeBytes / 1e9).toFixed(1)} GB · ${llmInfo.model.license} · ${llmInfo.backend.toUpperCase()}${llmInfo.error ? ` · ${llmInfo.error}` : ''}` : t('settings.rows.localLlmDesc'),
+          description: llmInfo ? `${llmInfo.model.name} (${llmInfo.model.upstream}) · ${(llmInfo.model.sizeBytes / 1e9).toFixed(1)} GB · ${llmInfo.model.license} · ${llmInfo.backend.toUpperCase()}${llmInfo.error ? ` · ${llmInfo.error.startsWith('MODEL_NOT_PUBLISHED') ? t('aiModels.errors.notPublished') : llmInfo.error.startsWith('CDN_UNREACHABLE') ? t('aiModels.errors.cdnUnreachable') : llmInfo.error}` : ''}` : t('settings.rows.localLlmDesc'),
         },
-        r('localLlmAuto', <SwitchSetting k="localLlmAuto" />),
-        r('cloudAiEnabled', <Switch checked={paidOn} onCheckedChange={(v: boolean) => setCloudAiEnabled(v)} />),
-        r(
+        withTab('assistant', r('localLlmModel', <LocalLlmModelSelect />)),
+        withTab('assistant', r('localLlmAuto', <SwitchSetting k="localLlmAuto" />)),
+        withTab('models', r('cloudAiEnabled', <Switch checked={paidOn} onCheckedChange={(v: boolean) => setCloudAiEnabled(v)} />)),
+        withTab('models', r(
           'models',
           <Button size="sm" variant="outline" onClick={() => useDialogStore.getState().setModelsOpen(true)}>
             {t('settings.ai.manage')}
           </Button>,
-        ),
-        { ...r('hfToken', <HfTokenSetting active={open} />), description: t('settings.rows.hfTokenDesc') },
+        )),
         {
+          tab: 'assistant',
           ...r(
             'agents',
             <Button size="sm" variant="outline" onClick={() => void refreshAgents()}>
@@ -381,8 +425,8 @@ export function SettingsDialog() {
             ? agents.map((a) => `${a.name}: ${!a.supported ? t('assistant.engines.pending') : a.available ? (a.version ?? t('settings.ai.found')) : t('assistant.engines.notInstalled')}`).join(' · ')
             : t('settings.rows.agentsDesc'),
         },
-        { ...r('claudeAgent', <AgentModelPicker agent="claude" />), description: t('settings.rows.agentModelDesc', { name: 'Claude Code' }) },
-        { ...r('copilotAgent', <AgentModelPicker agent="copilot" />), description: t('settings.rows.agentModelDesc', { name: 'Copilot CLI' }) },
+        { ...r('claudeAgent', <AgentModelPicker agent="claude" />), description: t('settings.rows.agentModelDesc', { name: 'Claude Code' }), tab: 'assistant' },
+        { ...r('copilotAgent', <AgentModelPicker agent="copilot" />), description: t('settings.rows.agentModelDesc', { name: 'Copilot CLI' }), tab: 'assistant' },
       ],
     },
     {
@@ -520,7 +564,19 @@ export function SettingsDialog() {
             {visible.map((s) => (
               <section key={s.id} className="settings-section">
                 <h3>{t(`settings.sections.${s.id}`)}</h3>
-                {s.rows.map((row) =>
+                {/* Tabs only when browsing: a search shows every match of the section. */}
+                {s.tabs && !q && (
+                  <Tabs value={sectionTab[s.id] ?? s.tabs[0]!} onValueChange={(v) => setSectionTab((prev) => ({ ...prev, [s.id]: v }))}>
+                    <TabsList size="sm" className="settings-tabs">
+                      {s.tabs.map((tab) => (
+                        <TabsTrigger key={tab} value={tab} size="sm">
+                          {t(`settings.tabs.${tab}`)}
+                        </TabsTrigger>
+                      ))}
+                    </TabsList>
+                  </Tabs>
+                )}
+                {s.rows.filter((row) => !s.tabs || q || !row.tab || row.tab === (sectionTab[s.id] ?? s.tabs[0])).map((row) =>
                   row.block ? (
                     <div key={row.id} className="settings-block">
                       {row.block}
@@ -566,16 +622,3 @@ function AccentPicker() {
   )
 }
 
-/** Hugging Face token for gated model weights (TRELLIS.2 needs DINOv3), saved encrypted (ADR 0028). */
-function HfTokenSetting({ active }: { active: boolean }) {
-  const keys = useCloudKeys(active)
-  return (
-    <CloudKeyForm
-      id="huggingface"
-      name="Hugging Face"
-      has={keys.configured('huggingface')}
-      onSave={(id, name, key) => keys.save(id, name, key)}
-      onClear={(id, name) => keys.clear(id, name)}
-    />
-  )
-}

@@ -3,9 +3,9 @@ import { promises as fsp } from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
 import { IpcChannels } from '../../../shared/ipc/channels'
-import type { AiGenerateRequest, AiImageRequest, AiPoseRequest, AiTextureRequest } from '../../../shared/types/ai'
+import type { AiGenerateRequest, AiImageRequest, AiMotionRequest, AiPartsRequest, AiPoseRequest, AiTextureRequest } from '../../../shared/types/ai'
 import { IMAGE_MODEL_IDS, type ImageModelId, type ManagedModelId } from '../../../shared/types/ai-models'
-import { generateWithEngine, imageWithEngine, isRunning, poseWithEngine, stopEngine, textureWithEngine } from '../ai/runtime/engine'
+import { generateWithEngine, imageWithEngine, isRunning, motionWithEngine, partsWithEngine, poseWithEngine, stopEngine, textureWithEngine } from '../ai/runtime/engine'
 import { cancelInstall, installModel, modelCompatibility, modelStatus, removeModel, requiredModels } from '../ai/runtime/installer'
 import { MANAGED_MODELS, RECIPES } from '../ai/runtime/models'
 import { isRemoteProvider, REMOTE_PROVIDERS, REMOTE_TEXTURE_PROVIDERS, type RemoteAiProviderId } from '../../../shared/ai/remote-providers'
@@ -18,7 +18,9 @@ import { clearKey, KEY_IDS, keyStatus, setKey } from '../ai/remote/keys'
  */
 const PROVIDER_MODEL: Record<Exclude<AiGenerateRequest['provider'], RemoteAiProviderId>, ManagedModelId> = {
   hunyuan3d: 'hunyuan3d-2mini',
+  hunyuan3d21: 'hunyuan3d-21',
   trellis: 'trellis-image-large',
+  trellis2: 'trellis2-image',
   triposg: 'triposg',
 }
 
@@ -26,7 +28,7 @@ const PROVIDER_MODEL: Record<Exclude<AiGenerateRequest['provider'], RemoteAiProv
 const modelIdSchema = z.enum(Object.keys(RECIPES) as [ManagedModelId, ...ManagedModelId[]])
 const requestSchema = z.object({
   jobId: z.string().min(1).max(100),
-  provider: z.enum(['hunyuan3d', 'trellis', 'triposg', ...REMOTE_PROVIDERS]),
+  provider: z.enum(['hunyuan3d', 'hunyuan3d21', 'trellis', 'trellis2', 'triposg', ...REMOTE_PROVIDERS]),
   mode: z.enum(['single', 'multiview', 'text']),
   images: z
     .array(z.object({ view: z.enum(['front', 'back', 'left', 'right', 'top']), mime: z.string().max(50), data: z.instanceof(Uint8Array) }))
@@ -41,6 +43,8 @@ const requestSchema = z.object({
     texture: z.boolean(),
     faceCount: z.number().int().min(0).max(10_000_000),
     textureSize: z.number().int().min(256).max(8192),
+    fast: z.boolean().optional(),
+    resolution: z.union([z.literal(512), z.literal(1024), z.literal(1536)]).optional(),
   }),
 })
 
@@ -162,6 +166,60 @@ export function registerAiHandlers(): void {
         req,
         (event) => {
           if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'animation.video.reading', progress: event.progress })
+        },
+        controller.signal,
+      )
+    } finally {
+      running.delete(req.jobId)
+    }
+  })
+
+  // Parts with AI (ADR 0045): the mesh travels as GLB, like texturing.
+  const partsSchema = z.object({
+    jobId: z.string().min(1).max(100),
+    mode: z.enum(['segment', 'complete']),
+    mesh: z.instanceof(Uint8Array).refine((b) => b.byteLength > 0 && b.byteLength < 512 * 1024 * 1024, 'mesh size'),
+    params: z.object({ seed: z.number().int().min(0), octreeResolution: z.number().int().min(256).max(512).optional() }),
+  })
+  ipcMain.handle(IpcChannels.aiParts, async (e, raw: unknown) => {
+    const req = partsSchema.parse(raw) as AiPartsRequest
+    const controller = new AbortController()
+    running.set(req.jobId, controller)
+    const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
+    try {
+      send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      return await partsWithEngine(
+        'hunyuan3d-part',
+        req,
+        (event) => {
+          if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: `ai.stages.${event.stage}`, progress: event.progress })
+        },
+        controller.signal,
+      )
+    } finally {
+      running.delete(req.jobId)
+    }
+  })
+
+  // Motion from text (ADR 0045).
+  const motionSchema = z.object({
+    jobId: z.string().min(1).max(100),
+    prompt: z.string().trim().min(1).max(1000),
+    seconds: z.number().min(0.5).max(12),
+    seed: z.number().int().min(0),
+  })
+  ipcMain.handle(IpcChannels.aiMotion, async (e, raw: unknown) => {
+    const req = motionSchema.parse(raw) as AiMotionRequest
+    const controller = new AbortController()
+    running.set(req.jobId, controller)
+    const send = (channel: string, payload: unknown) => !e.sender.isDestroyed() && e.sender.send(channel, payload)
+    try {
+      send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'ai.stages.starting', progress: null })
+      return await motionWithEngine(
+        'hy-motion',
+        req,
+        (event) => {
+          if (event.type === 'stage') send(IpcChannels.aiProgress, { jobId: req.jobId, stageKey: 'animation.textMotion.generating', progress: event.progress })
         },
         controller.signal,
       )

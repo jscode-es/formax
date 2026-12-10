@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { joinMeshes } from '@/geometry/mesh/join'
-import { separatePieces } from '@/geometry/mesh/separate'
+import { separatePieces, splitByLabels } from '@/geometry/mesh/separate'
 import { createCube, createSphere } from '@/geometry/primitives'
 import { composeTRS } from '@/geometry/mesh/transform'
 
@@ -43,3 +43,38 @@ describe('separatePieces', () => {
     expect(parts.map(tris).sort()).toEqual([tris(cube), tris(cube) + 1].sort())
   })
 })
+
+describe('splitByLabels (parts with AI)', () => {
+  it('splits one connected mesh by part labels, largest first, keeping UVs', () => {
+    const sphere = createSphere(0.5, 16, 8)
+    const n = tris(sphere)
+    // Top half = part 7, bottom half = part 2 (by the triangle's centre height).
+    const labels = Array.from({ length: n }, (_, t) => {
+      const y = [0, 1, 2].reduce((s, c) => s + sphere.positions[sphere.indices[t * 3 + c]! * 3 + 1]!, 0) / 3
+      return y > 0.05 ? 7 : 2
+    })
+    const parts = splitByLabels(sphere, labels)
+    expect(parts).toHaveLength(2)
+    expect(parts.map(tris).reduce((a, b) => a + b)).toBe(n)
+    expect(tris(parts[0]!)).toBeGreaterThanOrEqual(tris(parts[1]!))
+    for (const p of parts) expect(p.uvs?.length).toBe((p.positions.length / 3) * 2)
+  })
+
+  it('gives unlabelled triangles and tiny parts to the part they touch', () => {
+    const cube = createCube(1)
+    const n = tris(cube)
+    const labels = Array.from({ length: n }, (_, t) => (t < n / 2 ? 0 : 1))
+    labels[1] = -1 // no part
+    labels[n - 1] = 5 // a one-triangle part
+    const parts = splitByLabels(cube, labels, { minTriangles: 2 })
+    expect(parts).toHaveLength(2)
+    expect(parts.map(tris).reduce((a, b) => a + b)).toBe(n)
+  })
+
+  it('returns the mesh alone with a single part, and checks the label count', () => {
+    const cube = createCube(1)
+    expect(splitByLabels(cube, new Array(tris(cube)).fill(3))).toEqual([cube])
+    expect(() => splitByLabels(cube, [0, 1])).toThrow()
+  })
+})
+

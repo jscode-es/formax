@@ -50,6 +50,8 @@ import { toggleKeyAtCurrent, transformCommand } from '@/lib/animation/animation-
 import { generateArmatureMotion } from '@/lib/animation/motion'
 import { importMocap } from '@/lib/animation/mocap'
 import { importVideoMotion } from '@/lib/animation/video-motion'
+import { animateFromText } from '@/lib/animation/text-motion'
+import { completeParts, divideIntoParts } from '@/lib/ai/parts'
 import { addSceneLight, addThreePoint, addViewCamera, renderToFile, renderSpriteSheet, loadEnvironmentMap, clearEnvironmentMap } from '@/lib/render/render'
 import { addBone, autoRig, bindSelection, mirrorSelectedArmature, resetSelectedPose, unbindSelection } from '@/lib/rig/rig'
 import { addIkTargetToSelection, applyIk, removeIkTargetFromSelection } from '@/lib/rig/ik'
@@ -267,6 +269,9 @@ registerCommand('modeling.join', () => {
 })
 // A mesh made of loose pieces (a generated pair of shoes) becomes one object per piece.
 registerCommand('modeling.separate', () => void separateObject(useDocumentStore.getState().selection.activeId, true))
+// Parts with AI (ForMax Parts, ADR 0045).
+registerCommand('modeling.aiParts', () => void divideIntoParts())
+registerCommand('modeling.aiPartsComplete', () => void completeParts())
 registerCommand('modeling.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
 registerCommand('ai.hardSurface', () => void hardSurfaceSelection({ planeAngle: optValue('ai.hardSurfaceAngle', 12) }))
 for (const op of ['union', 'difference', 'intersect'] as const) registerCommand(`modeling.${op}`, () => void runBoolean(op))
@@ -454,4 +459,5 @@ registerCommand('uv-textures.bakeCurvature', () => void bakeCurvatureMap())
 registerCommand('animation.aiAnimation', generateArmatureMotion)
 registerCommand('animation.importMocap', () => void importMocap())
 registerCommand('animation.videoMotion', () => void importVideoMotion())
+registerCommand('animation.textMotion', () => void animateFromText())
 registerCommand('retopology.quadRemesh', () => void quadRemeshSelection())

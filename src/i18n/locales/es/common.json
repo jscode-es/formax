@@ -533,6 +533,18 @@
       "hint": "Lo que la imagen no muestra. ForMax aplica medidas («1,8 m de alto», «60×80×40 cm» = ancho × alto × fondo), proporciones («base cuadrada», «tan profundo como ancho») y multiplicadores («la mitad de fondo»). Una sola medida escala todo el modelo. Rodin además lee el texto tal cual.",
       "applied": "Indicaciones aplicadas: {{size}} (ancho × alto × fondo)",
       "notUnderstood": "No he entendido las indicaciones: escribe medidas o proporciones, por ejemplo «40 cm de fondo» o «el fondo igual que el ancho»."
+    },
+    "parts": {
+      "selectMesh": "Selecciona un objeto de malla",
+      "skinned": "Los modelos con esqueleto no se pueden dividir: desvincula la malla primero",
+      "segmentLabel": "Dividiendo {{name}} en partes",
+      "completeLabel": "Completando las partes de {{name}}",
+      "failed": "No se pudieron obtener las partes de {{name}}: {{error}}",
+      "changed": "El objeto ha cambiado mientras se calculaban las partes: vuelve a intentarlo",
+      "onePart": "No se han encontrado varias partes en {{name}}",
+      "divided": "{{name}} dividido en {{n}} partes",
+      "groupName": "{{name}} (partes)",
+      "completed": "Partes de {{name}} completadas"
     }
   },
   "timeline": {
@@ -938,7 +950,13 @@
       "separateGroup": "Mantener juntas las piezas que se tocan",
       "separateGap": "Distancia para seguir juntas",
       "autoSeparate": "Separar piezas al generar",
-      "separateNow": "Separar las piezas del modelo seleccionado"
+      "separateNow": "Separar las piezas del modelo seleccionado",
+      "fastShape": "Modo rápido (FlashVDM)",
+      "aiPartsButton": "Dividir en partes con IA",
+      "aiPartsCompleteButton": "Completar partes con IA",
+      "textMotionButton": "Animar desde texto con IA",
+      "shapeResolution": "Resolución",
+      "trellis2Steps": "Pasos por etapa"
     },
     "choices": {
       "local": "Local (en este equipo)",
@@ -1071,7 +1089,7 @@
       "brushSpacing": "Distancia entre toques, en proporción al diámetro del pincel. Bajo = línea continua; alto = estampas separadas.",
       "brushFollow": "Gira la punta en la dirección en que pintas (cerdas, pinceles planos).",
       "brushPressureSize": "Con un lápiz, al apretar más el pincel crece (la opacidad siempre sigue a la presión).",
-      "aiImageModel": "Qué modelo local dibuja las imágenes del estudio de imagen y las referencias para texturizar. Automático usa el mejor instalado: ForMax Image Pro, después Image Lite y por último ForMax Shape Medium.",
+      "aiImageModel": "Qué modelo local dibuja las imágenes del estudio de imagen y las referencias para texturizar. Automático usa el mejor instalado: ForMax Image Max (solo en equipos con varias GPU grandes), después ForMax Image Pro, Image Lite y por último ForMax Shape Medium.",
       "imageSize": "Lado de la imagen cuadrada. 1024 px es el tamaño para el que se entrenaron los modelos; más grande tarda más y usa más memoria de vídeo. ForMax Shape Medium lo ignora.",
       "paintColor2": "Las texturas en gris se tiñen del segundo color (zonas oscuras) al color del pincel (zonas claras).",
       "textureTint": "Tiñe las texturas en gris con el color del pincel y el segundo color. Las texturas en color se pintan con sus propios colores.",
@@ -1082,7 +1100,13 @@
       "videoRootMotion": "Desactívalo para que el personaje se quede en su sitio (por ejemplo, correr sin avanzar).",
       "separateGroup": "Al separar, las partes de un mismo objeto (suela, cordones, adornos) siguen juntas si sus cajas se tocan, y las motas sueltas se quedan con la pieza más cercana. Desactívalo para que cada parte suelta sea un objeto.",
       "separateGap": "Las piezas cuyas cajas están más cerca que esto se consideran el mismo objeto.",
-      "autoSeparate": "Si el modelo generado tiene varios objetos sueltos (por ejemplo, «dos zapatos»), cada uno pasa a ser un objeto que se selecciona por separado. Comparten material y textura."
+      "autoSeparate": "Si el modelo generado tiene varios objetos sueltos (por ejemplo, «dos zapatos»), cada uno pasa a ser un objeto que se selecciona por separado. Comparten material y textura.",
+      "fastShape": "Usa la versión turbo del modelo y el decodificador FlashVDM: la forma sale en 5 pasos, varias veces más rápido, a cambio de algo menos de detalle. Mientras está activado no se usan los Pasos.",
+      "aiPartsButton": "ForMax Parts reconoce las partes del modelo (cabeza, brazos, ruedas…) y lo convierte en un objeto por parte, con su material y sus UV.",
+      "aiPartsCompleteButton": "ForMax Parts genera cada parte como una malla nueva y cerrada, también lo que estaba tapado. Sale como un grupo junto al original, sin textura.",
+      "textMotionButton": "ForMax Motion Text crea un movimiento humano a partir de la descripción y la duración de arriba y lo aplica al esqueleto seleccionado. Funciona mejor en inglés y con clips de pocos segundos.",
+      "shapeResolution": "ForMax Shape Max 2: 512 es lo más rápido; 1024 es el equilibrio recomendado en tarjetas de 12 GB; 1536 da más detalle pero tarda más y necesita más memoria.",
+      "trellis2Steps": "ForMax Shape Max 2 genera en tres etapas (estructura, forma y textura) y cada una usa estos pasos. 12 es el valor recomendado; más pasos tardan más y rara vez mejoran el resultado."
     },
     "notes": {
       "activeUvSource": "Importa o genera un modelo para editar sus UV.",
@@ -1382,13 +1406,18 @@
     "experimentalHint": "Su instalación puede necesitar herramientas de compilación en algunos equipos y todavía se está probando.",
     "descriptions": {
       "hunyuan3d-2mini": "Crea modelos 3D a partir de una imagen o de un texto. El más ligero: funciona con tarjetas gráficas de 6 GB.",
+      "hunyuan3d-21": "Crea modelos 3D muy detallados a partir de una imagen (Hunyuan3D-2.1). Solo la forma: la textura se hace con «Texturizar con IA». Necesita unos 10 GB de memoria de vídeo.",
       "triposg": "Crea modelos 3D detallados a partir de una imagen o de un texto, con buen equilibrio entre calidad y memoria.",
       "trellis-image-large": "Crea modelos 3D a partir de una imagen o de un texto con la máxima calidad. Necesita una tarjeta gráfica potente.",
       "hunyuan3d-2paint": "Pinta la textura de un modelo que ya existe a partir de una imagen de referencia.",
       "trellis2-texture": "Pinta un modelo que ya existe con materiales PBR completos (color, rugosidad y metalizado) a partir de una imagen de referencia.",
+      "trellis2-image": "Crea modelos 3D con materiales PBR completos (color, rugosidad y metalizado) a partir de una imagen, en una sola pasada (TRELLIS.2). Necesita unos 12 GB de memoria de vídeo; comparte archivos con ForMax Paint Max.",
       "z-image-turbo": "Dibuja imágenes de alta calidad a partir de un texto, para usarlas como referencia al modelar. Con 8–12 GB de memoria de vídeo se carga comprimido.",
       "sdxl-image": "Dibuja imágenes a partir de un texto, rápido y con poca memoria (6 GB). Comparte archivos con ForMax Shape Pro.",
-      "rtmw3d-pose": "Lee el movimiento de una persona en un vídeo y lo aplica a un esqueleto humanoide. Funciona con gráfica o con el procesador."
+      "hunyuan-image-3": "Dibuja imágenes de máxima calidad a partir de un texto (HunyuanImage-3.0, 80.000 millones de parámetros). Solo funciona en equipos con varias GPU NVIDIA que sumen unos 240 GB de memoria de vídeo.",
+      "rtmw3d-pose": "Lee el movimiento de una persona en un vídeo y lo aplica a un esqueleto humanoide. Funciona con gráfica o con el procesador.",
+      "hunyuan3d-part": "Divide un modelo en sus partes (cabeza, brazos, ruedas…) o genera cada parte como una malla cerrada (Hunyuan3D-Part).",
+      "hy-motion": "Crea animaciones humanas a partir de un texto y las aplica a un esqueleto (HY-Motion 1.0 Lite). El codificador de texto funciona en el procesador: necesita 32 GB de RAM."
     },
     "paused": "Descarga de «{{name}}» en pausa. Pulsa Descargar para continuarla donde se quedó.",
     "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · quedan {{eta}}",
@@ -1487,13 +1516,11 @@
     "paidOnDesc": "Activados: se pueden elegir y gastan créditos de tu cuenta de cada servicio.",
     "paidOffDesc": "Desactivados: la app no los usa ni gasta créditos. Tus claves se conservan.",
     "paidOffBadge": "Desactivado",
-    "hf": {
-      "needs": "Necesita un token de Hugging Face:",
-      "accept": "acepta la licencia aquí",
-      "saved": "token guardado",
-      "missing": "sin token",
-      "add": "Añadir token en Ajustes",
-      "edit": "Cambiar token"
+    "notPublished": "Todavía no disponible",
+    "notPublishedHint": "Este modelo aún no está publicado en el servidor de modelos de ForMax. Estará disponible en una próxima actualización.",
+    "errors": {
+      "notPublished": "Este modelo todavía no está publicado en el servidor de modelos de ForMax.",
+      "cdnUnreachable": "No se ha podido conectar con el servidor de modelos de ForMax. Comprueba la conexión a internet y vuelve a intentarlo."
     }
   },
   "pointCloud": {
@@ -1786,6 +1813,8 @@
       "hardware": "Tu equipo",
       "localLlm": "Modelo del asistente",
       "localLlmDesc": "Modelo de lenguaje local para el asistente.",
+      "localLlmModel": "Modelo de lenguaje",
+      "localLlmModelDesc": "Automático elige el mejor que va con soltura en este equipo. Max (Qwen4) es el más capaz, pero ocupa ~34 GB y necesita unos 48 GB entre RAM y VRAM.",
       "localLlmAuto": "Descargar automáticamente",
       "localLlmAutoDesc": "Si falta, se descarga al iniciar (en segundo plano, visible en la cola de procesos).",
       "layout": "Distribución de paneles",
@@ -1810,8 +1839,6 @@
       "logMaxSessionMb": "Tamaño máximo por sesión",
       "logMaxSessionMbDesc": "Al llegar al límite solo se guardan avisos y errores (y después nada) hasta el siguiente arranque.",
       "showOnboarding": "Mostrar la bienvenida al iniciar",
-      "hfToken": "Token de Hugging Face",
-      "hfTokenDesc": "Algunos modelos locales (ForMax Paint Max) usan pesos con acceso restringido: acepta su licencia en Hugging Face y pega aquí un token de lectura. Se guarda cifrado.",
       "showOnboardingDesc": "Abre la presentación de bienvenida al iniciar ForMax.",
       "textureOnMeshChange": "Al cambiar una malla con textura",
       "textureOnMeshChangeDesc": "Remallar, esculpir, editar o desplegar UV rompe la textura. «Preguntar» muestra un aviso en el visor; «Transferir» la proyecta sola sobre la malla nueva (al salir de escultura o de edición).",
@@ -1872,7 +1899,15 @@
       "error": "Error",
       "download": "Descargar",
       "remove": "Eliminar",
-      "removeConfirm": "Se borrará el modelo del asistente ({{size}} GB). Podrás volver a descargarlo."
+      "removeConfirm": "Se borrará el modelo del asistente ({{size}} GB). Podrás volver a descargarlo.",
+      "auto": "Automático",
+      "vision": "ve imágenes",
+      "downloadConfirm": "Se descargará {{name}} ({{size}} GB) en segundo plano. ¿Descargar ahora?",
+      "fit": {
+        "memory": "no cabe en la memoria",
+        "slow": "lento en este equipo (sin GPU suficiente)",
+        "disk": "no hay espacio en disco"
+      }
     },
     "lastWorkspace": "El último que usé",
     "themes": {
@@ -1900,6 +1935,10 @@
     "artDirector": {
       "review": "Revisar la selección con el agente",
       "improve": "Mejorar la descripción con el agente"
+    },
+    "tabs": {
+      "models": "Modelos",
+      "assistant": "Asistente"
     }
   },
   "llm": {
@@ -2081,6 +2120,13 @@
       "failed": "No se pudo leer el movimiento de {{name}}: {{error}}",
       "done": "{{name}}: movimiento aplicado al esqueleto ({{seconds}} s, {{frames}} fotogramas)",
       "reading": "Leyendo el vídeo"
+    },
+    "textMotion": {
+      "describe": "Escribe primero la descripción del movimiento",
+      "jobLabel": "Animando: {{name}}",
+      "generating": "Creando el movimiento",
+      "failed": "No se pudo crear el movimiento: {{error}}",
+      "done": "Movimiento aplicado al esqueleto ({{seconds}} s, {{frames}} fotogramas)"
     }
   },
   "render": {

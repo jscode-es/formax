@@ -5,6 +5,7 @@ import { separateObject } from '@/lib/modeling/separate'
 import { toast } from '@/lib/notify/toast'
 import { clayUntextured, contentBounds, deleteNodes, importContent, placeContent, scaleContentAxes, sceneBounds, setTransform, withAiReference, type ImportedContent } from '@/core/commands/scene-commands'
 import { hasNotes, notesScale, parseNotes } from '@/core/ai/notes'
+import { shapeResolution } from '@/core/ai/shape-resolution'
 import { composeNegative, composePrompt, planBatch, planImageBatch, rowGap, type AiStyle, type BatchItem } from '@/core/ai/style'
 import type { Vec3 } from '@/core/project/types'
 import { coreEvents } from '@/core/events/emitter'
@@ -53,7 +54,7 @@ export function effectiveTab(tab: AiInputTab, provider: AiProviderInfo): AiInput
 }
 
 /** Managed model that runs each local provider. */
-export const PROVIDER_MODEL: Record<LocalAiProviderId, ManagedModelId> = { hunyuan3d: 'hunyuan3d-2mini', trellis: 'trellis-image-large', triposg: 'triposg' }
+export const PROVIDER_MODEL: Record<LocalAiProviderId, ManagedModelId> = { hunyuan3d: 'hunyuan3d-2mini', hunyuan3d21: 'hunyuan3d-21', trellis: 'trellis-image-large', trellis2: 'trellis2-image', triposg: 'triposg' }
 
 /** Picks an image file for a reference slot. */
 export async function pickReference(): Promise<ReferenceImage | null> {
@@ -367,10 +368,14 @@ async function generatePiece(provider: AiProviderInfo, spec: PieceSpec): Promise
       texture: opt('generateTexture', false),
       faceCount: opt('faceLimit', 40000),
       textureSize: Number(opt('atlasResolution', '1024')),
+      // FlashVDM (ADR 0043): only ForMax Shape Medium reads it.
+      ...(provider.id === 'hunyuan3d' ? { fast: opt('fastShape', true) } : {}),
+      // ForMax Shape Max 2 (TRELLIS.2, ADR 0046): its own resolution and steps (12 by default, per sampler).
+      ...(provider.id === 'trellis2' ? { resolution: shapeResolution(opt('shapeResolution', '1024')), steps: opt('trellis2Steps', 12) } : {}),
     },
   }
 
-  log('info', 'ai', `Generate with ${provider.name}: ${request.mode}, ${request.params.steps} steps, seed ${request.params.seed}`, prompt ? prompt.slice(0, 400) : undefined)
+  log('info', 'ai', `Generate with ${provider.name}: ${request.mode}, ${request.params.fast ? 'fast (FlashVDM, 5 steps)' : `${request.params.steps} steps`}, seed ${request.params.seed}`, prompt ? prompt.slice(0, 400) : undefined)
   const preview = new GenerationPreviewController(jobId, provider.name, provider.generation, { place: { height: spec.height, minX: spec.minX } })
   // The image the model is built from: the user's reference, or the one drawn from the prompt.
   let reference: { mime: string; data: Uint8Array } | null = inputs.images[0] ? { mime: inputs.images[0].mime, data: inputs.images[0].data } : null

@@ -2,7 +2,7 @@ import type { RemoteAiProviderId, RemoteTextureProviderId } from '../ai/remote-p
 import type { ImageModelId } from './ai-models'
 
 /** Shared AI generation types (renderer ⇄ main). */
-export type LocalAiProviderId = 'hunyuan3d' | 'trellis' | 'triposg'
+export type LocalAiProviderId = 'hunyuan3d' | 'hunyuan3d21' | 'trellis' | 'trellis2' | 'triposg'
 export type { RemoteAiProviderId, StoredKeyId } from '../ai/remote-providers'
 
 export interface AiImageInput {
@@ -20,6 +20,13 @@ export interface AiGenerateParams {
   texture: boolean
   faceCount: number
   textureSize: number
+  /**
+   * Fast mode (FlashVDM, ADR 0043): ForMax Shape Medium uses its turbo (distilled) weights with the
+   * FlashVDM decoder and 5 steps; other models ignore it.
+   */
+  fast?: boolean
+  /** Output resolution of ForMax Shape Max 2 (TRELLIS.2, ADR 0046): 512, 1024 or 1536 (cascades); others ignore it. */
+  resolution?: 512 | 1024 | 1536
 }
 
 export interface AiGenerateRequest {
@@ -48,6 +55,27 @@ export interface AiPoseRequest {
   video: string
   /** Longest stretch read from the start of the video, in seconds. */
   maxSeconds?: number
+}
+
+/**
+ * Parts with AI (ForMax Parts = Hunyuan3D-Part, ADR 0045): "segment" (P3-SAM) labels every triangle
+ * of the mesh with a part; "complete" (X-Part) generates every part as a new closed mesh.
+ */
+export interface AiPartsRequest {
+  jobId: string
+  mode: 'segment' | 'complete'
+  /** GLB of the mesh (geometry in object space, modifiers applied). */
+  mesh: Uint8Array
+  params: { seed: number; /** X-Part's surface grid (256–512). */ octreeResolution?: number }
+}
+
+/** Motion from text (ForMax Motion Text = HY-Motion 1.0 Lite, ADR 0045). */
+export interface AiMotionRequest {
+  jobId: string
+  /** What the person does, in English or Spanish (the model reads English best). */
+  prompt: string
+  seconds: number
+  seed: number
 }
 
 export interface AiImageRequest {

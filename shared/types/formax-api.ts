@@ -7,6 +7,7 @@ import type { GenerationEvent } from '../ai/engine-protocol'
 import type { HardwareProfile } from './system'
 import type { SystemStats } from '../system/stats'
 import type { AgentEvent, AgentInfo, AgentRunRequest, AgentToolRequest, AgentToolResponse } from './agent'
+import type { LlmChoice } from '../ai/llm-catalog'
 import type { LlmChatRequest, LlmChatResponse, LlmProgress, LlmStatus } from './llm'
 import type { QuadRemeshOptions, QuadRemeshStatus } from './quad-remesh'
 
@@ -17,7 +18,7 @@ export interface AppInfo {
   versions: { electron: string; chrome: string; node: string }
 }
 
-import type { AiGenerateRequest, AiImageRequest, AiPoseRequest, AiProgress, AiTextureRequest, RemoteAiProviderId } from './ai'
+import type { AiGenerateRequest, AiImageRequest, AiMotionRequest, AiPartsRequest, AiPoseRequest, AiProgress, AiTextureRequest, RemoteAiProviderId } from './ai'
 import type { ManagedModelEntry, ManagedModelId, ModelInstallProgress, RequiredModelInfo } from './ai-models'
 
 export interface FileFilter {
@@ -142,6 +143,8 @@ export interface FormaxApi {
     onProgress: (callback: (p: LlmProgress) => void) => () => void
     chat: (request: LlmChatRequest) => Promise<LlmChatResponse>
     remove: () => Promise<void>
+    /** Model tier from Settings › AI ('auto' = the one that fits this machine, ADR 0044). */
+    select: (choice: LlmChoice) => Promise<void>
   }
   fs: {
     showOpenDialog: (options: OpenDialogOptions) => Promise<string[]>
@@ -176,12 +179,19 @@ export interface FormaxApi {
     image: (request: AiImageRequest) => Promise<Uint8Array>
     /** JSON (UTF-8) of the actor's joints per frame: { fps, frames: { joint: [x, y, z] }[] }. */
     pose: (request: AiPoseRequest) => Promise<Uint8Array>
+    /**
+     * Parts with AI: "segment" → JSON { labels: number[] } (one part per triangle, -1 = none);
+     * "complete" → GLB with one mesh per part.
+     */
+    parts: (request: AiPartsRequest) => Promise<Uint8Array>
+    /** JSON (UTF-8) of SMPL-H joints per frame: { fps, joints, keypoints: number[][][] } (metres, Y up, facing +Z). */
+    motion: (request: AiMotionRequest) => Promise<Uint8Array>
     cancel: (jobId: string) => void
     /** API keys of the optional cloud services: encrypted in the main process, never readable here. */
     keys: {
-      status: () => Promise<{ keychain: boolean; configured: (RemoteAiProviderId | 'huggingface')[] }>
-      set: (provider: RemoteAiProviderId | 'huggingface', key: string) => Promise<void>
-      clear: (provider: RemoteAiProviderId | 'huggingface') => Promise<void>
+      status: () => Promise<{ keychain: boolean; configured: RemoteAiProviderId[] }>
+      set: (provider: RemoteAiProviderId, key: string) => Promise<void>
+      clear: (provider: RemoteAiProviderId) => Promise<void>
     }
     onProgress: (callback: (progress: AiProgress) => void) => () => void
     /** Stages and intermediate geometry while generating (only what the model really reports). */

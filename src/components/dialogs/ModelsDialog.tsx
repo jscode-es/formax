@@ -1,6 +1,6 @@
 'use client'
 
-import { Ban, Box, ChevronRight, CircleCheck, CircleStop, Cloud, Download, ExternalLink, FlaskConical, Image as ImageIcon, Info, KeyRound, Paintbrush, Pause, PersonStanding, RefreshCw, Scale, Search, Trash2, TriangleAlert, X } from 'lucide-react'
+import { Ban, Box, ChevronRight, CircleCheck, CircleStop, Clock, Cloud, Download, ExternalLink, FlaskConical, Image as ImageIcon, Info, KeyRound, Paintbrush, Pause, PersonStanding, RefreshCw, Scale, Search, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -146,7 +146,6 @@ export function ModelsDialog() {
                 entry={row.local}
                 progress={progress[row.local.info.id]}
                 onRemove={remove}
-                hf={{ has: keys.configured('huggingface') }}
               />
             ) : (
               <CloudServiceRow
@@ -254,14 +253,19 @@ function ModelFlags({ info, compat }: Pick<ManagedModelEntry, 'info' | 'compat'>
   )
 }
 
+/** Install errors with a known code read as a sentence; any other shows its first line. */
+function installErrorText(error: string | undefined, t: (key: string) => string): string {
+  if (error?.startsWith('MODEL_NOT_PUBLISHED')) return t('aiModels.errors.notPublished')
+  if (error?.startsWith('CDN_UNREACHABLE')) return t('aiModels.errors.cdnUnreachable')
+  return error?.split('\n')[0] ?? ''
+}
+
 function LocalModelRow({
-  entry: { info, status, compat }, progress: p, onRemove, hf,
+  entry: { info, status, compat }, progress: p, onRemove,
 }: {
   entry: ManagedModelEntry
   progress: ModelInstallProgress | undefined
   onRemove: (id: ManagedModelEntry['info']['id'], name: string) => Promise<void>
-  /** Hugging Face token (models with gated weights). */
-  hf: { has: boolean }
 }) {
   const { t } = useTranslation()
   const unsupported = compat.level === 'unsupported'
@@ -336,6 +340,11 @@ function LocalModelRow({
                   <Icon icon={Trash2} size={14} />
                 </Button>
               </>
+            ) : status.published === false ? (
+              // Its weights are not on the ForMax CDN yet (ADR 0047): nothing to download.
+              <Button size="sm" variant="ghost" disabled title={t('aiModels.notPublishedHint')}>
+                <Icon icon={Clock} size={13} /> {t('aiModels.notPublished')}
+              </Button>
             ) : unsupported && status.state === 'not-installed' ? (
               <Button size="sm" variant="ghost" disabled title={t('aiModels.compat.useCloud')}>
                 <Icon icon={Ban} size={13} /> {t('aiModels.compat.notAvailable')}
@@ -387,27 +396,6 @@ function LocalModelRow({
             </ul>
           )}
         </details>
-        {info.hfGated && status.state !== 'installed' && (
-          <div className="model-hf">
-            <span className="model-meta">
-              <Icon icon={KeyRound} size={11} />
-              <span>
-                {t('aiModels.hf.needs')}{' '}
-                <a href={`https://huggingface.co/${info.hfGated.repo}`} target="_blank" rel="noreferrer">
-                  {t('aiModels.hf.accept')}
-                </a>
-                {' · '}
-                {hf.has ? <span className="model-state ok">{t('aiModels.hf.saved')}</span> : t('aiModels.hf.missing')}
-              </span>
-              <button type="button" className="link-button" onClick={() => {
-                  useDialogStore.getState().setModelsOpen(false)
-                  useDialogStore.getState().setSettingsOpen(true, 'ai')
-                }}>
-                {hf.has ? t('aiModels.hf.edit') : t('aiModels.hf.add')}
-              </button>
-            </span>
-          </div>
-        )}
         {installing && (
           <div className="model-progress">
             <span>{p ? `${t('aiModels.step', { step: p.step, steps: p.steps })} · ${t(p.stepKey)}` : t('aiModels.preparing')}</span>
@@ -440,7 +428,7 @@ function LocalModelRow({
           <p className="model-error">
             <Icon icon={TriangleAlert} size={12} />
             <span>
-              {t('aiModels.error')}: {status.error?.split('\n')[0]}
+              {t('aiModels.error')}: {installErrorText(status.error, t)}
             </span>
           </p>
         )}

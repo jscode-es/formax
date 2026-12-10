@@ -548,6 +548,18 @@
       "hint": "Irudiak erakusten ez duena. ForMax-ek neurriak («60×80×40 cm» = zabalera × altuera × sakonera), proportzioak eta biderkatzaileak aplikatzen ditu, gaztelaniaz edo ingelesez idatzita. Neurri bakar batek eredu osoa eskalatzen du. Rodin-ek testua bere horretan ere irakurtzen du.",
       "applied": "Argibideak aplikatuta: {{size}} (zabalera × altuera × sakonera)",
       "notUnderstood": "Ez ditut argibideak ulertu: idatzi neurriak edo proportzioak gaztelaniaz edo ingelesez, adib. «40 cm deep»."
+    },
+    "parts": {
+      "selectMesh": "Hautatu sare-objektu bat",
+      "skinned": "Hezurdura duten ereduak ezin dira zatitu: askatu sarea lehenik",
+      "segmentLabel": "{{name}} ataletan zatitzen",
+      "completeLabel": "{{name}}(r)en atalak osatzen",
+      "failed": "Ezin izan dira {{name}}(r)en atalak lortu: {{error}}",
+      "changed": "Objektua aldatu egin da atalak kalkulatzen ziren bitartean: saiatu berriro",
+      "onePart": "Ez da hainbat atal aurkitu {{name}}(e)n",
+      "divided": "{{name}} {{n}} ataletan zatituta",
+      "groupName": "{{name}} (atalak)",
+      "completed": "{{name}}(r)en atalak osatuta"
     }
   },
   "timeline": {
@@ -962,7 +974,13 @@
       "separateGroup": "Mantendu elkarrekin ukitzen diren piezak",
       "separateGap": "Elkarrekin jarraitzeko distantzia",
       "autoSeparate": "Banandu piezak sortzean",
-      "separateNow": "Banandu hautatutako ereduaren piezak"
+      "separateNow": "Banandu hautatutako ereduaren piezak",
+      "fastShape": "Modu azkarra (FlashVDM)",
+      "aiPartsButton": "Zatitu ataletan IArekin",
+      "aiPartsCompleteButton": "Osatu atalak IArekin",
+      "textMotionButton": "Animatu testutik IArekin",
+      "shapeResolution": "Bereizmena",
+      "trellis2Steps": "Urratsak faseko"
     },
     "choices": {
       "local": "Lokala (ekipo hau)",
@@ -1106,7 +1124,13 @@
       "videoRootMotion": "Desaktibatu pertsonaia bere tokian gera dadin (adibidez, aurrera egin gabe korrika).",
       "separateGroup": "Banantzean, objektu beraren zatiak (zola, lokarriak, apaingarriak) elkarrekin geratzen dira haien kutxek elkar ukitzen badute, eta zati txiki solteak gertuen dagoen piezarekin. Desaktibatu zati solte bakoitza objektu bat izan dadin.",
       "separateGap": "Kutxak hau baino gertuago dituzten piezak objektu beratzat hartzen dira.",
-      "autoSeparate": "Sortutako ereduak hainbat objektu solte baditu (adibidez, «bi zapata»), bakoitza bere aldetik hauta daitekeen objektu bihurtzen da. Materiala eta testura partekatzen dituzte."
+      "autoSeparate": "Sortutako ereduak hainbat objektu solte baditu (adibidez, «bi zapata»), bakoitza bere aldetik hauta daitekeen objektu bihurtzen da. Materiala eta testura partekatzen dituzte.",
+      "fastShape": "Ereduaren turbo bertsioa eta FlashVDM deskodetzailea erabiltzen ditu: forma 5 urratsetan ateratzen da, hainbat aldiz azkarrago, xehetasun pixka bat gutxiagorekin. Aktibatuta dagoen bitartean ez dira Urratsak erabiltzen.",
+      "aiPartsButton": "ForMax Parts-ek ereduaren atalak ezagutzen ditu (burua, besoak, gurpilak…) eta atal bakoitzeko objektu bat bihurtzen du, bere material eta UVekin.",
+      "aiPartsCompleteButton": "ForMax Parts-ek atal bakoitza sare berri eta itxi gisa sortzen du, ezkutatuta zegoena ere bai. Jatorrizkoaren ondoan talde gisa ateratzen da, testurarik gabe.",
+      "textMotionButton": "ForMax Motion Text-ek giza mugimendu bat sortzen du goiko deskribapenetik eta iraupenetik, eta hautatutako hezurdurari aplikatzen dio. Hobeto dabil ingelesez eta segundo gutxiko klipekin.",
+      "shapeResolution": "ForMax Shape Max 2: 512 da azkarrena; 1024 da 12 GB-ko txarteletan gomendatutako oreka; 1536k xehetasun gehiago ematen du, baina gehiago behar du eta memoria gehiago erabiltzen du.",
+      "trellis2Steps": "ForMax Shape Max 2-k hiru fasetan sortzen du (egitura, forma eta testura), eta fase bakoitzak urrats hauek erabiltzen ditu. 12 da gomendatutako balioa; urrats gehiagok denbora gehiago behar dute eta gutxitan hobetzen dute emaitza."
     },
     "notes": {
       "activeUvSource": "Inportatu edo sortu eredu bat haren UVak editatzeko.",
@@ -1418,13 +1442,18 @@
     "experimentalHint": "Instalatzeko, ekipo batzuetan konpilazio-tresnak behar izan daitezke, eta oraindik probatzen ari da.",
     "descriptions": {
       "hunyuan3d-2mini": "3D ereduak sortzen ditu irudi edo testu batetik. Arinena: 6 GB-ko txartel grafikoekin dabil.",
+      "hunyuan3d-21": "Oso xehatutako 3D ereduak sortzen ditu irudi batetik (Hunyuan3D-2.1). Forma soilik: testura «Testuratu IArekin» aukerarekin egiten da. 10 GB inguru bideo-memoria behar ditu.",
       "triposg": "3D eredu xehatuak sortzen ditu irudi edo testu batetik, kalitatearen eta memoriaren arteko oreka onarekin.",
       "trellis-image-large": "3D ereduak sortzen ditu irudi edo testu batetik kalitate gorenarekin. Txartel grafiko indartsua behar du.",
       "hunyuan3d-2paint": "Lehendik dagoen eredu baten testura pintatzen du erreferentzia-irudi batetik.",
       "trellis2-texture": "Lehendik dagoen eredu bat PBR material osoekin pintatzen du (kolorea, zimurtasuna eta metalikotasuna) erreferentzia-irudi batetik.",
+      "trellis2-image": "PBR material osoak (kolorea, zimurtasuna eta metalikotasuna) dituzten 3D ereduak sortzen ditu irudi batetik, pasaldi bakarrean (TRELLIS.2). 12 GB inguru bideo-memoria behar ditu; ForMax Paint Max-ekin fitxategiak partekatzen ditu.",
       "z-image-turbo": "Kalitate handiko irudiak marrazten ditu testu batetik, modelatzean erreferentzia gisa erabiltzeko. 8–12 GB bideo-memoriarekin konprimituta kargatzen da.",
       "sdxl-image": "Irudiak marrazten ditu testu batetik, azkar eta memoria gutxirekin (6 GB). Fitxategiak partekatzen ditu ForMax Shape Pro-rekin.",
-      "rtmw3d-pose": "Bideo bateko pertsona baten mugimendua irakurri eta hezurdura humanoide bati aplikatzen dio. GPUarekin edo PUZarekin dabil."
+      "hunyuan-image-3": "Kalitate goreneko irudiak marrazten ditu testu batetik (HunyuanImage-3.0, 80.000 milioi parametro). Guztira 240 GB inguru bideo-memoria batzen dituzten NVIDIA GPU batzuk dituzten ekipoetan bakarrik dabil.",
+      "rtmw3d-pose": "Bideo bateko pertsona baten mugimendua irakurri eta hezurdura humanoide bati aplikatzen dio. GPUarekin edo PUZarekin dabil.",
+      "hunyuan3d-part": "Eredu bat bere ataletan zatitzen du (burua, besoak, gurpilak…) edo atal bakoitza sare itxi gisa sortzen du (Hunyuan3D-Part).",
+      "hy-motion": "Giza animazioak sortzen ditu testu batetik eta hezurdura bati aplikatzen dizkio (HY-Motion 1.0 Lite). Testu-kodetzailea prozesadorean dabil: 32 GB RAM behar ditu."
     },
     "paused": "«{{name}}»-(r)en deskarga pausatuta. Egin klik Deskargatu botoian gelditu zen lekutik jarraitzeko.",
     "downloadDetail": "{{total}}-(e)tik {{received}} · {{speed}}/s · {{eta}} falta dira",
@@ -1529,13 +1558,11 @@
     "paidOnDesc": "Aktibatuta: aukeratu daitezke eta zerbitzu bakoitzeko zure kredituak erabiltzen dituzte.",
     "paidOffDesc": "Desaktibatuta: aplikazioak ez ditu erabiltzen eta ez du krediturik gastatzen. Gakoak gordetzen dira.",
     "paidOffBadge": "Desaktibatuta",
-    "hf": {
-      "needs": "Hugging Face token bat behar du:",
-      "accept": "onartu lizentzia hemen",
-      "saved": "tokena gordeta",
-      "missing": "tokenik gabe",
-      "add": "Gehitu tokena Ezarpenetan",
-      "edit": "Aldatu tokena"
+    "notPublished": "Oraindik ez dago erabilgarri",
+    "notPublishedHint": "Eredu hau oraindik ez dago ForMax-en eredu-zerbitzarian argitaratuta. Hurrengo eguneratze batean egongo da erabilgarri.",
+    "errors": {
+      "notPublished": "Eredu hau oraindik ez dago ForMax-en eredu-zerbitzarian argitaratuta.",
+      "cdnUnreachable": "Ezin izan da ForMax-en eredu-zerbitzariarekin konektatu. Egiaztatu interneteko konexioa eta saiatu berriro."
     }
   },
   "pointCloud": {
@@ -1861,6 +1888,8 @@
       "hardware": "Zure ekipoa",
       "localLlm": "Laguntzailearen eredua",
       "localLlmDesc": "Laguntzailearentzako hizkuntza-eredu lokala.",
+      "localLlmModel": "Hizkuntza-eredua",
+      "localLlmModelDesc": "Automatikoak ekipo honetan arin dabilen onena aukeratzen du. Max (Qwen4) gaitasun handienekoa da, baina ~34 GB hartzen ditu eta 48 GB inguru behar ditu RAM eta VRAM artean.",
       "localLlmAuto": "Deskargatu automatikoki",
       "localLlmAutoDesc": "Falta bada, abiaraztean deskargatzen da (atzeko planoan, prozesuen ilaran ikusgai).",
       "layout": "Panelen diseinua",
@@ -1885,8 +1914,6 @@
       "logMaxSessionMb": "Saio bakoitzeko gehienezko tamaina",
       "logMaxSessionMbDesc": "Mugara iristean abisuak eta erroreak bakarrik gordetzen dira (gero, ezer ez) hurrengo abiarazterarte.",
       "showOnboarding": "Erakutsi ongietorria abiaraztean",
-      "hfToken": "Hugging Face tokena",
-      "hfTokenDesc": "Eredu lokal batzuek (ForMax Paint Max) sarbide mugatuko pisuak erabiltzen dituzte: onartu haien lizentzia Hugging Face-n eta itsatsi hemen irakurtzeko token bat. Zifratuta gordetzen da.",
       "showOnboardingDesc": "Ongietorriko aurkezpena irekitzen du ForMax abiaraztean.",
       "textureOnMeshChange": "Testuradun sare bat aldatzean",
       "textureOnMeshChangeDesc": "Birsaretzeak, zizelkatzeak, editatzeak edo UVak zabaltzeak testura hausten du. «Galdetu»-k abisua erakusten du bisorean; «Transferitu»-k bere kabuz proiektatzen du sare berrian (zizelkatzetik edo ediziotik irtetean).",
@@ -1950,7 +1977,15 @@
       "error": "Errorea",
       "download": "Deskargatu",
       "remove": "Kendu",
-      "removeConfirm": "Laguntzailearen eredua ({{size}} GB) ezabatu egingo da. Berriro deskargatu ahal izango duzu."
+      "removeConfirm": "Laguntzailearen eredua ({{size}} GB) ezabatu egingo da. Berriro deskargatu ahal izango duzu.",
+      "auto": "Automatikoa",
+      "vision": "irudiak ikusten ditu",
+      "downloadConfirm": "{{name}} ({{size}} GB) atzeko planoan deskargatuko da. Orain deskargatu?",
+      "fit": {
+        "memory": "ez da memorian sartzen",
+        "slow": "motela ekipo honetan (GPU egokirik gabe)",
+        "disk": "ez dago lekurik diskoan"
+      }
     },
     "lastWorkspace": "Erabili nuen azkena",
     "themes": {
@@ -1978,6 +2013,10 @@
     "artDirector": {
       "review": "Berrikusi hautapena agentearekin",
       "improve": "Hobetu deskribapena agentearekin"
+    },
+    "tabs": {
+      "models": "Ereduak",
+      "assistant": "Laguntzailea"
     }
   },
   "llm": {
@@ -2162,6 +2201,13 @@
       "failed": "Ezin izan da {{name}}(r)en mugimendua irakurri: {{error}}",
       "done": "{{name}}: mugimendua hezurdurari aplikatuta ({{seconds}} s, {{frames}} fotograma)",
       "reading": "Bideoa irakurtzen"
+    },
+    "textMotion": {
+      "describe": "Idatzi lehenik mugimenduaren deskribapena",
+      "jobLabel": "Animatzen: {{name}}",
+      "generating": "Mugimendua sortzen",
+      "failed": "Ezin izan da mugimendua sortu: {{error}}",
+      "done": "Mugimendua hezurdurari aplikatuta ({{seconds}} s, {{frames}} fotograma)"
     }
   },
   "render": {

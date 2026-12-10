@@ -60,11 +60,69 @@ export interface Recipe {
    * when `replace` is already there; logged (not fatal) when `find` is missing (upstream changed).
    */
   patches?: { file: string; find: string; replace: string; why: string }[]
-  /** Hugging Face weights to prefetch: [repo, allow-pattern subfolders], or explicit file patterns; `dataset` for dataset repos. */
-  weights: { repo: string; subfolders: string[]; patterns?: string[]; repoType?: 'dataset' }[]
+  /**
+   * Hugging Face weights to prefetch: [repo, allow-pattern subfolders], or explicit file patterns; `dataset` for dataset repos.
+   * `dir`: folder under weights/ when it cannot be the repo id (HunyuanImage-3.0's remote code breaks on a dot in the path).
+   */
+  weights: { repo: string; subfolders: string[]; patterns?: string[]; repoType?: 'dataset'; dir?: string }[]
   /** ForMax engine script (resources/ai-engines, stdio protocol), its arguments and environment. Runs with cwd = source dir. */
   start: (weightsDir: string, backend: TorchBackend) => { script: string; args: string[]; env: Record<string, string> }
 }
+
+/**
+ * TRELLIS.2 build shared by ForMax Paint Max (texturing) and ForMax Shape Max 2 (image → 3D, B19.1):
+ * same pinned source, packages and native extensions. Each model still gets its own environment.
+ */
+const TRELLIS2_BUILD = {
+  python: '3.10',
+  sourceZip: githubArchive('microsoft/TRELLIS.2', '75fbf0183001ed9876c8dbb35de6b68552ee08bd'),
+  sourceDir: 'TRELLIS.2-main',
+  // flash-attn has no Windows wheels: sparse attention runs on xformers (ATTN_BACKEND below).
+  torchExtras: { cuda: ['xformers'] },
+  skipRequirements: true,
+  extraPackages: [
+    'pip', 'setuptools', 'wheel', 'ninja', 'huggingface_hub', 'safetensors', 'transformers>=4.56',
+    'imageio', 'tqdm', 'easydict', 'opencv-python-headless', 'trimesh', 'kornia', 'timm', 'pillow',
+    'zstandard', 'rembg', 'onnxruntime',
+    'utils3d @ git+https://github.com/EasternJournalist/utils3d.git@9a4eb15e4021b67b12c460c7057d642626897ec8',
+  ],
+  editable: false,
+  // Native CUDA extensions (setup.sh flags), built with pip inside the Visual Studio environment.
+  // pip clones them with their submodules (needs git on PATH).
+  buildSteps: [
+    { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/NVlabs/nvdiffrast.git@v0.4.0'] },
+    { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/JeffreyXiang/CuMesh.git@12289e1062f0603f2f0d0771b02e1395d247f26f'] },
+    // FlexGEMM, pinned and fixed: nvcc + MSVC reject `x.data_ptr<T>()` inside a generic lambda
+    // ("type name is not allowed"); `x.template data_ptr<T>()` is the portable spelling.
+    {
+      cwd: '.',
+      args: [
+        '{scripts}/build_git_extension.py', 'https://github.com/JeffreyXiang/FlexGEMM.git', '6dd94a859c26ee8246888502eada3dd8ad85532e', '_ext/FlexGEMM',
+        '--fix', 'flex_gemm/kernels/cuda/spconv/sparse_neighbor_map.cu::expanded_keys.data_ptr<T>()::expanded_keys.template data_ptr<T>()',
+        '--fix', 'flex_gemm/kernels/cuda/spconv/sparse_neighbor_map.cu::valid_keys.data_ptr<T>()::valid_keys.template data_ptr<T>()',
+      ],
+    },
+    // o-voxel, pinned and fixed for MSVC: narrowing size_t → int64 in brace-initialised tensor
+    // sizes (C2398), the non-standard `1e-6d` literal suffix (C3688), and <torch/extension.h> in
+    // CUDA files, which pulls compiled_autograd.h and fails with C2872 'std' ambiguous (as in Hunyuan Paint).
+    {
+      cwd: '.',
+      args: [
+        '{scripts}/build_git_extension.py', 'https://github.com/microsoft/TRELLIS.2.git', '75fbf0183001ed9876c8dbb35de6b68552ee08bd', '_ext/TRELLIS.2', '--sub', 'o-voxel',
+        '--fix', 'o-voxel/src/io/svo.cpp::{svo.size()}::{(int64_t)svo.size()}',
+        '--fix', 'o-voxel/src/io/svo.cpp::{codes.size()}::{(int64_t)codes.size()}',
+        '--fix', 'o-voxel/src/io/filter_parent.cpp::{N_leaf, C}::{(int64_t)N_leaf, (int64_t)C}',
+        '--fix', 'o-voxel/src/io/filter_neighbor.cpp::{N, C}::{(int64_t)N, (int64_t)C}',
+        '--fix', 'o-voxel/src/convert/flexible_dual_grid.cpp::1e-6d::1e-6',
+        '--fix', 'o-voxel/src/convert/flexible_dual_grid.cpp::0.0d)::0.0)',
+        ...['o-voxel/src/hash/api.h', 'o-voxel/src/rasterize/api.h', 'o-voxel/src/serialize/api.h', 'o-voxel/src/serialize/api.cu', 'o-voxel/src/hash/hash.cu'].flatMap((f) => [
+          '--fix',
+          `${f}::#include <torch/extension.h>::#ifdef __CUDACC__\\n#include <torch/types.h>\\n#else\\n#include <torch/extension.h>\\n#endif`,
+        ]),
+      ],
+    },
+  ],
+} satisfies Partial<Recipe>
 
 export const RECIPES: Record<ManagedModelId, Recipe> = {
   'hunyuan3d-2mini': {
@@ -74,8 +132,8 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       task: 'shape',
       name: MODEL_NAMES['hunyuan3d-2mini'].alias,
       upstream: MODEL_NAMES['hunyuan3d-2mini'].upstream,
-      // + HunyuanDiT v1.1 distilled (~14.5 GB) for text → image → 3D.
-      diskGb: 27,
+      // + HunyuanDiT v1.1 distilled (~14.5 GB) for text → image → 3D, + the turbo weights (~2 GB).
+      diskGb: 29,
       vramGb: 6,
       experimental: false,
       // NVIDIA CUDA is the reference; Apple Silicon (MPS) works but is not official; CPU works, very slowly.
@@ -89,14 +147,15 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         platforms: ['win32', 'linux', 'darwin'],
         minGpuMemoryMb: 6 * 1024,
         minRamMb: 16 * 1024,
-        diskMb: 30 * 1024,
+        diskMb: 32 * 1024,
       },
     },
     python: '3.10',
     sourceZip: githubArchive('Tencent-Hunyuan/Hunyuan3D-2', 'f8db63096c8282cb27354314d896feba5ba6ff8a'),
     sourceDir: 'Hunyuan3D-2-main',
     // 4: text → 3D through text → image (HunyuanDiT v1.1 distilled, same Tencent Hunyuan community license).
-    revision: 4,
+    // 5: turbo weights for the fast mode (FlashVDM, ADR 0043).
+    revision: 5,
     // The PyTorch build (CUDA line / ROCm / MPS / CPU) is chosen from the detected hardware (shared/ai/compatibility.ts).
     torchExtras: {},
     // transformers 5 renamed the DINOv2 layers: the published Hunyuan3D-2 checkpoints need 4.x.
@@ -104,19 +163,73 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
     extraPackages: ['huggingface_hub', 'transformers>=4.46,<5', 'sentencepiece', 'protobuf'],
     editable: true,
     weights: [
-      { repo: 'tencent/Hunyuan3D-2mini', subfolders: ['hunyuan3d-dit-v2-mini', 'hunyuan3d-vae-v2-mini'] },
+      // + the distilled turbo DiT and its VAE for the fast mode (FlashVDM, ADR 0043).
+      { repo: 'tencent/Hunyuan3D-2mini', subfolders: ['hunyuan3d-dit-v2-mini', 'hunyuan3d-vae-v2-mini', 'hunyuan3d-dit-v2-mini-turbo', 'hunyuan3d-vae-v2-mini-turbo'] },
       // Text → image for text → 3D (diffusers layout: safetensors, configs and both tokenizers).
       { repo: 'Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled', subfolders: [], patterns: ['*.json', '*.txt', '*.model', '*.safetensors'] },
     ],
     start: (weightsDir, backend) => ({
       script: 'hunyuan_engine.py',
       args: [
-        '--model_path', 'tencent/Hunyuan3D-2mini', '--subfolder', 'hunyuan3d-dit-v2-mini', '--device', torchDevice(backend),
+        '--model_path', 'tencent/Hunyuan3D-2mini', '--subfolder', 'hunyuan3d-dit-v2-mini', '--turbo_subfolder', 'hunyuan3d-dit-v2-mini-turbo',
+        '--device', torchDevice(backend),
         '--t2i_model_path', path.join(weightsDir, 'Tencent-Hunyuan', 'HunyuanDiT-v1.1-Diffusers-Distilled'),
       ],
       // hy3dgen looks for weights in $HY3DGEN_MODELS/<repo>/<subfolder> before downloading.
       // On Apple Silicon, ops MPS lacks fall back to the CPU instead of failing.
       env: { HY3DGEN_MODELS: weightsDir, ...(backend === 'mps' ? { PYTORCH_ENABLE_MPS_FALLBACK: '1' } : {}) },
+    }),
+  },
+  // ForMax Shape Ultra (ADR 0043): Hunyuan3D-2.1 shape only (3.3B DiT, ~10 GB of VRAM). Its PBR
+  // painter needs ~21 GB and stays out (evaluated in docs/specs/ai-texturing-evaluation.md).
+  'hunyuan3d-21': {
+    info: {
+      id: 'hunyuan3d-21',
+      provider: 'hunyuan3d21',
+      task: 'shape',
+      name: MODEL_NAMES['hunyuan3d-21'].alias,
+      upstream: MODEL_NAMES['hunyuan3d-21'].upstream,
+      // DiT checkpoint (~7.4 GB, with its VAE and image encoder) + torch and dependencies.
+      diskGb: 16,
+      vramGb: 10,
+      experimental: true,
+      license: { ...MODEL_NAMES['hunyuan3d-21'].license, restrictions: ['territorial'] },
+      requirements: {
+        backends: ['cuda', 'mps', 'cpu'],
+        experimentalBackends: ['mps'],
+        platforms: ['win32', 'linux', 'darwin'],
+        minGpuMemoryMb: 10 * 1024,
+        minRamMb: 24 * 1024,
+        diskMb: 18 * 1024,
+      },
+    },
+    python: '3.10',
+    sourceZip: githubArchive('Tencent-Hunyuan/Hunyuan3D-2.1', '82920d643c0dc2f7bfd7255f45f62d386edfe60c'),
+    sourceDir: 'Hunyuan3D-2.1-main',
+    revision: 1,
+    torchExtras: {},
+    // The repository's requirements.txt is for the whole demo (bpy, deepspeed, cupy, gradio, the
+    // painter): only what the shape pipeline (hy3dshape) imports.
+    skipRequirements: true,
+    extraPackages: [
+      'huggingface_hub', 'transformers>=4.46,<5', 'diffusers>=0.30,<0.36', 'accelerate', 'safetensors', 'einops', 'omegaconf', 'pyyaml',
+      'numpy<2', 'scipy', 'scikit-image', 'opencv-python-headless', 'trimesh', 'pymeshlab', 'rembg', 'onnxruntime', 'tqdm',
+      'pytorch-lightning', 'timm', 'torchdiffeq',
+    ],
+    // hy3dshape is imported from its folder (hunyuan_engine.py adds it to sys.path).
+    editable: false,
+    weights: [{ repo: 'tencent/Hunyuan3D-2.1', subfolders: ['hunyuan3d-dit-v2-1'] }],
+    start: (weightsDir, backend) => ({
+      script: 'hunyuan_engine.py',
+      args: ['--package', 'hy3dshape', '--model_path', 'tencent/Hunyuan3D-2.1', '--subfolder', 'hunyuan3d-dit-v2-1', '--checkpoint', 'ckpt', '--device', torchDevice(backend)],
+      // Same lookup as Hunyuan3D-2: $HY3DGEN_MODELS/<repo>/<subfolder>. The published checkpoint is a
+      // pickled .ckpt (no safetensors): torch 2.6+ loads only tensors by default, and these
+      // checkpoints from Tencent's repository need the full loader.
+      env: {
+        HY3DGEN_MODELS: weightsDir,
+        TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD: '1',
+        ...(backend === 'mps' ? { PYTORCH_ENABLE_MPS_FALLBACK: '1' } : {}),
+      },
     }),
   },
   'trellis-image-large': {
@@ -359,10 +472,9 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       vramGb: 12,
       experimental: true,
       // Code and weights MIT. Image encoder DINOv3 (Meta's DINOv3 License: commercial use allowed with
-      // conditions; gated on Hugging Face, needs the user's token, ADR 0028). Background removal with
+      // conditions; served from the ForMax CDN, ADR 0047). Background removal with
       // rembg/U²-Net instead of the repo's RMBG-2.0 (non-commercial). nvdiffrast: NVIDIA license (see licensing.md).
       license: { ...MODEL_NAMES['trellis2-texture'].license, restrictions: [] },
-      hfGated: { repo: 'facebook/dinov3-vitl16-pretrain-lvd1689m' },
       requirements: {
         backends: ['cuda'],
         platforms: ['win32', 'linux'],
@@ -374,56 +486,9 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         needsToolchain: { cxx: true, nvcc: true },
       },
     },
-    python: '3.10',
-    sourceZip: githubArchive('microsoft/TRELLIS.2', '75fbf0183001ed9876c8dbb35de6b68552ee08bd'),
-    sourceDir: 'TRELLIS.2-main',
+    ...TRELLIS2_BUILD,
     // 2: FlexGEMM built from a pinned commit with an nvcc/MSVC fix. 3: o-voxel too.
     revision: 3,
-    // flash-attn has no Windows wheels: sparse attention runs on xformers (ATTN_BACKEND below).
-    torchExtras: { cuda: ['xformers'] },
-    skipRequirements: true,
-    extraPackages: [
-      'pip', 'setuptools', 'wheel', 'ninja', 'huggingface_hub', 'safetensors', 'transformers>=4.56',
-      'imageio', 'tqdm', 'easydict', 'opencv-python-headless', 'trimesh', 'kornia', 'timm', 'pillow',
-      'zstandard', 'rembg', 'onnxruntime',
-      'utils3d @ git+https://github.com/EasternJournalist/utils3d.git@9a4eb15e4021b67b12c460c7057d642626897ec8',
-    ],
-    editable: false,
-    // Native CUDA extensions (setup.sh flags), built with pip inside the Visual Studio environment.
-    // pip clones them with their submodules (needs git on PATH).
-    buildSteps: [
-      { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/NVlabs/nvdiffrast.git@v0.4.0'] },
-      { cwd: '.', args: ['-m', 'pip', 'install', '--no-build-isolation', 'git+https://github.com/JeffreyXiang/CuMesh.git@12289e1062f0603f2f0d0771b02e1395d247f26f'] },
-      // FlexGEMM, pinned and fixed: nvcc + MSVC reject `x.data_ptr<T>()` inside a generic lambda
-      // ("type name is not allowed"); `x.template data_ptr<T>()` is the portable spelling.
-      {
-        cwd: '.',
-        args: [
-          '{scripts}/build_git_extension.py', 'https://github.com/JeffreyXiang/FlexGEMM.git', '6dd94a859c26ee8246888502eada3dd8ad85532e', '_ext/FlexGEMM',
-          '--fix', 'flex_gemm/kernels/cuda/spconv/sparse_neighbor_map.cu::expanded_keys.data_ptr<T>()::expanded_keys.template data_ptr<T>()',
-          '--fix', 'flex_gemm/kernels/cuda/spconv/sparse_neighbor_map.cu::valid_keys.data_ptr<T>()::valid_keys.template data_ptr<T>()',
-        ],
-      },
-      // o-voxel, pinned and fixed for MSVC: narrowing size_t → int64 in brace-initialised tensor
-      // sizes (C2398), the non-standard `1e-6d` literal suffix (C3688), and <torch/extension.h> in
-      // CUDA files, which pulls compiled_autograd.h and fails with C2872 'std' ambiguous (as in Hunyuan Paint).
-      {
-        cwd: '.',
-        args: [
-          '{scripts}/build_git_extension.py', 'https://github.com/microsoft/TRELLIS.2.git', '75fbf0183001ed9876c8dbb35de6b68552ee08bd', '_ext/TRELLIS.2', '--sub', 'o-voxel',
-          '--fix', 'o-voxel/src/io/svo.cpp::{svo.size()}::{(int64_t)svo.size()}',
-          '--fix', 'o-voxel/src/io/svo.cpp::{codes.size()}::{(int64_t)codes.size()}',
-          '--fix', 'o-voxel/src/io/filter_parent.cpp::{N_leaf, C}::{(int64_t)N_leaf, (int64_t)C}',
-          '--fix', 'o-voxel/src/io/filter_neighbor.cpp::{N, C}::{(int64_t)N, (int64_t)C}',
-          '--fix', 'o-voxel/src/convert/flexible_dual_grid.cpp::1e-6d::1e-6',
-          '--fix', 'o-voxel/src/convert/flexible_dual_grid.cpp::0.0d)::0.0)',
-          ...['o-voxel/src/hash/api.h', 'o-voxel/src/rasterize/api.h', 'o-voxel/src/serialize/api.h', 'o-voxel/src/serialize/api.cu', 'o-voxel/src/hash/hash.cu'].flatMap((f) => [
-            '--fix',
-            `${f}::#include <torch/extension.h>::#ifdef __CUDACC__\\n#include <torch/types.h>\\n#else\\n#include <torch/extension.h>\\n#endif`,
-          ]),
-        ],
-      },
-    ],
     weights: [
       {
         repo: 'microsoft/TRELLIS.2-4B',
@@ -436,7 +501,7 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
           'ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.*',
         ],
       },
-      // Gated: the user accepts Meta's license on Hugging Face and the install uses their token.
+      // Gated on Hugging Face: only the maintainer's token fetches it; users get it from the ForMax CDN (ADR 0047).
       { repo: 'facebook/dinov3-vitl16-pretrain-lvd1689m', subfolders: [], patterns: ['*.json', '*.safetensors'] },
     ],
     start: (weightsDir) => ({
@@ -444,6 +509,63 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
       args: [
         '--model_path', path.join(weightsDir, 'microsoft', 'TRELLIS.2-4B'),
         '--dino_path', path.join(weightsDir, 'facebook', 'dinov3-vitl16-pretrain-lvd1689m'),
+      ],
+      env: { ATTN_BACKEND: 'xformers', SPARSE_ATTN_BACKEND: 'xformers', SPARSE_CONV_BACKEND: 'flex_gemm', HF_HUB_OFFLINE: '1', PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True' },
+    }),
+  },
+  // B19.1 (ADR 0046): TRELLIS.2 image → shape with PBR materials in one pass. Same build as Paint Max;
+  // the texture checkpoints and DINOv3 are shared through weights/ (downloaded once).
+  'trellis2-image': {
+    info: {
+      id: 'trellis2-image',
+      provider: 'trellis2',
+      task: 'shape',
+      name: MODEL_NAMES['trellis2-image'].alias,
+      upstream: MODEL_NAMES['trellis2-image'].upstream,
+      // Environment (~8 GB) + 4B weights at 512 and 1024 (~16 GB, ~6 GB of them shared with Paint Max).
+      diskGb: 25,
+      vramGb: 12,
+      experimental: true,
+      // As Paint Max: code and weights MIT, DINOv3 License (from the ForMax CDN), rembg instead of RMBG-2.0 (non-commercial).
+      license: { ...MODEL_NAMES['trellis2-image'].license, restrictions: [] },
+      requirements: {
+        backends: ['cuda'],
+        platforms: ['win32', 'linux'],
+        experimentalPlatforms: ['win32'],
+        // Upstream asks for 24 GB; low_vram (each model on the GPU only while it runs) at 512/1024 fits 12 GB.
+        minGpuMemoryMb: 12 * 1024,
+        minRamMb: 24 * 1024,
+        diskMb: 28 * 1024,
+        needsToolchain: { cxx: true, nvcc: true },
+      },
+    },
+    ...TRELLIS2_BUILD,
+    revision: 1,
+    weights: [
+      {
+        repo: 'microsoft/TRELLIS.2-4B',
+        subfolders: [],
+        patterns: [
+          'pipeline.json',
+          'ckpts/ss_flow_img_dit_1_3B_64_bf16.*',
+          'ckpts/shape_dec_next_dc_f16c32_fp16.*',
+          'ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.*',
+          'ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16.*',
+          'ckpts/tex_dec_next_dc_f16c32_fp16.*',
+          'ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.*',
+          'ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.*',
+        ],
+      },
+      // The sparse-structure decoder TRELLIS.2 reuses from TRELLIS (MIT); the engine points the pipeline at it.
+      { repo: 'microsoft/TRELLIS-image-large', subfolders: [], patterns: ['ckpts/ss_dec_conv3d_16l8_fp16.*'] },
+      { repo: 'facebook/dinov3-vitl16-pretrain-lvd1689m', subfolders: [], patterns: ['*.json', '*.safetensors'] },
+    ],
+    start: (weightsDir) => ({
+      script: 'trellis2_engine.py',
+      args: [
+        '--model_path', path.join(weightsDir, 'microsoft', 'TRELLIS.2-4B'),
+        '--dino_path', path.join(weightsDir, 'facebook', 'dinov3-vitl16-pretrain-lvd1689m'),
+        '--weights_dir', weightsDir,
       ],
       env: { ATTN_BACKEND: 'xformers', SPARSE_ATTN_BACKEND: 'xformers', SPARSE_CONV_BACKEND: 'flex_gemm', HF_HUB_OFFLINE: '1', PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True' },
     }),
@@ -535,6 +657,154 @@ export const RECIPES: Record<ManagedModelId, Recipe> = {
         '--device', torchDevice(backend),
       ],
       env: backend === 'mps' ? { PYTORCH_ENABLE_MPS_FALLBACK: '1' } : ({} as Record<string, string>),
+    }),
+  },
+  // ForMax Image Max (ADR 0043): HunyuanImage-3.0, an 80B-parameter mixture of experts (13B active).
+  // Tencent asks for at least 3 × 80 GB GPUs: it installs only where the NVIDIA cards add up to that
+  // (multiGpu), on every other machine it shows as not compatible.
+  'hunyuan-image-3': {
+    info: {
+      id: 'hunyuan-image-3',
+      provider: 'image',
+      task: 'image',
+      name: MODEL_NAMES['hunyuan-image-3'].alias,
+      upstream: MODEL_NAMES['hunyuan-image-3'].upstream,
+      // ~170 GB of bf16 weights + torch and transformers.
+      diskGb: 180,
+      vramGb: 230,
+      experimental: true,
+      license: { ...MODEL_NAMES['hunyuan-image-3'].license, restrictions: ['territorial'] },
+      requirements: {
+        backends: ['cuda'],
+        platforms: ['linux', 'win32'],
+        experimentalPlatforms: ['win32'],
+        // 3 × 80 GB cards report ~3 × 79.6 GB.
+        minGpuMemoryMb: 230 * 1024,
+        multiGpu: true,
+        minRamMb: 192 * 1024,
+        diskMb: 190 * 1024,
+      },
+    },
+    python: '3.12',
+    sourceDir: 'hunyuan-image-3',
+    revision: 1,
+    torchExtras: {},
+    // The model's own code comes with its weights (trust_remote_code).
+    extraPackages: ['huggingface_hub', 'transformers>=4.56,<5', 'accelerate>=1.0', 'diffusers>=0.32', 'einops', 'safetensors', 'sentencepiece', 'tokenizers', 'pillow'],
+    editable: false,
+    weights: [{ repo: 'tencent/HunyuanImage-3.0', subfolders: [], dir: 'tencent/HunyuanImage-3' }],
+    start: (weightsDir, backend) => ({
+      script: 'image_engine.py',
+      args: ['--kind', 'hunyuanimage3', '--model_path', path.join(weightsDir, 'tencent', 'HunyuanImage-3'), '--device', torchDevice(backend)],
+      env: { PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True' },
+    }),
+  },
+  // ForMax Parts (ADR 0045): Hunyuan3D-Part. P3-SAM labels the triangles of a mesh with parts;
+  // X-Part (light release) generates each part as a new closed mesh. One pipeline for both.
+  'hunyuan3d-part': {
+    info: {
+      id: 'hunyuan3d-part',
+      provider: 'parts',
+      task: 'parts',
+      name: MODEL_NAMES['hunyuan3d-part'].alias,
+      upstream: MODEL_NAMES['hunyuan3d-part'].upstream,
+      // P3-SAM + X-Part + their VAE and conditioner (~9.5 GB) and Sonata, plus torch.
+      diskGb: 18,
+      // Not published: X-Part is a Hunyuan3D-2-sized DiT (to measure on the first test).
+      vramGb: 12,
+      experimental: true,
+      license: { ...MODEL_NAMES['hunyuan3d-part'].license, restrictions: ['territorial'] },
+      requirements: {
+        // spconv (Sonata) and bfloat16 autocast on CUDA.
+        backends: ['cuda'],
+        platforms: ['win32', 'linux'],
+        experimentalPlatforms: ['win32'],
+        minGpuMemoryMb: 12 * 1024,
+        minRamMb: 24 * 1024,
+        diskMb: 20 * 1024,
+      },
+    },
+    python: '3.10',
+    sourceZip: githubArchive('Tencent-Hunyuan/Hunyuan3D-Part', 'e96be065375438962375b55326416291342958a7'),
+    sourceDir: 'Hunyuan3D-Part-main',
+    revision: 1,
+    torchExtras: {},
+    // No requirements.txt at the root. Sonata's packages (spconv, addict, timm) and what P3-SAM and
+    // X-Part import; torch_scatter is replaced by a PyTorch stand-in (shims/torch_scatter) and
+    // FlashAttention is optional (parts_engine.py).
+    skipRequirements: true,
+    extraPackages: [
+      'huggingface_hub', 'safetensors', 'transformers>=4.46,<5', 'diffusers>=0.30,<0.36', 'accelerate', 'einops', 'omegaconf', 'pyyaml',
+      'easydict', 'addict', 'timm', 'numpy<2', 'scipy', 'scikit-learn', 'trimesh', 'pymeshlab', 'numba', 'fpsample', 'pytorch-lightning', 'tqdm',
+      // Same build as ForMax Shape Max: spconv ships its own kernels and runs with the cu128 torch.
+      'spconv-cu126',
+    ],
+    editable: false,
+    weights: [
+      { repo: 'tencent/Hunyuan3D-Part', subfolders: ['p3sam', 'model', 'conditioner', 'scheduler', 'shapevae'], patterns: ['config.json'] },
+      { repo: 'facebook/sonata', subfolders: [] },
+    ],
+    start: (weightsDir, backend) => ({
+      script: 'parts_engine.py',
+      args: ['--model_path', path.join(weightsDir, 'tencent', 'Hunyuan3D-Part'), '--sonata_dir', path.join(weightsDir, 'facebook', 'sonata'), '--device', torchDevice(backend)],
+      env: { HY3DGEN_MODELS: weightsDir, SPCONV_ALGO: 'native', PYTORCH_CUDA_ALLOC_CONF: 'expandable_segments:True' },
+    }),
+  },
+  // ForMax Motion Text (ADR 0045): HY-Motion 1.0 Lite, text → SMPL-H motion. Low-memory mode: the
+  // text encoders (Qwen3-8B + CLIP) run on the CPU, the 0.46B motion network on the GPU.
+  'hy-motion': {
+    info: {
+      id: 'hy-motion',
+      provider: 'motion',
+      task: 'motion',
+      name: MODEL_NAMES['hy-motion'].alias,
+      upstream: MODEL_NAMES['hy-motion'].upstream,
+      // Lite motion network (~1.8 GB) + Qwen3-8B (~16 GB) + CLIP ViT-L/14 (~1.7 GB, shared with
+      // ForMax Shape Max), plus torch.
+      diskGb: 26,
+      // Tencent asks for 24 GB with everything on the GPU; with the encoders on the CPU the motion
+      // network needs far less (a community port runs it on 12 GB cards).
+      vramGb: 8,
+      experimental: true,
+      license: { ...MODEL_NAMES['hy-motion'].license, restrictions: ['territorial'] },
+      requirements: {
+        backends: ['cuda', 'cpu'],
+        platforms: ['win32', 'linux', 'darwin'],
+        minGpuMemoryMb: 8 * 1024,
+        // Qwen3-8B in bf16 lives in system memory.
+        minRamMb: 32 * 1024,
+        diskMb: 28 * 1024,
+      },
+    },
+    python: '3.11',
+    sourceZip: githubArchive('Tencent-Hunyuan/HY-Motion-1.0', 'c71ea6c694d8f221c742ff435d9447fa88f91707'),
+    sourceDir: 'HY-Motion-1.0-main',
+    revision: 1,
+    torchExtras: {},
+    // requirements.txt pins torch 2.5.1 (no Blackwell support) and the FBX SDK (not used: ForMax
+    // takes the joint positions): its other packages, unpinned where the pin is only a snapshot.
+    skipRequirements: true,
+    extraPackages: [
+      'huggingface_hub', 'torchdiffeq', 'accelerate>=0.30', 'diffusers>=0.26,<0.36', 'transformers>=4.53,<5', 'einops', 'safetensors',
+      'numpy<2', 'scipy', 'transforms3d', 'pyyaml', 'omegaconf', 'click', 'requests', 'openai', 'sentencepiece',
+    ],
+    editable: false,
+    // Some files of the repository (body model assets) are Git LFS pointers in the archive.
+    buildSteps: [{ cwd: '.', args: ['{scripts}/fetch_lfs.py', 'Tencent-Hunyuan/HY-Motion-1.0', 'c71ea6c694d8f221c742ff435d9447fa88f91707'] }],
+    weights: [
+      { repo: 'tencent/HY-Motion-1.0', subfolders: ['HY-Motion-1.0-Lite'] },
+      { repo: 'Qwen/Qwen3-8B', subfolders: [], patterns: ['*.json', '*.safetensors', '*.txt', 'merges.txt', 'tokenizer*'] },
+      { repo: 'openai/clip-vit-large-patch14', subfolders: [], patterns: ['*.json', '*.txt', 'model.safetensors'] },
+    ],
+    start: (weightsDir, backend) => ({
+      script: 'motion_engine.py',
+      args: [
+        '--model_dir', path.join(weightsDir, 'tencent', 'HY-Motion-1.0', 'HY-Motion-1.0-Lite'),
+        '--qwen_dir', path.join(weightsDir, 'Qwen', 'Qwen3-8B'),
+        '--clip_dir', path.join(weightsDir, 'openai', 'clip-vit-large-patch14'),
+        '--device', backend === 'cuda' ? 'cuda' : 'cpu',
+      ],
+      env: { USE_HF_MODELS: '0', DISABLE_PROMPT_ENGINEERING: 'True' },
     }),
   },
   // Motion from video (B12.3, ADR 0040): a person detector and a 3D whole-body pose model on ONNX.

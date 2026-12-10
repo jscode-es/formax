@@ -533,6 +533,18 @@
       "hint": "What the picture can't show. ForMax applies sizes (“1.8 m tall”, “60x80x40 cm” = width × height × depth), proportions (“square base”, “depth equal to width”) and multipliers (“half as deep”). A single size scales the whole model. Rodin also reads the text as is.",
       "applied": "Notes applied: {{size}} (width × height × depth)",
       "notUnderstood": "Couldn't understand the notes: write sizes or proportions, e.g. “40 cm deep” or “as deep as wide”."
+    },
+    "parts": {
+      "selectMesh": "Select a mesh object",
+      "skinned": "Skinned models cannot be divided: unbind the mesh first",
+      "segmentLabel": "Dividing {{name}} into parts",
+      "completeLabel": "Completing the parts of {{name}}",
+      "failed": "Could not get the parts of {{name}}: {{error}}",
+      "changed": "The object changed while its parts were computed: try again",
+      "onePart": "No separate parts were found in {{name}}",
+      "divided": "{{name}} divided into {{n}} parts",
+      "groupName": "{{name}} (parts)",
+      "completed": "Parts of {{name}} completed"
     }
   },
   "timeline": {
@@ -938,7 +950,13 @@
       "separateGroup": "Keep touching pieces together",
       "separateGap": "Distance to stay together",
       "autoSeparate": "Separate pieces when generating",
-      "separateNow": "Separate the selected model's pieces"
+      "separateNow": "Separate the selected model's pieces",
+      "fastShape": "Fast mode (FlashVDM)",
+      "aiPartsButton": "Divide into parts with AI",
+      "aiPartsCompleteButton": "Complete parts with AI",
+      "textMotionButton": "Animate from text with AI",
+      "shapeResolution": "Resolution",
+      "trellis2Steps": "Steps per stage"
     },
     "choices": {
       "local": "Local (this machine)",
@@ -1071,7 +1089,7 @@
       "brushSpacing": "Distance between dabs, as a share of the brush diameter. Low = continuous line, high = separate stamps.",
       "brushFollow": "Turns the tip along the direction you paint (bristles, flat brushes).",
       "brushPressureSize": "With a pen, pressing harder makes the brush bigger (opacity always follows pressure).",
-      "aiImageModel": "Which local model draws the image studio's pictures and the references for texturing. Automatic uses the best one installed: ForMax Image Pro, then Image Lite, then ForMax Shape Medium.",
+      "aiImageModel": "Which local model draws the image studio's pictures and the references for texturing. Automatic uses the best one installed: ForMax Image Max (only on machines with several large GPUs), then ForMax Image Pro, Image Lite, then ForMax Shape Medium.",
       "imageSize": "Side of the square image. 1024 px is what the models were trained for; larger takes longer and uses more video memory. ForMax Shape Medium ignores it.",
       "paintColor2": "Grey textures are tinted from the second colour (dark areas) to the brush colour (light areas).",
       "textureTint": "Tints grey textures with the brush colour and the second colour. Colour textures are painted with their own colours.",
@@ -1082,7 +1100,13 @@
       "videoRootMotion": "Turn it off to keep the character in place (e.g. running on the spot).",
       "separateGroup": "When separating, the parts of one object (sole, laces, trims) stay together if their boxes touch, and loose specks stay with the nearest piece. Turn it off to make every loose part its own object.",
       "separateGap": "Pieces whose boxes are closer than this count as the same object.",
-      "autoSeparate": "If the generated model has several loose items (for example, “two shoes”), each becomes an object you can select on its own. They share material and texture."
+      "autoSeparate": "If the generated model has several loose items (for example, “two shoes”), each becomes an object you can select on its own. They share material and texture.",
+      "fastShape": "Uses the model's turbo version and the FlashVDM decoder: the shape comes out in 5 steps, several times faster, with slightly less detail. Steps is ignored while it is on.",
+      "aiPartsButton": "ForMax Parts recognises the model's parts (head, arms, wheels…) and turns it into one object per part, with its material and UVs.",
+      "aiPartsCompleteButton": "ForMax Parts generates every part as a new closed mesh, including what was hidden. It comes as a group next to the original, untextured.",
+      "textMotionButton": "ForMax Motion Text makes a human motion from the description and duration above and applies it to the selected armature. Works best in English and with clips of a few seconds.",
+      "shapeResolution": "ForMax Shape Max 2: 512 is the fastest; 1024 is the recommended balance on 12 GB cards; 1536 gives more detail but takes longer and needs more memory.",
+      "trellis2Steps": "ForMax Shape Max 2 generates in three stages (structure, shape and texture) and each one uses these steps. 12 is the recommended value; more steps take longer and rarely improve the result."
     },
     "notes": {
       "activeUvSource": "Import or generate a model to edit its UVs.",
@@ -1382,13 +1406,18 @@
     "experimentalHint": "Installing it may need build tools on some computers, and it is still being tested.",
     "descriptions": {
       "hunyuan3d-2mini": "Builds 3D models from an image or a text. The lightest: runs on 6 GB graphics cards.",
+      "hunyuan3d-21": "Creates highly detailed 3D models from an image (Hunyuan3D-2.1). Shape only: textures come from Texture with AI. Needs about 10 GB of video memory.",
       "triposg": "Builds detailed 3D models from an image or a text, with a good balance of quality and memory.",
       "trellis-image-large": "Builds 3D models from an image or a text at the highest quality. Needs a powerful graphics card.",
       "hunyuan3d-2paint": "Paints the texture of an existing model from a reference image.",
       "trellis2-texture": "Paints an existing model with full PBR materials (colour, roughness and metalness) from a reference image.",
+      "trellis2-image": "Creates 3D models with full PBR materials (colour, roughness and metallic) from an image in a single pass (TRELLIS.2). Needs about 12 GB of video memory; shares files with ForMax Paint Max.",
       "z-image-turbo": "Draws high-quality images from a description, to use as references for modelling. With 8–12 GB of video memory it loads compressed.",
       "sdxl-image": "Draws images from a description, fast and with little memory (6 GB). Shares files with ForMax Shape Pro.",
-      "rtmw3d-pose": "Reads a person's movement in a video and applies it to a humanoid skeleton. Runs on the GPU or the CPU."
+      "hunyuan-image-3": "Draws top-quality images from a description (HunyuanImage-3.0, 80 billion parameters). Only runs on machines with several NVIDIA GPUs adding up to about 240 GB of video memory.",
+      "rtmw3d-pose": "Reads a person's movement in a video and applies it to a humanoid skeleton. Runs on the GPU or the CPU.",
+      "hunyuan3d-part": "Divides a model into its parts (head, arms, wheels…) or generates each part as a closed mesh (Hunyuan3D-Part).",
+      "hy-motion": "Makes human animations from a description and applies them to an armature (HY-Motion 1.0 Lite). The text encoder runs on the processor: needs 32 GB of RAM."
     },
     "paused": "Download of \"{{name}}\" paused. Click Download to continue where it stopped.",
     "downloadDetail": "{{received}} of {{total}} · {{speed}}/s · {{eta}} left",
@@ -1487,13 +1516,11 @@
     "paidOnDesc": "On: they can be chosen and use your credits on each service.",
     "paidOffDesc": "Off: the app does not use them or spend credits. Your keys are kept.",
     "paidOffBadge": "Turned off",
-    "hf": {
-      "needs": "Needs a Hugging Face token:",
-      "accept": "accept the license here",
-      "saved": "token saved",
-      "missing": "no token",
-      "add": "Add token in Settings",
-      "edit": "Change token"
+    "notPublished": "Not available yet",
+    "notPublishedHint": "This model is not published on the ForMax model server yet. It will be available in an upcoming update.",
+    "errors": {
+      "notPublished": "This model is not published on the ForMax model server yet.",
+      "cdnUnreachable": "Could not reach the ForMax model server. Check your internet connection and try again."
     }
   },
   "pointCloud": {
@@ -1786,6 +1813,8 @@
       "hardware": "Your computer",
       "localLlm": "Assistant model",
       "localLlmDesc": "Local language model for the assistant.",
+      "localLlmModel": "Language model",
+      "localLlmModelDesc": "Automatic picks the best one that runs smoothly on this machine. Max (Qwen4) is the most capable, but takes ~34 GB and needs about 48 GB of RAM plus VRAM.",
       "localLlmAuto": "Download automatically",
       "localLlmAutoDesc": "When missing it downloads at startup (in the background, visible in the job queue).",
       "layout": "Panel layout",
@@ -1810,8 +1839,6 @@
       "logMaxSessionMb": "Maximum size per session",
       "logMaxSessionMbDesc": "At the limit only warnings and errors are kept (then nothing) until the next start.",
       "showOnboarding": "Show the welcome at startup",
-      "hfToken": "Hugging Face token",
-      "hfTokenDesc": "Some local models (ForMax Paint Max) use gated weights: accept their license on Hugging Face and paste a read token here. It is stored encrypted.",
       "showOnboardingDesc": "Opens the welcome tour when ForMax starts.",
       "textureOnMeshChange": "When a textured mesh changes",
       "textureOnMeshChangeDesc": "Remeshing, sculpting, editing or unwrapping breaks the texture. “Ask” shows a notice in the viewport; “Transfer” projects it onto the new mesh on its own (when leaving sculpt or edit mode).",
@@ -1872,7 +1899,15 @@
       "error": "Error",
       "download": "Download",
       "remove": "Remove",
-      "removeConfirm": "The assistant model ({{size}} GB) will be deleted. You can download it again."
+      "removeConfirm": "The assistant model ({{size}} GB) will be deleted. You can download it again.",
+      "auto": "Automatic",
+      "vision": "sees images",
+      "downloadConfirm": "{{name}} ({{size}} GB) will download in the background. Download now?",
+      "fit": {
+        "memory": "does not fit in memory",
+        "slow": "slow on this machine (no suitable GPU)",
+        "disk": "not enough disk space"
+      }
     },
     "lastWorkspace": "The last one I used",
     "themes": {
@@ -1900,6 +1935,10 @@
     "artDirector": {
       "review": "Review the selection with the agent",
       "improve": "Improve the description with the agent"
+    },
+    "tabs": {
+      "models": "Models",
+      "assistant": "Assistant"
     }
   },
   "llm": {
@@ -2081,6 +2120,13 @@
       "failed": "Could not read the motion of {{name}}: {{error}}",
       "done": "{{name}}: motion applied to the skeleton ({{seconds}} s, {{frames}} frames)",
       "reading": "Reading the video"
+    },
+    "textMotion": {
+      "describe": "Write the motion's description first",
+      "jobLabel": "Animating: {{name}}",
+      "generating": "Making the motion",
+      "failed": "Could not make the motion: {{error}}",
+      "done": "Motion applied to the armature ({{seconds}} s, {{frames}} frames)"
     }
   },
   "render": {

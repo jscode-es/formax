@@ -548,6 +548,18 @@
       "hint": "图片中看不出的信息。ForMax 会应用以英语或西班牙语书写的尺寸（“60x80x40 cm” = 宽 × 高 × 深）、比例和倍数。只给一个尺寸时整体缩放模型。Rodin 还会直接读取文本。",
       "applied": "已应用说明：{{size}}（宽 × 高 × 深）",
       "notUnderstood": "无法理解说明：请用英语或西班牙语写尺寸或比例，例如“40 cm deep”。"
+    },
+    "parts": {
+      "selectMesh": "请选择一个网格对象",
+      "skinned": "带骨架的模型无法拆分：请先解除网格绑定",
+      "segmentLabel": "正在将 {{name}} 拆分为部件",
+      "completeLabel": "正在补全 {{name}} 的部件",
+      "failed": "无法获取 {{name}} 的部件：{{error}}",
+      "changed": "计算部件时对象已更改：请重试",
+      "onePart": "在 {{name}} 中未找到多个部件",
+      "divided": "{{name}} 已拆分为 {{n}} 个部件",
+      "groupName": "{{name}}（部件）",
+      "completed": "{{name}} 的部件已补全"
     }
   },
   "timeline": {
@@ -962,7 +974,13 @@
       "separateGroup": "保持相互接触的部件在一起",
       "separateGap": "保持在一起的距离",
       "autoSeparate": "生成时分离部件",
-      "separateNow": "分离所选模型的部件"
+      "separateNow": "分离所选模型的部件",
+      "fastShape": "快速模式 (FlashVDM)",
+      "aiPartsButton": "用 AI 拆分部件",
+      "aiPartsCompleteButton": "用 AI 补全部件",
+      "textMotionButton": "用 AI 从文本生成动画",
+      "shapeResolution": "分辨率",
+      "trellis2Steps": "每阶段步数"
     },
     "choices": {
       "local": "本地（此电脑）",
@@ -1106,7 +1124,13 @@
       "videoRootMotion": "关闭后角色会留在原地（例如原地跑步）。",
       "separateGroup": "分离时，同一物体的各部分（鞋底、鞋带、装饰）若包围盒相接触则保持在一起，零散碎片归入最近的部件。关闭后每个松散部分都成为独立物体。",
       "separateGap": "包围盒距离小于此值的部件视为同一物体。",
-      "autoSeparate": "如果生成的模型包含多个松散物体（例如“两只鞋”），每个都会成为可单独选择的物体。它们共用材质和纹理。"
+      "autoSeparate": "如果生成的模型包含多个松散物体（例如“两只鞋”），每个都会成为可单独选择的物体。它们共用材质和纹理。",
+      "fastShape": "使用模型的 Turbo 版本和 FlashVDM 解码器：5 步即可生成形状，速度快数倍，细节略少。开启时不使用“步数”。",
+      "aiPartsButton": "ForMax Parts 识别模型的部件（头、手臂、轮子……），并将其拆成每个部件一个对象，保留材质和 UV。",
+      "aiPartsCompleteButton": "ForMax Parts 将每个部件生成为新的封闭网格，包括被遮挡的部分。结果作为组放在原模型旁边，不带纹理。",
+      "textMotionButton": "ForMax Motion Text 根据上方的描述和时长生成人体动作，并应用到所选骨架。英文和几秒钟的片段效果最好。",
+      "shapeResolution": "ForMax Shape Max 2：512 最快；1024 是 12 GB 显卡上推荐的平衡选择；1536 细节更多，但耗时更长、需要更多显存。",
+      "trellis2Steps": "ForMax Shape Max 2 分三个阶段生成（结构、形状和纹理），每个阶段使用这些步数。推荐 12；更多步数耗时更长，而且很少能改善结果。"
     },
     "notes": {
       "activeUvSource": "导入或生成模型以编辑其 UV。",
@@ -1418,13 +1442,18 @@
     "experimentalHint": "在部分电脑上安装可能需要构建工具，目前仍在测试中。",
     "descriptions": {
       "hunyuan3d-2mini": "从图像或文本创建 3D 模型。最轻量：可在 6 GB 显卡上运行。",
+      "hunyuan3d-21": "根据图像创建高精细度的 3D 模型 (Hunyuan3D-2.1)。仅生成形状：纹理通过“AI 纹理”生成。需要约 10 GB 显存。",
       "triposg": "从图像或文本创建精细的 3D 模型，在质量与显存之间取得良好平衡。",
       "trellis-image-large": "从图像或文本以最高质量创建 3D 模型。需要高性能显卡。",
       "hunyuan3d-2paint": "根据参考图为现有模型绘制纹理。",
       "trellis2-texture": "根据参考图为现有模型绘制完整的 PBR 材质（颜色、粗糙度和金属度）。",
+      "trellis2-image": "从一张图像一次生成带完整 PBR 材质（颜色、粗糙度和金属度）的 3D 模型（TRELLIS.2）。需要约 12 GB 显存；与 ForMax Paint Max 共用文件。",
       "z-image-turbo": "根据描述绘制高质量图像，用作建模参考。显存为 8–12 GB 时以压缩方式加载。",
       "sdxl-image": "根据描述绘制图像，速度快、显存占用少（6 GB）。与 ForMax Shape Pro 共享文件。",
-      "rtmw3d-pose": "读取视频中人物的动作并应用到人形骨架上。可在 GPU 或 CPU 上运行。"
+      "hunyuan-image-3": "根据描述绘制最高质量的图像 (HunyuanImage-3.0，800 亿参数)。仅能在多块 NVIDIA GPU 合计约 240 GB 显存的机器上运行。",
+      "rtmw3d-pose": "读取视频中人物的动作并应用到人形骨架上。可在 GPU 或 CPU 上运行。",
+      "hunyuan3d-part": "将模型拆分为部件（头、手臂、轮子……），或将每个部件生成为封闭网格 (Hunyuan3D-Part)。",
+      "hy-motion": "根据文本生成人体动画并应用到骨架 (HY-Motion 1.0 Lite)。文本编码器在处理器上运行：需要 32 GB 内存。"
     },
     "paused": "“{{name}}”的下载已暂停。点击下载可从中断处继续。",
     "downloadDetail": "{{received}} / {{total}} · {{speed}}/s · 剩余 {{eta}}",
@@ -1529,13 +1558,11 @@
     "paidOnDesc": "开启：可被选择，并在各服务上消耗您的额度。",
     "paidOffDesc": "关闭：应用不会使用它们，也不消耗额度。密钥会保留。",
     "paidOffBadge": "已关闭",
-    "hf": {
-      "needs": "需要 Hugging Face 令牌：",
-      "accept": "在此接受许可证",
-      "saved": "令牌已保存",
-      "missing": "无令牌",
-      "add": "在设置中添加令牌",
-      "edit": "更换令牌"
+    "notPublished": "尚不可用",
+    "notPublishedHint": "此模型尚未发布到 ForMax 模型服务器，将在后续更新中提供。",
+    "errors": {
+      "notPublished": "此模型尚未发布到 ForMax 模型服务器。",
+      "cdnUnreachable": "无法连接 ForMax 模型服务器。请检查网络连接后重试。"
     }
   },
   "pointCloud": {
@@ -1861,6 +1888,8 @@
       "hardware": "您的电脑",
       "localLlm": "助手模型",
       "localLlmDesc": "助手使用的本地语言模型。",
+      "localLlmModel": "语言模型",
+      "localLlmModelDesc": "“自动”会选择在此电脑上运行流畅的最佳模型。Max（Qwen4）能力最强，但占用约 34 GB，需要约 48 GB 的内存与显存。",
       "localLlmAuto": "自动下载",
       "localLlmAutoDesc": "若缺失则在启动时下载（后台进行，可在任务队列中查看）。",
       "layout": "面板布局",
@@ -1885,8 +1914,6 @@
       "logMaxSessionMb": "每个会话的最大大小",
       "logMaxSessionMbDesc": "达到上限后，直到下次启动前只保留警告和错误（之后不再记录）。",
       "showOnboarding": "启动时显示欢迎页",
-      "hfToken": "Hugging Face 令牌",
-      "hfTokenDesc": "部分本地模型（ForMax Paint Max）使用受限访问的权重：请在 Hugging Face 上接受其许可证，并在此粘贴读取令牌。令牌会加密保存。",
       "showOnboardingDesc": "ForMax 启动时打开欢迎导览。",
       "textureOnMeshChange": "带贴图的网格改变时",
       "textureOnMeshChangeDesc": "重新拓扑、雕刻、编辑或展开 UV 会破坏贴图。“询问”在视口中显示提示；“转移”会自动投射到新网格（离开雕刻或编辑模式时）。",
@@ -1950,7 +1977,15 @@
       "error": "错误",
       "download": "下载",
       "remove": "移除",
-      "removeConfirm": "助手模型（{{size}} GB）将被删除。您可以重新下载。"
+      "removeConfirm": "助手模型（{{size}} GB）将被删除。您可以重新下载。",
+      "auto": "自动",
+      "vision": "可识别图像",
+      "downloadConfirm": "{{name}}（{{size}} GB）将在后台下载。现在下载吗？",
+      "fit": {
+        "memory": "内存不足",
+        "slow": "在此电脑上较慢（没有合适的 GPU）",
+        "disk": "磁盘空间不足"
+      }
     },
     "lastWorkspace": "上次使用的",
     "themes": {
@@ -1978,6 +2013,10 @@
     "artDirector": {
       "review": "让智能体审查所选",
       "improve": "用智能体改进描述"
+    },
+    "tabs": {
+      "models": "模型",
+      "assistant": "助手"
     }
   },
   "llm": {
@@ -2162,6 +2201,13 @@
       "failed": "无法读取 {{name}} 的动作：{{error}}",
       "done": "{{name}}：动作已应用到骨架（{{seconds}} 秒，{{frames}} 帧）",
       "reading": "正在读取视频"
+    },
+    "textMotion": {
+      "describe": "请先写下动作描述",
+      "jobLabel": "正在生成动画：{{name}}",
+      "generating": "正在生成动作",
+      "failed": "无法生成动作：{{error}}",
+      "done": "动作已应用到骨架（{{seconds}} 秒，{{frames}} 帧）"
     }
   },
   "render": {

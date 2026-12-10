@@ -21,6 +21,12 @@ export interface ManifestModel {
   /** The app downloads it on its own at startup; the feature that needs it stays blocked until then. */
   required: boolean
   minAppVersion?: string
+  /**
+   * 'origin': the weights are not hosted on the CDN (the owner's choice: e.g. ForMax Image Max,
+   * ~160 GB) and the app downloads them from where they are published. No token: only public
+   * repositories may be marked so (ADR 0047). Absent: every file comes from the CDN.
+   */
+  source?: 'origin'
   files: ManifestFile[]
 }
 
@@ -60,7 +66,7 @@ function readFile(raw: unknown): ManifestFile | null {
 
 function readModel(raw: unknown): ManifestModel | null {
   if (!isRecord(raw)) return null
-  const { id, name, version, required, minAppVersion, files } = raw
+  const { id, name, version, required, minAppVersion, source, files } = raw
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(id)) return null
   // No files is valid: a model the CDN only announces (e.g. marks as required) and whose weights
   // come from elsewhere because their license does not let us host them.
@@ -76,6 +82,8 @@ function readModel(raw: unknown): ManifestModel | null {
     version: version.trim(),
     required: required === true,
     ...(typeof minAppVersion === 'string' && minAppVersion.trim() ? { minAppVersion: minAppVersion.trim() } : {}),
+    // A model from its origin has no files of ours: listing some would make it half-hosted.
+    ...(source === 'origin' && !list.length ? { source: 'origin' as const } : {}),
     files: list,
   }
 }
@@ -149,4 +157,15 @@ export function installedFrom(model: ManifestModel): InstalledModel {
 export function coversFolder(model: ManifestModel, folder: string): boolean {
   const prefix = `${folder.replace(/\/+$/, '')}/`
   return model.files.some((f) => f.path.startsWith(prefix))
+}
+
+/**
+ * Weight folders of a recipe that the CDN does not serve: all of them when the model is not in the
+ * manifest. The app installs models only from the CDN (ADR 0047), so any folder here means the
+ * model cannot be installed yet.
+ */
+export function missingFolders(model: ManifestModel | null, folders: readonly string[]): string[] {
+  // Weights from their origin: nothing is missing on the CDN, the installer fetches them there.
+  if (model?.source === 'origin') return []
+  return folders.filter((folder) => !model || !coversFolder(model, folder))
 }

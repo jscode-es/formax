@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { LLM_MODELS, LLM_TIERS } from '@shared/ai/llm-catalog'
 import { cdnModelId, MODEL_NAMES } from '@shared/ai/model-names'
 import { cdnPlatform, isCdnUrl } from '@shared/cdn/config'
-import { coversFolder, installedFrom, isSafeRelativePath, planModel, readManifest, readRegistry, type ManifestModel } from '@shared/cdn/manifest'
+import { coversFolder, installedFrom, isSafeRelativePath, missingFolders, planModel, readManifest, readRegistry, type ManifestModel } from '@shared/cdn/manifest'
 import { createSpeedMeter, etaSeconds, formatBytes, formatDuration } from '@shared/cdn/transfer'
 
 const sha = (c: string) => c.repeat(64)
@@ -173,9 +174,43 @@ describe('model aliases', () => {
   it('the CDN config in the repository only lists known aliases', async () => {
     const { readFile } = await import('node:fs/promises')
     const config = JSON.parse(await readFile('cdn/models.config.json', 'utf8')) as { models: { id: string; name: string }[] }
-    for (const m of config.models) {
-      const known = Object.values(MODEL_NAMES).find((n) => n.cdnId === m.id)
-      expect(known?.alias).toBe(m.name)
-    }
+    // Managed models and the assistant's language models (ADR 0047).
+    const aliases = [...Object.values(MODEL_NAMES).map((n) => ({ id: n.cdnId, alias: n.alias })), ...LLM_TIERS.map((t) => ({ id: LLM_MODELS[t].cdnId, alias: LLM_MODELS[t].alias }))]
+    expect(new Set(aliases.map((a) => a.id)).size).toBe(aliases.length)
+    for (const m of config.models) expect(aliases.find((a) => a.id === m.id)?.alias, m.id).toBe(m.name)
+  })
+})
+
+describe('missingFolders (ADR 0047: models install only from the CDN)', () => {
+  const model = {
+    id: 'paint-max', name: 'ForMax Paint Max', version: '1.0.0', required: false,
+    files: [{ path: 'microsoft/TRELLIS.2-4B/ckpts/a.safetensors', url: 'https://cdn.formax3d.app/models/paint-max/1.0.0/a', size: 1, sha256: 'a'.repeat(64) }],
+  }
+
+  it('lists the folders the CDN does not serve, all of them when the model is not published', () => {
+    expect(missingFolders(model, ['microsoft/TRELLIS.2-4B'])).toEqual([])
+    expect(missingFolders(model, ['microsoft/TRELLIS.2-4B', 'facebook/dinov3-vitl16-pretrain-lvd1689m'])).toEqual(['facebook/dinov3-vitl16-pretrain-lvd1689m'])
+    expect(missingFolders(null, ['a/b', 'c/d'])).toEqual(['a/b', 'c/d'])
+  })
+
+  it('does not take a folder for another that only shares its prefix', () => {
+    expect(missingFolders(model, ['microsoft/TRELLIS.2'])).toEqual(['microsoft/TRELLIS.2'])
+  })
+})
+
+describe('models from their origin (source: "origin", ADR 0047)', () => {
+  const entry = (extra: Record<string, unknown>) => readManifest({ schema: 1, models: [{ id: 'image-max', name: 'ForMax Image Max', version: '1.0.0', ...extra }] })?.models[0]
+
+  it('reads the attribute only with no files of ours', () => {
+    expect(entry({ source: 'origin', files: [] })?.source).toBe('origin')
+    expect(entry({ files: [] })?.source).toBeUndefined()
+    expect(entry({ source: 'somewhere', files: [] })?.source).toBeUndefined()
+    const hosted = { path: 'a/b.bin', url: 'https://cdn.formax3d.app/models/image-max/1.0.0/a/b.bin', size: 1, sha256: 'b'.repeat(64) }
+    expect(entry({ source: 'origin', files: [hosted] })?.source).toBeUndefined()
+  })
+
+  it('counts as published: nothing is missing on the CDN', () => {
+    expect(missingFolders(entry({ source: 'origin', files: [] })!, ['tencent/HunyuanImage-3'])).toEqual([])
+    expect(missingFolders(entry({ files: [] })!, ['tencent/HunyuanImage-3'])).toEqual(['tencent/HunyuanImage-3'])
   })
 })

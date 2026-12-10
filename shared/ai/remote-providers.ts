@@ -12,8 +12,8 @@ import type { AiGenerateRequest, AiImageInput } from '../types/ai'
 
 export const REMOTE_PROVIDERS = ['tripo', 'meshy', 'rodin'] as const
 export type RemoteAiProviderId = (typeof REMOTE_PROVIDERS)[number]
-/** Secrets kept encrypted by the main process: cloud API keys and the Hugging Face token (ADR 0028). */
-export type StoredKeyId = RemoteAiProviderId | 'huggingface'
+/** Secrets kept encrypted by the main process: the cloud API keys (the Hugging Face token is gone, ADR 0047). */
+export type StoredKeyId = RemoteAiProviderId
 export const isRemoteProvider = (id: string): id is RemoteAiProviderId => (REMOTE_PROVIDERS as readonly string[]).includes(id)
 
 /** Hosts the API calls may go to (never a host taken from a response). */

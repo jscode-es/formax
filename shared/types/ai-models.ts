@@ -2,17 +2,31 @@ import type { Compatibility, ModelRequirements } from '../ai/compatibility'
 import type { TransferProgress } from '../cdn/transfer'
 
 /** Managed local AI models (downloaded and run by the app). */
-export type ManagedModelId = 'hunyuan3d-2mini' | 'trellis-image-large' | 'hunyuan3d-2paint' | 'triposg' | 'trellis2-texture' | 'z-image-turbo' | 'sdxl-image' | 'rtmw3d-pose'
+export type ManagedModelId =
+  | 'hunyuan3d-2mini'
+  | 'hunyuan3d-21'
+  | 'trellis-image-large'
+  | 'hunyuan3d-2paint'
+  | 'triposg'
+  | 'trellis2-texture'
+  | 'trellis2-image'
+  | 'z-image-turbo'
+  | 'sdxl-image'
+  | 'hunyuan-image-3'
+  | 'rtmw3d-pose'
+  | 'hunyuan3d-part'
+  | 'hy-motion'
 
 /** Models that draw images from a description (image studio, references for text → 3D and texturing). */
-export type ImageModelId = 'z-image-turbo' | 'sdxl-image' | 'hunyuan3d-2mini'
-export const IMAGE_MODEL_IDS: readonly ImageModelId[] = ['z-image-turbo', 'sdxl-image', 'hunyuan3d-2mini']
+export type ImageModelId = 'hunyuan-image-3' | 'z-image-turbo' | 'sdxl-image' | 'hunyuan3d-2mini'
+/** Best first: "auto" picks the first one installed (ForMax Image Max only installs on multi-GPU machines). */
+export const IMAGE_MODEL_IDS: readonly ImageModelId[] = ['hunyuan-image-3', 'z-image-turbo', 'sdxl-image', 'hunyuan3d-2mini']
 
 export interface ManagedModelInfo {
   id: ManagedModelId
   /** Provider it powers; texture models texture existing meshes; image models draw pictures; pose models read motion from video. */
-  provider: 'hunyuan3d' | 'trellis' | 'hunyuan3d-paint' | 'triposg' | 'trellis2-paint' | 'image' | 'pose'
-  task: 'shape' | 'texture' | 'image' | 'pose'
+  provider: 'hunyuan3d' | 'hunyuan3d21' | 'trellis' | 'trellis2' | 'hunyuan3d-paint' | 'triposg' | 'trellis2-paint' | 'image' | 'pose' | 'parts' | 'motion'
+  task: 'shape' | 'texture' | 'image' | 'pose' | 'parts' | 'motion'
   /** ForMax alias, shown everywhere in the app (shared/ai/model-names.ts). */
   name: string
   /** The model it is built on and its publisher (license details and credits). */
@@ -27,8 +41,6 @@ export interface ManagedModelInfo {
   requirements: ModelRequirements
   /** License and the restrictions the user must accept before installing. */
   license: ModelLicense
-  /** Some weights are gated on Hugging Face: the user accepts their license and saves a token. */
-  hfGated?: { repo: string }
 }
 
 /**
@@ -62,6 +74,8 @@ export interface ModelStatus {
   /** Running engine port (when started). */
   running: boolean
   error?: string
+  /** false = its weights are not on the ForMax CDN yet, so it cannot be installed (ADR 0047). */
+  published?: false
   /** Newer model files on the CDN (the model still runs with the ones it has). */
   update?: { version: string; bytes: number; required: boolean }
 }

@@ -4,7 +4,7 @@ import { createCameraNode, createGroupNode, createLightNode, createMaterial, cre
 import { worldMatrix } from '../project/world'
 import { composeTRS, invert, multiply, transformPositions } from '@/geometry/mesh/transform'
 import { joinMeshes } from '@/geometry/mesh/join'
-import { separatePieces, type SeparateOptions } from '@/geometry/mesh/separate'
+import { separatePieces, splitByLabels, type SeparateOptions } from '@/geometry/mesh/separate'
 import {
   addNode, descendants, gc, putMaterial, putMesh, putPointCloud, putTexture, removeNodes, reparent, setTransform as setTransformOp, uniqueName,
   updateMaterial as updateMaterialOp, updateNode,
@@ -853,7 +853,12 @@ export function countPieces(scene: Scene, nodeId: string, options: SeparateOptio
  * Every piece gets its pivot at the centre of its own box. Skinned meshes are left alone. One undo
  * step; all the pieces end up selected.
  */
-export function separateMeshNode(nodeId: string, options: SeparateOptions = {}, newIds: readonly string[] = []): Command {
+export function separateMeshNode(
+  nodeId: string,
+  /** `labels`: one part per triangle of the displayed mesh (Parts with AI, ADR 0045) instead of loose pieces. */
+  options: SeparateOptions & { labels?: ArrayLike<number> } = {},
+  newIds: readonly string[] = [],
+): Command {
   const ids: string[] = [...newIds]
   const selected: string[] = [nodeId]
   return {
@@ -864,7 +869,8 @@ export function separateMeshNode(nodeId: string, options: SeparateOptions = {}, 
       if (node?.kind !== 'mesh' || node.skinId) return scene
       const mesh = scene.meshes[node.meshId]
       if (!mesh) return scene
-      const pieces = separatePieces(node.modifiers?.length ? evaluateModifiers(mesh, node.modifiers) : mesh, options)
+      const shown = node.modifiers?.length ? evaluateModifiers(mesh, node.modifiers) : mesh
+      const pieces = options.labels ? splitByLabels(shown, options.labels, options) : separatePieces(shown, options)
       if (pieces.length < 2) return scene
       while (ids.length < pieces.length - 1) ids.push(newId('node'))
       // The original (largest piece) stays the active object.

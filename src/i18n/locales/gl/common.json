@@ -548,6 +548,18 @@
       "hint": "O que a imaxe non mostra. ForMax aplica medidas («1,8 m de alto», «60×80×40 cm» = ancho × alto × fondo), proporcións e multiplicadores, en castelán ou inglés. Unha soa medida escala todo o modelo. Rodin tamén le o texto tal cal.",
       "applied": "Indicacións aplicadas: {{size}} (ancho × alto × fondo)",
       "notUnderstood": "Non entendín as indicacións: escribe medidas ou proporcións en castelán ou inglés, por exemplo «40 cm de fondo»."
+    },
+    "parts": {
+      "selectMesh": "Selecciona un obxecto de malla",
+      "skinned": "Os modelos con esqueleto non se poden dividir: desvincula a malla primeiro",
+      "segmentLabel": "Dividindo {{name}} en partes",
+      "completeLabel": "Completando as partes de {{name}}",
+      "failed": "Non se puideron obter as partes de {{name}}: {{error}}",
+      "changed": "O obxecto cambiou mentres se calculaban as partes: téntao de novo",
+      "onePart": "Non se atoparon varias partes en {{name}}",
+      "divided": "{{name}} dividido en {{n}} partes",
+      "groupName": "{{name}} (partes)",
+      "completed": "Partes de {{name}} completadas"
     }
   },
   "timeline": {
@@ -962,7 +974,13 @@
       "separateGroup": "Manter xuntas as pezas que se tocan",
       "separateGap": "Distancia para seguir xuntas",
       "autoSeparate": "Separar pezas ao xerar",
-      "separateNow": "Separar as pezas do modelo seleccionado"
+      "separateNow": "Separar as pezas do modelo seleccionado",
+      "fastShape": "Modo rápido (FlashVDM)",
+      "aiPartsButton": "Dividir en partes con IA",
+      "aiPartsCompleteButton": "Completar partes con IA",
+      "textMotionButton": "Animar desde texto con IA",
+      "shapeResolution": "Resolución",
+      "trellis2Steps": "Pasos por etapa"
     },
     "choices": {
       "local": "Local (este equipo)",
@@ -1106,7 +1124,13 @@
       "videoRootMotion": "Desactívao para que o personaxe quede no seu sitio (por exemplo, correr sen avanzar).",
       "separateGroup": "Ao separar, as partes dun mesmo obxecto (sola, cordóns, adornos) seguen xuntas se as súas caixas se tocan, e as motas soltas quedan coa peza máis próxima. Desactívao para que cada parte solta sexa un obxecto.",
       "separateGap": "As pezas con caixas máis próximas ca isto considéranse o mesmo obxecto.",
-      "autoSeparate": "Se o modelo xerado ten varios obxectos soltos (por exemplo, «dous zapatos»), cada un pasa a ser un obxecto que se selecciona por separado. Comparten material e textura."
+      "autoSeparate": "Se o modelo xerado ten varios obxectos soltos (por exemplo, «dous zapatos»), cada un pasa a ser un obxecto que se selecciona por separado. Comparten material e textura.",
+      "fastShape": "Usa a versión turbo do modelo e o descodificador FlashVDM: a forma sae en 5 pasos, varias veces máis rápido, a cambio de algo menos de detalle. Mentres está activado non se usan os Pasos.",
+      "aiPartsButton": "ForMax Parts recoñece as partes do modelo (cabeza, brazos, rodas…) e convérteo nun obxecto por parte, co seu material e as súas UV.",
+      "aiPartsCompleteButton": "ForMax Parts xera cada parte como unha malla nova e pechada, tamén o que estaba tapado. Sae como un grupo xunto ao orixinal, sen textura.",
+      "textMotionButton": "ForMax Motion Text crea un movemento humano a partir da descrición e a duración de arriba e aplícao ao esqueleto seleccionado. Funciona mellor en inglés e con clips de poucos segundos.",
+      "shapeResolution": "ForMax Shape Max 2: 512 é o máis rápido; 1024 é o equilibrio recomendado en tarxetas de 12 GB; 1536 dá máis detalle pero tarda máis e precisa máis memoria.",
+      "trellis2Steps": "ForMax Shape Max 2 xera en tres etapas (estrutura, forma e textura) e cada unha usa estes pasos. 12 é o valor recomendado; máis pasos tardan máis e poucas veces melloran o resultado."
     },
     "notes": {
       "activeUvSource": "Importa ou xera un modelo para editar as súas UV.",
@@ -1418,13 +1442,18 @@
     "experimentalHint": "A súa instalación pode precisar ferramentas de compilación nalgúns equipos e aínda se está a probar.",
     "descriptions": {
       "hunyuan3d-2mini": "Crea modelos 3D a partir dunha imaxe ou dun texto. O máis lixeiro: funciona con tarxetas gráficas de 6 GB.",
+      "hunyuan3d-21": "Crea modelos 3D moi detallados a partir dunha imaxe (Hunyuan3D-2.1). Só a forma: a textura faise con «Texturizar con IA». Necesita uns 10 GB de memoria de vídeo.",
       "triposg": "Crea modelos 3D detallados a partir dunha imaxe ou dun texto, cun bo equilibrio entre calidade e memoria.",
       "trellis-image-large": "Crea modelos 3D a partir dunha imaxe ou dun texto coa máxima calidade. Precisa unha tarxeta gráfica potente.",
       "hunyuan3d-2paint": "Pinta a textura dun modelo que xa existe a partir dunha imaxe de referencia.",
       "trellis2-texture": "Pinta un modelo que xa existe con materiais PBR completos (cor, rugosidade e metálico) a partir dunha imaxe de referencia.",
+      "trellis2-image": "Crea modelos 3D con materiais PBR completos (cor, rugosidade e metalizado) a partir dunha imaxe, nunha soa pasada (TRELLIS.2). Precisa uns 12 GB de memoria de vídeo; comparte ficheiros con ForMax Paint Max.",
       "z-image-turbo": "Debuxa imaxes de alta calidade a partir dun texto, para usalas como referencia ao modelar. Con 8–12 GB de memoria de vídeo cárgase comprimido.",
       "sdxl-image": "Debuxa imaxes a partir dun texto, rápido e con pouca memoria (6 GB). Comparte ficheiros con ForMax Shape Pro.",
-      "rtmw3d-pose": "Le o movemento dunha persoa nun vídeo e aplícao a un esqueleto humanoide. Funciona con gráfica ou co procesador."
+      "hunyuan-image-3": "Debuxa imaxes de máxima calidade a partir dun texto (HunyuanImage-3.0, 80.000 millóns de parámetros). Só funciona en equipos con varias GPU NVIDIA que sumen uns 240 GB de memoria de vídeo.",
+      "rtmw3d-pose": "Le o movemento dunha persoa nun vídeo e aplícao a un esqueleto humanoide. Funciona con gráfica ou co procesador.",
+      "hunyuan3d-part": "Divide un modelo nas súas partes (cabeza, brazos, rodas…) ou xera cada parte como unha malla pechada (Hunyuan3D-Part).",
+      "hy-motion": "Crea animacións humanas a partir dun texto e aplícaas a un esqueleto (HY-Motion 1.0 Lite). O codificador de texto funciona no procesador: necesita 32 GB de RAM."
     },
     "paused": "Descarga de «{{name}}» en pausa. Fai clic en Descargar para continuala onde quedou.",
     "downloadDetail": "{{received}} de {{total}} · {{speed}}/s · quedan {{eta}}",
@@ -1529,13 +1558,11 @@
     "paidOnDesc": "Activados: pódense escoller e gastan os teus créditos en cada servizo.",
     "paidOffDesc": "Desactivados: a aplicación non os usa nin gasta créditos. As claves consérvanse.",
     "paidOffBadge": "Desactivados",
-    "hf": {
-      "needs": "Precisa un token de Hugging Face:",
-      "accept": "acepta aquí a licenza",
-      "saved": "token gardado",
-      "missing": "sen token",
-      "add": "Engadir o token en Configuración",
-      "edit": "Cambiar o token"
+    "notPublished": "Aínda non dispoñible",
+    "notPublishedHint": "Este modelo aínda non está publicado no servidor de modelos de ForMax. Estará dispoñible nunha próxima actualización.",
+    "errors": {
+      "notPublished": "Este modelo aínda non está publicado no servidor de modelos de ForMax.",
+      "cdnUnreachable": "Non se puido conectar co servidor de modelos de ForMax. Comproba a conexión a internet e téntao de novo."
     }
   },
   "pointCloud": {
@@ -1861,6 +1888,8 @@
       "hardware": "O teu equipo",
       "localLlm": "Modelo do asistente",
       "localLlmDesc": "Modelo de linguaxe local para o asistente.",
+      "localLlmModel": "Modelo de linguaxe",
+      "localLlmModelDesc": "Automático escolle o mellor que vai con soltura neste equipo. Max (Qwen4) é o máis capaz, pero ocupa ~34 GB e precisa uns 48 GB entre RAM e VRAM.",
       "localLlmAuto": "Descargar automaticamente",
       "localLlmAutoDesc": "Se falta, descárgase ao iniciar (en segundo plano, visible na cola de procesos).",
       "layout": "Disposición dos paneis",
@@ -1885,8 +1914,6 @@
       "logMaxSessionMb": "Tamaño máximo por sesión",
       "logMaxSessionMbDesc": "Ao chegar ao límite só se gardan avisos e erros (despois, nada) ata o seguinte inicio.",
       "showOnboarding": "Mostrar a benvida ao iniciar",
-      "hfToken": "Token de Hugging Face",
-      "hfTokenDesc": "Algúns modelos locais (ForMax Paint Max) usan pesos de acceso restrinxido: acepta a súa licenza en Hugging Face e pega aquí un token de lectura. Gárdase cifrado.",
       "showOnboardingDesc": "Abre a presentación de benvida ao iniciar ForMax.",
       "textureOnMeshChange": "Ao cambiar unha malla con textura",
       "textureOnMeshChangeDesc": "Remallar, esculpir, editar ou despregar UV rompe a textura. «Preguntar» mostra un aviso no visor; «Transferir» proxéctaa soa sobre a malla nova (ao saír de escultura ou de edición).",
@@ -1950,7 +1977,15 @@
       "error": "Erro",
       "download": "Descargar",
       "remove": "Eliminar",
-      "removeConfirm": "Borrarase o modelo do asistente ({{size}} GB). Poderás descargalo de novo."
+      "removeConfirm": "Borrarase o modelo do asistente ({{size}} GB). Poderás descargalo de novo.",
+      "auto": "Automático",
+      "vision": "ve imaxes",
+      "downloadConfirm": "Descargarase {{name}} ({{size}} GB) en segundo plano. Descargar agora?",
+      "fit": {
+        "memory": "non cabe na memoria",
+        "slow": "lento neste equipo (sen GPU suficiente)",
+        "disk": "non hai espazo no disco"
+      }
     },
     "lastWorkspace": "O último que usei",
     "themes": {
@@ -1978,6 +2013,10 @@
     "artDirector": {
       "review": "Revisar a selección co axente",
       "improve": "Mellorar a descrición co axente"
+    },
+    "tabs": {
+      "models": "Modelos",
+      "assistant": "Asistente"
     }
   },
   "llm": {
@@ -2162,6 +2201,13 @@
       "failed": "Non se puido ler o movemento de {{name}}: {{error}}",
       "done": "{{name}}: movemento aplicado ao esqueleto ({{seconds}} s, {{frames}} fotogramas)",
       "reading": "Lendo o vídeo"
+    },
+    "textMotion": {
+      "describe": "Escribe primeiro a descrición do movemento",
+      "jobLabel": "Animando: {{name}}",
+      "generating": "Creando o movemento",
+      "failed": "Non se puido crear o movemento: {{error}}",
+      "done": "Movemento aplicado ao esqueleto ({{seconds}} s, {{frames}} fotogramas)"
     }
   },
   "render": {

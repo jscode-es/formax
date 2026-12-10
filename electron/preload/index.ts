@@ -77,6 +77,7 @@ const api: FormaxApi = {
     },
     chat: (request) => ipcRenderer.invoke('llm:chat', request),
     remove: () => ipcRenderer.invoke('llm:remove'),
+    select: (choice) => ipcRenderer.invoke('llm:select', choice),
   },
   exporter: {
     compressDraco: (glb) => ipcRenderer.invoke('export:draco', glb),
@@ -119,6 +120,8 @@ const api: FormaxApi = {
     texture: (request) => ipcRenderer.invoke('ai:texture', request),
     image: (request) => ipcRenderer.invoke('ai:image', request),
     pose: (request) => ipcRenderer.invoke('ai:pose', request),
+    parts: (request) => ipcRenderer.invoke('ai:parts', request),
+    motion: (request) => ipcRenderer.invoke('ai:motion', request),
     cancel: (jobId) => ipcRenderer.send('ai:cancel', jobId),
     keys: {
       status: () => ipcRenderer.invoke('ai-keys:status'),

@@ -1,5 +1,5 @@
 {
-	"$comment": "What the ForMax CDN serves for each AI model (ADR 0030). 'id' is the model's CDN id (shared/ai/model-names.ts maps it to the app's recipe) and its folder on the CDN; 'name' is its ForMax alias; 'folders' are weight folders relative to <userData>/ai/weights. Hosting weights is distributing them: every folder here must have its row in docs/legal/licensing.md, section 6 (Hunyuan3D-2 and DINOv3 are hosted by the owner's decision, with the conditions written there). Folders not listed keep coming from Hugging Face. 'required: true' makes the app download the model on its own at startup. Raise 'version' whenever the files change: published files are never replaced.",
+	"$comment": "What the ForMax CDN serves for each AI model (ADR 0030, ADR 0047). The app downloads model weights ONLY from the CDN: a model whose files are not published here cannot be installed (no Hugging Face fallback, no user token). 'id' is the model's CDN id (shared/ai/model-names.ts maps it to the app's recipe) and its folder on the CDN; 'name' is its ForMax alias; 'version' must be raised whenever the files change (published files are never replaced); 'required: true' makes the app download the model on its own at startup; 'source: \"origin\"' means it is NOT hosted (the owner's choice, e.g. Image Max): the manifest announces it with no files and the app downloads it from its public origin, without a token. 'folders' are weight folders relative to <userData>/ai/weights and MUST match the 'weights' of the model's recipe (electron/main/ai/runtime/models.ts; a unit test compares them): 'path' is the folder, 'repo' the Hugging Face repository when it differs from the path, 'repoType' 'dataset' for dataset repos, 'include' the file patterns ('*' also matches '/'; none = the whole repository). LICENSE* and NOTICE* files at the folder root always go with the weights. The maintainer fills cdn-out with scripts/cdn/fetch-weights.mjs (his own HF_TOKEN), then runs npm run cdn:manifest and npm run cdn:upload (docs/release.md › CDN). Hosting weights is distributing them: every folder here must have its row in docs/legal/licensing.md, section 6.",
 	"models": [
 		{
 			"id": "shape-medium",
@@ -8,20 +8,39 @@
 			"required": true,
 			"minAppVersion": "0.1.0",
 			"folders": [
-				"tencent/Hunyuan3D-2mini",
-				"Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled"
+				{
+					"path": "tencent/Hunyuan3D-2mini",
+					"include": [
+						"hunyuan3d-dit-v2-mini/*",
+						"hunyuan3d-vae-v2-mini/*",
+						"hunyuan3d-dit-v2-mini-turbo/*",
+						"hunyuan3d-vae-v2-mini-turbo/*"
+					]
+				},
+				{
+					"path": "Tencent-Hunyuan/HunyuanDiT-v1.1-Diffusers-Distilled",
+					"include": [
+						"*.json",
+						"*.txt",
+						"*.model",
+						"*.safetensors"
+					]
+				}
 			]
 		},
 		{
-			"id": "shape-pro",
-			"name": "ForMax Shape Pro",
+			"id": "shape-ultra",
+			"name": "ForMax Shape Ultra",
 			"version": "1.0.0",
 			"required": false,
 			"minAppVersion": "0.1.0",
 			"folders": [
-				"VAST-AI/TripoSG",
-				"madebyollin/sdxl-vae-fp16-fix",
-				"stabilityai/stable-diffusion-xl-base-1.0"
+				{
+					"path": "tencent/Hunyuan3D-2.1",
+					"include": [
+						"hunyuan3d-dit-v2-1/*"
+					]
+				}
 			]
 		},
 		{
@@ -31,9 +50,20 @@
 			"required": false,
 			"minAppVersion": "0.1.0",
 			"folders": [
-				"microsoft/TRELLIS-image-large",
-				"microsoft/TRELLIS-text-large",
-				"openai/clip-vit-large-patch14"
+				{
+					"path": "microsoft/TRELLIS-image-large"
+				},
+				{
+					"path": "microsoft/TRELLIS-text-large"
+				},
+				{
+					"path": "openai/clip-vit-large-patch14",
+					"include": [
+						"*.json",
+						"*.txt",
+						"model.safetensors"
+					]
+				}
 			]
 		},
 		{
@@ -42,7 +72,45 @@
 			"version": "1.0.0",
 			"required": true,
 			"minAppVersion": "0.1.0",
-			"folders": ["tencent/Hunyuan3D-2"]
+			"folders": [
+				{
+					"path": "tencent/Hunyuan3D-2",
+					"include": [
+						"hunyuan3d-paint-v2-0-turbo/*",
+						"hunyuan3d-delight-v2-0/*"
+					]
+				}
+			]
+		},
+		{
+			"id": "shape-pro",
+			"name": "ForMax Shape Pro",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "VAST-AI/TripoSG"
+				},
+				{
+					"path": "stabilityai/stable-diffusion-xl-base-1.0",
+					"include": [
+						"model_index.json",
+						"*/config.json",
+						"scheduler/*",
+						"tokenizer/*",
+						"tokenizer_2/*",
+						"*/*.fp16.safetensors"
+					]
+				},
+				{
+					"path": "madebyollin/sdxl-vae-fp16-fix",
+					"include": [
+						"config.json",
+						"diffusion_pytorch_model.safetensors"
+					]
+				}
+			]
 		},
 		{
 			"id": "paint-max",
@@ -51,8 +119,58 @@
 			"required": false,
 			"minAppVersion": "0.1.0",
 			"folders": [
-				"microsoft/TRELLIS.2-4B",
-				"facebook/dinov3-vitl16-pretrain-lvd1689m"
+				{
+					"path": "microsoft/TRELLIS.2-4B",
+					"include": [
+						"texturing_pipeline.json",
+						"ckpts/shape_enc_next_dc_f16c32_fp16.*",
+						"ckpts/tex_dec_next_dc_f16c32_fp16.*",
+						"ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.*",
+						"ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.*"
+					]
+				},
+				{
+					"path": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+					"include": [
+						"*.json",
+						"*.safetensors"
+					]
+				}
+			]
+		},
+		{
+			"id": "shape-max-2",
+			"name": "ForMax Shape Max 2",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "microsoft/TRELLIS.2-4B",
+					"include": [
+						"pipeline.json",
+						"ckpts/ss_flow_img_dit_1_3B_64_bf16.*",
+						"ckpts/shape_dec_next_dc_f16c32_fp16.*",
+						"ckpts/slat_flow_img2shape_dit_1_3B_512_bf16.*",
+						"ckpts/slat_flow_img2shape_dit_1_3B_1024_bf16.*",
+						"ckpts/tex_dec_next_dc_f16c32_fp16.*",
+						"ckpts/slat_flow_imgshape2tex_dit_1_3B_512_bf16.*",
+						"ckpts/slat_flow_imgshape2tex_dit_1_3B_1024_bf16.*"
+					]
+				},
+				{
+					"path": "microsoft/TRELLIS-image-large",
+					"include": [
+						"ckpts/ss_dec_conv3d_16l8_fp16.*"
+					]
+				},
+				{
+					"path": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+					"include": [
+						"*.json",
+						"*.safetensors"
+					]
+				}
 			]
 		},
 		{
@@ -61,17 +179,209 @@
 			"version": "1.0.0",
 			"required": false,
 			"minAppVersion": "0.1.0",
-			"folders": ["Tongyi-MAI/Z-Image-Turbo"]
+			"folders": [
+				{
+					"path": "Tongyi-MAI/Z-Image-Turbo",
+					"include": [
+						"model_index.json",
+						"*/*.json",
+						"*/*.txt",
+						"*/*.safetensors",
+						"tokenizer/*"
+					]
+				}
+			]
 		},
 		{
 			"id": "image-lite",
 			"name": "ForMax Image Lite",
-			"version": "1.0.0",
+			"version": "1.1.0",
 			"required": true,
 			"minAppVersion": "0.1.0",
 			"folders": [
-				"stabilityai/stable-diffusion-xl-base-1.0",
-				"madebyollin/sdxl-vae-fp16-fix"
+				{
+					"path": "stabilityai/stable-diffusion-xl-base-1.0",
+					"include": [
+						"model_index.json",
+						"*/config.json",
+						"scheduler/*",
+						"tokenizer/*",
+						"tokenizer_2/*",
+						"*/*.fp16.safetensors"
+					]
+				},
+				{
+					"path": "madebyollin/sdxl-vae-fp16-fix",
+					"include": [
+						"config.json",
+						"diffusion_pytorch_model.safetensors"
+					]
+				},
+				{
+					"path": "h94/IP-Adapter",
+					"include": [
+						"models/image_encoder/config.json",
+						"models/image_encoder/model.safetensors",
+						"sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors"
+					]
+				}
+			]
+		},
+		{
+			"id": "image-max",
+			"name": "ForMax Image Max",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"source": "origin",
+			"folders": [
+				{
+					"path": "tencent/HunyuanImage-3",
+					"repo": "tencent/HunyuanImage-3.0"
+				}
+			]
+		},
+		{
+			"id": "parts",
+			"name": "ForMax Parts",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "tencent/Hunyuan3D-Part",
+					"include": [
+						"config.json",
+						"p3sam/*",
+						"model/*",
+						"conditioner/*",
+						"scheduler/*",
+						"shapevae/*"
+					]
+				},
+				{
+					"path": "facebook/sonata"
+				}
+			]
+		},
+		{
+			"id": "motion-text",
+			"name": "ForMax Motion Text",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "tencent/HY-Motion-1.0",
+					"include": [
+						"HY-Motion-1.0-Lite/*"
+					]
+				},
+				{
+					"path": "Qwen/Qwen3-8B",
+					"include": [
+						"*.json",
+						"*.safetensors",
+						"*.txt",
+						"merges.txt",
+						"tokenizer*"
+					]
+				},
+				{
+					"path": "openai/clip-vit-large-patch14",
+					"include": [
+						"*.json",
+						"*.txt",
+						"model.safetensors"
+					]
+				}
+			]
+		},
+		{
+			"id": "motion",
+			"name": "ForMax Motion",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "Soykaf/RTMW3D-x",
+					"include": [
+						"onnx/rtmw3d-x_8xb64_cocktail14-384x288-b0a0eab7_20240626.onnx"
+					]
+				},
+				{
+					"path": "DavidPagnon/rtmlib_models",
+					"repoType": "dataset",
+					"include": [
+						"YOLOX/yolox_m.onnx"
+					]
+				}
+			]
+		},
+		{
+			"id": "assistant-lite",
+			"name": "ForMax Assistant Lite",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "unsloth/Qwen3.5-2B-GGUF",
+					"include": [
+						"Qwen3.5-2B-Q4_K_M.gguf"
+					]
+				}
+			]
+		},
+		{
+			"id": "assistant",
+			"name": "ForMax Assistant",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "unsloth/Qwen3.5-4B-GGUF",
+					"include": [
+						"Qwen3.5-4B-Q4_K_M.gguf",
+						"mmproj-F16.gguf"
+					]
+				}
+			]
+		},
+		{
+			"id": "assistant-pro",
+			"name": "ForMax Assistant Pro",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "unsloth/Qwen3.5-9B-GGUF",
+					"include": [
+						"Qwen3.5-9B-Q4_K_M.gguf",
+						"mmproj-F16.gguf"
+					]
+				}
+			]
+		},
+		{
+			"id": "assistant-max",
+			"name": "ForMax Assistant Max",
+			"version": "1.0.0",
+			"required": false,
+			"minAppVersion": "0.1.0",
+			"folders": [
+				{
+					"path": "ggml-org/Qwen4-35B-A3B-GGUF",
+					"include": [
+						"Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+						"Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+						"Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+						"mmproj-Qwen4-35B-A3B-Q8_0.gguf"
+					]
+				}
 			]
 		}
 	]

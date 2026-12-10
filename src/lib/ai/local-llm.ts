@@ -1,5 +1,6 @@
 /**
- * Local language model for the assistant (llama.cpp + Qwen2.5 1.5B, see electron/main/ai/llm).
+ * Local language model for the assistant (llama.cpp + a Qwen model by tier, ADR 0044; see
+ * electron/main/ai/llm and shared/ai/llm-catalog.ts).
  * At startup the app checks it and, when missing, downloads it as a background job (visible in
  * the job queue). The assistant then answers with it and edits the scene through the same tools
  * the CLI agents use; the whole conversation turn is one undo step.
@@ -13,7 +14,7 @@ import { useAssistantStore } from '@/stores/assistant-store'
 import { getScene, useDocumentStore } from '@/stores/document-store'
 import { setting } from '@/stores/settings-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
-import type { LlmMessage, LlmStatus, LlmTool } from '@shared/types/llm'
+import type { LlmContentPart, LlmMessage, LlmStatus, LlmTool } from '@shared/types/llm'
 
 const t = i18n.t.bind(i18n)
 let downloadRunning = false
@@ -23,6 +24,7 @@ export const llmUsable = (s: LlmStatus | null) => s?.state === 'ready' || s?.sta
 export async function refreshLocalLlm(): Promise<LlmStatus | null> {
   const api = window.formax
   if (!api) return null
+  await api.llm.select(setting('localLlmModel'))
   const status = await api.llm.status()
   useAssistantStore.getState().setLlm(status)
   return status
@@ -40,7 +42,7 @@ export async function downloadLocalLlm(): Promise<boolean> {
   if (!api || downloadRunning) return false
   downloadRunning = true
   const status = useAssistantStore.getState().llm
-  const name = status?.model.name ?? 'Qwen2.5'
+  const name = status?.model.name ?? 'ForMax Assistant'
   try {
     const ok = await runJob({
       labelKey: 'llm.jobLabel',
@@ -94,10 +96,14 @@ const LANGUAGE_REMINDER: Record<string, string> = { es: '(Responde en español.)
 // The small local model follows Spanish or English rules; other languages get the English ones.
 const lang = () => (i18n.language?.startsWith('es') ? 'es' : 'en')
 
-/** Tools for the local model: every scene tool except the viewport capture (the model is text-only). */
+/** Viewport capture goes only to models that can see (Standard and up carry a vision projector). */
+const canSee = () => !!useAssistantStore.getState().llm?.model.vision
+const IMAGE_TOOLS = new Set(['capture_viewport', 'render_image', 'render_views'])
+
+/** Tools for the local model: every scene tool; the image ones only when the model has vision. */
 function llmTools(): LlmTool[] {
   return mcpToolList()
-    .filter((tl) => tl.name !== 'capture_viewport')
+    .filter((tl) => canSee() || !IMAGE_TOOLS.has(tl.name))
     .map((tl) => ({ type: 'function', function: { name: tl.name, description: tl.description, parameters: tl.inputSchema } }))
 }
 
@@ -148,11 +154,12 @@ export async function runLocalLlmTurn(prompt: string): Promise<void> {
         break
       }
       messages.push({ role: 'assistant', content: res.content, tool_calls: res.toolCalls })
+      const images: LlmContentPart[] = []
       for (const call of res.toolCalls) {
         useAssistantStore.getState().push({ from: 'tool', name: call.function.name })
         const tool = toolByName(call.function.name)
         let output: string
-        if (!tool || call.function.name === 'capture_viewport') output = `Unknown tool: ${call.function.name}`
+        if (!tool || (!canSee() && IMAGE_TOOLS.has(call.function.name))) output = `Unknown tool: ${call.function.name}`
         else {
           let args: unknown = {}
           try {
@@ -161,12 +168,15 @@ export async function runLocalLlmTurn(prompt: string): Promise<void> {
             args = null
           }
           const result = args === null ? null : await tool.run(args)
+          // Tool messages carry text only: images follow as one user message the model can look at.
+          for (const c of result?.content ?? []) if (c.type === 'image' && canSee() && images.length < 4) images.push({ type: 'image_url', image_url: { url: `data:${c.mimeType};base64,${c.data}` } })
           output = result
             ? result.content.map((c) => (c.type === 'text' ? c.text : '[image]')).join('\n').slice(0, 12_000) + (result.isError ? '\n(error)' : '')
             : 'Invalid JSON arguments'
         }
         messages.push({ role: 'tool', content: output, tool_call_id: call.id })
       }
+      if (images.length) messages.push({ role: 'user', content: [{ type: 'text', text: lang() === 'es' ? 'Imágenes devueltas por las herramientas:' : 'Images returned by the tools:' }, ...images] })
     }
     const s = useAssistantStore.getState()
     if (answer) s.push({ from: 'agent', agent: name, text: answer })

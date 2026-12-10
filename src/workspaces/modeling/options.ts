@@ -26,6 +26,9 @@ export const modelingOptions: OptionsDefinition = {
         { id: 'joinWeld', type: 'number', default: 0.001, min: 0, step: 0.001, unit: 'm', helpKey: 'options.help.joinWeld' },
         { id: 'separateGroup', type: 'switch', default: true, helpKey: 'options.help.separateGroup' },
         { id: 'separateGap', type: 'number', default: 0.002, min: 0, step: 0.001, unit: 'm', helpKey: 'options.help.separateGap' },
+        // Parts with AI (ForMax Parts = Hunyuan3D-Part, ADR 0045).
+        { id: 'aiPartsButton', type: 'button', command: 'modeling.aiParts', variant: 'outline', helpKey: 'options.help.aiPartsButton' },
+        { id: 'aiPartsCompleteButton', type: 'button', command: 'modeling.aiPartsComplete', variant: 'outline', helpKey: 'options.help.aiPartsCompleteButton' },
       ],
     },
     {

@@ -64,6 +64,8 @@ async function walk(root, folder) {
     const rel = `${folder}/${entry.name}`;
     // Hugging Face bookkeeping and partial downloads are not part of the model.
     if (entry.name === '.cache' || entry.name === '.git' || entry.name === '.gitkeep' || entry.name.endsWith('.part') || entry.name.endsWith('.lock')) continue;
+    // Files the engines write next to the weights (formax_*.json: local paths of the machine that ran them).
+    if (entry.name.startsWith('formax_')) continue;
     if (entry.isDirectory()) out.push(...(await walk(root, rel)));
     else if (entry.isFile()) out.push(rel);
   }
@@ -75,6 +77,11 @@ const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
 
 const models = [];
 const uploads = [];
+// B20.3: a file with the same content as one already published (or already in this run, in another
+// model) reuses its URL and is not uploaded again: R2 keeps one copy of SDXL, TRELLIS.2, DINOv3…
+const published = new Map();
+for (const m of previous.models) for (const f of m.files) if (!published.has(`${f.sha256}:${f.size}`)) published.set(`${f.sha256}:${f.size}`, f.url);
+const duplicates = [];
 for (const m of config.models) {
   if (only && m.id !== only) {
     // Models not rebuilt keep their published entry as it is.
@@ -82,18 +89,63 @@ for (const m of config.models) {
     if (kept) models.push(kept);
     continue;
   }
+  // A published version never changes (ADR 0030): installed apps verify its files by their hash. It is
+  // kept exactly as published, whatever is on disk now (the source on Hugging Face may have moved
+  // on). Changing what a model publishes means raising its version.
+  const publishedVersion = previous.models.find((x) => x.id === m.id && x.version === m.version);
+  if (publishedVersion && !flag('rebuild')) {
+    const folders = m.folders.map((f) => (typeof f === 'string' ? f : f.path).replace(/\/+$/, ''));
+    const missing = m.source === 'origin' ? [] : folders.filter((f) => !publishedVersion.files.some((x) => x.path.startsWith(`${f}/`)));
+    if (missing.length) throw new Error(`${m.id} ${m.version} is published without ${missing.join(', ')}. Raise "version" in cdn/models.config.json.`);
+    models.push(publishedVersion);
+    console.log(`${m.id} ${m.version}: already published, kept as it is`.padEnd(60));
+    continue;
+  }
+  if (m.source === 'origin') {
+    // Not hosted (ADR 0047): announced with no files, the app downloads it from its origin.
+    models.push({ id: m.id, name: m.name, version: m.version, required: m.required === true, ...(m.minAppVersion ? { minAppVersion: m.minAppVersion } : {}), source: 'origin', files: [] });
+    console.log(`${m.id} ${m.version}: from its origin (not hosted)`.padEnd(60));
+    continue;
+  }
   const files = [];
   for (const folder of m.folders) {
     const name = typeof folder === 'string' ? folder : folder.path;
     const include = typeof folder === 'string' ? null : folder.include;
     for (const rel of (await walk(rootOf(m), name)).sort()) {
-      if (!matches(rel.slice(name.length + 1), include)) continue;
+      const inside = rel.slice(name.length + 1);
+      // LICENSE* and NOTICE* at the folder root always go with the weights (ADR 0047).
+      if (!matches(inside, include) && !(!inside.includes('/') && /^(LICENSE|NOTICE)/i.test(inside))) continue;
       const local = path.join(rootOf(m), rel);
       const key = `models/${m.id}/${m.version}/${rel}`;
       process.stdout.write(`hashing ${rel}…\r`);
-      files.push({ path: rel, url: `${base}/${encodePath(key)}`, size: (await stat(local)).size, sha256: await sha256(local) });
-      uploads.push({ local, key, size: files.at(-1).size });
+      const size = (await stat(local)).size;
+      const hash = await sha256(local);
+      const own = `${base}/${encodePath(key)}`;
+      const same = published.get(`${hash}:${size}`);
+      // The model's own key stays its own (a re-run must not point a file at itself as a duplicate).
+      const url = same && same !== own ? same : own;
+      files.push({ path: rel, url, size, sha256: hash });
+      if (url === own) {
+        published.set(`${hash}:${size}`, own);
+        uploads.push({ local, key, size });
+      } else duplicates.push(`${m.id}/${m.version}/${rel}`);
     }
+  }
+  // Files cdn:fetch did not download because the CDN already has them (same SHA-256 and size): they
+  // come from its sources record and keep the published URL. Nothing to hash or upload.
+  if (staged) {
+    const record = JSON.parse(await readFile(path.join(staged, 'sources', `${m.id}-${m.version}.json`), 'utf8').catch(() => 'null'));
+    for (const src of record?.sources ?? []) {
+      for (const f of src.files ?? []) {
+        if (typeof f !== 'object') continue;
+        const rel = `${src.folder}/${f.path}`;
+        if (files.some((x) => x.path === rel)) continue;
+        const url = f.sha256 ? published.get(`${f.sha256}:${f.size}`) : undefined;
+        if (!url) throw new Error(`${m.id} ${m.version}: ${rel} is not in ${path.join(staged, 'models')} nor on the CDN. Run npm run cdn:fetch -- --only ${m.id} again.`);
+        files.push({ path: rel, url, size: f.size, sha256: f.sha256 });
+      }
+    }
+    files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   }
   if (staged && !files.length) {
     // A model already on the CDN stays in the manifest even when its folder was emptied after the
@@ -120,12 +172,18 @@ if (staged && !models.length) {
   console.error(`\nNothing to do: the model folders under ${path.join(staged, 'models')} are empty.\nCopy the weight folders there first (see ${path.join(staged, 'LEEME.txt')}) and run this again.`);
   process.exit(1);
 }
+if (duplicates.length) console.log(`${duplicates.length} files reuse a copy already on the CDN (not uploaded again)`);
 await mkdir(path.dirname(outFile), { recursive: true });
 await writeFile(outFile, `${JSON.stringify({ schema: 1, models }, null, 2)}\n`);
 console.log(`${outFile}: ${models.length} models`);
 if (staged) {
   await mkdir(path.join(staged, 'models'), { recursive: true });
   await writeFile(path.join(staged, 'models', 'manifest.json'), `${JSON.stringify({ schema: 1, models }, null, 2)}\n`);
+  // upload-staged.mjs sends exactly these (rclone --files-from, paths relative to models/): new files
+  // of new versions. Never anything else in the folder, so a published file cannot be overwritten.
+  const list = uploads.map((u) => u.key.replace(/^models\//, ''));
+  await writeFile(path.join(staged, 'models', 'uploads.txt'), list.join('\n') + (list.length ? '\n' : ''));
+  console.log(`${list.length} new files to upload (${(uploads.reduce((sum, u) => sum + u.size, 0) / 1e9).toFixed(1)} GB)`);
   console.log(`${path.join(staged, 'models', 'manifest.json')}: ready to upload (after the model files)`);
 }
 

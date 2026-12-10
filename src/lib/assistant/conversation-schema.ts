@@ -66,7 +66,7 @@ export function parseConversation(raw: unknown): SavedConversation | null {
 export function serializeConversation(c: Omit<SavedConversation, 'version'>): string {
   const llmHistory = c.llmHistory
     .filter((m): m is Extract<LlmMessage, { role: 'user' | 'assistant' }> => m.role === 'user' || m.role === 'assistant')
-    .map((m) => ({ role: m.role, content: m.content ?? '' }))
+    .map((m) => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '' }))
     .filter((m) => m.content)
   return JSON.stringify({
     version: CONVERSATION_VERSION,

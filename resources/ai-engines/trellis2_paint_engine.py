@@ -4,7 +4,7 @@ materials (base colour, metallic, roughness) from one reference image.
 Runs inside the model's venv with cwd = TRELLIS.2 source dir; weights are local (prefetched by the
 app, HF_HUB_OFFLINE=1), so no token is needed here.
 
-Changes against upstream, applied at load time without touching its files:
+Changes against upstream, applied at load time without touching its files (formax_trellis2.py):
 - the image encoder (DINOv3) loads from the local folder instead of the Hub id;
 - background removal uses rembg/U²-Net instead of RMBG-2.0 (non-commercial license);
 - low_vram mode on (models move to the GPU only while they run).
@@ -17,7 +17,6 @@ Progress: one "texture" stage: preparing 0–10 %, shape encoding 10–20 %, tex
 """
 import argparse
 import base64
-import json
 import os
 import sys
 import time
@@ -35,102 +34,14 @@ args = parser.parse_args()
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import trimesh  # noqa: E402
-from PIL import Image  # noqa: E402
+import formax_trellis2  # noqa: E402
+
+formax_trellis2.install()  # rembg instead of RMBG-2.0, SDPA fallback for xformers, DINOv3 attributes
+
 from trellis2.pipelines import Trellis2TexturingPipeline  # noqa: E402
-from trellis2.pipelines import rembg as trellis_rembg  # noqa: E402
 
-
-class FormaxRembg:
-    """rembg (U²-Net, Apache-2.0) with the interface TRELLIS.2 expects from its BiRefNet wrapper."""
-
-    def __init__(self, **_kwargs):
-        from rembg import new_session, remove
-
-        self._session = new_session("u2net")
-        self._remove = remove
-
-    def to(self, _device):
-        return self
-
-    def cpu(self):
-        return self
-
-    def cuda(self):
-        return self
-
-    def __call__(self, image: Image.Image) -> Image.Image:
-        return self._remove(image.convert("RGB"), session=self._session).convert("RGBA")
-
-
-trellis_rembg.FormaxRembg = FormaxRembg
-
-# xformers ships no attention kernels for the newest GPUs (e.g. RTX 50, compute capability 12.0):
-# when it has none for the inputs, fall back to PyTorch's scaled_dot_product_attention, one block
-# of the block-diagonal mask at a time (the sparse transformer's variable-length sequences).
-import xformers.ops as _xops  # noqa: E402
-import torch.nn.functional as _F  # noqa: E402
-
-_mea = _xops.memory_efficient_attention
-_use_sdpa = [False]
-
-
-def _sdpa(q, k, v, scale=None):
-    # [B, L, H, C] -> [B, H, L, C] and back
-    o = _F.scaled_dot_product_attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2), scale=scale)
-    return o.transpose(1, 2)
-
-
-def _mea_compat(query, key, value, attn_bias=None, p=0.0, scale=None, **kwargs):
-    if not _use_sdpa[0]:
-        try:
-            return _mea(query, key, value, attn_bias=attn_bias, p=p, scale=scale, **kwargs)
-        except NotImplementedError as exc:
-            log(f"xformers has no kernel for this GPU, using PyTorch SDPA: {str(exc).splitlines()[0]}")
-            _use_sdpa[0] = True
-    if attn_bias is None:
-        return _sdpa(query, key, value, scale)
-    qs = attn_bias.q_seqinfo.seqstart_py
-    ks = attn_bias.k_seqinfo.seqstart_py
-    out = torch.empty(query.shape[:-1] + (value.shape[-1],), dtype=query.dtype, device=query.device)
-    for i in range(len(qs) - 1):
-        out[:, qs[i]:qs[i + 1]] = _sdpa(query[:, qs[i]:qs[i + 1]], key[:, ks[i]:ks[i + 1]], value[:, ks[i]:ks[i + 1]], scale)
-    return out
-
-
-_xops.memory_efficient_attention = _mea_compat
-
-# DINOv3 in recent transformers keeps its blocks under another attribute ("layers", or
-# "encoder.layer") than the "layer" TRELLIS.2 reads: give it the attribute it expects.
-from trellis2.modules import image_feature_extractor as _ife  # noqa: E402
-
-_dino_init = _ife.DinoV3FeatureExtractor.__init__
-
-
-def _dino_init_compat(self, *a, **kw):
-    _dino_init(self, *a, **kw)
-    m = self.model
-    if not hasattr(m, "layer"):
-        blocks = getattr(m, "layers", None) or getattr(getattr(m, "encoder", None), "layer", None) or getattr(getattr(m, "model", None), "layer", None)
-        if blocks is None:
-            raise RuntimeError("DINOv3: transformer blocks not found in this transformers version")
-        m.layer = blocks
-    if not hasattr(m, "rope_embeddings"):
-        rope = getattr(m, "rope_embed", None) or getattr(m, "rotary_emb", None)
-        if rope is not None:
-            m.rope_embeddings = rope
-
-
-_ife.DinoV3FeatureExtractor.__init__ = _dino_init_compat
-
-# A config next to the upstream one, pointing at the local DINOv3 and at rembg.
-with open(os.path.join(args.model_path, "texturing_pipeline.json"), "r", encoding="utf-8") as f:
-    config = json.load(f)
-config["args"]["image_cond_model"]["args"]["model_name"] = args.dino_path
-config["args"]["rembg_model"] = {"name": "FormaxRembg", "args": {}}
-config["args"]["low_vram"] = True
-LOCAL_CONFIG = "formax_texturing_pipeline.json"
-with open(os.path.join(args.model_path, LOCAL_CONFIG), "w", encoding="utf-8") as f:
-    json.dump(config, f)
+# A config next to the upstream one, pointing at the local DINOv3 and at rembg (low_vram on).
+LOCAL_CONFIG = formax_trellis2.local_config(args.model_path, "texturing_pipeline.json", "formax_texturing_pipeline.json", args.dino_path)
 
 started = time.time()
 log(f"Loading TRELLIS.2 texturing from {args.model_path}")

@@ -774,6 +774,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .settings-content > div { padding: 4px 24px 24px; }
 .settings-section { padding-top: 16px; }
 .settings-section h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+.settings-tabs { margin: 6px 0 4px; }
 .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--panel-border); }
 .settings-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .settings-row-label { font-size: 13px; color: var(--text); }

@@ -9,11 +9,12 @@ import { evaluateModel, type Compatibility, type TorchVariant } from '../../../.
 import { detectHardware, msvcInstallPath, nvccInfo } from '../../system/hardware'
 import { appLog } from '../../logging/app-log'
 import { RECIPES } from './models'
-import { gatedMessage, hfEnv, isGatedError, resolveHfToken } from './hf-token'
-import { coversFolder, isModelCompatible, type ManifestModel } from '../../../../shared/cdn/manifest'
+import { cdnModelId } from '../../../../shared/ai/model-names'
+import { isLockedFileError } from './locked-file'
+import { coversFolder, isModelCompatible, missingFolders, type ManifestModel } from '../../../../shared/cdn/manifest'
 import { formatBytes } from '../../../../shared/cdn/transfer'
 import { DiskSpaceError } from '../../services/download'
-import { discardPartials, forgetModel, manifestModel, planFor, syncModelFiles } from './model-store'
+import { discardPartials, forgetModel, loadManifest, manifestModel, planFor, syncModelFiles } from './model-store'
 
 /** Paths of the managed AI runtime. */
 export const aiRoot = () => path.join(app.getPath('userData'), 'ai')
@@ -190,12 +191,32 @@ function isCurrent(marker: Marker, compat: Compatibility, id: ManagedModelId): b
   return marker.revision >= RECIPES[id].revision && (!compat.variant || marker.variant?.id === compat.variant.id)
 }
 
+/** The weight folders a recipe needs (as they sit under weights/ and on the CDN). */
+const weightFolders = (id: ManagedModelId) => RECIPES[id].weights.map((w) => w.dir ?? w.repo)
+
+/**
+ * Model weights come only from the ForMax CDN (ADR 0047): users never need a Hugging Face token.
+ * Developers can still try a model before it is published with FORMAX_DEV_HF=1 and their own
+ * HF_TOKEN in the environment; packaged builds ignore it.
+ */
+const devHuggingFace = () => !app.isPackaged && process.env.FORMAX_DEV_HF === '1'
+
+/** Is every weight folder of the model on the CDN? From the cached manifest: null = not known yet (no manifest so far). */
+async function isPublished(id: ManagedModelId): Promise<boolean | null> {
+  const manifest = await loadManifest({ network: false }).catch(() => null)
+  if (!manifest) return null
+  return missingFolders(manifest.models.find((m) => m.id === cdnModelId(id)) ?? null, weightFolders(id)).length === 0
+}
+
 export async function modelStatus(id: ManagedModelId, running: boolean, compat?: Compatibility): Promise<ModelStatus> {
   if (installs.has(id)) return { id, state: 'installing', running }
   const error = errors.get(id)
   if (error) return { id, state: 'error', running, error }
   const marker = await readMarker(id)
-  if (!marker) return { id, state: 'not-installed', running }
+  if (!marker) {
+    const published = await isPublished(id)
+    return { id, state: 'not-installed', running, ...(published === false && !devHuggingFace() ? { published: false } : {}) }
+  }
   if (!isCurrent(marker, compat ?? (await modelCompatibility(id)), id)) return { id, state: 'outdated', running }
   // Newer files on the CDN do not stop the model from running: the update is offered, not forced.
   // Read from the cached manifest only: listing models never waits for the network.
@@ -278,6 +299,14 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
       return
     }
 
+    // Only from the CDN: say so before building an environment that could never get its weights.
+    if (!devHuggingFace()) {
+      const manifest = await loadManifest()
+      if (!manifest) throw new Error('CDN_UNREACHABLE: the ForMax model server could not be reached')
+      const missing = missingFolders(manifest.models.find((m) => m.id === cdnModelId(id)) ?? null, weightFolders(id))
+      if (missing.length) throw new Error(`MODEL_NOT_PUBLISHED: ${missing.join(', ')}`)
+    }
+
     begin('uv')
     const uv = await ensureUv(abort.signal, (p) => progress({ stepKey: 'aiModels.steps.uv', step, progress: p }))
     const uvEnv = { UV_PYTHON_INSTALL_DIR: path.join(aiRoot(), 'python'), UV_CACHE_DIR: path.join(aiRoot(), 'cache') }
@@ -286,9 +315,23 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     await run(id, uv, ['python', 'install', recipe.python], { env: uvEnv }, log)
 
     begin('venv')
-    // --allow-existing: updating an install keeps the venv and only changes what the recipe changed.
-    await run(id, uv, ['venv', '--allow-existing', '--python', recipe.python, envDir(id)], { env: uvEnv }, log)
     const py = pythonOf(id)
+    // An environment left by an earlier attempt is reused as it is: `uv venv` would rewrite its
+    // python.exe, and Windows refuses while anything holds that file open (a process of the earlier
+    // attempt, or the antivirus scanning it): "Access is denied (os error 5)".
+    if (!(await exists(py))) {
+      // --allow-existing: a half-made folder is completed instead of failing.
+      for (let attempt = 1; ; attempt++) {
+        try {
+          await run(id, uv, ['venv', '--allow-existing', '--python', recipe.python, envDir(id)], { env: uvEnv }, log)
+          break
+        } catch (err) {
+          if (attempt >= 4 || !isLockedFileError(err)) throw err
+          log(`The new environment is locked (antivirus?), retrying in ${attempt * 3} s`)
+          await new Promise((r) => setTimeout(r, attempt * 3000))
+        }
+      }
+    }
 
     begin('source')
     if (recipe.sourceZip) {
@@ -375,21 +418,22 @@ export async function installModel(id: ManagedModelId, report: (p: ModelInstallP
     begin('weights')
     const served = await cdnFiles()
     for (const w of recipe.weights) {
-      // Folders the CDN serves are done; the rest still come from Hugging Face.
-      if (served && coversFolder(served, w.repo)) continue
+      // Folders the CDN serves are done. From the origin only when the manifest says so (models the
+      // owner does not host, e.g. Image Max) or in development (FORMAX_DEV_HF=1).
+      if (served && coversFolder(served, w.dir ?? w.repo)) continue
+      const fromOrigin = served?.source === 'origin'
+      if (!fromOrigin && !devHuggingFace()) throw new Error(`MODEL_NOT_PUBLISHED: ${w.dir ?? w.repo}`)
       const script = [
         'from huggingface_hub import snapshot_download',
-        `snapshot_download(repo_id=${JSON.stringify(w.repo)}, local_dir=${JSON.stringify(path.join(weightsDir(), w.repo))}` +
+        `snapshot_download(repo_id=${JSON.stringify(w.repo)}, local_dir=${JSON.stringify(path.join(weightsDir(), w.dir ?? w.repo))}` +
           (w.repoType ? `, repo_type=${JSON.stringify(w.repoType)}` : '') +
           ((w.patterns?.length ?? 0) || w.subfolders.length ? `, allow_patterns=${JSON.stringify([...(w.patterns ?? []), ...w.subfolders.map((s) => `${s}/*`)])}` : '') +
           ')',
       ].join('\n')
-      try {
-        await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1', ...(await hfEnv()) } }, log)
-      } catch (err) {
-        if (err instanceof Error && isGatedError(err.message)) throw new Error(gatedMessage(w.repo, (await resolveHfToken()) !== null))
-        throw err
-      }
+      log(fromOrigin ? `${w.dir ?? w.repo}: downloading from its origin (Hugging Face)` : `${w.dir ?? w.repo}: not on the CDN, downloading from Hugging Face (FORMAX_DEV_HF, development only)`)
+      // Origin models are public: no token. In development, the developer's own (environment only, never stored).
+      const token = fromOrigin ? undefined : process.env.HF_TOKEN?.trim()
+      await run(id, py, ['-c', script], { env: { HF_HUB_DISABLE_TELEMETRY: '1', ...(token ? { HF_TOKEN: token } : {}) } }, log)
     }
 
     await fsp.writeFile(markerFile(id), JSON.stringify({ installedAt: new Date().toISOString(), recipe: id, revision: recipe.revision, variant }), 'utf8')
@@ -448,7 +492,7 @@ export async function removeModel(id: ManagedModelId): Promise<void> {
   errors.delete(id)
   await fsp.rm(envDir(id), { recursive: true, force: true })
   await fsp.rm(path.join(aiRoot(), 'src', id), { recursive: true, force: true })
-  for (const w of RECIPES[id].weights) await fsp.rm(path.join(weightsDir(), w.repo), { recursive: true, force: true })
+  for (const w of RECIPES[id].weights) await fsp.rm(path.join(weightsDir(), w.dir ?? w.repo), { recursive: true, force: true })
   const entry = await manifestModel(id, { network: false }).catch(() => null)
   if (entry) {
     await discardPartials(entry)

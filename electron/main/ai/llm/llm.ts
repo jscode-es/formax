@@ -1,8 +1,9 @@
 /**
- * Local language model for the assistant: llama.cpp's llama-server (MIT) plus a small GGUF model
- * (Qwen2.5-1.5B-Instruct, Apache 2.0). Downloaded on demand into userData/ai/llm, verified
- * (pinned SHA-256 for the runtime; size + the Hugging Face SHA-256 for the model), and run on
- * 127.0.0.1 only. Works on any machine: CPU everywhere, Metal on Apple, Vulkan on GPUs.
+ * Local language model for the assistant: llama.cpp's llama-server (MIT) plus a GGUF model chosen
+ * by tier (ADR 0044: Qwen3.5 2B/4B/9B and Qwen4-35B-A3B, all Apache 2.0; catalog in
+ * shared/ai/llm-catalog.ts). Downloaded on demand into userData/ai/llm, verified (pinned SHA-256
+ * for the runtime; size + SHA-256 from the ForMax CDN manifest for each model file, ADR 0047), and
+ * run on 127.0.0.1 only. Works on any machine: CPU everywhere, Metal on Apple, Vulkan on GPUs.
  */
 import { app } from 'electron'
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -12,49 +13,85 @@ import net from 'node:net'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import { LLM_MODELS, LLM_TIERS, llmFiles, llmFit, llmSizeBytes, resolveLlmTier, type LlmChoice, type LlmModel } from '../../../../shared/ai/llm-catalog'
 import type { LlmChatRequest, LlmChatResponse, LlmProgress, LlmStatus } from '../../../../shared/types/llm'
+import type { HardwareProfile } from '../../../../shared/types/system'
 import { detectHardware } from '../../system/hardware'
 import { aiRoot } from '../runtime/installer'
+import { loadManifest } from '../runtime/model-store'
 
-const RUNTIME_VERSION = 'b11669'
+/** Recent enough for Qwen3.5 and Qwen4 (hybrid Gated DeltaNet attention, released 2026-12-04). */
+const RUNTIME_VERSION = 'b13101'
 const RELEASE = `https://github.com/ggml-org/llama.cpp/releases/download/${RUNTIME_VERSION}`
 
 /** llama.cpp builds (SHA-256 from the GitHub release API, checked on download). */
 const RUNTIMES: Record<string, { file: string; sha256: string; backend: LlmStatus['backend'] }> = {
-  'win32-x64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-win-cpu-x64.zip`, sha256: '37b3efcf962847ca869745fd4ccf7f5e7e8dacfeff9fa3523b4ca8cdc66d632b', backend: 'cpu' },
-  'win32-x64-vulkan': { file: `llama-${RUNTIME_VERSION}-bin-win-vulkan-x64.zip`, sha256: '2c07574e7bde71321cb785282b20cc821e951132149eeceeea32ddebdbf0598e', backend: 'vulkan' },
-  'win32-arm64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-win-cpu-arm64.zip`, sha256: '9cff39ffed17edcd03a7d876073f74d7b48cd43a1e5eafdd59ee094185ad871b', backend: 'cpu' },
-  'darwin-arm64-metal': { file: `llama-${RUNTIME_VERSION}-bin-macos-arm64.tar.gz`, sha256: 'dbed55493d72bc1ba2babc8770d669c2289b5bc4ee9fb2a4dfc158d45b7d13fd', backend: 'metal' },
-  'darwin-x64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-macos-x64.tar.gz`, sha256: 'cab28238d78158109b48deb27b05d50e0dcef56275d2e76da9ca8281526c7532', backend: 'cpu' },
-  'linux-x64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-ubuntu-x64.tar.gz`, sha256: 'cf07c1c112d709bd67e522017471de57ed0ec8bea031d732c5422351c07f65ac', backend: 'cpu' },
-  'linux-x64-vulkan': { file: `llama-${RUNTIME_VERSION}-bin-ubuntu-vulkan-x64.tar.gz`, sha256: 'e8709e5ba6c1b093dea7f3de57f4aba842f9a188fba6b465782d65d6fcfa4d9f', backend: 'vulkan' },
-  'linux-arm64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-ubuntu-arm64.tar.gz`, sha256: '9ac6fda2058d35677608a06f751a50122ddfa4ce0ddb7f084466b8e79b6d4a99', backend: 'cpu' },
+  'win32-x64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-win-cpu-x64.zip`, sha256: 'f53384e7015b1936c7c36703b895dff22c3d1bb43f6437ee54e95d29204e3cfc', backend: 'cpu' },
+  'win32-x64-vulkan': { file: `llama-${RUNTIME_VERSION}-bin-win-vulkan-x64.zip`, sha256: '48bc017923cc5ea55587de306ffabb9197af9df288eeb91b043df110f67ad578', backend: 'vulkan' },
+  'win32-arm64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-win-cpu-arm64.zip`, sha256: 'b463b5ed4eb6ab5da7dd50dfa6fda8065b262a0e780f0794c16aad7bb5320a9e', backend: 'cpu' },
+  'darwin-arm64-metal': { file: `llama-${RUNTIME_VERSION}-bin-macos-arm64.tar.gz`, sha256: '48871cb849a7a1154adc984e956b001ca83a98d583254c6c29417a21305595a1', backend: 'metal' },
+  'darwin-x64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-macos-x64.tar.gz`, sha256: '9ab5f4feed474e904a45bf36602f757f9567bfa57ab38399539bd6d7ff644f16', backend: 'cpu' },
+  'linux-x64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-ubuntu-x64.tar.gz`, sha256: 'ffb23bb2ce2d7c55f334622f0fde589bb83d736bdbf4663ac91896bc06dd1f73', backend: 'cpu' },
+  'linux-x64-vulkan': { file: `llama-${RUNTIME_VERSION}-bin-ubuntu-vulkan-x64.tar.gz`, sha256: '23e72df0717ae62589f03a8b9e23191dca8ef17d6d7015c733c797e4e48ae9a2', backend: 'vulkan' },
+  'linux-arm64-cpu': { file: `llama-${RUNTIME_VERSION}-bin-ubuntu-arm64.tar.gz`, sha256: '9cd7c258e96383bfa8fa3f85518ca500da78ddf52f7010b9f472a5e92108208e', backend: 'cpu' },
 }
 
-const MODEL = {
-  id: 'qwen2.5-1.5b-instruct-q4_k_m',
-  name: 'Qwen2.5 1.5B Instruct',
-  license: 'Apache-2.0',
-  repo: 'Qwen/Qwen2.5-1.5B-Instruct-GGUF',
-  file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf',
-  sizeBytes: 1117320736,
-}
+/** Before ADR 0044 the assistant used one model file here; removed once a new model is installed. */
+const LEGACY_MODEL_FILE = 'qwen2.5-1.5b-instruct-q4_k_m.gguf'
 
 const llmDir = () => path.join(aiRoot(), 'llm')
 const runtimeDir = (key: string) => path.join(llmDir(), 'runtime', `${RUNTIME_VERSION}-${key}`)
-const modelPath = () => path.join(llmDir(), 'models', MODEL.file)
+const modelDir = (m: LlmModel) => path.join(llmDir(), 'models', m.id)
+const filePath = (m: LlmModel, repoPath: string) => path.join(modelDir(m), path.basename(repoPath))
+const MANIFEST = 'installed.json'
 
-let server: { child: ChildProcess; port: number } | null = null
+let server: { child: ChildProcess; port: number; modelId: string } | null = null
 let starting: Promise<number> | null = null
 let downloading: AbortController | null = null
 let lastError: string | undefined
+let choice: LlmChoice = 'auto'
+let hardware: HardwareProfile | null | undefined
+
+async function hw(): Promise<HardwareProfile | null> {
+  if (hardware === undefined) hardware = await detectHardware().catch(() => null)
+  return hardware
+}
+
+async function currentModel(): Promise<LlmModel> {
+  return LLM_MODELS[resolveLlmTier(choice, await hw())]
+}
+
+/** Settings › AI changed the model: stop the server if it runs another one. */
+export async function setLlmChoice(next: LlmChoice): Promise<void> {
+  choice = next
+  const model = await currentModel()
+  if (server && server.modelId !== model.id) stopLlm()
+}
+
+/** Sizes verified at download time (from the CDN manifest, so a re-published file still checks). */
+async function manifest(m: LlmModel): Promise<Record<string, number>> {
+  try {
+    return JSON.parse(await fsp.readFile(path.join(modelDir(m), MANIFEST), 'utf8')) as Record<string, number>
+  } catch {
+    return {}
+  }
+}
+
+async function isInstalled(m: LlmModel): Promise<boolean> {
+  const sizes = await manifest(m)
+  for (const f of llmFiles(m)) {
+    const size = await fsp.stat(filePath(m, f.path)).then((s) => s.size, () => -1)
+    if (size !== (sizes[path.basename(f.path)] ?? f.sizeBytes)) return false
+  }
+  return true
+}
 
 /** Build for this machine: Metal on Apple Silicon, Vulkan when a GPU is present, else CPU. */
 async function runtimeKey(): Promise<string> {
   const arch = process.arch === 'arm64' ? 'arm64' : 'x64'
   if (process.platform === 'darwin') return arch === 'arm64' ? 'darwin-arm64-metal' : 'darwin-x64-cpu'
-  const hw = await detectHardware().catch(() => null)
-  const gpu = hw?.gpus.some((g) => g.vendor === 'nvidia' || g.vendor === 'amd' || (g.vendor === 'intel' && (g.vramMb ?? 0) >= 2048))
+  const profile = await hw()
+  const gpu = profile?.gpus.some((g) => g.vendor === 'nvidia' || g.vendor === 'amd' || (g.vendor === 'intel' && (g.vramMb ?? 0) >= 2048))
   const key = `${process.platform}-${arch}-${gpu ? 'vulkan' : 'cpu'}`
   return RUNTIMES[key] ? key : `${process.platform}-${arch}-cpu`
 }
@@ -77,12 +114,20 @@ async function findServer(dir: string): Promise<string | null> {
 export async function llmStatus(): Promise<LlmStatus> {
   const key = await runtimeKey()
   const backend = RUNTIMES[key]?.backend ?? 'cpu'
-  const model = { id: MODEL.id, name: MODEL.name, license: MODEL.license, sizeBytes: MODEL.sizeBytes }
-  if (downloading) return { state: 'downloading', model, backend }
-  const size = await fsp.stat(modelPath()).then((s) => s.size, () => -1)
-  const ready = size === MODEL.sizeBytes && !!(await findServer(runtimeDir(key)))
-  if (!ready) return { state: lastError ? 'error' : 'missing', model, backend, ...(lastError ? { error: lastError } : {}) }
-  return { state: server ? 'running' : 'ready', model, backend }
+  const profile = await hw()
+  const m = await currentModel()
+  const model = { id: m.id, name: m.alias, license: m.license.name, sizeBytes: llmSizeBytes(m), tier: m.tier, upstream: m.upstream, vision: !!m.mmproj }
+  const options = await Promise.all(
+    LLM_TIERS.map(async (tier) => {
+      const o = LLM_MODELS[tier]
+      return { tier, name: o.alias, sizeBytes: llmSizeBytes(o), vision: !!o.mmproj, fit: profile ? llmFit(o, profile) : { level: 'ok' as const }, installed: await isInstalled(o) }
+    }),
+  )
+  const base = { model, choice, options, backend }
+  if (downloading) return { state: 'downloading', ...base }
+  const ready = options.find((o) => o.tier === m.tier)!.installed && !!(await findServer(runtimeDir(key)))
+  if (!ready) return { state: lastError ? 'error' : 'missing', ...base, ...(lastError ? { error: lastError } : {}) }
+  return { state: server?.modelId === m.id ? 'running' : 'ready', ...base }
 }
 
 /** Streams `url` to `dest`, hashing on the way; verifies size and SHA-256 when given. */
@@ -115,16 +160,26 @@ async function fetchVerified(url: string, dest: string, expect: { sha256?: strin
   await fsp.rename(part, dest)
 }
 
-/** SHA-256 the Hugging Face Hub publishes for the model file (null when the API is unreachable). */
-async function modelSha256(signal: AbortSignal): Promise<string | null> {
-  try {
-    const res = await fetch(`https://huggingface.co/api/models/${MODEL.repo}/tree/main`, { signal })
-    if (!res.ok) return null
-    const files = (await res.json()) as { path: string; size?: number; lfs?: { oid?: string } }[]
-    return files.find((f) => f.path === MODEL.file)?.lfs?.oid ?? null
-  } catch {
-    return null
+type RemoteFile = { url: string; size: number; sha256?: string }
+
+/** Developers can try a model before it is published (FORMAX_DEV_HF=1); packaged builds never use the Hub. */
+const devHuggingFace = () => !app.isPackaged && process.env.FORMAX_DEV_HF === '1'
+
+/**
+ * Where each file of the model comes from: the ForMax CDN manifest ("<repo>/<file>" under the
+ * model's cdnId), with its exact size and SHA-256. Throws when the model is not published.
+ */
+async function remoteFiles(m: LlmModel): Promise<Map<string, RemoteFile>> {
+  const out = new Map<string, RemoteFile>()
+  const manifest = await loadManifest()
+  const entry = manifest?.models.find((e) => e.id === m.cdnId)
+  for (const f of llmFiles(m)) {
+    const file = entry?.files.find((e) => e.path === `${m.repo}/${f.path}`)
+    if (file) out.set(f.path, { url: file.url, size: file.size, sha256: file.sha256 })
+    else if (devHuggingFace()) out.set(f.path, { url: `https://huggingface.co/${m.repo}/resolve/main/${f.path}?download=true`, size: f.sizeBytes })
+    else throw new Error(manifest ? `MODEL_NOT_PUBLISHED: ${m.cdnId}` : 'CDN_UNREACHABLE: the ForMax model server could not be reached')
   }
+  return out
 }
 
 function extract(archive: string, dest: string): Promise<void> {
@@ -138,7 +193,7 @@ function extract(archive: string, dest: string): Promise<void> {
   })
 }
 
-/** Downloads whatever is missing (runtime, model). Safe to call again: finished parts are kept. */
+/** Downloads whatever is missing (runtime, model files). Safe to call again: finished parts are kept. */
 export async function ensureLlm(onProgress: (p: LlmProgress) => void): Promise<void> {
   if (downloading) throw new Error('A download is already running')
   const abort = new AbortController()
@@ -155,24 +210,49 @@ export async function ensureLlm(onProgress: (p: LlmProgress) => void): Promise<v
       await extract(archive, rdir)
       await fsp.rm(archive, { force: true })
       if (!(await findServer(rdir))) throw new Error('llama-server not found in the runtime archive')
+      await removeOldRuntimes()
     }
-    const size = await fsp.stat(modelPath()).then((s) => s.size, () => -1)
-    if (size !== MODEL.sizeBytes) {
+    const m = await currentModel()
+    if (!(await isInstalled(m))) {
       onProgress({ phase: 'verify', progress: null })
-      const sha256 = (await modelSha256(abort.signal)) ?? undefined
-      await fetchVerified(
-        `https://huggingface.co/${MODEL.repo}/resolve/main/${MODEL.file}?download=true`,
-        modelPath(),
-        { sha256, size: MODEL.sizeBytes },
-        abort.signal,
-        (p, received, total) => onProgress({ phase: 'model', progress: p, received, total }),
-      )
+      const remote = await remoteFiles(m)
+      const files = llmFiles(m)
+      const sizes: Record<string, number> = {}
+      for (const f of files) sizes[path.basename(f.path)] = remote.get(f.path)!.size
+      const total = Object.values(sizes).reduce((a, b) => a + b, 0)
+      let done = 0
+      for (const f of files) {
+        const name = path.basename(f.path)
+        const dest = filePath(m, f.path)
+        const have = await fsp.stat(dest).then((st) => st.size, () => -1)
+        if (have !== sizes[name]) {
+          const from = remote.get(f.path)!
+          await fetchVerified(
+            from.url,
+            dest,
+            { sha256: from.sha256, size: sizes[name] },
+            abort.signal,
+            (_p, received) => onProgress({ phase: 'model', progress: total ? (done + received) / total : null, received: done + received, total }),
+          )
+        }
+        done += sizes[name]!
+      }
+      await fsp.writeFile(path.join(modelDir(m), MANIFEST), JSON.stringify(sizes, null, 2))
+      await fsp.rm(path.join(llmDir(), 'models', LEGACY_MODEL_FILE), { force: true })
     }
   } catch (err) {
     lastError = abort.signal.aborted ? undefined : (err as Error).message
     throw err
   } finally {
     downloading = null
+  }
+}
+
+/** Keeps only the pinned runtime build (older builds cannot load the new models anyway). */
+async function removeOldRuntimes(): Promise<void> {
+  const dir = path.join(llmDir(), 'runtime')
+  for (const entry of await fsp.readdir(dir).catch(() => [] as string[])) {
+    if (!entry.startsWith(`${RUNTIME_VERSION}-`)) await fsp.rm(path.join(dir, entry), { recursive: true, force: true }).catch(() => undefined)
   }
 }
 
@@ -198,11 +278,19 @@ async function ensureServer(): Promise<number> {
   starting = (async () => {
     const key = await runtimeKey()
     const bin = await findServer(runtimeDir(key))
-    if (!bin || !(await exists(modelPath()))) throw new Error('LLM_NOT_INSTALLED')
+    const m = await currentModel()
+    if (!bin || !(await isInstalled(m))) throw new Error('LLM_NOT_INSTALLED')
     const port = await freePort()
     const threads = Math.max(2, Math.min(8, (await import('node:os')).cpus().length - 1))
-    const args = ['-m', modelPath(), '--host', '127.0.0.1', '--port', String(port), '--jinja', '-c', '8192', '-t', String(threads), '--no-webui']
-    if (RUNTIMES[key]!.backend !== 'cpu') args.push('-ngl', '99')
+    const args = ['-m', filePath(m, m.weights[0]!.path), '--host', '127.0.0.1', '--port', String(port), '--jinja', '-c', String(m.contextTokens), '-t', String(threads), '--no-webui']
+    if (m.mmproj) args.push('--mmproj', filePath(m, m.mmproj.path))
+    // The assistant answers short tool-driven turns: thinking would cost minutes for no gain.
+    args.push('--reasoning-budget', '0', '--chat-template-kwargs', '{"enable_thinking":false}')
+    if (RUNTIMES[key]!.backend !== 'cpu') {
+      args.push('-ngl', '99')
+      // MoE: attention and shared layers in VRAM, the (large, sparsely used) experts in RAM.
+      if (m.moe && RUNTIMES[key]!.backend === 'vulkan') args.push('--cpu-moe')
+    }
     await fsp.mkdir(path.join(aiRoot(), 'logs'), { recursive: true })
     const logFile = createWriteStream(path.join(aiRoot(), 'logs', 'llm-server.log'), { flags: 'w' })
     const child = spawn(bin, args, { cwd: path.dirname(bin), windowsHide: true })
@@ -211,13 +299,14 @@ async function ensureServer(): Promise<number> {
     child.on('exit', () => {
       if (server?.child === child) server = null
     })
-    const deadline = Date.now() + 90_000
+    // A 34 GB model takes a while to map from disk the first time.
+    const deadline = Date.now() + (m.moe ? 300_000 : 90_000)
     while (Date.now() < deadline) {
       if (child.exitCode !== null) throw new Error(`llama-server exited (${child.exitCode}); see logs/llm-server.log`)
       try {
         const res = await fetch(`http://127.0.0.1:${port}/health`)
         if (res.ok) {
-          server = { child, port }
+          server = { child, port, modelId: m.id }
           return port
         }
       } catch {
@@ -247,6 +336,7 @@ export async function llmChat(req: LlmChatRequest, signal?: AbortSignal): Promis
       ...(req.tools?.length ? { tools: req.tools, tool_choice: 'auto' } : {}),
       max_tokens: req.maxTokens ?? 768,
       temperature: req.temperature ?? 0.2,
+      chat_template_kwargs: { enable_thinking: false },
     }),
   })
   if (!res.ok) throw new Error(`LLM error ${res.status}: ${(await res.text()).slice(0, 300)}`)

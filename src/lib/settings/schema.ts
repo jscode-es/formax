@@ -3,6 +3,7 @@
  * Unknown or invalid values fall back to the defaults, so old or hand-edited files never break boot.
  */
 import { AGENT_DEFAULTS, AGENT_EFFORTS } from '@shared/types/agent'
+import { LLM_CHOICES, type LlmChoice } from '@shared/ai/llm-catalog'
 import { LANGUAGE_CODES } from '@shared/i18n/languages'
 import { z } from 'zod'
 import { WORKSPACE_IDS } from '@/workspaces/registry'
@@ -27,6 +28,8 @@ export const settingsSchema = z.object({
   /** A textured mesh changed (remesh, sculpt, edit, UV): ask in the viewport, or transfer its texture on its own (ADR 0035). */
   textureOnMeshChange: z.enum(['ask', 'transfer']).catch('ask'),
   localLlmAuto: z.boolean().catch(true),
+  /** Assistant model tier (ADR 0044): 'auto' picks the one that fits the machine (never Max). */
+  localLlmModel: z.enum(LLM_CHOICES as [LlmChoice, ...LlmChoice[]]).catch('auto'),
   /** Art director (Settings › Art director, B6.9): agent, what it reviews and correction rounds (0 = review only). */
   reviewAgent: z.enum(['claude', 'copilot', 'codex']).catch('claude'),
   reviewFocus: z.enum(['all', 'shape', 'texture']).catch('all'),

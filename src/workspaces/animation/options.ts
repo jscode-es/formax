@@ -18,6 +18,8 @@ export const animationOptions: OptionsDefinition = {
         { id: 'motionSpeed', type: 'slider', default: 1, min: 0.25, max: 2, step: 0.05 },
         { id: 'motionNote', type: 'note' },
         { id: 'generateAnimation', type: 'button', command: 'animation.aiAnimation', variant: 'primary' },
+        // Motion from text with ForMax Motion Text (HY-Motion, ADR 0045): the same description and duration.
+        { id: 'textMotionButton', type: 'button', command: 'animation.textMotion', variant: 'outline', helpKey: 'options.help.textMotionButton' },
       ],
     },
     {

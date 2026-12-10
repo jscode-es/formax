@@ -11,8 +11,13 @@ import { REMOTE_PROVIDERS } from '../../../../shared/ai/remote-providers'
  */
 const file = () => path.join(app.getPath('userData'), 'ai-keys.json')
 
-/** Keys kept here: the cloud services' and the Hugging Face token for gated weights (ADR 0028). */
-export const KEY_IDS = [...REMOTE_PROVIDERS, 'huggingface'] as const
+/** Keys kept here: the cloud services'. */
+export const KEY_IDS = [...REMOTE_PROVIDERS] as const
+/**
+ * Keys the app no longer uses, removed from the file the next time it is read: the Hugging Face
+ * token (ADR 0028) is gone since every model downloads from the ForMax CDN (ADR 0047).
+ */
+const RETIRED_KEYS = ['huggingface'] as const
 export type KeyId = (typeof KEY_IDS)[number]
 
 type Stored = Partial<Record<KeyId, string>> // base64 of the encrypted bytes
@@ -21,6 +26,10 @@ async function read(): Promise<Stored> {
   try {
     const raw = JSON.parse(await fsp.readFile(file(), 'utf8')) as unknown
     if (!raw || typeof raw !== 'object') return {}
+    if (RETIRED_KEYS.some((id) => id in raw)) {
+      const kept = Object.fromEntries(Object.entries(raw).filter(([id]) => !(RETIRED_KEYS as readonly string[]).includes(id)))
+      await write(kept as Stored)
+    }
     const out: Stored = {}
     for (const id of KEY_IDS) {
       const v = (raw as Record<string, unknown>)[id]

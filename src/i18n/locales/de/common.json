@@ -548,6 +548,18 @@
       "hint": "Was das Bild nicht zeigt. ForMax übernimmt Maße („60x80x40 cm“ = Breite × Höhe × Tiefe), Proportionen und Faktoren, auf Englisch oder Spanisch geschrieben. Ein einzelnes Maß skaliert das ganze Modell. Rodin liest den Text zusätzlich unverändert.",
       "applied": "Hinweise übernommen: {{size}} (Breite × Höhe × Tiefe)",
       "notUnderstood": "Hinweise nicht verstanden: Schreibe Maße oder Proportionen auf Englisch oder Spanisch, z. B. „40 cm deep“."
+    },
+    "parts": {
+      "selectMesh": "Wähle ein Mesh-Objekt aus",
+      "skinned": "Modelle mit Skelett können nicht zerlegt werden: löse zuerst das Mesh",
+      "segmentLabel": "{{name}} wird in Teile zerlegt",
+      "completeLabel": "Teile von {{name}} werden vervollständigt",
+      "failed": "Die Teile von {{name}} konnten nicht ermittelt werden: {{error}}",
+      "changed": "Das Objekt hat sich während der Berechnung geändert: versuche es erneut",
+      "onePart": "In {{name}} wurden keine getrennten Teile gefunden",
+      "divided": "{{name}} in {{n}} Teile zerlegt",
+      "groupName": "{{name}} (Teile)",
+      "completed": "Teile von {{name}} vervollständigt"
     }
   },
   "timeline": {
@@ -962,7 +974,13 @@
       "separateGroup": "Sich berührende Teile zusammenhalten",
       "separateGap": "Abstand zum Zusammenbleiben",
       "autoSeparate": "Teile beim Generieren trennen",
-      "separateNow": "Teile des gewählten Modells trennen"
+      "separateNow": "Teile des gewählten Modells trennen",
+      "fastShape": "Schnellmodus (FlashVDM)",
+      "aiPartsButton": "Mit KI in Teile zerlegen",
+      "aiPartsCompleteButton": "Teile mit KI vervollständigen",
+      "textMotionButton": "Mit KI aus Text animieren",
+      "shapeResolution": "Auflösung",
+      "trellis2Steps": "Schritte pro Phase"
     },
     "choices": {
       "local": "Lokal (dieser Computer)",
@@ -1106,7 +1124,13 @@
       "videoRootMotion": "Ausschalten, damit die Figur auf der Stelle bleibt (z. B. Laufen auf der Stelle).",
       "separateGroup": "Beim Trennen bleiben die Teile eines Objekts (Sohle, Schnürsenkel, Verzierungen) zusammen, wenn sich ihre Boxen berühren, und lose Splitter bleiben beim nächsten Teil. Ausschalten, damit jedes lose Teil ein eigenes Objekt wird.",
       "separateGap": "Teile, deren Boxen näher als dieser Wert liegen, gelten als dasselbe Objekt.",
-      "autoSeparate": "Enthält das generierte Modell mehrere lose Objekte (zum Beispiel „zwei Schuhe“), wird jedes zu einem einzeln auswählbaren Objekt. Sie teilen Material und Textur."
+      "autoSeparate": "Enthält das generierte Modell mehrere lose Objekte (zum Beispiel „zwei Schuhe“), wird jedes zu einem einzeln auswählbaren Objekt. Sie teilen Material und Textur.",
+      "fastShape": "Nutzt die Turbo-Version des Modells und den FlashVDM-Decoder: Die Form entsteht in 5 Schritten, um ein Vielfaches schneller, mit etwas weniger Details. Solange er aktiv ist, werden die Schritte ignoriert.",
+      "aiPartsButton": "ForMax Parts erkennt die Teile des Modells (Kopf, Arme, Räder…) und macht daraus ein Objekt pro Teil, mit Material und UVs.",
+      "aiPartsCompleteButton": "ForMax Parts erzeugt jedes Teil als neues geschlossenes Mesh, auch was verdeckt war. Es erscheint als Gruppe neben dem Original, ohne Textur.",
+      "textMotionButton": "ForMax Motion Text erstellt aus der Beschreibung und Dauer oben eine menschliche Bewegung und wendet sie auf das ausgewählte Skelett an. Am besten auf Englisch und mit Clips von wenigen Sekunden.",
+      "shapeResolution": "ForMax Shape Max 2: 512 ist am schnellsten; 1024 ist der empfohlene Kompromiss auf 12-GB-Karten; 1536 liefert mehr Details, dauert aber länger und braucht mehr Speicher.",
+      "trellis2Steps": "ForMax Shape Max 2 erzeugt in drei Phasen (Struktur, Form und Textur), jede mit dieser Schrittzahl. 12 ist der empfohlene Wert; mehr Schritte dauern länger und verbessern das Ergebnis selten."
     },
     "notes": {
       "activeUvSource": "Importiere oder generiere ein Modell, um seine UVs zu bearbeiten.",
@@ -1418,13 +1442,18 @@
     "experimentalHint": "Die Installation kann auf manchen Computern Build-Werkzeuge erfordern und wird noch getestet.",
     "descriptions": {
       "hunyuan3d-2mini": "Erstellt 3D-Modelle aus einem Bild oder Text. Das leichteste: läuft auf Grafikkarten mit 6 GB.",
+      "hunyuan3d-21": "Erstellt sehr detaillierte 3D-Modelle aus einem Bild (Hunyuan3D-2.1). Nur die Form: Texturen kommen aus „Mit KI texturieren“. Benötigt etwa 10 GB Grafikspeicher.",
       "triposg": "Erstellt detaillierte 3D-Modelle aus einem Bild oder Text, mit guter Balance zwischen Qualität und Speicher.",
       "trellis-image-large": "Erstellt 3D-Modelle aus einem Bild oder Text in höchster Qualität. Braucht eine leistungsstarke Grafikkarte.",
       "hunyuan3d-2paint": "Malt die Textur eines vorhandenen Modells anhand eines Referenzbildes.",
       "trellis2-texture": "Malt ein vorhandenes Modell mit vollständigen PBR-Materialien (Farbe, Rauheit und Metallizität) anhand eines Referenzbildes.",
+      "trellis2-image": "Erzeugt 3D-Modelle mit vollständigen PBR-Materialien (Farbe, Rauheit und Metallizität) aus einem Bild in einem Durchgang (TRELLIS.2). Benötigt etwa 12 GB Grafikspeicher; teilt Dateien mit ForMax Paint Max.",
       "z-image-turbo": "Zeichnet hochwertige Bilder aus einer Beschreibung als Referenz zum Modellieren. Mit 8–12 GB Grafikspeicher wird es komprimiert geladen.",
       "sdxl-image": "Zeichnet Bilder aus einer Beschreibung, schnell und mit wenig Speicher (6 GB). Teilt Dateien mit ForMax Shape Pro.",
-      "rtmw3d-pose": "Liest die Bewegung einer Person aus einem Video und überträgt sie auf ein humanoides Skelett. Läuft auf GPU oder CPU."
+      "hunyuan-image-3": "Zeichnet Bilder höchster Qualität aus einer Beschreibung (HunyuanImage-3.0, 80 Milliarden Parameter). Läuft nur auf Rechnern mit mehreren NVIDIA-GPUs, die zusammen etwa 240 GB Grafikspeicher haben.",
+      "rtmw3d-pose": "Liest die Bewegung einer Person aus einem Video und überträgt sie auf ein humanoides Skelett. Läuft auf GPU oder CPU.",
+      "hunyuan3d-part": "Zerlegt ein Modell in seine Teile (Kopf, Arme, Räder…) oder erzeugt jedes Teil als geschlossenes Mesh (Hunyuan3D-Part).",
+      "hy-motion": "Erstellt menschliche Animationen aus einer Beschreibung und wendet sie auf ein Skelett an (HY-Motion 1.0 Lite). Der Text-Encoder läuft auf dem Prozessor: 32 GB RAM nötig."
     },
     "paused": "Download von „{{name}}“ pausiert. Klicke auf Herunterladen, um dort fortzufahren, wo er stehen blieb.",
     "downloadDetail": "{{received}} von {{total}} · {{speed}}/s · noch {{eta}}",
@@ -1529,13 +1558,11 @@
     "paidOnDesc": "Aktiviert: Sie können ausgewählt werden und verbrauchen dein Guthaben bei jedem Dienst.",
     "paidOffDesc": "Deaktiviert: Die App verwendet sie nicht und verbraucht kein Guthaben. Die Schlüssel bleiben erhalten.",
     "paidOffBadge": "Deaktiviert",
-    "hf": {
-      "needs": "Benötigt ein Hugging-Face-Token:",
-      "accept": "Lizenz hier akzeptieren",
-      "saved": "Token gespeichert",
-      "missing": "kein Token",
-      "add": "Token in den Einstellungen hinzufügen",
-      "edit": "Token ändern"
+    "notPublished": "Noch nicht verfügbar",
+    "notPublishedHint": "Dieses Modell ist noch nicht auf dem ForMax-Modellserver veröffentlicht. Es wird mit einem der nächsten Updates verfügbar.",
+    "errors": {
+      "notPublished": "Dieses Modell ist noch nicht auf dem ForMax-Modellserver veröffentlicht.",
+      "cdnUnreachable": "Der ForMax-Modellserver ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut."
     }
   },
   "pointCloud": {
@@ -1861,6 +1888,8 @@
       "hardware": "Dein Computer",
       "localLlm": "Assistenten-Modell",
       "localLlmDesc": "Lokales Sprachmodell für den Assistenten.",
+      "localLlmModel": "Sprachmodell",
+      "localLlmModelDesc": "Automatisch wählt das beste Modell, das auf diesem Rechner flüssig läuft. Max (Qwen4) ist das leistungsfähigste, belegt aber ~34 GB und braucht etwa 48 GB RAM plus VRAM.",
       "localLlmAuto": "Automatisch herunterladen",
       "localLlmAutoDesc": "Fehlt es, wird es beim Start heruntergeladen (im Hintergrund, sichtbar in der Auftragswarteschlange).",
       "layout": "Panel-Layout",
@@ -1885,8 +1914,6 @@
       "logMaxSessionMb": "Maximale Größe pro Sitzung",
       "logMaxSessionMbDesc": "Am Limit werden nur Warnungen und Fehler behalten (danach nichts) bis zum nächsten Start.",
       "showOnboarding": "Willkommen beim Start anzeigen",
-      "hfToken": "Hugging-Face-Token",
-      "hfTokenDesc": "Einige lokale Modelle (ForMax Paint Max) nutzen zugangsbeschränkte Gewichte: Akzeptiere ihre Lizenz auf Hugging Face und füge hier ein Lese-Token ein. Es wird verschlüsselt gespeichert.",
       "showOnboardingDesc": "Öffnet die Willkommenstour beim Start von ForMax.",
       "textureOnMeshChange": "Wenn sich ein texturiertes Mesh ändert",
       "textureOnMeshChangeDesc": "Remeshen, Sculpten, Bearbeiten oder UV-Abwickeln zerstört die Textur. „Fragen“ zeigt einen Hinweis im Viewport; „Übertragen“ projiziert sie selbst auf das neue Mesh (beim Verlassen von Sculpt- oder Bearbeitungsmodus).",
@@ -1950,7 +1977,15 @@
       "error": "Fehler",
       "download": "Herunterladen",
       "remove": "Entfernen",
-      "removeConfirm": "Das Assistenten-Modell ({{size}} GB) wird gelöscht. Du kannst es erneut herunterladen."
+      "removeConfirm": "Das Assistenten-Modell ({{size}} GB) wird gelöscht. Du kannst es erneut herunterladen.",
+      "auto": "Automatisch",
+      "vision": "sieht Bilder",
+      "downloadConfirm": "{{name}} ({{size}} GB) wird im Hintergrund heruntergeladen. Jetzt herunterladen?",
+      "fit": {
+        "memory": "passt nicht in den Speicher",
+        "slow": "langsam auf diesem Rechner (keine geeignete GPU)",
+        "disk": "nicht genug Speicherplatz"
+      }
     },
     "lastWorkspace": "Der zuletzt verwendete",
     "themes": {
@@ -1978,6 +2013,10 @@
     "artDirector": {
       "review": "Auswahl vom Agenten prüfen lassen",
       "improve": "Beschreibung mit dem Agenten verbessern"
+    },
+    "tabs": {
+      "models": "Modelle",
+      "assistant": "Assistent"
     }
   },
   "llm": {
@@ -2162,6 +2201,13 @@
       "failed": "Die Bewegung von {{name}} konnte nicht gelesen werden: {{error}}",
       "done": "{{name}}: Bewegung auf das Skelett übertragen ({{seconds}} s, {{frames}} Bilder)",
       "reading": "Video wird gelesen"
+    },
+    "textMotion": {
+      "describe": "Schreibe zuerst die Beschreibung der Bewegung",
+      "jobLabel": "Animation: {{name}}",
+      "generating": "Bewegung wird erstellt",
+      "failed": "Die Bewegung konnte nicht erstellt werden: {{error}}",
+      "done": "Bewegung auf das Skelett angewendet ({{seconds}} s, {{frames}} Bilder)"
     }
   },
   "render": {

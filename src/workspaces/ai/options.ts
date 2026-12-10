@@ -2,6 +2,9 @@ import { AI_PROVIDERS } from '@/ai/providers/registry'
 import { key, lit, type OptionsDefinition } from '../options-types'
 import { MODEL_NAMES } from '@shared/ai/model-names'
 
+/** Every shape model except ForMax Shape Max 2, which has its own resolution and steps. */
+const NOT_TRELLIS2 = AI_PROVIDERS.map((p) => p.id).filter((id) => id !== 'trellis2')
+
 export const aiOptions: OptionsDefinition = {
   sections: [
     {
@@ -16,9 +19,14 @@ export const aiOptions: OptionsDefinition = {
           helpKey: 'options.help.aiProvider',
         },
         { id: 'manageModels', type: 'button', command: 'ai.models', variant: 'outline' },
-        { id: 'steps', type: 'number', default: 30, min: 1, max: 100 },
-        { id: 'guidance', type: 'number', default: 5, min: 0, max: 20, step: 0.5, helpKey: 'options.help.guidance' },
-        { id: 'octree', type: 'select', default: '384', choices: [lit('256'), lit('384'), lit('512')] },
+        // FlashVDM (ADR 0043): turbo weights + fast decoder, 5 steps (Steps is ignored while it is on).
+        { id: 'fastShape', type: 'switch', default: true, helpKey: 'options.help.fastShape', showIf: { field: 'aiShapeModel', is: ['hunyuan3d'] } },
+        { id: 'steps', type: 'number', default: 30, min: 1, max: 100, showIf: { field: 'aiShapeModel', is: NOT_TRELLIS2 } },
+        { id: 'guidance', type: 'number', default: 5, min: 0, max: 20, step: 0.5, helpKey: 'options.help.guidance', showIf: { field: 'aiShapeModel', is: NOT_TRELLIS2 } },
+        { id: 'octree', type: 'select', default: '384', choices: [lit('256'), lit('384'), lit('512')], showIf: { field: 'aiShapeModel', is: NOT_TRELLIS2 } },
+        // ForMax Shape Max 2 (TRELLIS.2, ADR 0046): its own resolution and steps per sampler.
+        { id: 'shapeResolution', type: 'select', default: '1024', choices: [lit('512'), lit('1024'), lit('1536')], helpKey: 'options.help.shapeResolution', showIf: { field: 'aiShapeModel', is: ['trellis2'] } },
+        { id: 'trellis2Steps', type: 'number', default: 12, min: 4, max: 50, helpKey: 'options.help.trellis2Steps', showIf: { field: 'aiShapeModel', is: ['trellis2'] } },
         { id: 'seed', type: 'number', default: 42, min: 0 },
       ],
     },
@@ -33,6 +41,7 @@ export const aiOptions: OptionsDefinition = {
           default: 'auto',
           choices: [
             key('auto', 'options.choices.imageAuto'),
+            lit('hunyuan-image-3', `${MODEL_NAMES['hunyuan-image-3'].alias} (local)`),
             lit('z-image-turbo', `${MODEL_NAMES['z-image-turbo'].alias} (local)`),
             lit('sdxl-image', `${MODEL_NAMES['sdxl-image'].alias} (local)`),
             lit('hunyuan3d-2mini', `${MODEL_NAMES['hunyuan3d-2mini'].alias} (local)`),

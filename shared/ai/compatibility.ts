@@ -25,6 +25,11 @@ export interface ModelRequirements {
   experimentalPlatforms?: string[]
   /** Minimum dedicated VRAM for cuda/rocm, or unified memory for mps (MB). */
   minGpuMemoryMb: number
+  /**
+   * The model spreads its layers over every NVIDIA GPU (device_map "auto"), so their VRAM adds up
+   * against minGpuMemoryMb (ForMax Image Max: 80B parameters over several cards).
+   */
+  multiGpu?: boolean
   minRamMb: number
   diskMb: number
   /** Native extensions are compiled on install: needs a C++ compiler and/or the CUDA Toolkit. */
@@ -59,6 +64,13 @@ const gb = (mb: number) => Math.round((mb / 1024) * 10) / 10
 export function primaryGpu(profile: HardwareProfile): GpuInfo | null {
   const order = (g: GpuInfo) => ({ nvidia: 0, amd: 1, apple: 2, intel: 3, other: 4 })[g.vendor]
   return [...profile.gpus].sort((a, b) => order(a) - order(b) || (b.vramMb ?? 0) - (a.vramMb ?? 0))[0] ?? null
+}
+
+/** VRAM of all NVIDIA GPUs together (MB); null when any of them does not report it. */
+export function totalNvidiaVram(profile: HardwareProfile): number | null {
+  const cards = profile.gpus.filter((g) => g.vendor === 'nvidia')
+  if (!cards.length || cards.some((g) => g.vramMb == null)) return null
+  return cards.reduce((sum, g) => sum + (g.vramMb ?? 0), 0)
 }
 
 /** The PyTorch build this machine should use (independent of any model). */
@@ -112,7 +124,7 @@ export function evaluateModel(profile: HardwareProfile, req: ModelRequirements):
 
   // GPU memory: dedicated VRAM, or unified memory on Apple Silicon.
   if (variant.backend === 'cuda' || variant.backend === 'rocm') {
-    const vram = gpu?.vramMb
+    const vram = req.multiGpu && variant.backend === 'cuda' ? totalNvidiaVram(profile) : gpu?.vramMb
     if (vram == null) warn('vramUnknown', { need: gb(req.minGpuMemoryMb) })
     else if (vram < req.minGpuMemoryMb * 0.6) block('vram', { have: gb(vram), need: gb(req.minGpuMemoryMb) })
     else if (vram < req.minGpuMemoryMb) warn('vramLow', { have: gb(vram), need: gb(req.minGpuMemoryMb) })

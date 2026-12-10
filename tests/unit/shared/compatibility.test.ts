@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateModel, pickTorchVariant, type ModelRequirements } from '@shared/ai/compatibility'
+import { evaluateModel, pickTorchVariant, totalNvidiaVram, type ModelRequirements } from '@shared/ai/compatibility'
 import type { GpuInfo, HardwareProfile } from '@shared/types/system'
 
 const gpu = (g: Partial<GpuInfo> & Pick<GpuInfo, 'vendor'>): GpuInfo => ({ name: g.vendor, vramMb: null, computeCapability: null, driver: null, ...g })
@@ -95,5 +95,20 @@ describe('evaluateModel', () => {
   it('blocks when there is not enough disk or RAM', () => {
     expect(evaluateModel(pc({ gpus: [rtx5070], freeDiskMb: 4000 }), hunyuan).issues.map((i) => i.key)).toContain('disk')
     expect(evaluateModel(pc({ gpus: [rtx5070], ramMb: 4096 }), hunyuan).level).toBe('unsupported')
+  })
+
+  it('adds up the VRAM of every NVIDIA card for models that spread over them', () => {
+    const imageMax: ModelRequirements = { backends: ['cuda'], platforms: ['win32', 'linux'], minGpuMemoryMb: 230 * 1024, minRamMb: 16384, diskMb: 20480, multiGpu: true }
+    const h100 = gpu({ vendor: 'nvidia', name: 'H100', vramMb: 81559, computeCapability: 9.0 })
+    expect(evaluateModel(pc({ gpus: [rtx5070] }), imageMax).issues.map((i) => i.key)).toContain('vram')
+    expect(evaluateModel(pc({ gpus: [rtx5070] }), imageMax).level).toBe('unsupported')
+    expect(evaluateModel(pc({ gpus: [h100, h100, h100] }), imageMax).level).toBe('ok')
+    // One card alone is judged by itself when the model does not spread.
+    expect(evaluateModel(pc({ gpus: [h100, h100, h100] }), { ...imageMax, multiGpu: false }).issues.map((i) => i.key)).toContain('vram')
+  })
+  it('totals NVIDIA VRAM only when every card reports it', () => {
+    expect(totalNvidiaVram(pc({ gpus: [rtx5070, rtx5070, gpu({ vendor: 'intel', vramMb: 128 })] }))).toBe(12227 * 2)
+    expect(totalNvidiaVram(pc({ gpus: [rtx5070, gpu({ vendor: 'nvidia' })] }))).toBeNull()
+    expect(totalNvidiaVram(pc({ gpus: [] }))).toBeNull()
   })
 })

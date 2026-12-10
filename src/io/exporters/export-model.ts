@@ -5,7 +5,7 @@ import { STLExporter } from 'three/addons/exporters/STLExporter.js'
 import { USDZExporter } from 'three/addons/exporters/USDZExporter.js'
 import { descendants } from '@/core/project/scene-ops'
 import type { Scene } from '@/core/project/types'
-import { EDITOR_PROXY, SceneSync } from '@/engine/scene/scene-sync'
+import { EDITOR_PROXY, ORIGINAL_MATERIAL, SceneSync } from '@/engine/scene/scene-sync'
 import { SUPPORTED_EXPORT_FORMATS, type ExportFormat } from '../profiles/export-profiles'
 import { writeFbx } from './fbx-writer'
 import { writeObj } from './obj-writer'
@@ -46,6 +46,7 @@ async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root
     if (o.userData[EDITOR_PROXY]) proxies.push(o)
   })
   for (const p of proxies) p.removeFromParent()
+  stripEditorData(content)
   const root = new THREE.Group()
   root.name = 'ForMax'
   root.add(content)
@@ -60,6 +61,23 @@ async function buildRoot(scene: Scene, settings: ExportSettings): Promise<{ root
         .filter((c): c is THREE.AnimationClip => !!c)
     : []
   return { root, dispose: () => sync.dispose(), clips }
+}
+
+const isThreeObject = (v: unknown): boolean =>
+  typeof v === 'object' && v !== null && ('isMaterial' in v || 'isTexture' in v || 'isObject3D' in v || 'isBufferGeometry' in v)
+
+/**
+ * Editor-only data never goes into files. SceneSync keeps the live material in `userData` (for the
+ * shading modes), and the glTF exporter writes `userData` as node extras: the material, its textures
+ * included, became up to ~100 MB of JSON in a 40k-triangle GLB (B19.0.1). Plain values (the node id)
+ * stay; Three.js objects go.
+ */
+export function stripEditorData(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    for (const [key, value] of Object.entries(o.userData)) {
+      if (key === ORIGINAL_MATERIAL || isThreeObject(value)) delete o.userData[key]
+    }
+  })
 }
 
 /** Visible meshes as world-space triangles (profile scale and axis already in the matrices). */

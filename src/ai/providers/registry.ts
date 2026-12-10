@@ -6,7 +6,7 @@
 import type { GenerationStage } from '@shared/ai/engine-protocol'
 import { MODEL_NAMES } from '@shared/ai/model-names'
 
-export type AiProviderId = 'hunyuan3d' | 'trellis' | 'triposg' | 'tripo' | 'meshy' | 'rodin'
+export type AiProviderId = 'hunyuan3d' | 'hunyuan3d21' | 'trellis' | 'trellis2' | 'triposg' | 'tripo' | 'meshy' | 'rodin'
 
 /** What a provider can report while generating — the preview adapts to this (no invented progress). */
 export interface ProviderCapabilities {
@@ -46,6 +46,16 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     docsUrl: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2',
   },
   {
+    // Hunyuan3D-2.1, shape only (ADR 0043): image → 3D; textures come from Texture with AI.
+    id: 'hunyuan3d21',
+    name: MODEL_NAMES['hunyuan3d-21'].alias,
+    kind: 'local',
+    available: true,
+    capabilities: { text: false, image: true, multiview: false, texture: false },
+    generation: { stages: ['preprocess', 'condition', 'latent', 'mesh', 'done'], stepProgress: true, intermediatePoints: ['surface'] },
+    docsUrl: 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1',
+  },
+  {
     id: 'trellis',
     name: MODEL_NAMES['trellis-image-large'].alias,
     kind: 'local',
@@ -55,6 +65,17 @@ export const AI_PROVIDERS: AiProviderInfo[] = [
     generation: { stages: ['preprocess', 'condition', 'structure', 'latent', 'decode', 'mesh', 'done'], stepProgress: false, intermediatePoints: ['voxels', 'gaussians'] },
     defaultUrl: 'http://127.0.0.1:7860',
     docsUrl: 'https://github.com/microsoft/TRELLIS',
+  },
+  {
+    // B19.1 (ADR 0046): TRELLIS.2 image → shape with PBR materials (base colour, roughness, metallic)
+    // in one pass. One image for now; several views come with B19.5.
+    id: 'trellis2',
+    name: MODEL_NAMES['trellis2-image'].alias,
+    kind: 'local',
+    available: true,
+    capabilities: { text: false, image: true, multiview: false, texture: true },
+    generation: { stages: ['preprocess', 'condition', 'structure', 'latent', 'texture', 'mesh', 'done'], stepProgress: true, intermediatePoints: ['voxels'] },
+    docsUrl: 'https://github.com/microsoft/TRELLIS.2',
   },
   {
     id: 'triposg',

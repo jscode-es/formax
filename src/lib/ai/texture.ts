@@ -54,7 +54,7 @@ function referenceImage(nodeId: string): { mime: string; data: Uint8Array } | nu
 }
 
 /** GLB with just the node's displayed geometry (modifiers applied) in object space. */
-async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
+export async function meshAsGlb(node: MeshNode, mesh: MeshData): Promise<Uint8Array> {
   const scene = getScene()
   const material = scene.materials[node.materialId]
   let temp = putMesh(emptyScene(), node.meshId, mesh)

@@ -158,18 +158,23 @@ export function separatePieces(mesh: MeshData, options: SeparateOptions = {}): M
 
   // 4. One mesh per piece, vertices and triangles in their original order.
   const triPiece = new Int32Array(tris)
-  const counts = new Array<number>(order.length).fill(0)
-  for (let t = 0; t < tris; t++) {
-    const p = pieceOf.get(groups.find(triShell[t]!))!
-    triPiece[t] = p
-    counts[p]!++
-  }
+  for (let t = 0; t < tris; t++) triPiece[t] = pieceOf.get(groups.find(triShell[t]!))!
+  return buildPieces(mesh, triPiece, order.length)
+}
+
+/** One mesh per piece (triPiece[t] = piece of triangle t, 0..count-1), keeping every attribute. */
+function buildPieces(mesh: MeshData, triPiece: Int32Array, count: number): MeshData[] {
+  const vertices = mesh.positions.length / 3
+  const tris = mesh.indices.length / 3
+  const { positions, indices } = mesh
+  const counts = new Array<number>(count).fill(0)
+  for (let t = 0; t < tris; t++) counts[triPiece[t]!]!++
   const hasN = mesh.normals?.length === vertices * 3
   const hasUv = mesh.uvs?.length === vertices * 2
   const hasC = mesh.colors?.length === vertices * 3
   const hasG = mesh.polygroups?.length === tris
   const hasQ = mesh.quads?.length === tris
-  return order.map((_, p) => {
+  return counts.map((_, p) => {
     const remap = new Int32Array(vertices).fill(-1)
     const kept: number[] = []
     const idx = new Uint32Array(counts[p]! * 3)
@@ -210,4 +215,89 @@ export function separatePieces(mesh: MeshData, options: SeparateOptions = {}): M
       indices: idx,
     }
   })
+}
+
+/** Position key of each vertex (vertices at the same place share it), as in separatePieces. */
+function positionKeys(mesh: MeshData): Int32Array {
+  const { positions } = mesh
+  const vertices = positions.length / 3
+  const lo = [Infinity, Infinity, Infinity]
+  const hi = [-Infinity, -Infinity, -Infinity]
+  for (let v = 0; v < vertices; v++)
+    for (let k = 0; k < 3; k++) {
+      const p = positions[v * 3 + k]!
+      if (p < lo[k]!) lo[k] = p
+      if (p > hi[k]!) hi[k] = p
+    }
+  const size = Math.max(hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!) || 1
+  const q = 1 / (size * 1e-6)
+  const ids = new Map<string, number>()
+  const out = new Int32Array(vertices)
+  for (let v = 0; v < vertices; v++) {
+    const key = `${Math.round((positions[v * 3]! - lo[0]!) * q)},${Math.round((positions[v * 3 + 1]! - lo[1]!) * q)},${Math.round((positions[v * 3 + 2]! - lo[2]!) * q)}`
+    let id = ids.get(key)
+    if (id === undefined) ids.set(key, (id = ids.size))
+    out[v] = id
+  }
+  return out
+}
+
+/**
+ * Parts with AI (ADR 0045): splits a mesh by a part label per triangle (P3-SAM), largest part first.
+ * Triangles without a part (label < 0) and parts smaller than `minTriangles` take the part they
+ * touch most (sharing a vertex position, so UV seams do not matter); whatever touches no part stays
+ * together as one more piece. Every attribute is kept, as in separatePieces. Fewer than two parts:
+ * the mesh comes back alone.
+ */
+export function splitByLabels(mesh: MeshData, labels: ArrayLike<number>, options: { minTriangles?: number } = {}): MeshData[] {
+  const tris = mesh.indices.length / 3
+  if (labels.length !== tris) throw new Error(`Expected ${tris} labels, got ${labels.length}`)
+  if (tris === 0) return [mesh]
+  const label = Int32Array.from(labels, (v) => (Number.isInteger(v) && v >= 0 ? v : -1))
+  // Small parts are dissolved into their neighbours like unlabelled triangles.
+  const minTris = options.minTriangles ?? 0
+  if (minTris > 0) {
+    const size = new Map<number, number>()
+    for (const l of label) if (l >= 0) size.set(l, (size.get(l) ?? 0) + 1)
+    const keep = [...size].filter(([, n]) => n >= minTris).length
+    if (keep > 0) for (let t = 0; t < tris; t++) if (label[t]! >= 0 && size.get(label[t]!)! < minTris) label[t] = -1
+  }
+  // Unlabelled triangles take the most common part around their corners, wave after wave.
+  const key = positionKeys(mesh)
+  const { indices } = mesh
+  for (let pending = true; pending; ) {
+    pending = false
+    const around = new Map<number, Map<number, number>>()
+    for (let t = 0; t < tris; t++) {
+      const l = label[t]!
+      if (l < 0) continue
+      for (let c = 0; c < 3; c++) {
+        const k = key[indices[t * 3 + c]!]!
+        let m = around.get(k)
+        if (!m) around.set(k, (m = new Map()))
+        m.set(l, (m.get(l) ?? 0) + 1)
+      }
+    }
+    const next = label.slice()
+    for (let t = 0; t < tris; t++) {
+      if (label[t]! >= 0) continue
+      const votes = new Map<number, number>()
+      for (let c = 0; c < 3; c++) for (const [l, n] of around.get(key[indices[t * 3 + c]!]!) ?? []) votes.set(l, (votes.get(l) ?? 0) + n)
+      let best = -1
+      let bestN = 0
+      for (const [l, n] of votes) if (n > bestN || (n === bestN && l < best)) [best, bestN] = [l, n]
+      if (best >= 0) {
+        next[t] = best
+        pending = true
+      }
+    }
+    label.set(next)
+  }
+  // Pieces, largest first; triangles that touch no part form the last one.
+  const counts = new Map<number, number>()
+  for (const l of label) counts.set(l, (counts.get(l) ?? 0) + 1)
+  const order = [...counts].sort((a, b) => (a[0] < 0 ? 1 : b[0] < 0 ? -1 : b[1] - a[1] || a[0] - b[0])).map(([l]) => l)
+  if (order.length < 2) return [mesh]
+  const pieceOf = new Map(order.map((l, i) => [l, i]))
+  return buildPieces(mesh, Int32Array.from(label, (l) => pieceOf.get(l)!), order.length)
 }

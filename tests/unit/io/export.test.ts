@@ -9,6 +9,29 @@ import { newClip } from '@/core/animation/clips'
 const sceneWith = (...kinds: Parameters<typeof addPrimitive>[0][]) =>
   kinds.reduce((s, k) => addPrimitive(k, k).apply(s), createProject().scene)
 
+/** three's glTF exporter reads its buffers with FileReader, which Node does not have. */
+function ensureFileReader(): void {
+  if (typeof (globalThis as { FileReader?: unknown }).FileReader === 'undefined') {
+    class NodeFileReader {
+      result: string | ArrayBuffer | null = null
+      onloadend: (() => void) | null = null
+      onload: (() => void) | null = null
+      readAsArrayBuffer(blob: Blob) {
+        void blob.arrayBuffer().then((b) => this.done(b))
+      }
+      readAsDataURL(blob: Blob) {
+        void blob.arrayBuffer().then((b) => this.done(`data:${blob.type || 'application/octet-stream'};base64,${Buffer.from(b).toString('base64')}`))
+      }
+      private done(result: string | ArrayBuffer) {
+        this.result = result
+        this.onload?.()
+        this.onloadend?.()
+      }
+    }
+    ;(globalThis as { FileReader?: unknown }).FileReader = NodeFileReader
+  }
+}
+
 describe('exportModel', () => {
   it('exports OBJ text', async () => {
     const text = new TextDecoder().decode(await exportModel(sceneWith('cube'), { format: 'obj', upAxis: 'y', scale: 1 }))
@@ -17,26 +40,7 @@ describe('exportModel', () => {
   })
 
   it('writes one glTF animation per clip, named after it', async () => {
-    // three's glTF exporter reads its buffers with FileReader, which Node does not have.
-    if (typeof (globalThis as { FileReader?: unknown }).FileReader === 'undefined') {
-      class NodeFileReader {
-        result: string | ArrayBuffer | null = null
-        onloadend: (() => void) | null = null
-        onload: (() => void) | null = null
-        readAsArrayBuffer(blob: Blob) {
-          void blob.arrayBuffer().then((b) => this.done(b))
-        }
-        readAsDataURL(blob: Blob) {
-          void blob.arrayBuffer().then((b) => this.done(`data:${blob.type || 'application/octet-stream'};base64,${Buffer.from(b).toString('base64')}`))
-        }
-        private done(result: string | ArrayBuffer) {
-          this.result = result
-          this.onload?.()
-          this.onloadend?.()
-        }
-      }
-      ;(globalThis as { FileReader?: unknown }).FileReader = NodeFileReader
-    }
+    ensureFileReader()
     const add = addPrimitive('cube', 'cube')
     const base = add.apply(createProject().scene)
     const id = add.selectAfter![0]!
@@ -47,6 +51,15 @@ describe('exportModel', () => {
     const bytes = await exportModel({ ...base, animation: anim }, { format: 'gltf', upAxis: 'y', scale: 1, animation: { fps: 24, start: 0 } })
     const gltf = JSON.parse(new TextDecoder().decode(bytes)) as { animations?: { name: string }[] }
     expect(gltf.animations?.map((a) => a.name).sort()).toEqual(['Andar', 'Saltar'])
+  })
+
+  it('keeps editor-only material objects out of glTF extras (B19.0.1)', async () => {
+    ensureFileReader()
+    const bytes = await exportModel(sceneWith('cube', 'sphere'), { format: 'gltf', upAxis: 'y', scale: 1 })
+    const text = new TextDecoder().decode(bytes)
+    expect(text).not.toContain('formaxOriginalMaterial')
+    const gltf = JSON.parse(text) as { nodes: { extras?: Record<string, unknown> }[] }
+    for (const node of gltf.nodes) for (const value of Object.values(node.extras ?? {})) expect(typeof value).not.toBe('object')
   })
 
   it('exports binary STL sized by triangle count', async () => {

@@ -11,10 +11,20 @@ pipeline is not shaped as expected; the app then keeps its visual preview.
 Text → 3D: the prompt becomes an image with HunyuanDiT v1.1 (distilled), the text → image
 model Tencent pairs with Hunyuan3D-2, loaded on first use with CPU offload so it fits next
 to the shape model on 8–12 GB GPUs; that image then goes through the image → 3D path.
+
+Fast mode (FlashVDM, ADR 0043): with --turbo_subfolder, a request with params.fast runs the
+distilled turbo DiT with the FlashVDM decoder in 5 steps. One pipeline is kept in memory: switching
+between normal and fast reloads it (a few seconds).
+
+Hunyuan3D-2.1 (ForMax Shape Ultra, ADR 0043): --package hy3dshape loads the same flow-matching
+pipeline from the 2.1 repository's hy3dshape folder (image → 3D only; no text, no painter).
 """
 import argparse
 import faulthandler
+import gc
+import importlib
 import inspect
+import os
 import sys
 
 from formax_protocol import log, serve
@@ -25,7 +35,14 @@ parser.add_argument("--subfolder", default="hunyuan3d-dit-v2-mini")
 parser.add_argument("--texgen_model_path", default="tencent/Hunyuan3D-2")
 parser.add_argument("--device", default="cuda")
 parser.add_argument("--t2i_model_path", default="")
+parser.add_argument("--turbo_subfolder", default="", help="distilled DiT for the fast mode (FlashVDM)")
+parser.add_argument("--package", choices=("hy3dgen", "hy3dshape"), default="hy3dgen")
+parser.add_argument("--checkpoint", choices=("safetensors", "ckpt"), default="safetensors")
 args = parser.parse_args()
+
+if args.package == "hy3dshape":
+    # Hunyuan3D-2.1 keeps its shape package in <source>/hy3dshape/hy3dshape (not installed).
+    sys.path.insert(0, os.path.join(os.getcwd(), "hy3dshape"))
 
 # Import the text → image pipeline before anything else loads: on Windows, importing it once
 # the shape model and rembg (onnxruntime) are up hung inside the DLL load of a SciPy extension
@@ -40,28 +57,29 @@ if args.t2i_model_path:
         faulthandler.cancel_dump_traceback_later()
 
 import torch  # noqa: E402
-from hy3dgen.rembg import BackgroundRemover  # noqa: E402
-from hy3dgen.shapegen import DegenerateFaceRemover, FaceReducer, FloaterRemover, Hunyuan3DDiTFlowMatchingPipeline  # noqa: E402
 
-log(f"Loading {args.model_path}/{args.subfolder} on {args.device}")
-load_kwargs = dict(subfolder=args.subfolder, use_safetensors=True, device=args.device)
-# Half precision only where the device supports it well; CPU runs in float32.
-if args.device == "cpu" and "dtype" in inspect.signature(Hunyuan3DDiTFlowMatchingPipeline.from_pretrained).parameters:
-    load_kwargs["dtype"] = torch.float32
-pipeline = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(args.model_path, **load_kwargs)
-rembg = BackgroundRemover()
-_params = inspect.signature(pipeline.__call__).parameters
+PKG = args.package
+BackgroundRemover = importlib.import_module(f"{PKG}.rembg").BackgroundRemover
+if PKG == "hy3dgen":
+    _shapegen = importlib.import_module("hy3dgen.shapegen")
+    _post = _shapegen
+else:
+    _shapegen = importlib.import_module("hy3dshape.pipelines")
+    try:
+        _post = importlib.import_module("hy3dshape.postprocessors")
+    except Exception as exc:  # noqa: BLE001 — the clean-up steps are optional
+        _post = None
+        log(f"Mesh clean-up unavailable: {type(exc).__name__}: {exc}")
+Hunyuan3DDiTFlowMatchingPipeline = _shapegen.Hunyuan3DDiTFlowMatchingPipeline
 
-# The flow-matching pipeline takes the callback through **kwargs (kwargs.pop("callback")), so the
-# signature alone does not show it: look at the source too.
-try:
-    _call_source = inspect.getsource(type(pipeline).__call__)
-except (OSError, TypeError):
-    _call_source = ""
-HAS_CALLBACK = "callback" in _params or 'pop("callback"' in _call_source
-CALLBACK_STEPS_KW = "callback_steps" in _params or 'pop("callback_steps"' in _call_source
-if not HAS_CALLBACK:
-    log("Pipeline has no step callback: progress will be reported as unknown")
+
+def _post_step(name):
+    """A mesh clean-up step of the package (identity when it does not have it)."""
+    cls = getattr(_post, name, None) if _post is not None else None
+    return cls() if cls is not None else None
+
+
+FLOATERS, DEGENERATE, REDUCER = _post_step("FloaterRemover"), _post_step("DegenerateFaceRemover"), _post_step("FaceReducer")
 
 # Early shape preview: the scheduler's step is wrapped to remember the model's velocity and the
 # next sigma (the pipeline's callback only receives the scheduler output, not the velocity).
@@ -69,29 +87,87 @@ PREVIEW_RESOLUTION = 64  # cells per side: ~275k queries, a fraction of a second
 PREVIEW_UPDATES = 8
 PREVIEW_BOUNDS = 1.01  # the box the pipeline extracts the final mesh from (box_v)
 PREVIEW_MIN_FREE_VRAM = 1.5 * 1024**3
+FAST_STEPS = 5  # the turbo DiT is distilled for 5 steps (FlashVDM)
 _last_step = {}
 try:
-    from hy3dgen.shapegen.models.autoencoders.volume_decoders import VanillaVolumeDecoder
-
-    _sched = pipeline.scheduler
-    _orig_step = _sched.step
-
-    def _remembering_step(model_output, timestep, sample, *a, **kw):
-        idx = _sched.step_index
-        out = _orig_step(model_output, timestep, sample, *a, **kw)
-        try:
-            _last_step["velocity"] = model_output
-            _last_step["sigma_next"] = float(_sched.sigmas[(idx if idx is not None else _sched.step_index - 1) + 1])
-        except Exception:  # noqa: BLE001
-            _last_step.clear()
-        return out
-
-    _sched.step = _remembering_step
-    PREVIEW_AVAILABLE = HAS_CALLBACK and hasattr(pipeline.vae, "geo_decoder") and hasattr(pipeline.vae, "scale_factor")
-except Exception as exc:  # noqa: BLE001 — an unexpected pipeline only loses the preview
-    PREVIEW_AVAILABLE = False
+    VanillaVolumeDecoder = importlib.import_module(f"{PKG}{'.shapegen' if PKG == 'hy3dgen' else ''}.models.autoencoders.volume_decoders").VanillaVolumeDecoder
+except Exception as exc:  # noqa: BLE001 — an unexpected package only loses the preview
+    VanillaVolumeDecoder = None
     log(f"Early shape preview unavailable: {type(exc).__name__}: {exc}")
-_preview_decoder = VanillaVolumeDecoder() if PREVIEW_AVAILABLE else None
+
+# The loaded pipeline and what it supports (set by load_pipeline).
+pipeline = None
+loaded_fast = None
+HAS_CALLBACK = CALLBACK_STEPS_KW = PREVIEW_AVAILABLE = False
+_preview_decoder = None
+
+
+def load_pipeline(fast: bool) -> None:
+    """Loads the normal or the turbo (FlashVDM) DiT, freeing the other one first."""
+    global pipeline, loaded_fast, HAS_CALLBACK, CALLBACK_STEPS_KW, PREVIEW_AVAILABLE, _preview_decoder
+    fast = bool(fast and args.turbo_subfolder)
+    if pipeline is not None and loaded_fast == fast:
+        return
+    if pipeline is not None:
+        pipeline = None
+        _last_step.clear()
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    subfolder = args.turbo_subfolder if fast else args.subfolder
+    log(f"Loading {args.model_path}/{subfolder} on {args.device}{' (fast: FlashVDM)' if fast else ''}")
+    load_kwargs = dict(subfolder=subfolder, use_safetensors=args.checkpoint == "safetensors", device=args.device)
+    # Half precision only where the device supports it well; CPU runs in float32.
+    if args.device == "cpu" and "dtype" in inspect.signature(Hunyuan3DDiTFlowMatchingPipeline.from_pretrained).parameters:
+        load_kwargs["dtype"] = torch.float32
+    p = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(args.model_path, **load_kwargs)
+    if fast:
+        try:
+            # Marching cubes on the CPU-friendly path: "dmc" would need the diso extension.
+            p.enable_flashvdm(mc_algo="mc")
+        except Exception as exc:  # noqa: BLE001 — the turbo DiT alone is still faster
+            log(f"FlashVDM decoder unavailable, turbo DiT only: {type(exc).__name__}: {exc}")
+    pipeline, loaded_fast = p, fast
+
+    params = inspect.signature(p.__call__).parameters
+    # The flow-matching pipeline takes the callback through **kwargs (kwargs.pop("callback")), so the
+    # signature alone does not show it: look at the source too.
+    try:
+        call_source = inspect.getsource(type(p).__call__)
+    except (OSError, TypeError):
+        call_source = ""
+    HAS_CALLBACK = "callback" in params or 'pop("callback"' in call_source
+    CALLBACK_STEPS_KW = "callback_steps" in params or 'pop("callback_steps"' in call_source
+    if not HAS_CALLBACK:
+        log("Pipeline has no step callback: progress will be reported as unknown")
+
+    PREVIEW_AVAILABLE = False
+    if VanillaVolumeDecoder is None:
+        return
+    try:
+        sched = p.scheduler
+        orig_step = sched.step
+
+        def remembering_step(model_output, timestep, sample, *a, **kw):
+            idx = sched.step_index
+            out = orig_step(model_output, timestep, sample, *a, **kw)
+            try:
+                _last_step["velocity"] = model_output
+                _last_step["sigma_next"] = float(sched.sigmas[(idx if idx is not None else sched.step_index - 1) + 1])
+            except Exception:  # noqa: BLE001
+                _last_step.clear()
+            return out
+
+        sched.step = remembering_step
+        PREVIEW_AVAILABLE = HAS_CALLBACK and hasattr(p.vae, "geo_decoder") and hasattr(p.vae, "scale_factor")
+        _preview_decoder = VanillaVolumeDecoder() if PREVIEW_AVAILABLE else None
+    except Exception as exc:  # noqa: BLE001 — an unexpected pipeline only loses the preview
+        log(f"Early shape preview unavailable: {type(exc).__name__}: {exc}")
+
+
+# Fast mode is the default in the app: start with the variant the first request will most likely use.
+load_pipeline(fast=bool(args.turbo_subfolder))
+rembg = BackgroundRemover()
 
 
 def send_preview_shape(job, sample) -> None:
@@ -179,6 +255,8 @@ def text_to_image(job, prompt, seed, negative=None):
 
 def paint_pipeline():
     global _paint
+    if PKG != "hy3dgen":
+        raise ValueError("This model makes shapes only: use Texture with AI")
     if _paint is None:
         from hy3dgen.texgen import Hunyuan3DPaintPipeline
 
@@ -217,13 +295,18 @@ def generate(job):
         job.reference(drawn)  # kept with the model: AI texturing needs a reference image
         images = [drawn.convert("RGBA")]
     if not images:
-        raise ValueError("Hunyuan3D-2 needs an image")
+        raise ValueError("Hunyuan3D needs an image")
+
+    fast = bool(p.get("fast")) and bool(args.turbo_subfolder)
+    if fast != loaded_fast:
+        job.stage("preprocess", None)
+        load_pipeline(fast)
 
     job.stage("preprocess", None)
     image = rembg(images[0].convert("RGB")) if images[0].getextrema()[3][0] == 255 else images[0]
 
     job.stage("condition", None)
-    steps = int(p["steps"])
+    steps = FAST_STEPS if fast else int(p["steps"])
     kwargs = dict(
         image=image,
         num_inference_steps=steps,
@@ -258,10 +341,12 @@ def generate(job):
     with torch.inference_mode():
         mesh = pipeline(**kwargs)[0]
     job.stage("mesh", None)
-    mesh = FloaterRemover()(mesh)
-    mesh = DegenerateFaceRemover()(mesh)
-    if int(p.get("faceCount", 0)) > 0:
-        mesh = FaceReducer()(mesh, max_facenum=int(p["faceCount"]))
+    if FLOATERS is not None:
+        mesh = FLOATERS(mesh)
+    if DEGENERATE is not None:
+        mesh = DEGENERATE(mesh)
+    if REDUCER is not None and int(p.get("faceCount", 0)) > 0:
+        mesh = REDUCER(mesh, max_facenum=int(p["faceCount"]))
 
     if p.get("texture"):
         job.stage("texture", None)
