@@ -128,3 +128,32 @@ def local_config(model_path: str, upstream: str, local: str, dino_path: str, wei
     with open(os.path.join(model_path, local), "w", encoding="utf-8") as f:
         json.dump(config, f)
     return local
+
+def fix_texture_coverage(material) -> int:
+    """
+    Repairs the PBR textures o_voxel.postprocess.to_glb bakes. It samples the sparse voxel attributes
+    trilinearly, and empty voxels count as zeros: texels near the edge of the occupied shell come out
+    darker, and texels outside it black (the black speckles on ForMax Shape Max 2 models). Alpha
+    takes the same weight (the models are opaque), so the colour is divided by it, and texels with
+    almost no weight are inpainted from their neighbours. Returns how many were inpainted.
+    """
+    import cv2
+    import numpy as np
+    from PIL import Image
+
+    rgba = np.asarray(material.baseColorTexture.convert("RGBA")).astype(np.float32)
+    weight = rgba[..., 3:4] / 255.0
+    # Below half weight the division only amplifies noise (white speckles): those are inpainted.
+    hole = (weight[..., 0] < 0.5).astype(np.uint8)
+    scale = 1.0 / np.maximum(weight, 0.5)
+    rgb = np.clip(rgba[..., :3] * scale, 0, 255).astype(np.uint8)
+    mr_image = material.metallicRoughnessTexture
+    mr = np.clip(np.asarray(mr_image.convert("RGB")).astype(np.float32) * scale, 0, 255).astype(np.uint8) if mr_image is not None else None
+    if hole.any():
+        rgb = cv2.inpaint(rgb, hole, 3, cv2.INPAINT_TELEA)
+        if mr is not None:
+            mr = cv2.inpaint(mr, hole, 1, cv2.INPAINT_TELEA)
+    material.baseColorTexture = Image.fromarray(np.concatenate([rgb, np.full_like(rgb[..., :1], 255)], axis=-1), "RGBA")
+    if mr is not None:
+        material.metallicRoughnessTexture = Image.fromarray(mr, "RGB")
+    return int(hole.sum())

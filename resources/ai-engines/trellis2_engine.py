@@ -186,6 +186,9 @@ def generate(job):
         texture_size=texture_size,
         remesh=False,
     )
+    filled = formax_trellis2.fix_texture_coverage(glb.visual.material)
+    if filled:
+        log(f"TRELLIS.2: {filled} texels outside the voxel attributes inpainted")
     peak = torch.cuda.max_memory_allocated() / 2**30
     log(f"BENCH trellis2 image: {time.time() - t0:.1f} s, peak VRAM {peak:.2f} GB, resolution {res}, steps {steps}, faces {len(glb.faces)}")
     job.check()
